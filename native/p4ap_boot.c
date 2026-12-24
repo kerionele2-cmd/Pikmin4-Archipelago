@@ -584,6 +584,25 @@ static void p4ap_observe_save_layout(void) {
         }
         cls = p4_read64(cls + 0x40);
     }
+    if (mem_guest_readable(save, 0x1000)) {
+        fprintf(file, "[StorySummary_int32_nonzero]\n");
+        for (uint32_t off = 0xb8; off < 0xb8 + 712; off += 4) {
+            int32_t val = *(const int32_t *)(uintptr_t)(save + off);
+            if (val != 0) fprintf(file, "save+0x%x=%d(0x%x)\n", off, val, (unsigned)val);
+        }
+        fprintf(file, "[OnyonCarryCollectInfos_int32_nonzero]\n");
+        for (uint32_t off = 0xee8; off < 0xee8 + 160; off += 4) {
+            int32_t val = *(const int32_t *)(uintptr_t)(save + off);
+            if (val != 0) fprintf(file, "save+0x%x=%d(0x%x)\n", off, val, (unsigned)val);
+        }
+        fprintf(file, "[UnionPikmin_UniteOnyon]\n");
+        fprintf(file, "UnionPikmin data=0x%llx count=%d\n",
+                (unsigned long long)p4_read64(save + 0x658),
+                *(const int32_t *)(uintptr_t)(save + 0x660));
+        fprintf(file, "UniteOnyon data=0x%llx count=%d\n",
+                (unsigned long long)p4_read64(save + 0x668),
+                *(const int32_t *)(uintptr_t)(save + 0x670));
+    }
     fclose(file);
     if (!recorded && save && cls) {
         recorded = 1;
@@ -1278,7 +1297,7 @@ static void p4ap_flow_update(Cpu *c) {
                 }
             }
         }
-        __atomic_store_n(&p4_flow_title, state < 30, __ATOMIC_RELAXED);
+        __atomic_store_n(&p4_flow_title, state <= 6, __ATOMIC_RELAXED);
         if (state == 60 && mem_guest_readable(p4_main + 0x93d24d0u, 8)) {
             /* The choice at state 60 is the game's built-in first-day skip.
              * For AP starts, always accept it: 0 starts the Olimar/tutorial day. */
