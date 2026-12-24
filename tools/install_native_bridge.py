@@ -56,6 +56,8 @@ GIVE_TREASURE_LOG_PREVIOUS = "ef8b6b5174391130825473f78c7e8b950a58b9c20682bea7c1
 CREATURESANITY_PREVIOUS = "f8e24be92d2bf468a240c1fdc78711c5ad2f0e834afbec583af6848e539c6d93"
 CREATURESANITY_OPT_PREVIOUS = "ab86bdf3e56e2233347f2905871505061e2f8b878d3462ca2ee837cf44a161bf"
 CREATURESANITY_LOG_PREVIOUS = "a7ef9fc9193a4c843a31028e1a10825eea616ac5513705e2e04b757fbc57a0ed"
+FLOW_TITLE_PREVIOUS = "98a8013b7f3baee7673d129f1469fec5c1eda603bec6a193f5a6f21f2364d87b"
+FLOW_LOG_PREVIOUS = "ef2877914a6e0fb201cdc5ea51e47e04f0476607d4a03bf130fc0af87f1c1aec"
 BOOT_H_ICON_PREVIOUS = "f3e203228709e04d6ae02c97daa69e5695640f53da3281d29ca273717261cbc0"
 TITLE_MENU_PREVIOUS = {
     "p4ap_boot.c": "5f42813fbe4263f3aaf11c2f299b1911b636d6451b75e1b5ab82f241976e0e72",
@@ -213,6 +215,10 @@ def main() -> None:
                 name == "p4ap_boot.c" and digest == CREATURESANITY_OPT_PREVIOUS
             ) and not (
                 name == "p4ap_boot.c" and digest == CREATURESANITY_LOG_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == FLOW_TITLE_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == FLOW_LOG_PREVIOUS
             ) and not (
                 name == "p4ap_boot.h" and digest == BOOT_H_ICON_PREVIOUS
             ):

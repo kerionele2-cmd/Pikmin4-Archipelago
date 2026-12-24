@@ -672,25 +672,44 @@ static void p4ap_observe_collect_history(uint64_t controller) {
     p4ap_level_name(controller, level, sizeof level);
     int same_save = save == last_save && !strcmp(session, last_session) && count >= last_count;
     int same_level = same_save && level[0] && !strcmp(level, last_level);
+    int prev_level_ok = same_save && last_level[0];
     start = same_save && last_count >= 0 ? last_count : 0;
     for (int32_t i = start; i < count; ++i) {
         uint64_t entry = entries + (uint64_t)i * 12;
         unsigned type = *(const uint8_t *)(uintptr_t)entry;
         char name[64] = {0};
         char kind = type == 1 ? 'T' : type == 3 ? 'R' : 0;
-        if (!kind || !p4_name(*(const uint32_t *)(uintptr_t)(entry + 4), name, sizeof name)) continue;
-        for (size_t j = 0; j < p4_location_count; ++j) {
-            P4Location *row = &p4_locations[j];
-            if (row->type != kind) continue;
-            if (!strcmp(row->level, "*")) {
-                if (kind != 'T' || strcmp(row->name, name)) continue;
-            } else {
-                if (!same_level || strcmp(row->level, level) ||
-                    (kind == 'T' && strcmp(row->name, name))) continue;
+        if (!p4_name(*(const uint32_t *)(uintptr_t)(entry + 4), name, sizeof name)) continue;
+        int64_t matched_loc = 0;
+        if (kind) {
+            for (size_t j = 0; j < p4_location_count; ++j) {
+                P4Location *row = &p4_locations[j];
+                if (row->type != kind) continue;
+                if (!strcmp(row->level, "*")) {
+                    if (kind != 'T' || strcmp(row->name, name)) continue;
+                } else {
+                    int lvl_match = (same_level && !strcmp(row->level, level)) ||
+                                    (prev_level_ok && !strcmp(row->level, last_level)) ||
+                                    (same_save && level[0] && !strcmp(row->level, level));
+                    if (!lvl_match || (kind == 'T' && strcmp(row->name, name))) continue;
+                }
+                if (!p4ap_record_check(dir, journal, session, row->id, 0)) return;
+                matched_loc = row->id;
+                rt_log("p4ap: observed %c %s in %s (prev %s) -> %lld", kind, name, level, last_level, (long long)row->id);
+                break;
             }
-            if (!p4ap_record_check(dir, journal, session, row->id, 0)) return;
-            rt_log("p4ap: observed %c %s in %s -> %lld", kind, name, level, (long long)row->id);
-            break;
+        }
+        if (journal && *journal && (type == 1 || type == 3)) {
+            char lpath[4096];
+            int ln = snprintf(lpath, sizeof lpath, "%s/p4ap-collect.log", journal);
+            if (ln > 0 && (size_t)ln < sizeof lpath) {
+                FILE *lf = fopen(lpath, "ab");
+                if (lf) {
+                    fprintf(lf, "idx=%d type=%u name=%s level=%s prev=%s loc=%lld\n",
+                            i, type, name, level, last_level, (long long)matched_loc);
+                    fclose(lf);
+                }
+            }
         }
     }
     last_save = save;
@@ -1221,6 +1240,33 @@ static void p4ap_flow_update(Cpu *c) {
     uint64_t machine = c->x[0];
     if (machine && mem_guest_readable(machine, 0x100)) {
         uint32_t state = *(const uint32_t *)(uintptr_t)(machine + 0xd8);
+        static uint32_t last_flow_state = UINT32_MAX;
+        if (state != last_flow_state) {
+            last_flow_state = state;
+            char sname[64] = "";
+            uint64_t name_ptr = p4_read64(machine + 0x88);
+            if (name_ptr && mem_guest_readable(name_ptr, 1)) {
+                size_t si = 0;
+                while (si < sizeof sname - 1 && mem_guest_readable(name_ptr + si, 1)) {
+                    char ch = *(const char *)(uintptr_t)(name_ptr + si);
+                    if (!ch) break;
+                    sname[si++] = ch;
+                }
+                sname[si] = 0;
+            }
+            const char *journal = getenv("P4AP_JOURNAL_DIR");
+            if (journal && *journal) {
+                char path[4096];
+                int n = snprintf(path, sizeof path, "%s/p4ap-flow.log", journal);
+                if (n > 0 && (size_t)n < sizeof path) {
+                    FILE *f = fopen(path, "ab");
+                    if (f) {
+                        fprintf(f, "state=%u name=%s\n", state, sname);
+                        fclose(f);
+                    }
+                }
+            }
+        }
         __atomic_store_n(&p4_flow_title, state < 30, __ATOMIC_RELAXED);
         if (state == 60 && mem_guest_readable(p4_main + 0x93d24d0u, 8)) {
             /* The choice at state 60 is the game's built-in first-day skip.
