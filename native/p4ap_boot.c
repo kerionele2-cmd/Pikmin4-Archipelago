@@ -826,6 +826,20 @@ static void p4_apply_area_passes(void) {
             *cap_ptr = target_cap;
         }
     }
+    /* Sandbox-only helper: set Sparklium once when P4AP_TEST_KIRA is provided. */
+    static int test_kira_done;
+    if (!test_kira_done && mem_guest_readable(save, P4_SAVE_TOTAL_KIRA + 4)) {
+        const char *env = getenv("P4AP_TEST_KIRA");
+        if (env && *env) {
+            int32_t val = (int32_t)strtol(env, NULL, 10);
+            if (val >= 0 && val <= 999999) {
+                int32_t *kira_ptr = (int32_t *)(uintptr_t)(save + P4_SAVE_TOTAL_KIRA);
+                rt_log("p4ap-sandbox: set Sparklium %d -> %d", *kira_ptr, val);
+                *kira_ptr = val;
+                test_kira_done = 1;
+            }
+        }
+    }
 }
 
 static int p4ap_is_first_mission_title(const char *display) {
