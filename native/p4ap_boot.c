@@ -38,6 +38,8 @@ static uint64_t p4_read64(uint64_t address);
 static void p4ap_load_goal(void);
 
 static int p4ap_title_intro_done;
+static uint64_t p4ap_title_fade_origin;
+static float p4ap_title_fade_alpha = 1.0f;
 
 int p4ap_title_layout(int sw, int sh, int *x, int *y, int *w, int *h) {
     int title_visible = __atomic_load_n(&p4ap_title_visible, __ATOMIC_RELAXED);
@@ -52,10 +54,31 @@ int p4ap_title_layout(int sw, int sh, int *x, int *y, int *w, int *h) {
         diagnostic_present = present;
     }
     if (sw <= 0 || sh <= 0) return 0;
-    if (!title_visible || title_suppressed) return 0;
-    if (!flow_title) return 0;
-    uint64_t origin = __atomic_load_n(&p4ap_title_origin, __ATOMIC_RELAXED);
+    if (!title_visible || title_suppressed) {
+        __atomic_store_n(&p4ap_title_fade_origin, 0, __ATOMIC_RELAXED);
+        p4ap_title_fade_alpha = 1.0f;
+        return 0;
+    }
     int intro_done = __atomic_load_n(&p4ap_title_intro_done, __ATOMIC_RELAXED);
+    if (flow_title) {
+        __atomic_store_n(&p4ap_title_fade_origin, 0, __ATOMIC_RELAXED);
+        p4ap_title_fade_alpha = 1.0f;
+    } else {
+        if (!intro_done) return 0;
+        uint64_t fade_origin = __atomic_load_n(&p4ap_title_fade_origin, __ATOMIC_RELAXED);
+        if (!fade_origin) {
+            fade_origin = present;
+            __atomic_store_n(&p4ap_title_fade_origin, fade_origin, __ATOMIC_RELAXED);
+        }
+        uint64_t elapsed = present - fade_origin;
+        if (elapsed >= 15) {
+            p4ap_title_fade_alpha = 0.0f;
+            return 0;
+        }
+        float t = (float)elapsed / 15.0f;
+        p4ap_title_fade_alpha = 1.0f - t * t * (3.0f - 2.0f * t);
+    }
+    uint64_t origin = __atomic_load_n(&p4ap_title_origin, __ATOMIC_RELAXED);
     if (!intro_done && present < origin + 96) return 0;
     uint64_t age = intro_done ? (150 + present) : (present - origin);
     if (!intro_done && age >= 150) {
@@ -84,9 +107,9 @@ void p4ap_title_paint(uint8_t *pixels, int w, int h, int bgra) {
         paint_reported = 1;
         rt_log("p4ap-ui: paint started %dx%d tick %u bgra %d", w, h, p4ap_title_tick, bgra);
     }
-    /* Include the animation tick in the panel cache's painting signature. */
+    /* Include the animation tick and fade-out alpha in the panel cache's painting signature. */
     Canvas signature = {pixels, w, h, 1, bgra, w};
-    ui_text_ex(&signature, (float)p4ap_title_tick, 0, "", UI_BLACK, UI_FONT_BODY);
+    ui_text_ex(&signature, (float)(p4ap_title_tick * 100u + (unsigned)(p4ap_title_fade_alpha * 99.0f)), 0, "", UI_BLACK, UI_FONT_BODY);
     if (!pixels) return;
     memset(pixels, 0, (size_t)w * h * 4);
     if (!p4ap_sprite_ready) {
@@ -105,7 +128,7 @@ void p4ap_title_paint(uint8_t *pixels, int w, int h, int bgra) {
     float opacity[11];
     for (int i = 0; i < 11; ++i) {
         float t = fminf(1, fmaxf(0, ((float)p4ap_title_tick - 96.0f - i * 3.4f) / 8.0f));
-        opacity[i] = t * t * (3 - 2 * t);
+        opacity[i] = t * t * (3 - 2 * t) * p4ap_title_fade_alpha;
     }
     float phase = p4ap_title_tick >= 150 ? (float)(p4ap_title_tick - 150) / 80.0f : 0;
     float ratio_x = (float)P4AP_SPRITE_W / w, ratio_y = (float)P4AP_SPRITE_H / h;
@@ -768,20 +791,23 @@ static void p4_apply_area_passes(void) {
     if (!root || !mem_guest_readable(root, P4_SAVE_AT + 8)) return;
     save = p4_read64(root + P4_SAVE_AT);
     if (!save || !mem_guest_readable(save, P4_CAMPS_AT + 16)) return;
-    if (unlocked) {
-        camps = p4_read64(save + P4_CAMPS_AT);
-        camp_count = *(const int32_t *)(uintptr_t)(save + P4_CAMPS_AT + 8);
-        if (camps && camp_count >= 12 && camp_count <= 64 &&
-            mem_guest_readable(camps, (uint64_t)camp_count * P4_CAMP_SIZE)) {
-            for (unsigned i = 0; i < 5; ++i) {
-                unsigned camp_id = p4ap_area_camp_id(i);
-                uint8_t *state;
-                if (!(unlocked & (1u << i)) || camp_id >= (unsigned)camp_count) continue;
-                state = (uint8_t *)(uintptr_t)(camps + camp_id * P4_CAMP_SIZE);
+    camps = p4_read64(save + P4_CAMPS_AT);
+    camp_count = *(const int32_t *)(uintptr_t)(save + P4_CAMPS_AT + 8);
+    if (camps && camp_count >= 12 && camp_count <= 64 &&
+        mem_guest_readable(camps, (uint64_t)camp_count * P4_CAMP_SIZE)) {
+        for (unsigned i = 0; i < 5; ++i) {
+            unsigned camp_id = p4ap_area_camp_id(i);
+            uint8_t *state;
+            if (camp_id >= (unsigned)camp_count) continue;
+            state = (uint8_t *)(uintptr_t)(camps + camp_id * P4_CAMP_SIZE);
+            if (unlocked & (1u << i)) {
                 if (*state < 3) {
                     *state = 3;
                     rt_log("p4ap: activated base camp for area %u", camp_id);
                 }
+            } else if (*state >= 3) {
+                rt_log("p4ap: locked base camp for area %u (was %u, awaiting AP Area Pass)", camp_id, *state);
+                *state = 0;
             }
         }
     }
@@ -798,17 +824,6 @@ static void p4_apply_area_passes(void) {
             rt_log("p4ap: enforced Flarlic field cap %d -> %d (ap_flarlic=%d)",
                    *cap_ptr, target_cap, flarlic_count);
             *cap_ptr = target_cap;
-        }
-    }
-    /* Prevent vanilla Sparklium from unlocking Blossoming Arcadia before its AP pass. */
-    if (!(unlocked & 1u) && mem_guest_readable(save, P4_SAVE_TOTAL_KIRA + 4)) {
-        const char *shuffle_env = getenv("P4AP_TREASURE_SHUFFLE");
-        if (shuffle_env && !strcmp(shuffle_env, "1")) {
-            int32_t *kira_ptr = (int32_t *)(uintptr_t)(save + P4_SAVE_TOTAL_KIRA);
-            if (*kira_ptr >= 1500) {
-                rt_log("p4ap: clamped Sparklium %d -> 1499 (awaiting Blossoming Arcadia Pass)", *kira_ptr);
-                *kira_ptr = 1499;
-            }
         }
     }
 }
