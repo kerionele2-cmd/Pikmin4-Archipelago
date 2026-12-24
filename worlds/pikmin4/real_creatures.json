@@ -1,0 +1,1066 @@
+{
+  "schema_version": 1,
+  "codes": {
+    "AMEBOZU": {
+      "name_en": "Waterwraith",
+      "name_es": "Espectro acuático",
+      "levels": [
+        "CAVE014_F00",
+        "CAVE014_F01",
+        "CAVE014_F02",
+        "CAVE014_F03",
+        "CAVE014_F04",
+        "CAVE016_F15",
+        "CAVE035_F09"
+      ]
+    },
+    "AMEMBO": {
+      "name_en": "Skeeterskate",
+      "name_es": "Acuatirador",
+      "levels": [
+        "CAVE021_F00",
+        "AREA003"
+      ]
+    },
+    "ARIKUI": {
+      "name_en": "Whiptongue Bulborb",
+      "name_es": "Bulbo vermilengua",
+      "levels": [
+        "CAVE010_F03",
+        "CAVE023_F01",
+        "CAVE035_F00",
+        "AREA003"
+      ]
+    },
+    "AWADAKO": {
+      "name_en": "Waddlepus",
+      "name_es": "Burbujero",
+      "levels": [
+        "CAVE024_F02",
+        "CAVE031_F00",
+        "CAVE034_F00"
+      ]
+    },
+    "BABY": {
+      "name_en": "Bulborb Larva",
+      "name_es": "Larva de bulbo",
+      "levels": [
+        "CAVE000_F00",
+        "CAVE026_F02",
+        "CAVE035_F06"
+      ]
+    },
+    "BABYCROW": {
+      "name_en": "Downy Snagret",
+      "name_es": "Tagarote pichón",
+      "levels": [
+        "CAVE006_F00",
+        "CAVE023_F01",
+        "CAVE034_F00",
+        "AREA002"
+      ]
+    },
+    "BIGCHAPPY": {
+      "name_en": "BIGCHAPPY",
+      "name_es": "BIGCHAPPY",
+      "levels": [
+        "CAVE016_F01",
+        "CAVE025_F00"
+      ]
+    },
+    "BIGFIRETANK": {
+      "name_en": "Titan Blowhog",
+      "name_es": "Verraco titán",
+      "levels": [
+        "CAVE016_F06"
+      ]
+    },
+    "BIGFROG": {
+      "name_en": "Masterhop",
+      "name_es": "Sapo magno",
+      "levels": [
+        "CAVE011_F03",
+        "CAVE020_F00",
+        "AREA004"
+      ]
+    },
+    "BIGICETANK": {
+      "name_en": "Blizzarding Blowhog",
+      "name_es": "Verraco glacial",
+      "levels": [
+        "CAVE016_F06",
+        "CAVE018_F01"
+      ]
+    },
+    "BIGKINGCHAPPY": {
+      "name_en": "Sovereign Bulblax",
+      "name_es": "Bulbo imperial",
+      "levels": [
+        "CAVE016_F17",
+        "CAVE019_F04",
+        "AREA004"
+      ]
+    },
+    "BIGUJINKO": {
+      "name_en": "Mama Sheargrub",
+      "name_es": "Comején madre",
+      "levels": [
+        "CAVE018_F00",
+        "CAVE035_F08",
+        "AREA004"
+      ]
+    },
+    "BIKKURIGIKU": {
+      "name_en": "Creeping Chrysanthemum",
+      "name_es": "Crisantemo rastrero",
+      "levels": [
+        "CAVE035_F02",
+        "AREA002"
+      ]
+    },
+    "BIKKURIKINOKO": {
+      "name_en": "Startle Spore",
+      "name_es": "Seta pasmosa",
+      "levels": [
+        "CAVE014_F03",
+        "CAVE035_F09",
+        "AREA006"
+      ]
+    },
+    "BILLY": {
+      "name_en": "Bearded Amprat",
+      "name_es": "Estaticán lanudo",
+      "levels": [
+        "CAVE013_F01",
+        "CAVE023_F00",
+        "AREA002",
+        "AREA010"
+      ]
+    },
+    "BOKENAMEKO": {
+      "name_en": "Puffstool",
+      "name_es": "Seta de esporas",
+      "levels": [
+        "AREA006"
+      ]
+    },
+    "BOSSINU2": {
+      "name_en": "BOSSINU2",
+      "name_es": "BOSSINU2",
+      "levels": [
+        "CAVE016_F19"
+      ]
+    },
+    "CHAPPY": {
+      "name_en": "Bulborb",
+      "name_es": "Bulbo",
+      "levels": [
+        "CAVE003_F00",
+        "CAVE008_F00",
+        "CAVE010_F00",
+        "CAVE033_F00",
+        "CAVE035_F00",
+        "AREA001"
+      ]
+    },
+    "CHASER": {
+      "name_en": "[Npc:EmphasisStart NpcName=\"Lucky\"/]Moss[Npc:EmphasisEnd/]",
+      "name_es": "[Npc:EmphasisStart NpcName=\"Lucky\"/]Moss[Npc:EmphasisEnd/]",
+      "levels": [
+        "AREA010"
+      ]
+    },
+    "DAMAGUMOCANNON": {
+      "name_en": "Man-at-Legs",
+      "name_es": "Arañator",
+      "levels": [
+        "CAVE016_F08",
+        "CAVE024_F04"
+      ]
+    },
+    "DEMEJAKO": {
+      "name_en": "Bug-Eyed Crawmad",
+      "name_es": "Cavaloco ojos saltones",
+      "levels": [
+        "CAVE018_F02",
+        "CAVE035_F03",
+        "AREA004"
+      ]
+    },
+    "DISCODAMAGUMO": {
+      "name_en": "Groovy Long Legs",
+      "name_es": "Pelota patas largas disco",
+      "levels": [
+        "CAVE013_F04"
+      ]
+    },
+    "DOKUNAMEKO": {
+      "name_en": "Toxstool",
+      "name_es": "Toxiseta",
+      "levels": [
+        "CAVE016_F00"
+      ]
+    },
+    "DOROMBO": {
+      "name_en": "Muckerskate",
+      "name_es": "Fangotirador",
+      "levels": [
+        "CAVE018_F01",
+        "AREA006"
+      ]
+    },
+    "ELECMUSHI": {
+      "name_en": "Anode Beetle",
+      "name_es": "Escarabajo ánodo",
+      "levels": [
+        "CAVE008_F00",
+        "CAVE009_F00"
+      ]
+    },
+    "ELECOTAKARA": {
+      "name_en": "Anode Dweevil",
+      "name_es": "Electroaraña",
+      "levels": [
+        "CAVE007_F01",
+        "CAVE014_F02"
+      ]
+    },
+    "ELECSENBEI": {
+      "name_en": "Shockcake",
+      "name_es": "Electritarta",
+      "levels": [
+        "CAVE009_F00"
+      ]
+    },
+    "FIRECHAPPY": {
+      "name_en": "Fiery Bulblax",
+      "name_es": "Bulbo dragón",
+      "levels": [
+        "CAVE014_F00",
+        "CAVE022_F00",
+        "CAVE026_F00",
+        "CAVE035_F00",
+        "AREA004"
+      ]
+    },
+    "FIREOTAKARA": {
+      "name_en": "Fiery Dweevil",
+      "name_es": "Llamaraña",
+      "levels": [
+        "CAVE011_F01",
+        "CAVE014_F01",
+        "CAVE024_F03",
+        "AREA004"
+      ]
+    },
+    "FIRETANK": {
+      "name_en": "Fiery Blowhog",
+      "name_es": "Verraco dragón",
+      "levels": [
+        "CAVE002_F00",
+        "CAVE006_F01",
+        "CAVE006_F02",
+        "CAVE008_F00",
+        "CAVE011_F00",
+        "CAVE011_F01",
+        "CAVE013_F03",
+        "CAVE014_F00",
+        "CAVE035_F09",
+        "AREA001"
+      ]
+    },
+    "FROG": {
+      "name_en": "Yellow Wollyhop",
+      "name_es": "Sapo gigante amarillo",
+      "levels": [
+        "CAVE015_F00",
+        "AREA002"
+      ]
+    },
+    "FUTAKUCHI": {
+      "name_en": "Armored Cannon Larva",
+      "name_es": "Larva de escarabajo tirador",
+      "levels": [
+        "CAVE016_F13",
+        "CAVE017_F00",
+        "CAVE019_F01",
+        "CAVE021_F02",
+        "CAVE026_F01",
+        "CAVE035_F04",
+        "AREA003"
+      ]
+    },
+    "FUTAKUCHIADULT": {
+      "name_en": "Horned Cannon Beetle",
+      "name_es": "Escarabajo tirador cornúpeta",
+      "levels": [
+        "CAVE016_F13",
+        "CAVE019_F02",
+        "AREA010"
+      ]
+    },
+    "GASKOGANE": {
+      "name_en": "Doodlebug",
+      "name_es": "Escarabajo hediondo",
+      "levels": [
+        "CAVE019_F03",
+        "AREA006"
+      ]
+    },
+    "GASOTAKARA": {
+      "name_en": "Venom Dweevil",
+      "name_es": "Ponzoaraña",
+      "levels": [
+        "CAVE014_F03",
+        "CAVE024_F00"
+      ]
+    },
+    "HAGEDAMAGUMO": {
+      "name_en": "Baldy Long Legs",
+      "name_es": "Pelota patas largas calvo",
+      "levels": [
+        "CAVE016_F14",
+        "AREA006"
+      ]
+    },
+    "HAMBO": {
+      "name_en": "Skitter Leaf",
+      "name_es": "Pisaátomos hoja",
+      "levels": [
+        "CAVE007_F00",
+        "CAVE008_F00",
+        "AREA002"
+      ]
+    },
+    "HANACHIRASHI": {
+      "name_en": "Withering Blowhog",
+      "name_es": "Verraco marchitante",
+      "levels": [
+        "CAVE014_F02",
+        "CAVE024_F01",
+        "CAVE035_F02"
+      ]
+    },
+    "HARI": {
+      "name_en": "Porquillion",
+      "name_es": "Porquipúas",
+      "levels": [
+        "CAVE023_F02",
+        "CAVE026_F01",
+        "CAVE035_F08",
+        "AREA001",
+        "AREA010"
+      ]
+    },
+    "HARIUO": {
+      "name_en": "Pricklepuff",
+      "name_es": "Globopúas",
+      "levels": [
+        "CAVE011_F02",
+        "CAVE021_F00",
+        "CAVE021_F01",
+        "CAVE030_F00",
+        "AREA003"
+      ]
+    },
+    "ICECHAPPY": {
+      "name_en": "Frosty Bulborb",
+      "name_es": "Bulbo glacial",
+      "levels": [
+        "CAVE022_F01",
+        "CAVE028_F00",
+        "CAVE035_F00",
+        "AREA010"
+      ]
+    },
+    "ICEFROG": {
+      "name_en": "Chillyhop",
+      "name_es": "Sapo gigante gélido",
+      "levels": [
+        "CAVE012_F00",
+        "CAVE022_F01"
+      ]
+    },
+    "ICEKOCHAPPY": {
+      "name_en": "Dwarf Frosty Bulborb",
+      "name_es": "Bulbo glacial enano",
+      "levels": [
+        "CAVE022_F01",
+        "CAVE028_F00",
+        "CAVE031_F00",
+        "CAVE035_F01",
+        "AREA010"
+      ]
+    },
+    "ICEMAR": {
+      "name_en": "Icy Blowhog",
+      "name_es": "Verraco ventisca",
+      "levels": [
+        "CAVE022_F01",
+        "CAVE035_F01",
+        "AREA010"
+      ]
+    },
+    "ICEOTAKARA": {
+      "name_en": "Iceblown Dweevil",
+      "name_es": "Escarcharaña",
+      "levels": [
+        "CAVE030_F00",
+        "AREA010"
+      ]
+    },
+    "ICESENBEI": {
+      "name_en": "Freezecake",
+      "name_es": "Helitarta",
+      "levels": [
+        "CAVE022_F02",
+        "CAVE028_F00"
+      ]
+    },
+    "ICETANK": {
+      "name_en": "Snowy Blowhog",
+      "name_es": "Verraco nival",
+      "levels": [
+        "CAVE001_F00",
+        "CAVE012_F00",
+        "CAVE022_F02",
+        "CAVE028_F00",
+        "CAVE031_F00",
+        "CAVE035_F09"
+      ]
+    },
+    "IWAKKO": {
+      "name_en": "Skutterchuck",
+      "name_es": "Insecto noducristal",
+      "levels": [
+        "CAVE017_F00",
+        "CAVE023_F01",
+        "CAVE026_F01",
+        "AREA010"
+      ]
+    },
+    "KABURI": {
+      "name_en": "Joustmite",
+      "name_es": "Liendre astada",
+      "levels": [
+        "CAVE014_F02",
+        "CAVE017_F00",
+        "CAVE029_F00",
+        "AREA002"
+      ]
+    },
+    "KAJIOKOSHI": {
+      "name_en": "Pyroclasmic Slooch",
+      "name_es": "Pirobabosa",
+      "levels": [
+        "CAVE008_F00",
+        "CAVE009_F00",
+        "CAVE013_F03",
+        "CAVE014_F00",
+        "CAVE022_F00",
+        "CAVE029_F00"
+      ]
+    },
+    "KANITAMA": {
+      "name_en": "Peckish Aristocrab",
+      "name_es": "Cepucranco",
+      "levels": [
+        "CAVE011_F01",
+        "CAVE011_F02",
+        "CAVE030_F00",
+        "AREA003"
+      ]
+    },
+    "KAREHAMBO": {
+      "name_en": "Desiccated Skitter Leaf",
+      "name_es": "Pisaátomos hoja otoñal",
+      "levels": [
+        "CAVE007_F02"
+      ]
+    },
+    "KEMEKUJI": {
+      "name_en": "Toady Bloyster",
+      "name_es": "Berberéchido soplón",
+      "levels": [
+        "AREA003"
+      ]
+    },
+    "KINGCHAPPY": {
+      "name_en": "Emperor Bulblax",
+      "name_es": "Bulbo emperador",
+      "levels": [
+        "CAVE010_F05",
+        "CAVE016_F04",
+        "CAVE035_F08"
+      ]
+    },
+    "KINOKAJIOKOSHI": {
+      "name_en": "Moldy Slooch",
+      "name_es": "Mohobabosa",
+      "levels": [
+        "CAVE016_F00",
+        "CAVE017_F00",
+        "CAVE021_F02",
+        "CAVE032_F00",
+        "AREA006"
+      ]
+    },
+    "KINOKOCHAPPY": {
+      "name_en": "Moldy Dwarf Bulborb",
+      "name_es": "Bulbo mohoso enano",
+      "levels": [
+        "CAVE014_F03",
+        "CAVE016_F00",
+        "CAVE017_F00",
+        "CAVE021_F01",
+        "CAVE032_F00",
+        "CAVE035_F04",
+        "AREA006"
+      ]
+    },
+    "KOCHAPPY": {
+      "name_en": "Dwarf Bulborb",
+      "name_es": "Bulbo enano",
+      "levels": [
+        "CAVE003_F00",
+        "CAVE008_F00",
+        "CAVE016_F01",
+        "CAVE025_F00",
+        "CAVE033_F00",
+        "CAVE035_F00",
+        "AREA001"
+      ]
+    },
+    "KOGANE": {
+      "name_en": "Iridescent Flint Beetle",
+      "name_es": "Escarabajo de sílex iridiscente",
+      "levels": [
+        "CAVE002_F01",
+        "CAVE010_F04",
+        "CAVE022_F00",
+        "CAVE029_F00",
+        "AREA001",
+        "AREA002",
+        "AREA004"
+      ]
+    },
+    "KOGANI": {
+      "name_en": "Aristocrab Offspring",
+      "name_es": "Cría de cepucranco",
+      "levels": [
+        "CAVE011_F02",
+        "CAVE015_F00",
+        "CAVE018_F00",
+        "CAVE030_F00",
+        "AREA003"
+      ]
+    },
+    "KUMACHAPPY": {
+      "name_en": "Spotty Bulbear",
+      "name_es": "Bulboso moteado",
+      "levels": [
+        "CAVE010_F04",
+        "CAVE023_F04",
+        "CAVE035_F00",
+        "AREA004"
+      ]
+    },
+    "KUMAKOCHAPPY": {
+      "name_en": "Dwarf Bulbear",
+      "name_es": "Bulboso enano",
+      "levels": [
+        "CAVE010_F04",
+        "CAVE023_F04",
+        "CAVE035_F00",
+        "AREA004"
+      ]
+    },
+    "KURAGE": {
+      "name_en": "Lesser Spotted Jellyfloat",
+      "name_es": "Minimedusia moteada",
+      "levels": [
+        "CAVE011_F00",
+        "CAVE011_F02",
+        "CAVE024_F03",
+        "CAVE028_F00",
+        "CAVE031_F00",
+        "CAVE035_F09"
+      ]
+    },
+    "KURIONE": {
+      "name_en": "Honeywisp",
+      "name_es": "Agarramiel",
+      "levels": [
+        "CAVE005_F01",
+        "CAVE013_F00",
+        "CAVE013_F01",
+        "CAVE013_F03",
+        "CAVE016_F05",
+        "CAVE016_F18",
+        "AREA003",
+        "AREA006",
+        "AREA010"
+      ]
+    },
+    "MAR": {
+      "name_en": "Puffy Blowhog",
+      "name_es": "Verraco volador",
+      "levels": [
+        "CAVE006_F03",
+        "CAVE024_F02",
+        "CAVE026_F00",
+        "CAVE027_F00"
+      ]
+    },
+    "MAROFROG": {
+      "name_en": "Wollyhop",
+      "name_es": "Sapo gigante",
+      "levels": [
+        "CAVE014_F02",
+        "CAVE020_F00",
+        "CAVE026_F01",
+        "CAVE035_F03"
+      ]
+    },
+    "MINIMOCHI": {
+      "name_en": "Sunsquish",
+      "name_es": "Ovicuajo",
+      "levels": [
+        "CAVE007_F02",
+        "CAVE025_F00",
+        "CAVE034_F00"
+      ]
+    },
+    "MITSUMOCHI": {
+      "name_en": "Foolix",
+      "name_es": "Nectarcrobio",
+      "levels": [
+        "CAVE007_F03",
+        "CAVE035_F08"
+      ]
+    },
+    "MIULIN": {
+      "name_en": "Mamuta",
+      "name_es": "Mamuta",
+      "levels": [
+        "CAVE018_F00",
+        "AREA002"
+      ]
+    },
+    "NAMAZU": {
+      "name_en": "Water Dumple",
+      "name_es": "Mole acuática",
+      "levels": [
+        "CAVE009_F00",
+        "CAVE015_F00",
+        "CAVE018_F01",
+        "AREA003"
+      ]
+    },
+    "NIGHTCHAPPY": {
+      "name_en": "NIGHTCHAPPY",
+      "name_es": "NIGHTCHAPPY",
+      "levels": [
+        "CAVE014_F01",
+        "CAVE016_F01"
+      ]
+    },
+    "NIGHTFROG": {
+      "name_en": "NIGHTFROG",
+      "name_es": "NIGHTFROG",
+      "levels": [
+        "CAVE007_F01"
+      ]
+    },
+    "NIGHTKABURI": {
+      "name_en": "NIGHTKABURI",
+      "name_es": "NIGHTKABURI",
+      "levels": [
+        "CAVE006_F02",
+        "CAVE019_F03",
+        "CAVE029_F00"
+      ]
+    },
+    "NIGHTKAREHAMBO": {
+      "name_en": "NIGHTKAREHAMBO",
+      "name_es": "NIGHTKAREHAMBO",
+      "levels": [
+        "CAVE035_F09"
+      ]
+    },
+    "NIGHTKOCHAPPY": {
+      "name_en": "NIGHTKOCHAPPY",
+      "name_es": "NIGHTKOCHAPPY",
+      "levels": [
+        "CAVE010_F03",
+        "CAVE014_F01"
+      ]
+    },
+    "NIGHTTOBIKABURI": {
+      "name_en": "NIGHTTOBIKABURI",
+      "name_es": "NIGHTTOBIKABURI",
+      "levels": [
+        "CAVE019_F03",
+        "CAVE023_F03",
+        "AREA006"
+      ]
+    },
+    "NIGHTTOBINKO": {
+      "name_en": "NIGHTTOBINKO",
+      "name_es": "NIGHTTOBINKO",
+      "levels": [
+        "CAVE002_F00",
+        "CAVE002_F01",
+        "CAVE019_F03"
+      ]
+    },
+    "NISEBOSS": {
+      "name_en": "Gildemander",
+      "name_es": "Aurimandra",
+      "levels": [
+        "CAVE016_F12",
+        "CAVE021_F03"
+      ]
+    },
+    "NISEZAKO": {
+      "name_en": "Gildemandwee",
+      "name_es": "Aurimandrucha",
+      "levels": [
+        "CAVE021_F00",
+        "CAVE021_F01",
+        "CAVE025_F00",
+        "AREA010"
+      ]
+    },
+    "NOMI": {
+      "name_en": "Shearflea",
+      "name_es": "Comején pulga",
+      "levels": [
+        "CAVE013_F01",
+        "CAVE019_F01",
+        "CAVE029_F00",
+        "CAVE035_F06",
+        "AREA006",
+        "AREA010"
+      ]
+    },
+    "NUMASUITORI": {
+      "name_en": "Bogswallow",
+      "name_es": "Engullidor pantanoso",
+      "levels": [
+        "CAVE018_F01",
+        "AREA006"
+      ]
+    },
+    "OOKOGANE": {
+      "name_en": "Iridescent Glint Beetle",
+      "name_es": "Escarabajo de oro iridiscente",
+      "levels": [
+        "CAVE016_F11",
+        "CAVE035_F02",
+        "AREA004",
+        "AREA006"
+      ]
+    },
+    "OOKURAGE": {
+      "name_en": "Greater Spotted Jellyfloat",
+      "name_es": "Maximedusia moteada",
+      "levels": [
+        "CAVE011_F01",
+        "CAVE011_F02",
+        "CAVE024_F03"
+      ]
+    },
+    "OOPANMODOKI": {
+      "name_en": "Giant Breadbug",
+      "name_es": "Chinche carroñera gigante",
+      "levels": [
+        "CAVE023_F04"
+      ]
+    },
+    "OTAMA": {
+      "name_en": "Wolpole",
+      "name_es": "Sapicuajo",
+      "levels": [
+        "CAVE007_F00",
+        "AREA001",
+        "AREA004"
+      ]
+    },
+    "PANMODOKI": {
+      "name_en": "Breadbug",
+      "name_es": "Chinche carroñera",
+      "levels": [
+        "CAVE023_F00",
+        "CAVE023_F03"
+      ]
+    },
+    "PATROLLER": {
+      "name_en": "Bloomcap Bloyster",
+      "name_es": "Berberéchido floral",
+      "levels": [
+        "CAVE016_F10",
+        "AREA004"
+      ]
+    },
+    "QUEEN": {
+      "name_en": "Empress Bulblax",
+      "name_es": "Bulbo emperatriz",
+      "levels": [
+        "CAVE010_F02",
+        "CAVE016_F16",
+        "CAVE026_F02"
+      ]
+    },
+    "REDSHIJIMI": {
+      "name_en": "Red Spectralids",
+      "name_es": "Espectrálida roja",
+      "levels": [
+        "CAVE016_F11",
+        "CAVE018_F00",
+        "AREA006"
+      ]
+    },
+    "RUSHER": {
+      "name_en": "Tusked Blowhog",
+      "name_es": "Verraco jabato",
+      "levels": [
+        "CAVE003_F00",
+        "CAVE013_F00",
+        "CAVE013_F03",
+        "CAVE033_F01",
+        "AREA010"
+      ]
+    },
+    "SAKADACHI": {
+      "name_en": "Crusted Rumpup",
+      "name_es": "Aguijostáceo",
+      "levels": [
+        "CAVE016_F07",
+        "AREA003"
+      ]
+    },
+    "SARAI": {
+      "name_en": "Swooping Snitchbug",
+      "name_es": "Moscardón ladrón",
+      "levels": [
+        "CAVE019_F03",
+        "CAVE027_F00",
+        "AREA002"
+      ]
+    },
+    "SHAKO": {
+      "name_en": "Hermit Crawmad",
+      "name_es": "Cavaloco ermitaño",
+      "levels": [
+        "CAVE018_F02",
+        "AREA003"
+      ]
+    },
+    "SHIPPO": {
+      "name_en": "Mammoth Snootwhacker",
+      "name_es": "Trompador magno",
+      "levels": [
+        "CAVE025_F00",
+        "CAVE035_F04"
+      ]
+    },
+    "SHIPPOZAKO": {
+      "name_en": "Miniature Snootwhacker",
+      "name_es": "Trompador miniatura",
+      "levels": [
+        "CAVE018_F00",
+        "CAVE024_F01",
+        "CAVE025_F00",
+        "CAVE035_F04",
+        "AREA010"
+      ]
+    },
+    "SNAKECROW": {
+      "name_en": "Burrowing Snagret",
+      "name_es": "Tagarote escurridizo",
+      "levels": [
+        "CAVE016_F02",
+        "CAVE035_F08",
+        "AREA002"
+      ]
+    },
+    "SUITORI": {
+      "name_en": "Waddlequaff",
+      "name_es": "Sorbeterrinco",
+      "levels": [
+        "CAVE023_F03",
+        "CAVE026_F00",
+        "AREA002"
+      ]
+    },
+    "TAMAGOMUSHI": {
+      "name_en": "Mitite",
+      "name_es": "Mitite",
+      "levels": [
+        "CAVE009_F00",
+        "CAVE010_F01",
+        "CAVE018_F00",
+        "CAVE019_F03",
+        "CAVE021_F01",
+        "AREA002",
+        "AREA004",
+        "AREA006"
+      ]
+    },
+    "TENKOCHAPPY": {
+      "name_en": "Dwarf Orange Bulborb",
+      "name_es": "Bulbo naranja enano",
+      "levels": [
+        "CAVE010_F01",
+        "CAVE016_F03",
+        "CAVE020_F00",
+        "CAVE023_F00",
+        "CAVE035_F00"
+      ]
+    },
+    "TENTENCHAPPY": {
+      "name_en": "Orange Bulborb",
+      "name_es": "Bulbo naranja",
+      "levels": [
+        "CAVE010_F01",
+        "CAVE020_F00",
+        "CAVE035_F00"
+      ]
+    },
+    "THROWEATER": {
+      "name_en": "Grubchucker",
+      "name_es": "Pinzarote lanzador",
+      "levels": [
+        "CAVE019_F00",
+        "AREA006"
+      ]
+    },
+    "TOBIKABURI": {
+      "name_en": "Flighty Joustmite",
+      "name_es": "Liendre astada voladora",
+      "levels": [
+        "CAVE019_F03",
+        "CAVE021_F02",
+        "CAVE022_F00",
+        "CAVE027_F00",
+        "CAVE035_F02",
+        "AREA006"
+      ]
+    },
+    "TOBINKO": {
+      "name_en": "Shearwig",
+      "name_es": "Comején volador",
+      "levels": [
+        "CAVE002_F00",
+        "CAVE002_F01",
+        "CAVE019_F03",
+        "CAVE027_F00"
+      ]
+    },
+    "TOBIUO": {
+      "name_en": "Puckering Blinnow",
+      "name_es": "Comején acuático",
+      "levels": [
+        "CAVE012_F01",
+        "CAVE015_F00",
+        "AREA003"
+      ]
+    },
+    "UJINKOA": {
+      "name_en": "Female Sheargrub",
+      "name_es": "Comején hembra",
+      "levels": [
+        "CAVE001_F00",
+        "AREA001"
+      ]
+    },
+    "UJINKOB": {
+      "name_en": "Male Sheargrub",
+      "name_es": "Comején macho",
+      "levels": [
+        "CAVE001_F00",
+        "AREA001"
+      ]
+    },
+    "WATEROTAKARA": {
+      "name_en": "Hydro Dweevil",
+      "name_es": "Hidroaraña",
+      "levels": [
+        "CAVE021_F02",
+        "AREA003"
+      ]
+    },
+    "WATERTANK": {
+      "name_en": "Watery Blowhog",
+      "name_es": "Verraco acuático",
+      "levels": [
+        "CAVE024_F01",
+        "CAVE035_F03"
+      ]
+    },
+    "WHITESHIJIMI": {
+      "name_en": "White Spectralids",
+      "name_es": "Espectrálida blanca",
+      "levels": [
+        "CAVE016_F11",
+        "CAVE018_F00",
+        "AREA001",
+        "AREA002"
+      ]
+    },
+    "YAKISENBEI": {
+      "name_en": "Scorchcake",
+      "name_es": "Chamustarta",
+      "levels": [
+        "CAVE002_F01",
+        "CAVE026_F00",
+        "CAVE029_F00"
+      ]
+    },
+    "YAMASHINJU": {
+      "name_en": "Pearly Clamclamp",
+      "name_es": "Bivalvo opalescente",
+      "levels": [
+        "CAVE014_F01",
+        "AREA003"
+      ]
+    },
+    "YELLOWSHIJIMI": {
+      "name_en": "Yellow Spectralids",
+      "name_es": "Espectrálida amarilla",
+      "levels": [
+        "CAVE016_F11",
+        "CAVE018_F00",
+        "AREA002"
+      ]
+    },
+    "YUKIFUTAKUCHI": {
+      "name_en": "Arctic Cannon Larva",
+      "name_es": "Larva de tirador ártico",
+      "levels": [
+        "CAVE012_F01",
+        "CAVE022_F02",
+        "CAVE035_F01",
+        "CAVE035_F09"
+      ]
+    },
+    "YUKIFUTAKUCHIADULT": {
+      "name_en": "Arctic Cannon Beetle",
+      "name_es": "Tirador ártico",
+      "levels": [
+        "CAVE012_F02",
+        "CAVE016_F03"
+      ]
+    },
+    "YUKIMUSHI": {
+      "name_en": "Snowfake Fluttertail",
+      "name_es": "Polilla copo de nieve",
+      "levels": [
+        "CAVE022_F03"
+      ]
+    }
+  },
+  "spawns_count": 909,
+  "unique_codes": 114
+}

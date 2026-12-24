@@ -1,0 +1,432 @@
+"""Experimental Pikmin 4 Archipelago generation prototype."""
+
+import json
+from math import ceil
+from pathlib import Path
+from pkgutil import get_data
+import zipfile
+
+from BaseClasses import Item, ItemClassification, Location, Region
+from worlds.AutoWorld import World
+from worlds.Files import APPatch
+
+from .data import (AREAS, CANDIDATES, CAVES, CAVE_ACCESS, CAVE_PARENT, EXPLORATION, FILLER, GOAL_LOCATION,
+                   ITEM_IDS, LOCATION_IDS, NIGHT_CHECKS, OLIMAR_RESCUED, PROGRESSIVE_AREA, REAL_CODE_BY_NAME,
+                   SST_STORY, STORY_EXTRA, STORY_ITEMS, STORY_MARKERS, TITLE_LOCATION, TREASURES,
+                   TREASURE_ITEM_BY_CODE, TREASURE_ITEM_NAMES, TREASURE_TOKEN, VICTORY, WORLD_CHECKS, PASS_NAMES,
+                   cave_key, exploration_location_name, story_location_name, treasure_location_name, world_check_name)
+from .options import Pikmin4Options, dandori_values
+from .check_policy import automatic_checks
+
+
+class Pikmin4Item(Item):
+    game = "Pikmin 4"
+
+
+class Pikmin4Location(Location):
+    game = "Pikmin 4"
+
+
+class Pikmin4Patch(APPatch):
+    game = "Pikmin 4"
+    patch_file_ending = ".appikmin4"
+
+    def __init__(self, payload: dict, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.payload = payload
+
+    def write_contents(self, opened_zipfile: zipfile.ZipFile) -> None:
+        super().write_contents(opened_zipfile)
+        opened_zipfile.writestr("patch.json", json.dumps(self.payload, ensure_ascii=False, indent=2))
+
+
+class Pikmin4World(World):
+    """Experimental overworld treasure checks with provisional area passes."""
+
+    game = "Pikmin 4"
+    item_name_to_id = ITEM_IDS
+    location_name_to_id = LOCATION_IDS
+    topology_present = True
+    item_name_groups = {
+        "Area Passes": set(PASS_NAMES) | {PROGRESSIVE_AREA},
+        "Cave Keys": {cave_key(group) for group in CAVES} | {CAVE_ACCESS},
+        "Story Unlocks": set(STORY_ITEMS),
+        "Treasure Tokens": {TREASURE_TOKEN},
+    }
+    options_dataclass = Pikmin4Options
+
+    def generate_early(self) -> None:
+        if self.options.auto_checks.value:
+            self.options.dandori_preset.value = 1
+            for name, enabled in automatic_checks(dandori_values(self.options)).items():
+                getattr(self.options, name).value = int(enabled)
+        if not self.options.story_components.value:
+            for name in ("onion_logic", "flarlic_logic", "rescue_logic", "oatchi_logic",
+                         "include_night", "surface_treasures"):
+                getattr(self.options, name).value = self.options.story_logic.value
+        if self.options.goal.value == 2:
+            self.options.flarlic_logic.value = 1
+        if self.options.include_night.value:
+            self.options.rescue_logic.value = 1
+        families = (
+            ("pass_placement", set(self.area_items())),
+            ("key_placement", {name for name in self.active_passes()
+                               if name == CAVE_ACCESS or name in self.item_name_groups["Cave Keys"]}),
+            ("story_placement", set(self.active_passes()) & set(STORY_ITEMS)),
+            ("token_placement", {TREASURE_TOKEN} if self.options.goal.value == 0 else set()),
+        )
+        for option, names in families:
+            mode = getattr(self.options, option).value
+            if mode == 0:
+                mode = 2 if self.options.randomizer.value == 1 and option != "token_placement" else 1
+            if mode == 3 and names and self.multiworld.players == 1:
+                raise ValueError(f"{option}: 'other' requires at least two players. Use 'local' or 'anywhere'.")
+            if mode == 2:
+                conflict = names & self.options.non_local_items.value
+                if conflict:
+                    raise ValueError(f"Items set both local and non-local: {sorted(conflict)}")
+                self.options.local_items.value.update(names)
+            elif mode == 3:
+                conflict = names & self.options.local_items.value
+                if conflict:
+                    raise ValueError(f"Items set both local and non-local: {sorted(conflict)}")
+                self.options.non_local_items.value.update(names)
+
+    def goal_token_count(self) -> int:
+        if self.options.goal.value != 0:
+            return 0
+        available = self.location_count() - len(self.active_world_checks()) - len(self.active_passes())
+        return max(1, ceil(available * self.options.treasure_goal_percentage.value / 100))
+
+    def active_areas(self):
+        return AREAS[:(2, 3, len(AREAS))[self.options.area_scope.value]]
+
+    def story_enabled(self):
+        return any(getattr(self.options, key).value for key in
+                   ("onion_logic", "flarlic_logic", "rescue_logic", "oatchi_logic",
+                    "include_night", "surface_treasures"))
+
+    def active_passes(self):
+        passes = self.area_items()
+        if self.options.goal.value == 3:
+            passes += (OLIMAR_RESCUED,)
+        if self.options.onion_logic.value:
+            passes += tuple(name for name in STORY_ITEMS if name.endswith(" Onion"))
+        if self.options.flarlic_logic.value:
+            passes += ("Flarlic",) * 8
+        if self.options.rescue_logic.value:
+            passes += ("Russ Rescued", "Dingo Rescued", "Yonny Rescued", "Leafling Rescued")
+        if self.options.oatchi_logic.value:
+            passes += ("Oatchi Rush",)
+        if not self.options.include_caves.value:
+            return passes
+        if self.options.individual_cave_keys.value:
+            groups = sorted({t["group"] for t in self.active_treasures() if t.get("kind") == "cave"})
+            groups = sorted(set(groups) | {m["group"] for m in
+                            self.active_exploration() + self.active_world_checks()
+                            if m["group"].startswith("Cave")})
+            return passes + tuple(cave_key(group) for group in groups)
+        return passes + (CAVE_ACCESS,)
+
+    def area_items(self):
+        passes = tuple(area.pass_name for area in self.active_areas() if area.pass_name)
+        if self.options.area_unlocks.value == 1:
+            return (PROGRESSIVE_AREA,) * len(passes)
+        return passes
+
+    def active_treasures(self):
+        areas = {area.name for area in self.active_areas()}
+        selected = [t for t in TREASURES if t["area"] in areas]
+        if self.options.surface_treasures.value:
+            selected.extend(t for t in STORY_EXTRA if t["area"] in areas)
+        for t in CANDIDATES:
+            kind = t["kind"]
+            if kind == "cave" and (self.options.individual_cave_keys.value or self.story_enabled()):
+                parent = CAVE_PARENT.get(t["group"])
+                if (parent and parent not in areas) or (not parent and len(areas) < len(AREAS)):
+                    continue
+            if ((kind == "olimar" and self.options.include_olimar.value and t["area"] in areas)
+                or (kind == "cave" and self.options.include_caves.value)
+                or (kind == "command_post" and self.options.include_command_post.value)):
+                selected.append(t)
+        return selected
+
+    def active_story_markers(self):
+        areas = {area.name for area in self.active_areas()}
+        result = []
+        onion_kinds = {"yellow", "blue", "ice", "rock", "wing", "white", "purple"}
+        for marker in STORY_MARKERS + SST_STORY:
+            kind = marker["kind"]
+            if not ((kind in onion_kinds and self.options.onion_logic.value)
+                    or (kind == "flarlic" and self.options.flarlic_logic.value)
+                    or (kind in ("castaway", "leafling") and self.options.rescue_logic.value)):
+                continue
+            if marker["area"] in areas:
+                result.append(marker)
+            elif marker["group"].startswith("Cave") and self.options.include_caves.value:
+                parent = CAVE_PARENT.get(marker["group"])
+                if parent in areas or (parent is None and len(areas) == len(AREAS)):
+                    result.append(marker)
+        return tuple(result)
+
+    def active_exploration(self):
+        areas = {area.name for area in self.active_areas()}
+        result = []
+        for marker in EXPLORATION:
+            if marker["kind"] == "wild":
+                if not self.options.wild_pikmin_checks.value:
+                    continue
+                group = marker["group"]
+                if group.startswith("Cave"):
+                    if (self.options.include_caves.value and group in CAVES
+                            and CAVE_PARENT.get(group) in areas):
+                        result.append(marker)
+                elif self.options.include_olimar.value and marker["area"] in areas:
+                    result.append(marker)
+            elif self.options.exploration_checks.value and marker["area"] in areas:
+                result.append(marker)
+        return tuple(result)
+
+    def active_world_checks(self):
+        enabled = {"encounters": bool(self.options.encounter_checks.value or self.options.creaturesanity.value),
+                   "breakables": self.options.breakable_checks.value,
+                   "mechanisms": self.options.mechanism_checks.value,
+                   "discoveries": self.options.discovery_checks.value}
+        if not any(enabled.values()):
+            return ()
+        areas = {area.name for area in self.active_areas()}
+        selected = []
+        for marker in WORLD_CHECKS:
+            if not enabled[marker["category"]]:
+                continue
+            mode, group = marker["mode"], marker["group"]
+            if mode == "cave":
+                parent = CAVE_PARENT.get(group)
+                if not self.options.include_caves.value or group not in CAVES:
+                    continue
+                if (parent and parent not in areas) or (not parent and len(areas) < len(AREAS)):
+                    continue
+            elif mode == "command_post":
+                if not self.options.include_command_post.value:
+                    continue
+            else:
+                if marker["area"] not in areas:
+                    continue
+                if mode == "night" and not self.options.include_night.value:
+                    continue
+                if mode == "olimar" and not self.options.include_olimar.value:
+                    continue
+            selected.append(marker)
+        return tuple(selected)
+
+    def location_count(self):
+        return 1 + len(self.active_treasures()) + len(self.active_story_markers()) + len(self.active_exploration()) + len(self.active_world_checks()) + (
+            len(NIGHT_CHECKS) if self.options.include_night.value else 0)
+
+    def create_item(self, name: str) -> Pikmin4Item:
+        if name == FILLER:
+            classification = ItemClassification.filler
+        elif name in TREASURE_ITEM_NAMES:
+            classification = ItemClassification.useful
+        else:
+            classification = ItemClassification.progression
+        return Pikmin4Item(name, classification, ITEM_IDS[name], self.player)
+
+    def get_filler_item_name(self) -> str:
+        return FILLER
+
+    def create_regions(self) -> None:
+        menu = Region("Menu", self.player, self.multiworld)
+        self.multiworld.regions.append(menu)
+        menu.locations.append(Pikmin4Location(self.player, TITLE_LOCATION, LOCATION_IDS[TITLE_LOCATION], menu))
+        regions = {}
+        for area in self.active_areas():
+            region = Region(area.name, self.player, self.multiworld)
+            regions[area.name] = region
+            self.multiworld.regions.append(region)
+            entrance = menu.connect(region, f"Travel to {area.name}")
+            if area.pass_name:
+                if self.options.area_unlocks.value == 1:
+                    level = self.active_areas().index(area)
+                    entrance.access_rule = lambda state, count=level: state.has(PROGRESSIVE_AREA, self.player, count)
+                else:
+                    pass_name = area.pass_name
+                    entrance.access_rule = lambda state, name=pass_name: state.has(name, self.player)
+
+        def cave_region(group):
+            region_name = f'{CAVES.get(group, group)} ({group})'
+            if region_name not in regions:
+                region = Region(region_name, self.player, self.multiworld)
+                regions[region_name] = region
+                self.multiworld.regions.append(region)
+                key = cave_key(group) if self.options.individual_cave_keys.value else CAVE_ACCESS
+                parent = CAVE_PARENT.get(group)
+                source = regions.get(parent, menu) if (
+                    self.options.individual_cave_keys.value or self.story_enabled()) else menu
+                entrance = source.connect(region, f"Travel to {region_name}")
+                needs_jump = self.options.rescue_logic.value and group in ("Cave004", "Cave005")
+                entrance.access_rule = lambda state, name=key, jump=needs_jump: (
+                    state.has(name, self.player) and (not jump or state.has("Russ Rescued", self.player)))
+            return regions[region_name]
+
+        for treasure in self.active_treasures():
+            kind = treasure.get("kind", "overworld")
+            if kind == "cave":
+                region = cave_region(treasure["group"])
+            elif kind == "command_post":
+                region = menu
+            else:
+                region = regions[treasure["area"]]
+            name = treasure_location_name(treasure)
+            location = Pikmin4Location(self.player, name, treasure["id"], region)
+            if self.options.oatchi_logic.value and treasure["area"] == "Sun-Speckled Terrace" and treasure["name"] == "Temporal Mechanism":
+                location.access_rule = lambda state: state.has("Oatchi Rush", self.player)
+            if self.options.onion_logic.value and treasure["name"] == "Unfloatable Boat" and kind == "overworld":
+                location.access_rule = lambda state: state.has("Blue Onion", self.player)
+            region.locations.append(location)
+
+        for marker in self.active_story_markers():
+            region = cave_region(marker["group"]) if marker["group"].startswith("Cave") else regions[marker["area"]]
+            name = story_location_name(marker)
+            region.locations.append(Pikmin4Location(self.player, name, marker["id"], region))
+        for marker in self.active_exploration():
+            region = cave_region(marker["group"]) if marker["group"].startswith("Cave") else regions[marker["area"]]
+            region.locations.append(Pikmin4Location(self.player, exploration_location_name(marker), marker["id"], region))
+        for marker in self.active_world_checks():
+            mode = marker["mode"]
+            if mode == "cave":
+                region = cave_region(marker["group"])
+            elif mode == "command_post":
+                region = menu
+            else:
+                region = regions[marker["area"]]
+            location = Pikmin4Location(self.player, world_check_name(marker), marker["id"], region)
+            if mode == "night":
+                location.access_rule = lambda state: state.has_all(
+                    ("Russ Rescued", "Dingo Rescued", "Yonny Rescued", "Leafling Rescued"), self.player)
+            gates_preserved = (not self.options.dandori_preset.value
+                               or not self.options.dandori_rand_objects.value
+                               or self.options.dandori_exclude_gates.value)
+            if self.options.onion_logic.value and gates_preserved:
+                required = {"gate-electric": "Yellow Onion", "gate-ice": "Ice Onion"}.get(marker["type"])
+                if required:
+                    location.access_rule = lambda state, item=required, night=(mode == "night"): (
+                        state.has(item, self.player) and (not night or state.has_all(
+                            ("Russ Rescued", "Dingo Rescued", "Yonny Rescued", "Leafling Rescued"), self.player)))
+            region.locations.append(location)
+        if self.options.include_night.value:
+            for name in NIGHT_CHECKS:
+                location = Pikmin4Location(self.player, f"Night Expedition - {name}", LOCATION_IDS[f"Night Expedition - {name}"], menu)
+                location.access_rule = lambda state: state.has_all(
+                    ("Russ Rescued", "Dingo Rescued", "Yonny Rescued", "Leafling Rescued"), self.player)
+                menu.locations.append(location)
+
+        goal = Pikmin4Location(self.player, GOAL_LOCATION, None, menu)
+        passes = self.area_items()
+        if self.options.goal.value == 0:
+            required = self.goal_token_count()
+            goal.access_rule = lambda state: state.has(TREASURE_TOKEN, self.player, required)
+        elif self.options.goal.value == 2:
+            goal.access_rule = lambda state: state.has("Flarlic", self.player, 8)
+        elif self.options.goal.value == 3:
+            goal.access_rule = lambda state: state.has(OLIMAR_RESCUED, self.player)
+        else:
+            if self.options.area_unlocks.value == 1:
+                goal.access_rule = lambda state: state.has(PROGRESSIVE_AREA, self.player, len(passes))
+            else:
+                goal.access_rule = lambda state: state.has_all(passes, self.player)
+        goal.place_locked_item(Pikmin4Item(VICTORY, ItemClassification.progression, None, self.player))
+        menu.locations.append(goal)
+
+    def create_items(self) -> None:
+        items = [self.create_item(name) for name in self.active_passes()]
+        items.extend(self.create_item(TREASURE_TOKEN) for _ in range(self.goal_token_count()))
+        location_count = self.location_count()
+        # Add real named treasure items for the active areas (strictly respecting area_scope,
+        # include_caves, and include_command_post) before filling remaining slots with Supply Cache.
+        remaining = max(0, location_count - len(items))
+        for treasure in self.active_treasures():
+            if remaining <= 0:
+                break
+            code = str(treasure.get("treasure_id", "")).upper()
+            if not code and treasure.get("name"):
+                code = REAL_CODE_BY_NAME.get(str(treasure["name"]).strip().casefold(), "")
+            item_name = TREASURE_ITEM_BY_CODE.get(code)
+            if item_name:
+                items.append(self.create_item(item_name))
+                remaining -= 1
+        items.extend(self.create_item(FILLER) for _ in range(location_count - len(items)))
+        self.multiworld.itempool.extend(items)
+
+    def set_rules(self) -> None:
+        self.multiworld.completion_condition[self.player] = lambda state: state.has(VICTORY, self.player)
+
+    def fill_slot_data(self) -> dict:
+        if self.options.goal.value == 0:
+            goal = {"type": "treasure_hunt", "token_id": ITEM_IDS[TREASURE_TOKEN],
+                    "required": self.goal_token_count()}
+        elif self.options.goal.value == 2:
+            goal = {"type": "expand_field", "item_id": ITEM_IDS["Flarlic"], "required": 8}
+        elif self.options.goal.value == 3:
+            goal = {"type": "rescue_olimar", "item_id": ITEM_IDS[OLIMAR_RESCUED], "required": 1}
+        elif self.options.area_unlocks.value == 1:
+            goal = {"type": "progressive_areas", "item_id": ITEM_IDS[PROGRESSIVE_AREA],
+                    "required": len(self.area_items())}
+        else:
+            goal = {"type": "unlock_areas", "item_ids": [ITEM_IDS[p] for p in self.area_items()]}
+        return {"schema_version": 1, "prototype": True, "goal": goal,
+                "creature_activity": self.options.creature_activity.value,
+                "areas": [area.name for area in self.active_areas()],
+                "treasures": self.active_treasures(),
+                "story_markers": self.active_story_markers(),
+                "exploration": self.active_exploration(),
+                **({"world_check_ids": [m["id"] for m in self.active_world_checks()]} if self.active_world_checks() else {}),
+                "story_logic": self.story_enabled(),
+                "story_components": {key: bool(getattr(self.options, key).value) for key in
+                                     ("onion_logic", "flarlic_logic", "rescue_logic", "oatchi_logic",
+                                      "include_night", "surface_treasures")},
+                **({"dandori_preset": dandori_values(self.options)} if self.options.dandori_preset.value else {}),
+                "field_capacity": {"initial": 20, "per_flarlic": 10, "maximum": 100}}
+
+    def generate_output(self, output_directory: str) -> None:
+        """Emit a per-player .appikmin4 patch manifest (no game files included)."""
+        manifest = json.loads(get_data(__package__, "archipelago.json").decode("utf-8"))
+        slot_data = self.fill_slot_data()
+        placements = []
+        for location in sorted(self.get_locations(), key=lambda loc: loc.address or 0):
+            if location.address is None or location.item is None:
+                continue
+            item = location.item
+            placements.append({
+                "id": location.address,
+                "name": location.name,
+                "item_id": item.code,
+                "item_name": item.name,
+                "item_player": item.player,
+                "item_player_name": self.multiworld.get_player_name(item.player),
+                "flags": int(item.classification),
+            })
+        payload = {
+            "schema_version": 1,
+            "game": self.game,
+            "world_version": manifest.get("world_version", "1.2.0"),
+            "seed": str(self.multiworld.seed_name),
+            "player": self.player,
+            "slot_name": self.multiworld.get_player_name(self.player),
+            "goal": slot_data["goal"],
+            "creature_activity": slot_data["creature_activity"],
+            "areas": slot_data["areas"],
+            "story_logic": slot_data["story_logic"],
+            "story_components": slot_data["story_components"],
+            **({"dandori_preset": slot_data["dandori_preset"]} if "dandori_preset" in slot_data else {}),
+            "locations": placements,
+        }
+        out_name = self.multiworld.get_out_file_name_base(self.player) + ".appikmin4"
+        out_path = Path(output_directory) / out_name
+        patch = Pikmin4Patch(
+            payload,
+            path=str(out_path),
+            player=self.player,
+            player_name=self.multiworld.get_player_name(self.player),
+        )
+        patch.write()

@@ -1,0 +1,538 @@
+[
+  {
+    "key": "randCreatures",
+    "option": "dandori_rand_creatures",
+    "group": "Criaturas",
+    "label": "Aleatorizar enemigos",
+    "default": true,
+    "description": "Sustituye criaturas por otras."
+  },
+  {
+    "key": "randEnemyDrops",
+    "option": "dandori_rand_enemy_drops",
+    "group": "Criaturas",
+    "label": "Aleatorizar caídas de enemigos",
+    "default": true,
+    "description": "Cambia los objetos que dejan los enemigos."
+  },
+  {
+    "key": "allCreaturesDrop",
+    "option": "dandori_all_creatures_drop",
+    "group": "Criaturas",
+    "label": "Todos dejan algo",
+    "default": true,
+    "description": "Añade caídas a criaturas que no las tenían."
+  },
+  {
+    "key": "creatureDropChance",
+    "option": "dandori_creature_drop_chance",
+    "group": "Criaturas",
+    "label": "Probabilidad de caída (%)",
+    "default": 100,
+    "description": "Probabilidad al añadir caídas."
+  },
+  {
+    "key": "randGenerateNums",
+    "option": "dandori_rand_generate_nums",
+    "group": "Criaturas",
+    "label": "Aleatorizar cantidades",
+    "default": true,
+    "description": "Cambia la cantidad generada por actor."
+  },
+  {
+    "key": "randGenerateNumLimit",
+    "option": "dandori_rand_generate_num_limit",
+    "group": "Criaturas",
+    "label": "Límite de cantidad",
+    "default": 4,
+    "description": "Máximo de entidades generadas por actor."
+  },
+  {
+    "key": "randBossGenerateNums",
+    "option": "dandori_rand_boss_generate_nums",
+    "group": "Criaturas",
+    "label": "Aleatorizar cantidad de jefes",
+    "default": true,
+    "description": "Permite variar las cantidades de jefes."
+  },
+  {
+    "key": "randBossGenerateNumLimit",
+    "option": "dandori_rand_boss_generate_num_limit",
+    "group": "Criaturas",
+    "label": "Límite de jefes",
+    "default": 2,
+    "description": "Máximo de jefes por actor."
+  },
+  {
+    "key": "retainSpawners",
+    "option": "dandori_retain_spawners",
+    "group": "Criaturas",
+    "label": "Conservar generadores",
+    "default": true,
+    "description": "Conserva los generadores y cambia su contenido."
+  },
+  {
+    "key": "retainNonBosses",
+    "option": "dandori_retain_non_bosses",
+    "group": "Criaturas",
+    "label": "Separar enemigos comunes",
+    "default": false,
+    "description": "Los comunes se sustituyen por comunes."
+  },
+  {
+    "key": "retainBosses",
+    "option": "dandori_retain_bosses",
+    "group": "Criaturas",
+    "label": "Separar jefes",
+    "default": true,
+    "description": "Los jefes se sustituyen por jefes."
+  },
+  {
+    "key": "allBosses",
+    "option": "dandori_all_bosses",
+    "group": "Criaturas",
+    "label": "Solo jefes",
+    "default": false,
+    "description": "Usa jefes como candidatos de criaturas."
+  },
+  {
+    "key": "retainWildPikmin",
+    "option": "dandori_retain_wild_pikmin",
+    "group": "Criaturas",
+    "label": "Conservar Pikmin salvajes",
+    "default": true,
+    "description": "Mantiene sus tipos originales."
+  },
+  {
+    "key": "bossesCanDrop",
+    "option": "dandori_bosses_can_drop",
+    "group": "Criaturas",
+    "label": "Permitir jefes en caídas",
+    "default": true,
+    "description": "Incluye jefes en el conjunto de caídas."
+  },
+  {
+    "key": "bossDropChance",
+    "option": "dandori_boss_drop_chance",
+    "group": "Criaturas",
+    "label": "Probabilidad de jefes (%)",
+    "default": 25,
+    "description": "Probabilidad de incluir jefes en ese conjunto."
+  },
+  {
+    "key": "noOverworldSnowfake",
+    "option": "dandori_no_overworld_snowfake",
+    "group": "Criaturas",
+    "label": "Excluir Snowfake de superficie",
+    "default": true,
+    "description": "Evita su aparición al aire libre."
+  },
+  {
+    "key": "asInfiniteChance",
+    "option": "dandori_as_infinite_chance",
+    "group": "Criaturas",
+    "label": "Generadores infinitos (%)",
+    "default": 40,
+    "description": "Probabilidad de generación infinita."
+  },
+  {
+    "key": "asLimit",
+    "option": "dandori_as_limit",
+    "group": "Criaturas",
+    "label": "Límite de generador",
+    "default": 5,
+    "description": "Cantidad máxima del generador."
+  },
+  {
+    "key": "asIntervalLimit",
+    "option": "dandori_as_interval_limit",
+    "group": "Criaturas",
+    "label": "Intervalo máximo",
+    "default": 30,
+    "description": "Segundos máximos entre generaciones."
+  },
+  {
+    "key": "randTreasures",
+    "option": "dandori_rand_treasures",
+    "group": "Tesoros",
+    "label": "Aleatorizar tesoros",
+    "default": true,
+    "description": "Sustituye tesoros por otros."
+  },
+  {
+    "key": "retainOSTOnions",
+    "option": "dandori_retain_o_s_t_onions",
+    "group": "Tesoros",
+    "label": "Conservar cebollas de Olimar",
+    "default": true,
+    "description": "Mantiene las primeras cebollas amarilla y azul de Olimar."
+  },
+  {
+    "key": "randMaterialPiles",
+    "option": "dandori_rand_material_piles",
+    "group": "Tesoros",
+    "label": "Material extra",
+    "default": 0,
+    "description": "Variación máxima del material de cada pila. Admite valores negativos."
+  },
+  {
+    "key": "randPortals",
+    "option": "dandori_rand_portals",
+    "group": "Objetos",
+    "label": "Aleatorizar portales",
+    "default": true,
+    "description": "Cambia los destinos de las entradas."
+  },
+  {
+    "key": "randOverworldOnly",
+    "option": "dandori_rand_overworld_only",
+    "group": "Objetos",
+    "label": "Solo portales exteriores",
+    "default": true,
+    "description": "Limita los cambios de portal a la superficie."
+  },
+  {
+    "key": "randDisabled",
+    "option": "dandori_rand_disabled",
+    "group": "Objetos",
+    "label": "Aleatorizar Pikmin excluidos",
+    "default": false,
+    "description": "Cambia los tipos permitidos en las cuevas."
+  },
+  {
+    "key": "retainExits",
+    "option": "dandori_retain_exits",
+    "group": "Objetos",
+    "label": "Conservar salidas",
+    "default": true,
+    "description": "La salida vuelve a la entrada correspondiente."
+  },
+  {
+    "key": "randObjects",
+    "option": "dandori_rand_objects",
+    "group": "Objetos",
+    "label": "Aleatorizar objetos secundarios",
+    "default": true,
+    "description": "Cambia objetos no esenciales."
+  },
+  {
+    "key": "forceCaves",
+    "option": "dandori_force_caves",
+    "group": "Objetos",
+    "label": "Forzar cambios en cuevas",
+    "default": false,
+    "description": "Incluye objetos de cuevas. Puede afectar las rutas."
+  },
+  {
+    "key": "objectsLfL",
+    "option": "dandori_objects_lf_l",
+    "group": "Objetos",
+    "label": "Objetos por objetos",
+    "default": true,
+    "description": "Conserva la categoría de objeto al sustituir."
+  },
+  {
+    "key": "hazardsLfL",
+    "option": "dandori_hazards_lf_l",
+    "group": "Objetos",
+    "label": "Riesgos por riesgos",
+    "default": false,
+    "description": "Restringe los cambios entre riesgos del suelo."
+  },
+  {
+    "key": "excludeGates",
+    "option": "dandori_exclude_gates",
+    "group": "Objetos",
+    "label": "Excluir puertas",
+    "default": true,
+    "description": "Conserva las puertas."
+  },
+  {
+    "key": "gatesDrop",
+    "option": "dandori_gates_drop",
+    "group": "Objetos",
+    "label": "Puertas con caídas",
+    "default": false,
+    "description": "Permite caídas de puertas. Dandori advierte de posibles fallos."
+  },
+  {
+    "key": "randObjectDrops",
+    "option": "dandori_rand_object_drops",
+    "group": "Objetos",
+    "label": "Aleatorizar caídas de objetos",
+    "default": true,
+    "description": "Cambia caídas existentes."
+  },
+  {
+    "key": "allObjectsDrop",
+    "option": "dandori_all_objects_drop",
+    "group": "Objetos",
+    "label": "Todos los objetos dejan algo",
+    "default": true,
+    "description": "Añade caídas a objetos sin ellas."
+  },
+  {
+    "key": "objectDropChance",
+    "option": "dandori_object_drop_chance",
+    "group": "Objetos",
+    "label": "Probabilidad de caída (%)",
+    "default": 100,
+    "description": "Probabilidad al añadir caídas de objetos."
+  },
+  {
+    "key": "objectsKeepGenerateNum",
+    "option": "dandori_objects_keep_generate_num",
+    "group": "Objetos",
+    "label": "Conservar cantidades de objetos",
+    "default": true,
+    "description": "Mantiene la cantidad al convertir objetos en criaturas."
+  },
+  {
+    "key": "randStartingOnion",
+    "option": "dandori_rand_starting_onion",
+    "group": "Objetos",
+    "label": "Aleatorizar cebolla inicial",
+    "default": true,
+    "description": "Cambia el tipo inicial de Pikmin."
+  },
+  {
+    "key": "randAllOnions",
+    "option": "dandori_rand_all_onions",
+    "group": "Objetos",
+    "label": "Aleatorizar otras cebollas",
+    "default": true,
+    "description": "Cambia otros tipos de cebolla en su posición."
+  },
+  {
+    "key": "startingFlarlics",
+    "option": "dandori_starting_flarlics",
+    "group": "Objetos",
+    "label": "Flarlic iniciales",
+    "default": 3,
+    "description": "Cantidad de Flarlic iniciales en el puesto."
+  },
+  {
+    "key": "randMaxDrops",
+    "option": "dandori_rand_max_drops",
+    "group": "General",
+    "label": "Cantidad máxima por caída",
+    "default": 3,
+    "description": "Máximo de unidades de cada tipo por caída."
+  },
+  {
+    "key": "dropLimitMax",
+    "option": "dandori_drop_limit_max",
+    "group": "General",
+    "label": "Tipos máximos por caída",
+    "default": 2,
+    "description": "Máximo de tipos diferentes por caída."
+  },
+  {
+    "key": "randomiseNight",
+    "option": "dandori_randomise_night",
+    "group": "General",
+    "label": "Aleatorizar noche",
+    "default": true,
+    "description": "Usa el conjunto nocturno para las entidades nocturnas."
+  },
+  {
+    "key": "rebirthInterval",
+    "option": "dandori_rebirth_interval",
+    "group": "General",
+    "label": "Intervalo de reaparición",
+    "default": 5,
+    "description": "Días hasta que reaparecen grupos."
+  },
+  {
+    "key": "randIntFunction",
+    "option": "dandori_rand_int_function",
+    "group": "General",
+    "label": "Función aleatoria",
+    "default": "even",
+    "description": "Even distribuye uniformemente. LowWeighted favorece cantidades bajas."
+  },
+  {
+    "key": "creatureWeightMultiplierMin",
+    "option": "dandori_creature_weight_multiplier_min",
+    "group": "Estadísticas",
+    "label": "Peso de criaturas · mín.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "creatureWeightMultiplierMax",
+    "option": "dandori_creature_weight_multiplier_max",
+    "group": "Estadísticas",
+    "label": "Peso de criaturas · máx.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "healthMultiplierMin",
+    "option": "dandori_health_multiplier_min",
+    "group": "Estadísticas",
+    "label": "Salud de criaturas · mín.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "healthMultiplierMax",
+    "option": "dandori_health_multiplier_max",
+    "group": "Estadísticas",
+    "label": "Salud de criaturas · máx.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "creatureSparkliumMultiplierMin",
+    "option": "dandori_creature_sparklium_multiplier_min",
+    "group": "Estadísticas",
+    "label": "Sparklium de criaturas · mín.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "creatureSparkliumMultiplierMax",
+    "option": "dandori_creature_sparklium_multiplier_max",
+    "group": "Estadísticas",
+    "label": "Sparklium de criaturas · máx.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "treasureWeightMultiplierMin",
+    "option": "dandori_treasure_weight_multiplier_min",
+    "group": "Estadísticas",
+    "label": "Peso de tesoros · mín.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "treasureWeightMultiplierMax",
+    "option": "dandori_treasure_weight_multiplier_max",
+    "group": "Estadísticas",
+    "label": "Peso de tesoros · máx.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "sproutMultiplierMin",
+    "option": "dandori_sprout_multiplier_min",
+    "group": "Estadísticas",
+    "label": "Brotes · mín.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "sproutMultiplierMax",
+    "option": "dandori_sprout_multiplier_max",
+    "group": "Estadísticas",
+    "label": "Brotes · máx.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "shopMultiplierMin",
+    "option": "dandori_shop_multiplier_min",
+    "group": "Estadísticas",
+    "label": "Precios de tienda · mín.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "shopMultiplierMax",
+    "option": "dandori_shop_multiplier_max",
+    "group": "Estadísticas",
+    "label": "Precios de tienda · máx.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "shopUnlockMultiplierMin",
+    "option": "dandori_shop_unlock_multiplier_min",
+    "group": "Estadísticas",
+    "label": "Requisitos de tienda · mín.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "shopUnlockMultiplierMax",
+    "option": "dandori_shop_unlock_multiplier_max",
+    "group": "Estadísticas",
+    "label": "Requisitos de tienda · máx.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "freezeMultiplierMin",
+    "option": "dandori_freeze_multiplier_min",
+    "group": "Estadísticas",
+    "label": "Acumulación de hielo · mín.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "freezeMultiplierMax",
+    "option": "dandori_freeze_multiplier_max",
+    "group": "Estadísticas",
+    "label": "Acumulación de hielo · máx.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "freezeDamageMultiplierMin",
+    "option": "dandori_freeze_damage_multiplier_min",
+    "group": "Estadísticas",
+    "label": "Daño al congelar · mín.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "freezeDamageMultiplierMax",
+    "option": "dandori_freeze_damage_multiplier_max",
+    "group": "Estadísticas",
+    "label": "Daño al congelar · máx.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "purpleDirectHitMultiplierMin",
+    "option": "dandori_purple_direct_hit_multiplier_min",
+    "group": "Estadísticas",
+    "label": "Impacto púrpura · mín.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "purpleDirectHitMultiplierMax",
+    "option": "dandori_purple_direct_hit_multiplier_max",
+    "group": "Estadísticas",
+    "label": "Impacto púrpura · máx.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "poisonDamageMultiplierMin",
+    "option": "dandori_poison_damage_multiplier_min",
+    "group": "Estadísticas",
+    "label": "Daño de veneno · mín.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "poisonDamageMultiplierMax",
+    "option": "dandori_poison_damage_multiplier_max",
+    "group": "Estadísticas",
+    "label": "Daño de veneno · máx.",
+    "default": 100,
+    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+  },
+  {
+    "key": "creatureWeights",
+    "option": "dandori_creature_weights",
+    "group": "Estadísticas",
+    "label": "Pesos de criaturas",
+    "default": {},
+    "description": "Frecuencia relativa por criatura. Un peso de cero la excluye."
+  }
+]

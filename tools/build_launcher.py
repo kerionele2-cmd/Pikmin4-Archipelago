@@ -1,0 +1,44 @@
+"""Build the Windows launcher using PyInstaller in the active Python environment."""
+import argparse
+import os
+from pathlib import Path
+import subprocess
+import sys
+from uuid import uuid4
+
+ROOT = Path(__file__).resolve().parents[1]
+STAGING = ROOT / "build/launcher-staging"
+NAME = "Pikmin 4 Launcher.exe"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage-only", action="store_true")
+    args = parser.parse_args()
+    subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
+                    "--onefile", "--windowed", "--name", Path(NAME).stem,
+                    "--icon", str(ROOT / "assets/launcher.ico"),
+                    "--add-data", f"{ROOT / 'assets'};assets",
+                    "--paths", str(ROOT), "--distpath", str(STAGING),
+                    "--workpath", str(ROOT / "build/pyinstaller/work"),
+                    "--specpath", str(ROOT / "build/pyinstaller"),
+                    str(ROOT / "Start Pikmin AP.pyw")], cwd=ROOT, check=True)
+    if not args.stage_only:
+        try:
+            os.replace(STAGING / NAME, ROOT / NAME)
+        except PermissionError:
+            backup = ROOT / "build/launcher-archive" / f"previous-{uuid4().hex}.exe"
+            backup.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                os.rename(ROOT / NAME, backup)
+            except OSError as exc:
+                raise SystemExit("El EXE está en uso. Cierra el lanzador para instalar la copia de build/launcher-staging.") from exc
+            try:
+                os.replace(STAGING / NAME, ROOT / NAME)
+            except OSError:
+                os.rename(backup, ROOT / NAME)
+                raise
+
+
+if __name__ == "__main__":
+    main()

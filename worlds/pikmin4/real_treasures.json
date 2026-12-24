@@ -1,0 +1,1685 @@
+{
+  "schema_version": 1,
+  "codes": {
+    "OTA3DMEGANE": {
+      "name_en": "Dimension Converter",
+      "name_es": "Convertidor dimensional",
+      "levels": [
+        "CAVE023_F01"
+      ]
+    },
+    "OTAAMMOLITE": {
+      "name_en": "Newtolite Shell",
+      "name_es": "Caracola nacarada",
+      "levels": [
+        "AREA003"
+      ]
+    },
+    "OTAAPRICOT": {
+      "name_en": "Searing Acidshock",
+      "name_es": "Cálida victoria",
+      "levels": [
+        "CAVE003_F00",
+        "CAVE031_F00",
+        "AREA002"
+      ]
+    },
+    "OTAAVOCADO": {
+      "name_en": "Scaly Custard",
+      "name_es": "Huevo rugoso",
+      "levels": [
+        "CAVE014_F02",
+        "CAVE035_F03",
+        "AREA006"
+      ]
+    },
+    "OTABANANA": {
+      "name_en": "Slapstick Crescent",
+      "name_es": "Sonrisa deslizante",
+      "levels": [
+        "CAVE031_F00",
+        "AREA003",
+        "AREA004"
+      ]
+    },
+    "OTABANKCARDA": {
+      "name_en": "Courage Emblem",
+      "name_es": "Emblema del valor",
+      "levels": [
+        "AREA010"
+      ]
+    },
+    "OTABANKCARDB": {
+      "name_en": "Power Emblem",
+      "name_es": "Emblema del poder",
+      "levels": [
+        "AREA010"
+      ]
+    },
+    "OTABANKCARDBLANK": {
+      "name_en": "Deity's Portrait",
+      "name_es": "Retrato divino",
+      "levels": [
+        "CAVE025_F00"
+      ]
+    },
+    "OTABANKCARDBLANK2": {
+      "name_en": "Devil's Portrait",
+      "name_es": "Retrato diabólico",
+      "levels": [
+        "CAVE025_F00"
+      ]
+    },
+    "OTABANKCARDC": {
+      "name_en": "Wisdom Emblem",
+      "name_es": "Emblema de la sabiduría",
+      "levels": [
+        "AREA010"
+      ]
+    },
+    "OTABANKCARDD": {
+      "name_en": "Love Emblem",
+      "name_es": "Emblema del amor",
+      "levels": [
+        "CAVE025_F00"
+      ]
+    },
+    "OTABANKCARDE": {
+      "name_en": "Money Emblem",
+      "name_es": "Emblema del dinero",
+      "levels": [
+        "CAVE025_F00"
+      ]
+    },
+    "OTABANKCARDF": {
+      "name_en": "Work Emblem",
+      "name_es": "Emblema de la salud",
+      "levels": [
+        "CAVE025_F00"
+      ]
+    },
+    "OTABILLIARDBALL1": {
+      "name_en": "Sphere of Desire",
+      "name_es": "Esfera del anhelo",
+      "levels": [
+        "CAVE016_F10",
+        "CAVE035_F04"
+      ]
+    },
+    "OTABILLIARDBALL2": {
+      "name_en": "Sphere of Family",
+      "name_es": "Esfera del linaje",
+      "levels": [
+        "CAVE006_F03",
+        "CAVE035_F04"
+      ]
+    },
+    "OTABILLIARDBALL3": {
+      "name_en": "Sphere of Heart",
+      "name_es": "Esfera del corazón",
+      "levels": [
+        "CAVE024_F02",
+        "CAVE035_F04"
+      ]
+    },
+    "OTABILLIARDBALL4": {
+      "name_en": "Sphere of Beginnings",
+      "name_es": "Esfera de los albores",
+      "levels": [
+        "CAVE013_F03",
+        "CAVE035_F04"
+      ]
+    },
+    "OTABILLIARDBALL5": {
+      "name_en": "Sphere of Vitality",
+      "name_es": "Esfera de la vitalidad",
+      "levels": [
+        "CAVE035_F04"
+      ]
+    },
+    "OTABILLIARDBALL6": {
+      "name_en": "Sphere of Calm",
+      "name_es": "Esfera de la calma",
+      "levels": [
+        "CAVE019_F00",
+        "CAVE035_F04"
+      ]
+    },
+    "OTABILLIARDBALL7": {
+      "name_en": "Sphere of Good Fortune",
+      "name_es": "Esfera de la buena fortuna",
+      "levels": [
+        "CAVE018_F00",
+        "CAVE035_F04"
+      ]
+    },
+    "OTABILLIARDBALL8": {
+      "name_en": "Sphere of Trust",
+      "name_es": "Esfera de la confianza",
+      "levels": [
+        "CAVE024_F00",
+        "CAVE035_F04"
+      ]
+    },
+    "OTABILLIARDBALL9": {
+      "name_en": "Sphere of Support",
+      "name_es": "Esfera de la esencia",
+      "levels": [
+        "CAVE006_F01",
+        "CAVE035_F04"
+      ]
+    },
+    "OTABILLIARDBALLCUE": {
+      "name_en": "Sphere of Truth",
+      "name_es": "Esfera de la verdad",
+      "levels": [
+        "CAVE013_F00"
+      ]
+    },
+    "OTABIWA": {
+      "name_en": "Velvety Dreamdrop",
+      "name_es": "Hallazgo subácido",
+      "levels": [
+        "CAVE014_F03",
+        "CAVE035_F02",
+        "AREA002"
+      ]
+    },
+    "OTABOARDERASER": {
+      "name_en": "Dusty Bed",
+      "name_es": "Cama polvorienta",
+      "levels": [
+        "CAVE002_F00"
+      ]
+    },
+    "OTABOAT": {
+      "name_en": "Unfloatable Boat",
+      "name_es": "Barco que no flota",
+      "levels": [
+        "CAVE015_F00",
+        "CAVE030_F00",
+        "CAVE034_F00",
+        "AREA002"
+      ]
+    },
+    "OTABOTTLE": {
+      "name_en": "Maternal Sculpture",
+      "name_es": "Escultura maternal",
+      "levels": [
+        "CAVE011_F00"
+      ]
+    },
+    "OTABRUSHB": {
+      "name_en": "Brush of Foolishness",
+      "name_es": "Cepillo de la insensatez",
+      "levels": [
+        "CAVE011_F02"
+      ]
+    },
+    "OTABUTTONMETAL": {
+      "name_en": "Trap Lid",
+      "name_es": "Cubierta de trampa",
+      "levels": [
+        "CAVE011_F01",
+        "AREA010"
+      ]
+    },
+    "OTABUTTONPLASTIC": {
+      "name_en": "Fastening Item",
+      "name_es": "Dispositivo de cierre",
+      "levels": [
+        "AREA006"
+      ]
+    },
+    "OTABUTTONWOOD": {
+      "name_en": "Perforated Raft",
+      "name_es": "Canoa agujereada",
+      "levels": [
+        "CAVE023_F04"
+      ]
+    },
+    "OTACANDLE": {
+      "name_en": "Olfactory Sculpture",
+      "name_es": "Escultura olfativa",
+      "levels": [
+        "CAVE013_F01"
+      ]
+    },
+    "OTACANDYSTICK": {
+      "name_en": "Sweet Stumble-Not",
+      "name_es": "Antitropiezos dulce",
+      "levels": [
+        "CAVE019_F04",
+        "CAVE023_F04",
+        "CAVE035_F02"
+      ]
+    },
+    "OTACARDDENTAKU": {
+      "name_en": "Solar-Powered Computing Machine",
+      "name_es": "Computadora solar",
+      "levels": [
+        "CAVE023_F00"
+      ]
+    },
+    "OTACASINOCHIP1": {
+      "name_en": "Disk of Joyous Wisdom",
+      "name_es": "Disco de la sabiduría alegre",
+      "levels": [
+        "CAVE010_F02",
+        "CAVE023_F03"
+      ]
+    },
+    "OTACASINOCHIP100": {
+      "name_en": "Disk of Surprising Wisdom",
+      "name_es": "Disco de la sabiduría sorprendida",
+      "levels": [
+        "CAVE023_F00",
+        "CAVE023_F03",
+        "CAVE024_F03"
+      ]
+    },
+    "OTACASINOCHIP25": {
+      "name_en": "Disk of Sorrowful Wisdom",
+      "name_es": "Disco de la sabiduría triste",
+      "levels": [
+        "CAVE016_F10",
+        "CAVE023_F00"
+      ]
+    },
+    "OTACASINOCHIP50": {
+      "name_en": "Disk of Amusing Wisdom",
+      "name_es": "Disco de la sabiduría divertida",
+      "levels": [
+        "CAVE016_F10",
+        "CAVE023_F03"
+      ]
+    },
+    "OTACASTANETS": {
+      "name_en": "Harmonic Synthesizer",
+      "name_es": "Sintetizador armónico",
+      "levels": [
+        "CAVE017_F00",
+        "CAVE020_F00",
+        "CAVE027_F00",
+        "AREA002"
+      ]
+    },
+    "OTACHERRY": {
+      "name_en": "Cupid's Grenade",
+      "name_es": "Granada de Cupido",
+      "levels": [
+        "CAVE016_F18",
+        "CAVE035_F02",
+        "CAVE035_F03",
+        "AREA002"
+      ]
+    },
+    "OTACOMPASS": {
+      "name_en": "Director of Destiny",
+      "name_es": "Regidor del destino",
+      "levels": [
+        "CAVE001_F00"
+      ]
+    },
+    "OTACOUNTER": {
+      "name_en": "Internal-Clock Measurer",
+      "name_es": "Reloj subjetivo",
+      "levels": [
+        "CAVE006_F02"
+      ]
+    },
+    "OTACROISSANT": {
+      "name_en": "Flaky Temptation",
+      "name_es": "Tentación hojaldrada",
+      "levels": [
+        "CAVE010_F00"
+      ]
+    },
+    "OTADARTS": {
+      "name_en": "Relentless Spear",
+      "name_es": "Lanza implacable",
+      "levels": [
+        "CAVE024_F00",
+        "AREA010"
+      ]
+    },
+    "OTADARUMA": {
+      "name_en": "Persistence Machine",
+      "name_es": "Monumento a la persistencia",
+      "levels": [
+        "AREA004"
+      ]
+    },
+    "OTADEKOPON": {
+      "name_en": "Pocked Airhead",
+      "name_es": "Reina cabezahueca",
+      "levels": [
+        "CAVE016_F18",
+        "CAVE021_F02"
+      ]
+    },
+    "OTADENTAKU": {
+      "name_en": "Number Jumper",
+      "name_es": "Trampolín numérico",
+      "levels": [
+        "AREA010"
+      ]
+    },
+    "OTADICE12": {
+      "name_en": "Long-Shot Totem",
+      "name_es": "Tótem de la pura chiripa",
+      "levels": [
+        "CAVE023_F00",
+        "CAVE024_F00",
+        "CAVE035_F02"
+      ]
+    },
+    "OTADICE20": {
+      "name_en": "Go-with-the-Flow Totem",
+      "name_es": "Tótem del abandono",
+      "levels": [
+        "CAVE023_F00"
+      ]
+    },
+    "OTADICE4SIDED": {
+      "name_en": "Difficult-Choice Totem",
+      "name_es": "Tótem de la indecisión",
+      "levels": [
+        "CAVE014_F03"
+      ]
+    },
+    "OTADOGUHEAD": {
+      "name_en": "Ancient Statue Head",
+      "name_es": "Busto de estatua antigua",
+      "levels": [
+        "CAVE010_F05"
+      ]
+    },
+    "OTADRAGONFRUIT": {
+      "name_en": "Fire-Breathing Feast",
+      "name_es": "Cono dracónico",
+      "levels": [
+        "CAVE031_F00",
+        "CAVE035_F03",
+        "CAVE035_F07",
+        "AREA001"
+      ]
+    },
+    "OTADUCKL": {
+      "name_en": "Universal Rubber Cutie",
+      "name_es": "Guapurín grandulón",
+      "levels": [
+        "CAVE007_F00",
+        "CAVE011_F01",
+        "CAVE015_F00",
+        "CAVE030_F00",
+        "CAVE034_F00",
+        "CAVE035_F02",
+        "AREA004"
+      ]
+    },
+    "OTADUCKM": {
+      "name_en": "Planetary Rubber Cutie",
+      "name_es": "Guapurín mediano",
+      "levels": [
+        "CAVE010_F03",
+        "CAVE011_F01",
+        "CAVE015_F00",
+        "CAVE016_F05",
+        "CAVE023_F03",
+        "CAVE030_F00",
+        "CAVE034_F00",
+        "CAVE035_F02"
+      ]
+    },
+    "OTADUCKS": {
+      "name_en": "Stately Rubber Cutie",
+      "name_es": "Guapurín chiquitín",
+      "levels": [
+        "CAVE015_F00",
+        "AREA003",
+        "AREA004"
+      ]
+    },
+    "OTAECLAIR": {
+      "name_en": "Sweet Torrent",
+      "name_es": "Torpedo comestible",
+      "levels": [
+        "CAVE003_F00",
+        "CAVE008_F00",
+        "CAVE023_F04"
+      ]
+    },
+    "OTAEFFECTSUNIT": {
+      "name_en": "Soul Reverberator",
+      "name_es": "Distorsionador del alma",
+      "levels": [
+        "CAVE013_F01"
+      ]
+    },
+    "OTAEGGPLANT": {
+      "name_en": "Foolish Fruit",
+      "name_es": "Fruto excéntrico",
+      "levels": [
+        "CAVE029_F00",
+        "CAVE032_F00",
+        "CAVE035_F07",
+        "AREA003"
+      ]
+    },
+    "OTAENGAGERING": {
+      "name_en": "Unbreakable Promise",
+      "name_es": "Promesa solidificada",
+      "levels": [
+        "AREA010"
+      ]
+    },
+    "OTAFEEDDISH": {
+      "name_en": "Bathing Pool",
+      "name_es": "Piscina",
+      "levels": [
+        "AREA006"
+      ]
+    },
+    "OTAFIELDGLASS": {
+      "name_en": "Double Dragon-Eyed Scope",
+      "name_es": "Dragoscopio",
+      "levels": [
+        "AREA001"
+      ]
+    },
+    "OTAFINGERBOARD": {
+      "name_en": "Personal-Injury Plank",
+      "name_es": "Tranvía personal",
+      "levels": [
+        "CAVE005_F00"
+      ]
+    },
+    "OTAFISHCRUET": {
+      "name_en": "Mystery Squish Fish",
+      "name_es": "Ictiosalsa",
+      "levels": [
+        "CAVE011_F02",
+        "CAVE030_F00",
+        "CAVE034_F00",
+        "AREA003"
+      ]
+    },
+    "OTAFRUITSPICKBLU": {
+      "name_en": "Ice Sword",
+      "name_es": "Espada del hielo",
+      "levels": [
+        "CAVE014_F00",
+        "AREA004"
+      ]
+    },
+    "OTAFRUITSPICKGRN": {
+      "name_en": "Spirit Sword",
+      "name_es": "Espada del espíritu",
+      "levels": [
+        "CAVE011_F02"
+      ]
+    },
+    "OTAFRUITSPICKORN": {
+      "name_en": "Heroic Sword",
+      "name_es": "Espada heroica",
+      "levels": [
+        "CAVE022_F00"
+      ]
+    },
+    "OTAFRUITSPICKPNK": {
+      "name_en": "Heart Sword",
+      "name_es": "Espada del corazón",
+      "levels": [
+        "CAVE024_F02"
+      ]
+    },
+    "OTAFRUITSPICKYEL": {
+      "name_en": "Bright Sword",
+      "name_es": "Espada de la luz",
+      "levels": [
+        "AREA003"
+      ]
+    },
+    "OTAGARAGARA": {
+      "name_en": "Shake-a-Smile",
+      "name_es": "Creasonrisas",
+      "levels": [
+        "CAVE020_F00",
+        "CAVE027_F00"
+      ]
+    },
+    "OTAGBAROMBLK": {
+      "name_en": "Spinning Memories Plank",
+      "name_es": "Tabla de los recuerdos",
+      "levels": [
+        "AREA010"
+      ]
+    },
+    "OTAGBAROMYEL": {
+      "name_en": "Masterpiece Plank",
+      "name_es": "Pieza de arte",
+      "levels": [
+        "CAVE009_F00"
+      ]
+    },
+    "OTAGBASP": {
+      "name_en": "Stone of Advancement",
+      "name_es": "Monolito avanzado",
+      "levels": [
+        "AREA500"
+      ]
+    },
+    "OTAGBMICROFC": {
+      "name_en": "Micromanagement Station",
+      "name_es": "Estación de microgestión",
+      "levels": [
+        "CAVE009_F00"
+      ]
+    },
+    "OTAGCCONWB": {
+      "name_en": "Winged Freedom Sculpture",
+      "name_es": "Ave de la libertad",
+      "levels": [
+        "CAVE024_F04"
+      ]
+    },
+    "OTAGODDESS": {
+      "name_en": "Lamp of Inspiration",
+      "name_es": "Farola de la inspiración",
+      "levels": [
+        "AREA003"
+      ]
+    },
+    "OTAGOLDBAR": {
+      "name_en": "Golden Vaulting Table",
+      "name_es": "Potro de salto dorado",
+      "levels": [
+        "AREA006"
+      ]
+    },
+    "OTAGOLDFISH": {
+      "name_en": "Faux Fishy",
+      "name_es": "Presa submarina de imitación",
+      "levels": [
+        "CAVE030_F00",
+        "AREA006"
+      ]
+    },
+    "OTAGOLFBALL": {
+      "name_en": "Orbital Communication Sphere",
+      "name_es": "Esfera de comunicación orbital",
+      "levels": [
+        "CAVE035_F05",
+        "AREA003"
+      ]
+    },
+    "OTAGRAPE": {
+      "name_en": "Dusk Pustules",
+      "name_es": "Perfume oval",
+      "levels": [
+        "CAVE021_F02",
+        "CAVE031_F00",
+        "CAVE035_F03",
+        "AREA006"
+      ]
+    },
+    "OTAGRAPEFRUIT": {
+      "name_en": "Astringent Clump",
+      "name_es": "Bola astringente",
+      "levels": [
+        "CAVE007_F02",
+        "CAVE021_F00",
+        "CAVE035_F02"
+      ]
+    },
+    "OTAGRIPPER": {
+      "name_en": "Tandem Trainer",
+      "name_es": "Máquina de la eterna juventud",
+      "levels": [
+        "CAVE006_F01"
+      ]
+    },
+    "OTAHAIRPIN": {
+      "name_en": "Floral Instigator",
+      "name_es": "Varita floral",
+      "levels": [
+        "AREA002"
+      ]
+    },
+    "OTAHANAFUDAA": {
+      "name_en": "Talisman of Life (Crane)",
+      "name_es": "Talismán de vida: La grulla",
+      "levels": [
+        "CAVE004_F00"
+      ]
+    },
+    "OTAHANAFUDAB": {
+      "name_en": "Talisman of Life (Cherry Blossom)",
+      "name_es": "Talismán de vida: La flor de cerezo",
+      "levels": [
+        "CAVE007_F01"
+      ]
+    },
+    "OTAHANAFUDAD": {
+      "name_en": "Talisman of Life (Rain)",
+      "name_es": "Talismán de vida: La lluvia",
+      "levels": [
+        "CAVE023_F03"
+      ]
+    },
+    "OTAHANDBELL": {
+      "name_en": "Time Marker",
+      "name_es": "Campana celestial",
+      "levels": [
+        "CAVE007_F01",
+        "CAVE017_F00",
+        "CAVE020_F00",
+        "CAVE027_F00"
+      ]
+    },
+    "OTAHANDSPINNER": {
+      "name_en": "Space Spinner",
+      "name_es": "Trompo espacial",
+      "levels": [
+        "CAVE025_F00"
+      ]
+    },
+    "OTAHARDBALL": {
+      "name_en": "Orb of Destruction",
+      "name_es": "Orbe de destrucción",
+      "levels": [
+        "AREA001"
+      ]
+    },
+    "OTAHARMONICA": {
+      "name_en": "Wind Detector",
+      "name_es": "Armonía del viento otoñal",
+      "levels": [
+        "CAVE017_F00",
+        "CAVE020_F00",
+        "CAVE027_F00",
+        "AREA002"
+      ]
+    },
+    "OTAHIMEFORK": {
+      "name_en": "Noble Bident",
+      "name_es": "Lanza palaciega",
+      "levels": [
+        "AREA500"
+      ]
+    },
+    "OTAHORNBELL": {
+      "name_en": "Path Creator",
+      "name_es": "Abrecaminos",
+      "levels": [
+        "CAVE017_F00",
+        "CAVE020_F00",
+        "AREA500"
+      ]
+    },
+    "OTAICHIGO": {
+      "name_en": "Sunseed Berry",
+      "name_es": "Baya solar",
+      "levels": [
+        "CAVE011_F00",
+        "CAVE016_F18",
+        "AREA001"
+      ]
+    },
+    "OTAICHIJIKU": {
+      "name_en": "Delectable Bouquet",
+      "name_es": "Bomba de fibra",
+      "levels": [
+        "CAVE031_F00",
+        "CAVE035_F02",
+        "AREA006"
+      ]
+    },
+    "OTAISOBEYAKI": {
+      "name_en": "Deceptive Snack",
+      "name_es": "Falsa galleta",
+      "levels": [
+        "CAVE002_F00",
+        "CAVE008_F00",
+        "CAVE022_F00"
+      ]
+    },
+    "OTAJAMICHIGO": {
+      "name_en": "Condensed Sunshine",
+      "name_es": "Concentrado solar",
+      "levels": [
+        "CAVE003_F00",
+        "CAVE008_F00"
+      ]
+    },
+    "OTAJOYCONL": {
+      "name_en": "Telekinesis Detector",
+      "name_es": "Detector de telequinesis",
+      "levels": [
+        "CAVE024_F01"
+      ]
+    },
+    "OTAKAKI": {
+      "name_en": "Portable Sunset",
+      "name_es": "Ocaso concentrado",
+      "levels": [
+        "AREA006"
+      ]
+    },
+    "OTAKENDAMAA": {
+      "name_en": "Aspiration-Ritual Ball",
+      "name_es": "Esfera ritual",
+      "levels": [
+        "AREA001"
+      ]
+    },
+    "OTAKENDAMAB": {
+      "name_en": "Aspiration-Ritual Pole",
+      "name_es": "Bastón ritual",
+      "levels": [
+        "CAVE033_F01"
+      ]
+    },
+    "OTAKIWI": {
+      "name_en": "Disguised Delicacy",
+      "name_es": "Delicia de incógnito",
+      "levels": [
+        "CAVE007_F01",
+        "CAVE012_F00",
+        "CAVE023_F04",
+        "CAVE035_F03"
+      ]
+    },
+    "OTAKIWIGLD": {
+      "name_en": "Blonde Impostor",
+      "name_es": "Rubio de incógnito",
+      "levels": [
+        "CAVE007_F02",
+        "CAVE016_F18"
+      ]
+    },
+    "OTAKUSHIYAKI": {
+      "name_en": "The Four Grill Brothers",
+      "name_es": "Hermanos del asador",
+      "levels": [
+        "AREA004"
+      ]
+    },
+    "OTALEMON": {
+      "name_en": "Face Wrinkler",
+      "name_es": "Arrugacaras",
+      "levels": [
+        "CAVE021_F00",
+        "CAVE031_F00",
+        "AREA004"
+      ]
+    },
+    "OTALIGHTUPRINGBLU": {
+      "name_en": "Hoop of Healing",
+      "name_es": "Aro de la salud",
+      "levels": [
+        "CAVE009_F00",
+        "CAVE019_F00"
+      ]
+    },
+    "OTALIGHTUPRINGRED": {
+      "name_en": "Hoop of Passion",
+      "name_es": "Aro del amor",
+      "levels": [
+        "CAVE014_F00",
+        "CAVE018_F00"
+      ]
+    },
+    "OTALIGHTUPRINGYEL": {
+      "name_en": "Hoop of Fortune",
+      "name_es": "Aro de la fortuna",
+      "levels": [
+        "CAVE006_F00",
+        "CAVE019_F00"
+      ]
+    },
+    "OTALIME": {
+      "name_en": "Zest Bomb",
+      "name_es": "Entusiasmo verde",
+      "levels": [
+        "CAVE016_F18",
+        "AREA003"
+      ]
+    },
+    "OTALOUPE": {
+      "name_en": "Detective's Truth Seeker",
+      "name_es": "Buscador de la verdad",
+      "levels": [
+        "CAVE005_F01"
+      ]
+    },
+    "OTAMACARONB": {
+      "name_en": "S.S. Peppermint",
+      "name_es": "Nave de menta",
+      "levels": [
+        "AREA010"
+      ]
+    },
+    "OTAMACARONC": {
+      "name_en": "S.S. Chocolate",
+      "name_es": "Nave de chocolate",
+      "levels": [
+        "CAVE002_F01",
+        "AREA010"
+      ]
+    },
+    "OTAMANEKINEKO": {
+      "name_en": "Beckoning Mannequin",
+      "name_es": "Maniquí amistoso",
+      "levels": [
+        "AREA006"
+      ]
+    },
+    "OTAMANGO": {
+      "name_en": "Heroine's Tear",
+      "name_es": "Gota de ámbar",
+      "levels": [
+        "CAVE016_F18",
+        "CAVE035_F03",
+        "AREA003"
+      ]
+    },
+    "OTAMANGOSTEEN": {
+      "name_en": "Dapper Blob",
+      "name_es": "Orbe de elegancia",
+      "levels": [
+        "CAVE011_F01"
+      ]
+    },
+    "OTAMASK": {
+      "name_en": "Expression Hider",
+      "name_es": "Camuflaje emocional",
+      "levels": [
+        "CAVE007_F03"
+      ]
+    },
+    "OTAMATDOLLLA": {
+      "name_en": "Mama Doll Head",
+      "name_es": "Cara de la mamá",
+      "levels": [
+        "CAVE033_F00"
+      ]
+    },
+    "OTAMATDOLLMA": {
+      "name_en": "Daughter Doll Head",
+      "name_es": "Cara de la hija",
+      "levels": [
+        "AREA002"
+      ]
+    },
+    "OTAMATDOLLMB": {
+      "name_en": "Mooching Vase",
+      "name_es": "Vasija de la mantenida",
+      "levels": [
+        "AREA002"
+      ]
+    },
+    "OTAMATDOLLSA": {
+      "name_en": "Granddaughter Doll Head",
+      "name_es": "Cara de la nieta",
+      "levels": [
+        "CAVE021_F01"
+      ]
+    },
+    "OTAMATDOLLSB": {
+      "name_en": "Gifting Vase",
+      "name_es": "Vasija del regalo",
+      "levels": [
+        "CAVE021_F01"
+      ]
+    },
+    "OTAMELON": {
+      "name_en": "Wayward Moon",
+      "name_es": "Esfera saludable",
+      "levels": [
+        "CAVE035_F02",
+        "AREA002"
+      ]
+    },
+    "OTAMIKAN": {
+      "name_en": "Citrus Lump",
+      "name_es": "Mole cítrica",
+      "levels": [
+        "CAVE007_F00",
+        "CAVE021_F02",
+        "CAVE022_F02",
+        "CAVE026_F00",
+        "CAVE031_F00",
+        "CAVE035_F07"
+      ]
+    },
+    "OTAMOAI": {
+      "name_en": "Giant's Fossil",
+      "name_es": "Fósil de gigante",
+      "levels": [
+        "AREA003"
+      ]
+    },
+    "OTAMUSCAT": {
+      "name_en": "Dawn Pustules",
+      "name_es": "Melancolía oval",
+      "levels": [
+        "CAVE031_F00",
+        "AREA003"
+      ]
+    },
+    "OTAMUSICBOXA": {
+      "name_en": "Mechanical Harp (Memory Song)",
+      "name_es": "Arpa mecánica del recuerdo",
+      "levels": [
+        "AREA002"
+      ]
+    },
+    "OTAMUSICBOXB": {
+      "name_en": "Mechanical Harp (Lullabies)",
+      "name_es": "Arpa mecánica del arrullo",
+      "levels": [
+        "CAVE016_F01"
+      ]
+    },
+    "OTAMUSICBOXC": {
+      "name_en": "Mechanical Harp (Windmills)",
+      "name_es": "Arpa mecánica de los molinos",
+      "levels": [
+        "AREA010"
+      ]
+    },
+    "OTANASHI": {
+      "name_en": "Crunchy Deluge",
+      "name_es": "Delicadeza crujiente",
+      "levels": [
+        "CAVE031_F00",
+        "AREA006"
+      ]
+    },
+    "OTANESCLASSICMINI": {
+      "name_en": "Life Controller",
+      "name_es": "Controlador de la vida",
+      "levels": [
+        "CAVE021_F01"
+      ]
+    },
+    "OTAOCARINABRN": {
+      "name_en": "Ambiguous Hostel",
+      "name_es": "Nido extraño",
+      "levels": [
+        "CAVE017_F00",
+        "CAVE020_F00",
+        "CAVE027_F00",
+        "AREA003"
+      ]
+    },
+    "OTAOSHABURIBLU": {
+      "name_en": "False Lollipop",
+      "name_es": "Sucedáneo de golosina",
+      "levels": [
+        "CAVE011_F00"
+      ]
+    },
+    "OTAPADLOCK": {
+      "name_en": "Secured Satchel",
+      "name_es": "Bolso blindado",
+      "levels": [
+        "CAVE014_F00"
+      ]
+    },
+    "OTAPAINTSAQU": {
+      "name_en": "Refreshing Goo",
+      "name_es": "Plasta refrescante",
+      "levels": [
+        "CAVE001_F00"
+      ]
+    },
+    "OTAPAINTSBLK": {
+      "name_en": "Ambiguous Goo",
+      "name_es": "Plasta ambigua",
+      "levels": [
+        "CAVE010_F01"
+      ]
+    },
+    "OTAPAINTSBLU": {
+      "name_en": "Decorative Goo",
+      "name_es": "Plasta decorativa",
+      "levels": [
+        "CAVE007_F00"
+      ]
+    },
+    "OTAPAINTSGRN": {
+      "name_en": "Neon Goo",
+      "name_es": "Plasta fosforescente",
+      "levels": [
+        "CAVE016_F10"
+      ]
+    },
+    "OTAPAINTSPNK": {
+      "name_en": "Captivation Goo",
+      "name_es": "Plasta cautivadora",
+      "levels": [
+        "CAVE025_F00"
+      ]
+    },
+    "OTAPAINTSPPL": {
+      "name_en": "Noble Goo",
+      "name_es": "Plasta noble",
+      "levels": [
+        "CAVE014_F04"
+      ]
+    },
+    "OTAPAINTSWHT": {
+      "name_en": "True Goo",
+      "name_es": "Plasta verdadera",
+      "levels": [
+        "CAVE012_F01"
+      ]
+    },
+    "OTAPAINTSYEL": {
+      "name_en": "Illumination Goo",
+      "name_es": "Plasta brillante",
+      "levels": [
+        "CAVE002_F00"
+      ]
+    },
+    "OTAPAPAYA": {
+      "name_en": "Seed Hive",
+      "name_es": "Enjambre de semillas",
+      "levels": [
+        "CAVE022_F02"
+      ]
+    },
+    "OTAPAPERBALLOON": {
+      "name_en": "Divine Balloon",
+      "name_es": "Globo divino",
+      "levels": [
+        "CAVE025_F00"
+      ]
+    },
+    "OTAPAPERCRANEBLU": {
+      "name_en": "Sweat-Soaked Blue Bird",
+      "name_es": "Ave azul replegada",
+      "levels": [
+        "CAVE018_F01",
+        "AREA002"
+      ]
+    },
+    "OTAPAPERCRANEGLD": {
+      "name_en": "Priceless Bird",
+      "name_es": "Ave inestimable",
+      "levels": [
+        "AREA010"
+      ]
+    },
+    "OTAPAPERCRANERED": {
+      "name_en": "Skin of the Phoenix",
+      "name_es": "Muda de fénix",
+      "levels": [
+        "CAVE004_F01",
+        "CAVE018_F01"
+      ]
+    },
+    "OTAPEACH": {
+      "name_en": "Mock Bottom",
+      "name_es": "Crepúsculo algodonoso",
+      "levels": [
+        "AREA003",
+        "AREA006"
+      ]
+    },
+    "OTAPEANUT": {
+      "name_en": "Snack Bean",
+      "name_es": "Tentempié envasado",
+      "levels": [
+        "AREA001",
+        "AREA004"
+      ]
+    },
+    "OTAPHOTOFRAME": {
+      "name_en": "Buddy Display",
+      "name_es": "Pantalla de visualización",
+      "levels": [
+        "AREA010"
+      ]
+    },
+    "OTAPINBADGEA": {
+      "name_en": "Blast Shield",
+      "name_es": "Escudo del despegue",
+      "levels": [
+        "CAVE025_F00"
+      ]
+    },
+    "OTAPINBADGEC": {
+      "name_en": "Satellite Shield",
+      "name_es": "Escudo del satélite",
+      "levels": [
+        "AREA001"
+      ]
+    },
+    "OTAPINBADGED": {
+      "name_en": "Heroic Shield",
+      "name_es": "Escudo del heroísmo",
+      "levels": [
+        "AREA006"
+      ]
+    },
+    "OTAPINBADGEE": {
+      "name_en": "Shooting-Star Shield",
+      "name_es": "Escudo de la estrella fugaz",
+      "levels": [
+        "AREA010"
+      ]
+    },
+    "OTAPLUM": {
+      "name_en": "Lesser Mock Bottom",
+      "name_es": "Crepusculito",
+      "levels": [
+        "AREA003"
+      ]
+    },
+    "OTAPOCKETWATCH": {
+      "name_en": "Temporal Mechanism",
+      "name_es": "Mecanismo temporal",
+      "levels": [
+        "AREA001"
+      ]
+    },
+    "OTAPOTATO": {
+      "name_en": "Child of the Earth",
+      "name_es": "Hija de la tierra",
+      "levels": [
+        "CAVE014_F02",
+        "CAVE028_F00",
+        "CAVE029_F00",
+        "CAVE031_F00",
+        "CAVE032_F00",
+        "AREA001"
+      ]
+    },
+    "OTAPRETZEL": {
+      "name_en": "Puzzle Snack",
+      "name_es": "Tentempié enredado",
+      "levels": [
+        "CAVE008_F00",
+        "CAVE022_F00"
+      ]
+    },
+    "OTAPUDDING": {
+      "name_en": "Jiggle-Jiggle",
+      "name_es": "Meneo irresistible",
+      "levels": [
+        "CAVE025_F00"
+      ]
+    },
+    "OTAPUMPKIN": {
+      "name_en": "Mysterious Carriage",
+      "name_es": "Carruaje misterioso",
+      "levels": [
+        "CAVE032_F00",
+        "CAVE035_F07",
+        "AREA001"
+      ]
+    },
+    "OTAPUZZLEA": {
+      "name_en": "Memory Fragment (Top Left)",
+      "name_es": "Fragmento de recuerdo ↑←",
+      "levels": [
+        "CAVE004_F01"
+      ]
+    },
+    "OTAPUZZLEB": {
+      "name_en": "Memory Fragment (Top-ish)",
+      "name_es": "Fragmento de recuerdo ↑",
+      "levels": [
+        "CAVE021_F02"
+      ]
+    },
+    "OTAPUZZLEC": {
+      "name_en": "Memory Fragment (Top...Probably?)",
+      "name_es": "Fragmento de recuerdo ¿↑?",
+      "levels": [
+        "CAVE006_F00"
+      ]
+    },
+    "OTAPUZZLED": {
+      "name_en": "Memory Fragment (Top Right)",
+      "name_es": "Fragmento de recuerdo ↑→",
+      "levels": [
+        "CAVE005_F00"
+      ]
+    },
+    "OTAPUZZLEE": {
+      "name_en": "Memory Fragment (Left Edge)",
+      "name_es": "Fragmento de recuerdo ←",
+      "levels": [
+        "CAVE012_F01"
+      ]
+    },
+    "OTAPUZZLEF": {
+      "name_en": "Memory Fragment (Center Left)",
+      "name_es": "Fragmento de recuerdo ¿casi ←?",
+      "levels": [
+        "CAVE019_F03"
+      ]
+    },
+    "OTAPUZZLEH": {
+      "name_en": "Memory Fragment (Right Edge)",
+      "name_es": "Fragmento de recuerdo →",
+      "levels": [
+        "CAVE024_F03"
+      ]
+    },
+    "OTAPUZZLEI": {
+      "name_en": "Memory Fragment (Bottom Left)",
+      "name_es": "Fragmento de recuerdo ↓←",
+      "levels": [
+        "CAVE023_F03"
+      ]
+    },
+    "OTAPUZZLEJ": {
+      "name_en": "Memory Fragment (Bottom-ish)",
+      "name_es": "Fragmento de recuerdo ↓",
+      "levels": [
+        "CAVE026_F00"
+      ]
+    },
+    "OTAPUZZLEK": {
+      "name_en": "Memory Fragment (Bottom...Probably?)",
+      "name_es": "Fragmento de recuerdo ¿↓?",
+      "levels": [
+        "CAVE014_F02"
+      ]
+    },
+    "OTAPUZZLEL": {
+      "name_en": "Memory Fragment (Bottom Right)",
+      "name_es": "Fragmento de recuerdo ↓→",
+      "levels": [
+        "CAVE010_F00"
+      ]
+    },
+    "OTARAILWAYLINEA": {
+      "name_en": "Life Station",
+      "name_es": "Intercambiador de destinos",
+      "levels": [
+        "CAVE018_F02"
+      ]
+    },
+    "OTARAILWAYLINEB": {
+      "name_en": "Straight-and-Narrow Track",
+      "name_es": "Vía de la rectitud",
+      "levels": [
+        "CAVE024_F01"
+      ]
+    },
+    "OTARAILWAYLINEC": {
+      "name_en": "Turn-of-Events Track",
+      "name_es": "Vía del giro de los acontecimientos",
+      "levels": [
+        "CAVE013_F02",
+        "CAVE014_F03"
+      ]
+    },
+    "OTARAILWAYLINED": {
+      "name_en": "Back-at-the-Beginning Track",
+      "name_es": "Vía del eterno retorno",
+      "levels": [
+        "CAVE006_F01",
+        "CAVE019_F02"
+      ]
+    },
+    "OTARAILWAYLINEE": {
+      "name_en": "Thrill-Ride Track",
+      "name_es": "Vía de la curva cerrada",
+      "levels": [
+        "CAVE013_F00"
+      ]
+    },
+    "OTARAPPA": {
+      "name_en": "Mega Horn",
+      "name_es": "Trompeta omega",
+      "levels": [
+        "CAVE019_F03",
+        "CAVE027_F00"
+      ]
+    },
+    "OTARASPBERRY": {
+      "name_en": "Juicy Gaggle",
+      "name_es": "Baya molecular",
+      "levels": [
+        "CAVE014_F00",
+        "CAVE016_F18",
+        "AREA003"
+      ]
+    },
+    "OTARINGO": {
+      "name_en": "Insect Condo",
+      "name_es": "Urbanización insectil",
+      "levels": [
+        "CAVE022_F01",
+        "CAVE035_F07"
+      ]
+    },
+    "OTARINGPOP": {
+      "name_en": "Sticky Jewel",
+      "name_es": "Gema pegajosa",
+      "levels": [
+        "CAVE008_F00",
+        "CAVE035_F02",
+        "AREA002"
+      ]
+    },
+    "OTAROBOBODY": {
+      "name_en": "Nexus Combobot",
+      "name_es": "Pieza de robot: Motor central",
+      "levels": [
+        "CAVE023_F01"
+      ]
+    },
+    "OTAROBOHANDL": {
+      "name_en": "Peacemaker Combobot",
+      "name_es": "Pieza de robot: Brazo de la paz",
+      "levels": [
+        "AREA010"
+      ]
+    },
+    "OTAROBOHEAD": {
+      "name_en": "Think-Tank Combobot",
+      "name_es": "Pieza de robot: Centro de control",
+      "levels": [
+        "AREA010"
+      ]
+    },
+    "OTAROBOLEGL": {
+      "name_en": "Sure-Footed Combobot",
+      "name_es": "Pieza de robot: Pierna del aplomo",
+      "levels": [
+        "AREA010"
+      ]
+    },
+    "OTAROBOLEGR": {
+      "name_en": "Kick-Start Combobot",
+      "name_es": "Pieza de robot: Pierna de la firmeza",
+      "levels": [
+        "CAVE023_F01"
+      ]
+    },
+    "OTARODAN": {
+      "name_en": "Contemplation Station",
+      "name_es": "Estación de reflexión",
+      "levels": [
+        "CAVE012_F02"
+      ]
+    },
+    "OTASHINJITSU": {
+      "name_en": "Mouth of Lies",
+      "name_es": "Cuentachistes automático",
+      "levels": [
+        "CAVE026_F01"
+      ]
+    },
+    "OTASMALLBELL": {
+      "name_en": "Spouse Alert",
+      "name_es": "Alarma anticónyuge",
+      "levels": [
+        "CAVE006_F00",
+        "CAVE017_F00",
+        "CAVE019_F01"
+      ]
+    },
+    "OTASPONGEA": {
+      "name_en": "Doggy Bed",
+      "name_es": "Cama canina",
+      "levels": [
+        "CAVE015_F00",
+        "CAVE034_F00",
+        "AREA010"
+      ]
+    },
+    "OTASPONGEB": {
+      "name_en": "Birdy Bed",
+      "name_es": "Cama aviar",
+      "levels": [
+        "CAVE030_F00",
+        "CAVE034_F00",
+        "AREA004"
+      ]
+    },
+    "OTASPONGEC": {
+      "name_en": "Fishy Bed",
+      "name_es": "Cama acuática",
+      "levels": [
+        "CAVE015_F00",
+        "CAVE030_F00",
+        "CAVE034_F00",
+        "AREA003"
+      ]
+    },
+    "OTASQUEEZER": {
+      "name_en": "Merciless Extractor",
+      "name_es": "Extractor despiadado",
+      "levels": [
+        "CAVE021_F00"
+      ]
+    },
+    "OTASTARFRUIT": {
+      "name_en": "Stellar Extrusion",
+      "name_es": "Estrella tropical",
+      "levels": [
+        "CAVE035_F03",
+        "AREA003"
+      ]
+    },
+    "OTASUSHIEBI": {
+      "name_en": "Fish-Bed Snack",
+      "name_es": "Alimento marino",
+      "levels": [
+        "CAVE035_F03"
+      ]
+    },
+    "OTASUSHIMAGURO": {
+      "name_en": "Maestro of Flavor",
+      "name_es": "Maestro del sabor",
+      "levels": [
+        "CAVE011_F00",
+        "CAVE035_F03"
+      ]
+    },
+    "OTASUSHITAMAGO": {
+      "name_en": "Belted Delicacy",
+      "name_es": "Manjar amarillo",
+      "levels": [
+        "CAVE019_F01",
+        "CAVE035_F03"
+      ]
+    },
+    "OTASWEETPOTATO": {
+      "name_en": "Daughter of the Earth",
+      "name_es": "Hijo mimado de la tierra",
+      "levels": [
+        "CAVE002_F01",
+        "CAVE014_F01",
+        "CAVE028_F00",
+        "CAVE031_F00",
+        "CAVE032_F00",
+        "CAVE035_F07"
+      ]
+    },
+    "OTATAKENOKO": {
+      "name_en": "Anxious Sprout",
+      "name_es": "Brote ansioso",
+      "levels": [
+        "CAVE010_F01",
+        "CAVE028_F00",
+        "CAVE029_F00",
+        "CAVE032_F00",
+        "CAVE035_F07",
+        "AREA004"
+      ]
+    },
+    "OTATAKOWIENER": {
+      "name_en": "Octoplus",
+      "name_es": "Octopoide",
+      "levels": [
+        "CAVE011_F01",
+        "CAVE022_F00",
+        "CAVE034_F00",
+        "AREA002"
+      ]
+    },
+    "OTATENNISBALL": {
+      "name_en": "Sphere of Fuzzy Feelings",
+      "name_es": "Balón de las sensaciones",
+      "levels": [
+        "AREA002"
+      ]
+    },
+    "OTATHERMOMETER": {
+      "name_en": "Heat Sensor",
+      "name_es": "Medidor de calorcito",
+      "levels": [
+        "CAVE009_F00"
+      ]
+    },
+    "OTATOMATOM": {
+      "name_en": "Love Nugget",
+      "name_es": "Cachito de amor",
+      "levels": [
+        "CAVE029_F00",
+        "CAVE031_F00",
+        "CAVE032_F00",
+        "CAVE035_F07",
+        "AREA004",
+        "AREA010"
+      ]
+    },
+    "OTATOMATOS": {
+      "name_en": "Crush Nugget",
+      "name_es": "Gotita de amor",
+      "levels": [
+        "CAVE022_F01",
+        "CAVE029_F00",
+        "CAVE031_F00"
+      ]
+    },
+    "OTATOOTHMODEL": {
+      "name_en": "Monster Teeth",
+      "name_es": "Dentadura monstruosa",
+      "levels": [
+        "CAVE011_F02"
+      ]
+    },
+    "OTATRAINA": {
+      "name_en": "Unlimited Locomotive",
+      "name_es": "Locomotora eterna",
+      "levels": [
+        "CAVE005_F01"
+      ]
+    },
+    "OTATRAINB": {
+      "name_en": "Middle-Management Tank Car",
+      "name_es": "Vagón cisterna intermedio",
+      "levels": [
+        "CAVE006_F02"
+      ]
+    },
+    "OTATRAINC": {
+      "name_en": "Leisure Car",
+      "name_es": "Vagón de cercanías",
+      "levels": [
+        "CAVE025_F00"
+      ]
+    },
+    "OTATRILOBITE": {
+      "name_en": "Slipper-Bug Fossil",
+      "name_es": "Pantufósil",
+      "levels": [
+        "AREA004"
+      ]
+    },
+    "OTAVENUS": {
+      "name_en": "Unfinished Statue",
+      "name_es": "Escultura inacabada",
+      "levels": [
+        "CAVE016_F11"
+      ]
+    },
+    "OTAWAFFLE": {
+      "name_en": "Cushion Cake",
+      "name_es": "Futón dulzón",
+      "levels": [
+        "CAVE003_F00",
+        "CAVE008_F00",
+        "CAVE022_F00"
+      ]
+    },
+    "OTAWATERMELON": {
+      "name_en": "Crimson Banquet",
+      "name_es": "Ballena frutal",
+      "levels": [
+        "CAVE031_F00",
+        "AREA003"
+      ]
+    },
+    "OTAWHISTLE": {
+      "name_en": "Emperor Whistle",
+      "name_es": "Silbato imperial",
+      "levels": [
+        "CAVE017_F00",
+        "CAVE020_F00",
+        "CAVE027_F00",
+        "AREA003"
+      ]
+    },
+    "OTAYOSHICOOKIEA": {
+      "name_en": "Cookie of Nibbled Circles",
+      "name_es": "Galleta anular",
+      "levels": [
+        "CAVE002_F01"
+      ]
+    },
+    "OTAYOSHICOOKIEB": {
+      "name_en": "Cookie of Prosperity",
+      "name_es": "Galleta del contraste",
+      "levels": [
+        "CAVE010_F04"
+      ]
+    },
+    "OTAYOSHICOOKIEC": {
+      "name_en": "Vanishing Cookie",
+      "name_es": "Galleta evanescente",
+      "levels": [
+        "CAVE003_F00"
+      ]
+    },
+    "OTAYOSHICOOKIED": {
+      "name_en": "Love's Fortune Cookie",
+      "name_es": "Galleta de la fortuna en el amor",
+      "levels": [
+        "CAVE023_F04"
+      ]
+    },
+    "OTAYOSHICOOKIEE": {
+      "name_en": "Hearty Container",
+      "name_es": "Galleta recipiente de corazón",
+      "levels": [
+        "CAVE023_F04"
+      ]
+    },
+    "OTAZUCCHINI": {
+      "name_en": "Crew-Cut Gourd",
+      "name_es": "Pepino rapado",
+      "levels": [
+        "CAVE010_F04",
+        "CAVE029_F00",
+        "CAVE032_F00",
+        "CAVE035_F07",
+        "AREA004"
+      ]
+    }
+  },
+  "spawns_count": 445,
+  "unique_codes": 215
+}

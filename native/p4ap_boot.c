@@ -1,0 +1,1423 @@
+#include "p4ap_boot.h"
+#include "p4ap_bridge.h"
+#include "p4ap_area.h"
+
+#include <stdlib.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdarg.h>
+#include <string.h>
+#include <math.h>
+#include <zlib.h>
+
+#include "dispatch.h"
+#include "host.h"
+#include "ui_paint.h"
+#include "p4ap_title_sprite.h"
+#include "p4ap_logo_icon.h"
+
+static int p4ap_title_visible;
+static int p4_flow_title;
+static int p4ap_title_suppressed;
+static uint64_t p4ap_title_origin;
+static char p4ap_goal_message[256];
+static GuestFn p4ap_text_set_original;
+static uint64_t p4ap_goal_ftext;
+static uint64_t p4ap_title_ftext;
+static uint64_t p4ap_client_ftext;
+static uint64_t p4ap_mission_info_w[2];
+static int p4ap_mission_card_visible;
+static unsigned char p4ap_icon_sprite[P4AP_ICON_W * P4AP_ICON_H * 4];
+static int p4ap_icon_ready;
+static uint64_t p4_main;
+static unsigned p4ap_title_tick;
+static unsigned char p4ap_title_sprite[P4AP_SPRITE_W * P4AP_SPRITE_H * 4];
+static int p4ap_sprite_ready;
+
+static uint64_t p4_read64(uint64_t address);
+static void p4ap_load_goal(void);
+
+static int p4ap_title_intro_done;
+
+int p4ap_title_layout(int sw, int sh, int *x, int *y, int *w, int *h) {
+    int title_visible = __atomic_load_n(&p4ap_title_visible, __ATOMIC_RELAXED);
+    int flow_title = __atomic_load_n(&p4_flow_title, __ATOMIC_RELAXED);
+    int title_suppressed = __atomic_load_n(&p4ap_title_suppressed, __ATOMIC_RELAXED);
+    uint64_t present = rt_presents();
+    static uint64_t diagnostic_present;
+    if (getenv("P4AP_UI_PROBE") && present >= diagnostic_present + 120) {
+        rt_log("p4ap-ui: present %llu title %d flow %d suppressed %d origin %llu",
+               (unsigned long long)present, title_visible, flow_title, title_suppressed,
+               (unsigned long long)__atomic_load_n(&p4ap_title_origin, __ATOMIC_RELAXED));
+        diagnostic_present = present;
+    }
+    if (sw <= 0 || sh <= 0) return 0;
+    if (!title_visible || title_suppressed) return 0;
+    if (!flow_title) return 0;
+    uint64_t origin = __atomic_load_n(&p4ap_title_origin, __ATOMIC_RELAXED);
+    int intro_done = __atomic_load_n(&p4ap_title_intro_done, __ATOMIC_RELAXED);
+    if (!intro_done && present < origin + 96) return 0;
+    uint64_t age = intro_done ? (150 + present) : (present - origin);
+    if (!intro_done && age >= 150) {
+        __atomic_store_n(&p4ap_title_intro_done, 1, __ATOMIC_RELAXED);
+        intro_done = 1;
+    }
+    /* The game's title sequence fades PIKMIN in from left to right.
+     * Its first letter appears about 96 presents after OnMenuTitle.
+     * Once the intro has completed, keep the logo visible without re-hiding it. */
+    p4ap_title_tick = (!intro_done && age < 150) ? (unsigned)age : 150 + (unsigned)((age - 150) / 3 % 80);
+    *w = (int)(sh * 0.60f);
+    if (*w > (int)(sw * 0.35f)) *w = (int)(sw * 0.35f);
+    *h = *w * P4AP_SPRITE_H / P4AP_SPRITE_W;
+    if (!*w || !*h) return 0;
+    *x = (int)(sw * 0.725f) - *w / 2;
+    if (*x < 0 || *x + *w > sw) return 0;
+    *y = (int)(sh * 0.268f);
+    return 1;
+}
+
+void p4ap_title_paint(uint8_t *pixels, int w, int h, int bgra) {
+    static int paint_reported;
+    static unsigned paint_tick_reported = UINT32_MAX;
+    int report = pixels && getenv("P4AP_UI_PROBE") && !paint_reported;
+    if (report) {
+        paint_reported = 1;
+        rt_log("p4ap-ui: paint started %dx%d tick %u bgra %d", w, h, p4ap_title_tick, bgra);
+    }
+    /* Include the animation tick in the panel cache's painting signature. */
+    Canvas signature = {pixels, w, h, 1, bgra, w};
+    ui_text_ex(&signature, (float)p4ap_title_tick, 0, "", UI_BLACK, UI_FONT_BODY);
+    if (!pixels) return;
+    memset(pixels, 0, (size_t)w * h * 4);
+    if (!p4ap_sprite_ready) {
+        uLongf size = sizeof p4ap_title_sprite;
+        int result = uncompress(p4ap_title_sprite, &size, p4ap_sprite_z, sizeof p4ap_sprite_z);
+        if (result != Z_OK || size != sizeof p4ap_title_sprite) {
+            if (report) rt_log("p4ap-ui: sprite decompress failed %d size %llu", result, (unsigned long long)size);
+            return;
+        }
+        p4ap_sprite_ready = 1;
+        if (report) rt_log("p4ap-ui: sprite decompressed %llu bytes", (unsigned long long)size);
+    }
+    /* Boundaries fall in the gaps between the eleven letters. The left and
+     * right flowers belong to the first and last letters respectively. */
+    static const int bounds[] = {0, 219, 281, 344, 413, 444, 504, 563, 618, 681, 748, 900};
+    float opacity[11];
+    for (int i = 0; i < 11; ++i) {
+        float t = fminf(1, fmaxf(0, ((float)p4ap_title_tick - 96.0f - i * 3.4f) / 8.0f));
+        opacity[i] = t * t * (3 - 2 * t);
+    }
+    float phase = p4ap_title_tick >= 150 ? (float)(p4ap_title_tick - 150) / 80.0f : 0;
+    float ratio_x = (float)P4AP_SPRITE_W / w, ratio_y = (float)P4AP_SPRITE_H / h;
+    /* The glint crosses the lettering once per cycle, leaving a quiet pause. */
+    float shine = phase < 0.27f ? -110.0f + phase / 0.27f * 1120.0f : -500.0f;
+    for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x) {
+        float sx = (x + 0.5f) * ratio_x - 0.5f;
+        float sy = (y + 0.5f) * ratio_y - 0.5f;
+        if (sx < 0 || sy < 0 || sx >= P4AP_SPRITE_W - 1 || sy >= P4AP_SPRITE_H - 1) continue;
+        int letter = 0;
+        while (letter < 10 && sx >= bounds[letter + 1]) ++letter;
+        float fade = opacity[letter];
+        if (fade <= 0) continue;
+        int ix = (int)sx, iy = (int)sy;
+        float fx = sx - ix, fy = sy - iy;
+        const unsigned char *a = p4ap_title_sprite + (iy * P4AP_SPRITE_W + ix) * 4;
+        const unsigned char *b = a + P4AP_SPRITE_W * 4;
+        float v[4];
+        for (int k = 0; k < 4; ++k)
+            v[k] = ((a[k] * (1-fx) + a[4+k] * fx) * (1-fy) +
+                    (b[k] * (1-fx) + b[4+k] * fx) * fy) * fade;
+        float glint = fmaxf(0.0f, 1.0f - fabsf(sx + sy * 0.7f - shine) / 24.0f) * 0.48f;
+        for (int k = 0; k < 3; ++k) v[k] += (v[3] - v[k]) * glint;
+        uint8_t *out = pixels + ((size_t)y * w + x) * 4;
+        out[bgra ? 2 : 0] = (uint8_t)v[0];
+        out[1] = (uint8_t)v[1];
+        out[bgra ? 0 : 2] = (uint8_t)v[2];
+        out[3] = (uint8_t)v[3];
+    }
+    if (report) {
+        size_t visible = 0;
+        for (size_t i = 3; i < (size_t)w * h * 4; i += 4) visible += pixels[i] != 0;
+        rt_log("p4ap-ui: painted %llu visible pixels", (unsigned long long)visible);
+    }
+    if (getenv("P4AP_UI_PROBE") && p4ap_title_tick >= 120 && p4ap_title_tick % 30 == 0 &&
+        paint_tick_reported != p4ap_title_tick) {
+        size_t visible = 0;
+        for (size_t i = 3; i < (size_t)w * h * 4; i += 4) visible += pixels[i] != 0;
+        rt_log("p4ap-ui: repaint tick %u visible pixels %llu", p4ap_title_tick, (unsigned long long)visible);
+        paint_tick_reported = p4ap_title_tick;
+    }
+    /* Small four-point glints bloom around the flowers at different times. */
+    const float stars[][3] = {{64, 39, 0.0f}, {809, 46, 0.36f}, {360, 28, 0.71f}};
+    for (unsigned i = 0; i < sizeof stars / sizeof stars[0]; ++i) {
+        float pulse = fmaxf(0, cosf((phase - stars[i][2]) * 6.2831853f));
+        pulse = p4ap_title_tick >= 150 ? powf(pulse, 12) : 0;
+        if (pulse < 0.015f) continue;
+        float inv = 1.0f / ratio_x;
+        float ox = (stars[i][0] + 0.5f) / ratio_x - 0.5f;
+        float oy = (stars[i][1] + 0.5f) / ratio_y - 0.5f;
+        float radius = (7.0f + 9.0f * pulse) * inv;
+        int left = (int)fmaxf(0, ox - radius), right = (int)fminf(w - 1, ox + radius);
+        int top = (int)fmaxf(0, oy - radius), bottom = (int)fminf(h - 1, oy + radius);
+        for (int y = top; y <= bottom; ++y) for (int x = left; x <= right; ++x) {
+            float dx = fabsf(x - ox) / radius, dy = fabsf(y - oy) / radius;
+            float star = 1.0f - sqrtf(dx) - sqrtf(dy);
+            if (star <= 0) continue;
+            float alpha = fminf(1, star * 5) * pulse;
+            uint8_t *out = pixels + ((size_t)y * w + x) * 4;
+            for (int k = 0; k < 4; ++k) out[k] = (uint8_t)(out[k] * (1-alpha) + 255 * alpha);
+        }
+    }
+}
+
+int p4ap_icon_layout(int sw, int sh, int *x, int *y, int *w, int *h) {
+    (void)sw; (void)sh; (void)x; (void)y; (void)w; (void)h;
+    /* Disabled: mission.pak now bakes Goal: Archipelago, Archipelago and the
+     * goal text natively before frame 0. Keeping a floating overlay icon
+     * caused it to stay stuck on screen after closing the card. */
+    return 0;
+}
+
+void p4ap_icon_paint(uint8_t *pixels, int w, int h, int bgra) {
+    if (!pixels || w <= 0 || h <= 0) return;
+    memset(pixels, 0, (size_t)w * h * 4);
+    if (!p4ap_icon_ready) {
+        uLongf size = sizeof p4ap_icon_sprite;
+        if (uncompress(p4ap_icon_sprite, &size, p4ap_icon_z, sizeof p4ap_icon_z) != Z_OK ||
+            size != sizeof p4ap_icon_sprite) return;
+        p4ap_icon_ready = 1;
+    }
+    float rx = (float)P4AP_ICON_W / w, ry = (float)P4AP_ICON_H / h;
+    for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x) {
+        float sx = (x + 0.5f) * rx - 0.5f;
+        float sy = (y + 0.5f) * ry - 0.5f;
+        if (sx < 0 || sy < 0 || sx >= P4AP_ICON_W - 1 || sy >= P4AP_ICON_H - 1) continue;
+        int ix = (int)sx, iy = (int)sy;
+        float fx = sx - ix, fy = sy - iy;
+        const unsigned char *a = p4ap_icon_sprite + (iy * P4AP_ICON_W + ix) * 4;
+        const unsigned char *b = a + P4AP_ICON_W * 4;
+        uint8_t *out = pixels + ((size_t)y * w + x) * 4;
+        float alpha = ((a[3] * (1 - fx) + a[7] * fx) * (1 - fy) +
+                       (b[3] * (1 - fx) + b[7] * fx) * fy) / 255.0f;
+        for (int k = 0; k < 3; ++k) {
+            float c = ((a[k] * (1 - fx) + a[4 + k] * fx) * (1 - fy) +
+                       (b[k] * (1 - fx) + b[4 + k] * fx) * fy) * alpha;
+            out[bgra && k == 0 ? 2 : bgra && k == 2 ? 0 : k] = (uint8_t)c;
+        }
+        out[3] = (uint8_t)(alpha * 255.0f);
+    }
+}
+
+void p4ap_observe_boot(unsigned state) {
+    static unsigned calls;
+    static int title_seen, published;
+    const char *directory;
+    char session[4096] = {0};
+    size_t count = 0;
+    const int64_t location = 0x504B4100;
+    int read_ok;
+
+    int title = state == 0x1a || state == 0x1b;
+    if (state == 0x1a) title_seen = 1;
+    if (title_seen && !p4ap_goal_message[0]) p4ap_load_goal();
+    if (title && !__atomic_load_n(&p4ap_title_visible, __ATOMIC_RELAXED) &&
+        !__atomic_load_n(&p4ap_title_intro_done, __ATOMIC_RELAXED))
+        __atomic_store_n(&p4ap_title_origin, rt_presents(), __ATOMIC_RELAXED);
+    __atomic_store_n(&p4ap_title_visible, title, __ATOMIC_RELAXED);
+    if (published) return;
+    if (!title_seen || (++calls % 60) != 0) return;
+    directory = getenv("P4AP_BRIDGE_DIR");
+    if (!directory || !*directory) return;
+    read_ok = p4ap_read_items(directory, session, sizeof session, NULL, 0, &count);
+    /* A nonempty inventory exceeds the zero capacity, but still supplies the session. */
+    if ((!read_ok && !count) || !session[0]) return;
+    {
+        const char *journal = getenv("P4AP_JOURNAL_DIR");
+        if (journal && *journal)
+            published = p4ap_record_check(directory, journal, session, location, 0);
+        else
+            published = p4ap_publish_checks(directory, session, &location, 1, 0);
+    }
+}
+
+/* Pikmin 4 v2.0.0. Layout and controller update follow Pluckomp's
+ * runtime/debug_warp.c. Only activate camps in the dedicated AP profile.
+ * This does not disable vanilla story unlocks or apply cave/story items. */
+#define P4_PC_TICK 0x58ce2b0u
+#define P4_SAVE_ROOT 0x93cb038u
+#define P4_SAVE_AT 0x1f8u
+#define P4_GIVE_TREASURE 0x1f03570u
+#define P4_GIVE_CREATURE 0x1f04600u
+#define P4_MAX_TREASURE_ITEMS 512
+
+typedef struct {
+    int64_t item_id;
+    char code[48];
+    uint32_t fname_index;
+    int fname_resolved;
+} P4TreasureMap;
+
+static GuestFn p4_give_treasure_original;
+static GuestFn p4_give_creature_original;
+static int p4ap_give_treasure_active;
+static P4TreasureMap p4_treasure_map[P4_MAX_TREASURE_ITEMS];
+static size_t p4_treasure_map_count;
+static int p4_treasure_map_loaded;
+static int64_t p4_last_granted_idx = -1;
+static char p4_last_granted_session[4096];
+#define P4_CAMPS_AT 0xb00u
+#define P4_CAMP_SIZE 0x28u
+#define P4_CHECK_TEXT 0x8218d6au
+#define P4_ITEM_LIMIT 8192
+
+static GuestFn p4_tick_original;
+static char p4_session[4096];
+static P4APItem p4_items[P4_ITEM_LIMIT];
+static int p4_name(uint32_t index, char *out, size_t capacity);
+
+static uint64_t p4_read64(uint64_t address) {
+    return *(const uint64_t *)(uintptr_t)address;
+}
+
+#define P4_TEXT_SET 0x2d5f210u       // UCarrotRichTextBlock::SetText(widget, const FText *)
+#define P4_TEXT_SET_ALT 0x2d62f50u   // Candidate standard UTextBlock setter used by dialogue widgets
+#define P4_TEXT_FROM_STRING 0x367e700u
+#define P4_GMALLOC 0x98a0340u
+
+static int p4ap_ftext_display(Cpu *c, uint64_t text, char *out, size_t capacity) {
+    uint64_t x[9];
+    __uint128_t v[8];
+    if (!text || !mem_guest_readable(text, 0x18) || !capacity) return 0;
+    uint64_t data = p4_read64(text);
+    if (!data || !mem_guest_readable(data, 0x20)) return 0;
+    uint64_t vtable = p4_read64(data);
+    if (!vtable || !mem_guest_readable(vtable, 0x20)) return 0;
+    uint64_t get_display = p4_read64(vtable + 0x18);
+    if (!get_display || !rt_dispatch_lookup(get_display)) return 0;
+    memcpy(x, c->x, sizeof x);
+    memcpy(v, c->v, sizeof v);
+    uint64_t string = rt_call(c, get_display, 1, data);
+    int ok = 0;
+    if (mem_guest_readable(string, 16)) {
+        uint64_t chars = p4_read64(string);
+        int32_t count = *(const int32_t *)(uintptr_t)(string + 8);
+        if (count > 0 && count < 2048 && mem_guest_readable(chars, (uint64_t)count * 2)) {
+            size_t n = 0;
+            const uint16_t *wide = (const uint16_t *)(uintptr_t)chars;
+            for (int i = 0; i < count - 1 && n + 4 < capacity; ++i) {
+                uint32_t cp = wide[i];
+                if (cp < 0x80) out[n++] = (char)cp;
+                else if (cp < 0x800) out[n++] = (char)(0xc0 | cp >> 6), out[n++] = (char)(0x80 | (cp & 0x3f));
+                else out[n++] = (char)(0xe0 | cp >> 12), out[n++] = (char)(0x80 | (cp >> 6 & 0x3f)),
+                     out[n++] = (char)(0x80 | (cp & 0x3f));
+            }
+            out[n] = 0;
+            ok = 1;
+        }
+    }
+    memcpy(c->x, x, sizeof x);
+    memcpy(c->v, v, sizeof v);
+    return ok;
+}
+
+static uint64_t p4ap_make_ftext(Cpu *c, const char *utf8, uint64_t *cache) {
+    if (*cache) return *cache;
+    uint64_t x[9];
+    __uint128_t v[8];
+    memcpy(x, c->x, sizeof x);
+    memcpy(v, c->v, sizeof v);
+    size_t len = strlen(utf8), count = 0;
+    uint16_t wide[256];
+    for (size_t i = 0; i < len && count < 254;) {
+        uint8_t b = (uint8_t)utf8[i];
+        uint32_t cp = b;
+        int bytes = b < 0x80 ? 1 : b < 0xe0 ? 2 : b < 0xf0 ? 3 : 4;
+        if (bytes > 1) cp = b & (0xffu >> (bytes + 1));
+        for (int j = 1; j < bytes && i + j < len; ++j) cp = cp << 6 | ((uint8_t)utf8[i + j] & 0x3f);
+        wide[count++] = cp < 0x10000 ? (uint16_t)cp : (uint16_t)'?';
+        i += bytes;
+    }
+    wide[count++] = 0;
+    uint64_t allocator = p4_read64(p4_main + P4_GMALLOC);
+    uint64_t alloc_fn = allocator && mem_guest_readable(allocator, 0x20) ? p4_read64(p4_read64(allocator) + 0x18) : 0;
+    uint64_t string_data = alloc_fn ? rt_call(c, alloc_fn, 3, allocator, count * 2, 16) : 0;
+    uint64_t *string = mem_kernel_alloc(16, 16);
+    uint64_t *ftext = mem_kernel_alloc(0x20, 16);
+    if (!string_data || !string || !ftext || !mem_guest_readable(string_data, count * 2)) {
+        memcpy(c->x, x, sizeof x);
+        memcpy(c->v, v, sizeof v);
+        return 0;
+    }
+    memcpy((void *)(uintptr_t)string_data, wide, count * 2);
+    string[0] = string_data;
+    string[1] = (uint64_t)count | (uint64_t)count << 32;
+    c->x[8] = (uint64_t)(uintptr_t)ftext;
+    rt_call(c, p4_main + P4_TEXT_FROM_STRING, 1, (uint64_t)(uintptr_t)string);
+    memcpy(c->x, x, sizeof x);
+    memcpy(c->v, v, sizeof v);
+    *cache = (uint64_t)(uintptr_t)ftext;
+    return *cache;
+}
+
+static uint64_t p4ap_make_goal_ftext(Cpu *c) {
+    return p4ap_make_ftext(c, p4ap_goal_message, &p4ap_goal_ftext);
+}
+
+/* The AP client can finish writing this file after the game has left its
+ * title state. Keep retrying until a non-empty goal is available. */
+static void p4ap_load_goal(void) {
+    if (p4ap_goal_message[0]) return;
+    const char *dir = getenv("P4AP_BRIDGE_DIR");
+    if (!dir || !*dir) return;
+    char path[4096];
+    int n = snprintf(path, sizeof path, "%s/mission-goal.native", dir);
+    if (n <= 0 || (size_t)n >= sizeof path) return;
+    FILE *goal = fopen(path, "rb");
+    if (!goal) return;
+    size_t read = fread(p4ap_goal_message, 1, sizeof p4ap_goal_message - 1, goal);
+    fclose(goal);
+    p4ap_goal_message[read] = 0;
+    while (read && (p4ap_goal_message[read - 1] == '\n' || p4ap_goal_message[read - 1] == '\r'))
+        p4ap_goal_message[--read] = 0;
+    if (!read) p4ap_goal_message[0] = 0;
+}
+
+static void p4ap_mission_log(const char *fmt, ...) {
+    static unsigned count;
+    if (count >= 64) return;
+    const char *dir = getenv("P4AP_BRIDGE_DIR");
+    if (!dir || !*dir) return;
+    char path[4096];
+    int n = snprintf(path, sizeof path, "%s/mission-hook.log", dir);
+    if (n <= 0 || (size_t)n >= sizeof path) return;
+    FILE *file = fopen(path, count == 0 ? "wb" : "ab");
+    if (!file) return;
+    ++count;
+    va_list args;
+    va_start(args, fmt);
+    vfprintf(file, fmt, args);
+    va_end(args);
+    fputc('\n', file);
+    fclose(file);
+}
+
+static int p4ap_is_goal_text(const char *display) {
+    if (!display || !display[0]) return 0;
+    return strstr(display, "Objetivo AP:") != NULL ||
+           strstr(display, "Completa el objetivo configurado") != NULL ||
+           strstr(display, "Conecta con Archipelago") != NULL;
+}
+
+static int p4ap_is_first_mission_text(const char *display) {
+    if (!display || !display[0] || !strstr(display, "Olimar")) return 0;
+    if (strstr(display, "sufrió un accidente") || strstr(display, "sufrio un accidente")) return 1;
+    if (strstr(display, "ha tenido un accidente")) return 1;
+    if (strstr(display, "is shipwrecked on this unknown")) return 1;
+    if (strstr(display, "planeta desconocido") && strstr(display, "Brigada")) return 1;
+    return 0;
+}
+
+static int p4ap_object_class_name(uint64_t obj, char *out, size_t cap) {
+    if (!obj || !cap || !mem_guest_readable(obj, 0x20)) return 0;
+    uint64_t cls = p4_read64(obj + 0x10);
+    if (!cls || !mem_guest_readable(cls, 0x20)) return 0;
+    return p4_name(*(const uint32_t *)(uintptr_t)(cls + 0x18), out, cap);
+}
+
+static int p4ap_is_carrot_rich_text(uint64_t obj) {
+    char cls_name[96];
+    if (!p4ap_object_class_name(obj, cls_name, sizeof cls_name)) return 0;
+    return !strcmp(cls_name, "CarrotRichTextBlock");
+}
+
+static void p4ap_maybe_replace_mission_text(Cpu *c, const char *tag) {
+    static unsigned int probe_calls;
+    static unsigned int replace_logs;
+    static unsigned int miss_logs;
+    uint64_t block = c->x[0], requested_text = c->x[1];
+    char widget_name[96] = "?";
+    char cls_name[96] = "?";
+    if (block && mem_guest_readable(block + 0x18, 4))
+        p4_name(*(const uint32_t *)(uintptr_t)(block + 0x18), widget_name, sizeof widget_name);
+    if (block) p4ap_object_class_name(block, cls_name, sizeof cls_name);
+    int probe = getenv("P4AP_UI_PROBE") != NULL;
+    if (probe && probe_calls++ < 160) {
+        rt_log("%s: widget=%s class=%s object=%llx ftext=%llx", tag, widget_name, cls_name,
+               (unsigned long long)block, (unsigned long long)requested_text);
+    }
+    p4ap_load_goal();
+    int emergency_widget = !strcmp(widget_name, "EmergencyMission") ||
+                           !strcmp(widget_name, "F_EmergencyMission");
+    int info_widget = strstr(widget_name, "InfoText") != NULL ||
+                      strstr(widget_name, "Mission") != NULL ||
+                      strstr(widget_name, "DialogText") != NULL;
+    if (!requested_text) return;
+    int match = emergency_widget;
+    if (!match && info_widget) {
+        char display[1024];
+        if (p4ap_ftext_display(c, requested_text, display, sizeof display)) {
+            if (p4ap_is_first_mission_text(display)) {
+                match = 1;
+            } else if (miss_logs++ < 24) {
+                p4ap_mission_log("miss %s widget=%s class=%s text=%.200s", tag, widget_name, cls_name, display);
+            }
+            if (probe && (info_widget || !strcmp(widget_name, "F_MissionName_01")))
+                rt_log("%s-display: widget=%s text=%s", tag, widget_name, display);
+        } else if (miss_logs++ < 24) {
+            p4ap_mission_log("unreadable %s widget=%s class=%s ftext=%llx", tag, widget_name, cls_name,
+                             (unsigned long long)requested_text);
+        }
+    }
+    if (match && p4ap_goal_message[0]) {
+        uint64_t goal = p4ap_make_goal_ftext(c);
+        if (goal) {
+            c->x[0] = block;
+            c->x[1] = goal;
+            if (replace_logs++ < 16) {
+                rt_log("p4ap: replaced first mission widget=%s with the Archipelago goal", widget_name);
+                p4ap_mission_log("replaced %s widget=%s class=%s goal=%s", tag, widget_name, cls_name,
+                                 p4ap_goal_message);
+            }
+        }
+    }
+}
+
+static void p4ap_briefing_text_set(Cpu *c) {
+    p4ap_maybe_replace_mission_text(c, "p4ap-text-call");
+    __attribute__((musttail)) return p4ap_text_set_original(c);
+}
+
+static GuestFn p4ap_alt_text_set_original;
+
+static void p4ap_alt_briefing_text_set(Cpu *c) {
+    p4ap_maybe_replace_mission_text(c, "p4ap-text-alt-call");
+    __attribute__((musttail)) return p4ap_alt_text_set_original(c);
+}
+
+static void p4ap_install_briefing_text(const RtLoaded *module) {
+    if (!module || strcmp(module->name, "main") || module->size <= P4_TEXT_SET + 16 ||
+        module->size <= P4_TEXT_FROM_STRING + 16 || module->size <= P4_GMALLOC + 8) return;
+    p4_main = module->base;
+    p4ap_text_set_original = rt_dispatch_lookup(p4_main + P4_TEXT_SET);
+    if (!p4ap_text_set_original || !rt_dispatch_reroute(p4_main + P4_TEXT_SET, p4ap_briefing_text_set)) {
+        rt_log("p4ap: could not hook native briefing text");
+        return;
+    }
+    rt_log("p4ap: native briefing text hook installed");
+    p4ap_alt_text_set_original = rt_dispatch_lookup(p4_main + P4_TEXT_SET_ALT);
+    if (p4ap_alt_text_set_original && rt_dispatch_reroute(p4_main + P4_TEXT_SET_ALT, p4ap_alt_briefing_text_set))
+        rt_log("p4ap: standard dialogue text probe installed");
+}
+
+/* Read-only layout diagnostics for the supported game build. Unreal may not
+ * have created the player save yet. Never infer a check from these fields. */
+static int p4_name(uint32_t index, char *out, size_t capacity) {
+    uint64_t slot = p4_main + 0x98bd640u + 0x28u + (uint64_t)(index >> 16) * 8;
+    uint64_t block, entry;
+    const uint8_t *bytes;
+    unsigned header, length;
+    if (!capacity || !mem_guest_readable(slot, 8)) return 0;
+    block = p4_read64(slot);
+    entry = block + (uint64_t)(index & 0xffff) * 2;
+    if (!block || !mem_guest_readable(entry, 2)) return 0;
+    bytes = (const uint8_t *)(uintptr_t)entry;
+    header = bytes[0] | (unsigned)bytes[1] << 8;
+    length = header >> 6;
+    if ((header & 1) || !length || length >= capacity || !mem_guest_readable(entry + 2, length)) return 0;
+    for (unsigned i = 0; i < length; ++i)
+        if (bytes[i + 2] < 32 || bytes[i + 2] > 126) return 0;
+    memcpy(out, bytes + 2, length);
+    out[length] = 0;
+    return 1;
+}
+
+static void p4ap_observe_save_layout(void) {
+    static int recorded;
+    const char *enabled = getenv("P4AP_SAVE_LAYOUT");
+    const char *directory = getenv("P4AP_BRIDGE_DIR");
+    uint64_t root, save, cls, field;
+    char class_name[128], field_name[128], path[4096];
+    FILE *file;
+    int n, fields = 0;
+    if (recorded || !enabled || strcmp(enabled, "1") || !directory) return;
+    root = p4_read64(p4_main + P4_SAVE_ROOT);
+    if (!root || !mem_guest_readable(root, P4_SAVE_AT + 8)) return;
+    save = p4_read64(root + P4_SAVE_AT);
+    if (!save || !mem_guest_readable(save, 0x20)) return;
+    cls = p4_read64(save + 0x10);
+    if (!cls || !mem_guest_readable(cls, 0x58) ||
+        !p4_name(*(const uint32_t *)(uintptr_t)(cls + 0x18), class_name, sizeof class_name)) return;
+    n = snprintf(path, sizeof path, "%s/save-layout.txt", directory);
+    if (n < 0 || (size_t)n >= sizeof path || !(file = fopen(path, "wb"))) return;
+    fprintf(file, "Player save class: %s\n", class_name);
+    for (unsigned depth = 0; cls && depth < 16; ++depth) {
+        if (!mem_guest_readable(cls, 0x58)) break;
+        if (!p4_name(*(const uint32_t *)(uintptr_t)(cls + 0x18), class_name, sizeof class_name)) break;
+        fprintf(file, "[%s]\n", class_name);
+        field = p4_read64(cls + 0x50);
+        for (unsigned i = 0; field && i < 1024; ++i) {
+            int32_t offset, size;
+            uint64_t field_class;
+            char type_name[128] = "?";
+            if (!mem_guest_readable(field, 0x54)) break;
+            if (!p4_name(*(const uint32_t *)(uintptr_t)(field + 0x20), field_name, sizeof field_name)) break;
+            offset = *(const int32_t *)(uintptr_t)(field + 0x50);
+            size = *(const int32_t *)(uintptr_t)(field + 0x34);
+            if (offset < 0 || offset > 0x100000 || size < 0 || size > 0x100000) break;
+            field_class = p4_read64(field + 8);
+            if (field_class && mem_guest_readable(field_class, 4))
+                p4_name(*(const uint32_t *)(uintptr_t)field_class, type_name, sizeof type_name);
+            fprintf(file, "%s offset=%d size=%d type=%s\n", field_name, offset, size, type_name);
+            ++fields;
+            field = p4_read64(field + 0x18);
+        }
+        cls = p4_read64(cls + 0x40);
+    }
+    fclose(file);
+    if (!recorded && save && cls) {
+        recorded = 1;
+        rt_log("p4ap: player save layout recorded (%d fields)", fields);
+    }
+}
+
+typedef struct {
+    char level[32], name[64];
+    int64_t id;
+    char type;
+} P4Location;
+
+static P4Location p4_locations[4096];
+static size_t p4_location_count;
+static char p4_location_session[4096];
+
+static int p4ap_load_locations(const char *dir, const char *session) {
+    char path[4096], line[8192], header[8192];
+    FILE *file;
+    size_t count = 0;
+    if (!strcmp(p4_location_session, session)) return 1;
+    int n = snprintf(path, sizeof path, "%s/locations.native", dir);
+    if (n < 0 || (size_t)n >= sizeof path || !(file = fopen(path, "rb"))) return 0;
+    if (!fgets(line, sizeof line, file) || strcmp(line, "P4LOC1\n") ||
+        !fgets(header, sizeof header, file)) goto fail;
+    header[strcspn(header, "\r\n")] = 0;
+    if (strcmp(header, session)) goto fail;
+    p4_location_session[0] = 0;
+    while (fgets(line, sizeof line, file)) {
+        P4Location row = {0};
+        long long id;
+        if (count == sizeof p4_locations / sizeof p4_locations[0] ||
+            sscanf(line, " %c %31s %63s %lld", &row.type, row.level, row.name, &id) != 4 ||
+            (row.type != 'T' && row.type != 'R') || id <= 0) goto fail;
+        row.id = id;
+        p4_locations[count++] = row;
+    }
+    if (ferror(file)) goto fail;
+    fclose(file);
+    p4_location_count = count;
+    memcpy(p4_location_session, session, strlen(session) + 1);
+    rt_log("p4ap: loaded %u unambiguous locations", (unsigned)count);
+    return 1;
+fail:
+    fclose(file);
+    p4_location_session[0] = 0;
+    return 0;
+}
+
+/* The controller belongs to a level whose outer is the current UWorld.
+ * The world name is AreaNNN_P or CaveNNN_FNN_P in this game build. */
+static int p4ap_level_name(uint64_t controller, char *out, size_t cap) {
+    uint64_t object = controller;
+    char name[128];
+    out[0] = 0;
+    for (unsigned i = 0; i < 2; ++i) {
+        if (!object || !mem_guest_readable(object, 0x28)) return 0;
+        object = p4_read64(object + 0x20);
+    }
+    if (!object || !mem_guest_readable(object, 0x20) ||
+        !p4_name(*(const uint32_t *)(uintptr_t)(object + 0x18), name, sizeof name)) return 0;
+    size_t len = strlen(name);
+    if (len < 2 || strcmp(name + len - 2, "_P") || len - 2 >= cap) return 0;
+    name[len - 2] = 0;
+    if (strncmp(name, "Area", 4) && strncmp(name, "Cave", 4)) return 0;
+    for (size_t i = 0; name[i]; ++i)
+        if (name[i] >= 'a' && name[i] <= 'z') name[i] -= 'a' - 'A';
+    memcpy(out, name, len - 1);
+    return 1;
+}
+
+/* CollectHistorys is a TArray of { ECollectHistoryType, FName }, 12 bytes
+ * per entry. Historic entries have no level, so only globally unique
+ * treasures can be reconciled on load. Level-specific matches require a
+ * newly appended entry while the same world is active. */
+static void p4ap_observe_collect_history(uint64_t controller) {
+    static uint64_t last_save;
+    static int last_count = -1;
+    static char last_level[32], last_session[4096];
+    const char *dir = getenv("P4AP_BRIDGE_DIR"), *journal = getenv("P4AP_JOURNAL_DIR");
+    char session[4096] = {0}, level[32] = {0};
+    size_t item_count = 0;
+    uint64_t root, save, entries;
+    int32_t count, start;
+    if (!dir || !journal) return;
+    if (!p4ap_read_items(dir, session, sizeof session, NULL, 0, &item_count) && !item_count) return;
+    if (!session[0] || !p4ap_load_locations(dir, session)) return;
+    root = p4_read64(p4_main + P4_SAVE_ROOT);
+    if (!root || !mem_guest_readable(root, P4_SAVE_AT + 8)) return;
+    save = p4_read64(root + P4_SAVE_AT);
+    if (!save || !mem_guest_readable(save, 0xf98)) return;
+    entries = p4_read64(save + 0xf88);
+    count = *(const int32_t *)(uintptr_t)(save + 0xf90);
+    if (count < 0 || count > 16384 || (count && (!entries ||
+        !mem_guest_readable(entries, (uint64_t)count * 12)))) return;
+    p4ap_level_name(controller, level, sizeof level);
+    int same_save = save == last_save && !strcmp(session, last_session) && count >= last_count;
+    int same_level = same_save && level[0] && !strcmp(level, last_level);
+    start = same_save && last_count >= 0 ? last_count : 0;
+    for (int32_t i = start; i < count; ++i) {
+        uint64_t entry = entries + (uint64_t)i * 12;
+        unsigned type = *(const uint8_t *)(uintptr_t)entry;
+        char name[64] = {0};
+        char kind = type == 1 ? 'T' : type == 3 ? 'R' : 0;
+        if (!kind || !p4_name(*(const uint32_t *)(uintptr_t)(entry + 4), name, sizeof name)) continue;
+        for (size_t j = 0; j < p4_location_count; ++j) {
+            P4Location *row = &p4_locations[j];
+            if (row->type != kind) continue;
+            if (!strcmp(row->level, "*")) {
+                if (kind != 'T' || strcmp(row->name, name)) continue;
+            } else {
+                if (!same_level || strcmp(row->level, level) ||
+                    (kind == 'T' && strcmp(row->name, name))) continue;
+            }
+            if (!p4ap_record_check(dir, journal, session, row->id, 0)) return;
+            rt_log("p4ap: observed %c %s in %s -> %lld", kind, name, level, (long long)row->id);
+            break;
+        }
+    }
+    last_save = save;
+    last_count = count;
+    memcpy(last_session, session, strlen(session) + 1);
+    memcpy(last_level, level, strlen(level) + 1);
+}
+
+static void p4_apply_area_passes(void) {
+    const char *directory = getenv("P4AP_BRIDGE_DIR");
+    char session[sizeof p4_session] = {0};
+    size_t count = 0;
+    unsigned unlocked;
+    uint64_t root, save, camps;
+    int32_t camp_count;
+    if (!directory || !p4ap_read_items(directory, session, sizeof session,
+                                      p4_items, P4_ITEM_LIMIT, &count) || !session[0]) return;
+    if (p4_session[0] && strcmp(p4_session, session)) return;
+    if (!p4_session[0]) memcpy(p4_session, session, strlen(session) + 1);
+    unlocked = p4ap_area_mask(p4_items, count);
+    if (!unlocked) return;
+    root = p4_read64(p4_main + P4_SAVE_ROOT);
+    if (!root || !mem_guest_readable(root, P4_SAVE_AT + 8)) return;
+    save = p4_read64(root + P4_SAVE_AT);
+    if (!save || !mem_guest_readable(save, P4_CAMPS_AT + 16)) return;
+    camps = p4_read64(save + P4_CAMPS_AT);
+    camp_count = *(const int32_t *)(uintptr_t)(save + P4_CAMPS_AT + 8);
+    if (!camps || camp_count < 12 || camp_count > 64 ||
+        !mem_guest_readable(camps, (uint64_t)camp_count * P4_CAMP_SIZE)) return;
+    for (unsigned i = 0; i < 5; ++i) {
+        unsigned camp_id = p4ap_area_camp_id(i);
+        uint8_t *state;
+        if (!(unlocked & (1u << i)) || camp_id >= (unsigned)camp_count) continue;
+        state = (uint8_t *)(uintptr_t)(camps + camp_id * P4_CAMP_SIZE);
+        if (*state < 3) {
+            *state = 3;
+            rt_log("p4ap: activated base camp for area %u", camp_id);
+        }
+    }
+}
+
+static int p4ap_is_first_mission_title(const char *display) {
+    if (!display || !display[0] || !strstr(display, "Olimar")) return 0;
+    if (strstr(display, "El rescate de")) return 1;
+    if (strstr(display, "Rescue")) return 1;
+    return 0;
+}
+
+static int p4ap_is_shepherd_name(const char *display) {
+    if (!display || !display[0]) return 0;
+    /* Strip UE markup tags [...] and check exact speaker name. */
+    char clean[128];
+    size_t n = 0;
+    for (const char *p = display; *p && n + 1 < sizeof clean; ) {
+        if (*p == '[') {
+            const char *end = strchr(p, ']');
+            if (end) { p = end + 1; continue; }
+        }
+        clean[n++] = *p++;
+    }
+    clean[n] = 0;
+    return !strcmp(clean, "Shepherd") || !strcmp(clean, "Shepperd");
+}
+
+static void p4ap_update_mission_card_visibility(void) {
+    static int last_vis = -1;
+    int vis = 0;
+    for (int i = 0; i < 2; ++i) {
+        uint64_t w = p4ap_mission_info_w[i];
+        if (!w || !mem_guest_readable(w, 0xd0)) continue;
+        uint8_t v = *(const uint8_t *)(uintptr_t)(w + 0xc3);
+        if (v == 0 || v == 3 || v == 4) {
+            /* Walk up a couple of outer widgets to confirm the notice itself is visible. */
+            int ok = 1;
+            uint64_t outer = p4_read64(w + 0x20);
+            for (int depth = 0; depth < 6 && outer; ++depth) {
+                if (!mem_guest_readable(outer, 0xd0)) break;
+                char cname[64] = "";
+                p4ap_object_class_name(outer, cname, sizeof cname);
+                if (strstr(cname, "MissionNotice") || strstr(cname, "MainMission")) {
+                    uint8_t ov = *(const uint8_t *)(uintptr_t)(outer + 0xc3);
+                    if (ov == 1 || ov == 2) ok = 0;
+                }
+                outer = p4_read64(outer + 0x20);
+            }
+            if (ok) { vis = 1; break; }
+        }
+    }
+    __atomic_store_n(&p4ap_mission_card_visible, vis, __ATOMIC_RELAXED);
+    if (vis != last_vis && (p4ap_mission_info_w[0] || p4ap_mission_info_w[1])) {
+        last_vis = vis;
+        p4ap_mission_log("card-vis=%d w0=%llx w1=%llx", vis,
+                         (unsigned long long)p4ap_mission_info_w[0],
+                         (unsigned long long)p4ap_mission_info_w[1]);
+    }
+}
+
+static int p4ap_card_complete;
+
+static void p4ap_fast_scan_mission_text(Cpu *c, int check_candidates) {
+    static uint64_t cls_rich_text;
+    static uint32_t sweep_cursor;
+    static int init_done;
+    static uint64_t cand_objs[512];
+    static uint64_t cand_last_td[512];
+    static char cand_names[512][32];
+    static unsigned cand_n;
+    static uint64_t seen_objs[128];
+    static char seen_texts[128][96];
+    static unsigned seen_n;
+    static unsigned cand_logged;
+    static int title_done, client_done;
+    if (!p4_main || !p4ap_text_set_original) return;
+    p4ap_load_goal();
+    if (!p4ap_goal_message[0]) return;
+    /* Once the mission card's text, title and client are all replaced and the
+     * widgets are still alive, stop sweeping GUObjectArray completely (0 FPS cost). */
+    if (p4ap_card_complete) {
+        if ((p4ap_mission_info_w[0] && mem_guest_readable(p4ap_mission_info_w[0], 0x20)) ||
+            (p4ap_mission_info_w[1] && mem_guest_readable(p4ap_mission_info_w[1], 0x20)))
+            return;
+        p4ap_card_complete = 0;
+        p4ap_mission_info_w[0] = p4ap_mission_info_w[1] = 0;
+        title_done = client_done = 0;
+    }
+    if (!mem_guest_readable(p4_main + 0x98d75f0u, 8) || !mem_guest_readable(p4_main + 0x98d7604u, 4)) return;
+    uint64_t chunks = p4_read64(p4_main + 0x98d75f0u);
+    uint32_t count = *(const uint32_t *)(uintptr_t)(p4_main + 0x98d7604u);
+    if (!chunks || count > 2000000) return;
+
+    if (!cls_rich_text) {
+        for (uint32_t i = 0; i < count; ++i) {
+            if (!mem_guest_readable(chunks + (uint64_t)(i >> 16) * 8, 8)) continue;
+            uint64_t chunk = p4_read64(chunks + (uint64_t)(i >> 16) * 8);
+            if (!chunk) continue;
+            uint64_t slot = chunk + (uint64_t)(i & 0xffff) * 0x18;
+            if (!mem_guest_readable(slot, 8)) continue;
+            uint64_t obj = p4_read64(slot);
+            if (!obj || !mem_guest_readable(obj, 0x20)) continue;
+            uint64_t cls = p4_read64(obj + 0x10);
+            if (!cls || !mem_guest_readable(cls, 0x20)) continue;
+            char cname[64];
+            if (p4_name(*(const uint32_t *)(uintptr_t)(cls + 0x18), cname, sizeof cname) &&
+                !strcmp(cname, "CarrotRichTextBlock")) {
+                cls_rich_text = cls;
+                p4ap_mission_log("fast-init cls_rich_text=%llx objects=%u", (unsigned long long)cls, count);
+                uint64_t vt = p4_read64(obj);
+                if (vt && mem_guest_readable(vt + 0x260, 0x140)) {
+                    for (unsigned off = 0x260; off < 0x3a0; off += 0x20) {
+                        p4ap_mission_log("vt+%x: %llx %llx %llx %llx", off,
+                            (unsigned long long)(p4_read64(vt + off + 0x00) - p4_main),
+                            (unsigned long long)(p4_read64(vt + off + 0x08) - p4_main),
+                            (unsigned long long)(p4_read64(vt + off + 0x10) - p4_main),
+                            (unsigned long long)(p4_read64(vt + off + 0x18) - p4_main));
+                    }
+                }
+                break;
+            }
+        }
+        if (!cls_rich_text) return;
+    }
+
+    /* Chunk-batched rotating sweep: 4096 slots per slice, checking each chunk
+     * slice once. Auto-stops completely once the mission card is replaced. */
+    if (sweep_cursor >= count) sweep_cursor = 0;
+    uint32_t end = sweep_cursor + 4096;
+    if (end > count) end = count;
+    uint32_t i = sweep_cursor;
+    while (i < end) {
+        uint32_t ci = i >> 16;
+        uint32_t in_chunk = i & 0xffff;
+        uint32_t chunk_end = (ci + 1) << 16;
+        if (chunk_end > end) chunk_end = end;
+        uint32_t batch = chunk_end - i;
+        uint64_t chunk = mem_guest_readable(chunks + (uint64_t)ci * 8, 8)
+            ? p4_read64(chunks + (uint64_t)ci * 8) : 0;
+        if (!chunk || !mem_guest_readable(chunk + (uint64_t)in_chunk * 0x18, (uint64_t)batch * 0x18)) {
+            i = chunk_end;
+            continue;
+        }
+        for (; i < chunk_end; ++i) {
+            uint64_t obj = p4_read64(chunk + (uint64_t)(i & 0xffff) * 0x18);
+            if (!obj || !mem_guest_readable(obj, 0x20)) continue;
+            if (p4_read64(obj + 0x10) != cls_rich_text) continue;
+            char wname[96];
+            if (!p4_name(*(const uint32_t *)(uintptr_t)(obj + 0x18), wname, sizeof wname)) continue;
+            if (strcmp(wname, "F_InfoText_000") && strcmp(wname, "F_InfoText_001") &&
+                strcmp(wname, "F_MissionName_01") && strcmp(wname, "F_Name_000")) continue;
+            int exists = 0;
+            for (unsigned k = 0; k < cand_n; ++k) {
+                if (cand_objs[k] == obj) { exists = 1; break; }
+            }
+            if (!exists && cand_n < 512) {
+                cand_objs[cand_n] = obj;
+                cand_last_td[cand_n] = 0;
+                strncpy(cand_names[cand_n], wname, 31);
+                cand_names[cand_n][31] = 0;
+                ++cand_n;
+            }
+        }
+    }
+    sweep_cursor = end >= count ? 0 : end;
+    if (!check_candidates) return;
+
+    uint64_t x[9];
+    __uint128_t v[8];
+    int saved = 0;
+    unsigned replaced = 0;
+    unsigned keep = 0;
+    for (unsigned k = 0; k < cand_n; ++k) {
+        uint64_t obj = cand_objs[k];
+        if (!obj || !mem_guest_readable(obj, 0x150) || p4_read64(obj + 0x10) != cls_rich_text) continue;
+        uint64_t td = p4_read64(obj + 0x138u);
+        uint64_t last_td = cand_last_td[k];
+        if (keep != k) {
+            cand_objs[keep] = obj;
+            cand_last_td[keep] = last_td;
+            memcpy(cand_names[keep], cand_names[k], 32);
+        }
+        const char *wname = cand_names[keep];
+        unsigned idx = keep++;
+        if (td && td == last_td) continue;
+        cand_last_td[idx] = td;
+        if (!saved) {
+            memcpy(x, c->x, sizeof x);
+            memcpy(v, c->v, sizeof v);
+            saved = 1;
+        }
+        char display[1024];
+        int ok = p4ap_ftext_display(c, obj + 0x138u, display, sizeof display);
+        if (!init_done && cand_logged < 20) {
+            ++cand_logged;
+            p4ap_mission_log("fast-cand widget=%s obj=%llx td=%llx ok=%d text=%.120s",
+                             wname, (unsigned long long)obj,
+                             (unsigned long long)td, ok, ok ? display : "");
+        }
+        if (!ok) continue;
+        int pak_baked = getenv("P4AP_PAK_PATCH") != NULL;
+        if (!strcmp(wname, "F_MissionName_01")) {
+            if (pak_baked) {
+                title_done = 1;
+            } else if (p4ap_is_first_mission_title(display)) {
+                uint64_t title_ft = p4ap_make_ftext(c, "Goal: Archipelago", &p4ap_title_ftext);
+                if (title_ft) {
+                    c->x[0] = obj;
+                    c->x[1] = title_ft;
+                    p4ap_text_set_original(c);
+                    cand_last_td[idx] = p4_read64(obj + 0x138u);
+                    title_done = 1;
+                    ++replaced;
+                    p4ap_mission_log("fast-replaced-title widget=%s obj=%llx prev=%.120s", wname,
+                                     (unsigned long long)obj, display);
+                }
+            }
+        } else if (!strcmp(wname, "F_Name_000")) {
+            if (pak_baked) {
+                client_done = 1;
+            } else if (!(p4ap_mission_info_w[0] || p4ap_mission_info_w[1])) {
+                /* Wait until the mission card is detected before caching F_Name_000,
+                 * otherwise Shepherd is skipped on every future pass. */
+                cand_last_td[idx] = 0;
+            } else if (p4ap_is_shepherd_name(display)) {
+                uint64_t client_ft = p4ap_make_ftext(c, "Archipelago", &p4ap_client_ftext);
+                if (client_ft) {
+                    c->x[0] = obj;
+                    c->x[1] = client_ft;
+                    p4ap_text_set_original(c);
+                    cand_last_td[idx] = p4_read64(obj + 0x138u);
+                    client_done = 1;
+                    ++replaced;
+                    p4ap_mission_log("fast-replaced-client widget=%s obj=%llx prev=%.120s", wname,
+                                     (unsigned long long)obj, display);
+                }
+            }
+        } else if (pak_baked && p4ap_is_goal_text(display)) {
+            if (!strcmp(wname, "F_InfoText_000")) p4ap_mission_info_w[0] = obj;
+            else p4ap_mission_info_w[1] = obj;
+            title_done = client_done = 1;
+            p4ap_mission_log("pak-baked-card widget=%s obj=%llx", wname, (unsigned long long)obj);
+        } else if (!pak_baked && p4ap_is_first_mission_text(display)) {
+            int was_missing = !(p4ap_mission_info_w[0] || p4ap_mission_info_w[1]);
+            if (!strcmp(wname, "F_InfoText_000")) p4ap_mission_info_w[0] = obj;
+            else p4ap_mission_info_w[1] = obj;
+            if (was_missing) {
+                for (unsigned m = 0; m < cand_n; ++m)
+                    if (!strcmp(cand_names[m], "F_Name_000")) cand_last_td[m] = 0;
+            }
+            uint64_t goal = p4ap_make_goal_ftext(c);
+            if (goal) {
+                c->x[0] = obj;
+                c->x[1] = goal;
+                p4ap_text_set_original(c);
+                cand_last_td[idx] = p4_read64(obj + 0x138u);
+                ++replaced;
+                rt_log("p4ap: fast-scan replaced widget=%s with the Archipelago goal", wname);
+                p4ap_mission_log("fast-replaced widget=%s obj=%llx prev=%.140s", wname,
+                                 (unsigned long long)obj, display);
+            }
+        } else if (display[0]) {
+            int already = 0;
+            for (unsigned s = 0; s < seen_n; ++s) {
+                if (seen_objs[s] == obj && !strncmp(seen_texts[s], display, 95)) {
+                    already = 1;
+                    break;
+                }
+            }
+            if (!already && seen_n < 128) {
+                seen_objs[seen_n] = obj;
+                strncpy(seen_texts[seen_n], display, 95);
+                seen_texts[seen_n][95] = 0;
+                ++seen_n;
+                p4ap_mission_log("fast-seen widget=%s obj=%llx text=%.180s", wname,
+                                 (unsigned long long)obj, display);
+            }
+        }
+    }
+    cand_n = keep;
+    if (saved) {
+        memcpy(c->x, x, sizeof x);
+        memcpy(c->v, v, sizeof v);
+    }
+    if ((p4ap_mission_info_w[0] || p4ap_mission_info_w[1]) && title_done && client_done) {
+        p4ap_card_complete = 1;
+        p4ap_mission_log("card-complete: stopped GUObjectArray sweep");
+    }
+    if (!init_done || replaced) {
+        init_done = 1;
+        p4ap_mission_log("fast-summary objects=%u candidates=%u replaced=%u", count, cand_n, replaced);
+    }
+}
+
+static int p4ap_load_treasure_items(const char *dir) {
+    char path[4096], line[128];
+    FILE *file;
+    int n;
+    if (p4_treasure_map_loaded) return p4_treasure_map_count > 0;
+    p4_treasure_map_loaded = 1;
+    p4_treasure_map_count = 0;
+    if (!dir || !*dir) return 0;
+    n = snprintf(path, sizeof path, "%s/treasure-items.native", dir);
+    if (n < 0 || (size_t)n >= sizeof path || !(file = fopen(path, "rb"))) return 0;
+    if (!fgets(line, sizeof line, file) || strcmp(line, "P4TR1\n")) {
+        fclose(file);
+        return 0;
+    }
+    while (fgets(line, sizeof line, file) && p4_treasure_map_count < P4_MAX_TREASURE_ITEMS) {
+        long long id = 0;
+        char code[48] = {0};
+        if (sscanf(line, "%lld %47s", &id, code) == 2 && id > 0 && code[0]) {
+            P4TreasureMap *m = &p4_treasure_map[p4_treasure_map_count++];
+            m->item_id = (int64_t)id;
+            memcpy(m->code, code, sizeof m->code);
+            m->code[sizeof m->code - 1] = 0;
+            m->fname_index = 0;
+            m->fname_resolved = 0;
+        }
+    }
+    fclose(file);
+    rt_log("p4ap: loaded %zu treasure item mappings", p4_treasure_map_count);
+    return p4_treasure_map_count > 0;
+}
+
+static int p4ap_find_fname(const char *target, uint32_t *out_index) {
+    size_t tlen = strlen(target);
+    if (!tlen || tlen > 47 || !out_index) return 0;
+    /* Scan FNamePool blocks (UE4.27) strictly read-only. */
+    uint64_t pool_base = p4_main + 0x98bd640u + 0x28u;
+    for (uint32_t blk = 0; blk < 256; ++blk) {
+        uint64_t slot = pool_base + (uint64_t)blk * 8;
+        if (!mem_guest_readable(slot, 8)) break;
+        uint64_t block = p4_read64(slot);
+        if (!block || !mem_guest_readable(block, 2)) break;
+        uint32_t off = 0;
+        while (off < 0x20000u) {
+            uint64_t entry = block + off;
+            if (!mem_guest_readable(entry, 2)) break;
+            const uint8_t *bytes = (const uint8_t *)(uintptr_t)entry;
+            unsigned header = bytes[0] | ((unsigned)bytes[1] << 8);
+            unsigned len = header >> 6;
+            if (!len) break;
+            int wide = header & 1;
+            uint32_t str_bytes = wide ? len * 2u : len;
+            if (!wide && len == tlen && mem_guest_readable(entry + 2, len) &&
+                memcmp(bytes + 2, target, len) == 0) {
+                *out_index = (blk << 16) | (off >> 1);
+                return 1;
+            }
+            uint32_t advance = 2u + str_bytes;
+            if (advance & 1u) advance++;
+            off += advance;
+        }
+    }
+    return 0;
+}
+
+static void p4ap_load_granted_cursor(const char *journal, const char *session) {
+    if (!strcmp(p4_last_granted_session, session)) return;
+    p4_last_granted_idx = -1;
+    size_t slen = strlen(session);
+    if (slen < sizeof p4_last_granted_session) memcpy(p4_last_granted_session, session, slen + 1);
+    else p4_last_granted_session[0] = 0;
+    if (!journal || !*journal) return;
+    char path[4096], line[4096];
+    int n = snprintf(path, sizeof path, "%s/granted-treasures.txt", journal);
+    FILE *file;
+    if (n < 0 || (size_t)n >= sizeof path || !(file = fopen(path, "rb"))) return;
+    if (fgets(line, sizeof line, file)) {
+        size_t l = strlen(line);
+        while (l && (line[l - 1] == '\n' || line[l - 1] == '\r')) line[--l] = 0;
+        if (!strcmp(line, session)) {
+            long long idx = -1;
+            if (fscanf(file, "%lld", &idx) == 1 && idx >= -1) p4_last_granted_idx = (int64_t)idx;
+        }
+    }
+    fclose(file);
+}
+
+static void p4ap_save_granted_cursor(const char *journal, const char *session, int64_t idx) {
+    p4_last_granted_idx = idx;
+    if (!journal || !*journal) return;
+    char path[4096];
+    int n = snprintf(path, sizeof path, "%s/granted-treasures.txt", journal);
+    FILE *file;
+    if (n < 0 || (size_t)n >= sizeof path || !(file = fopen(path, "wb"))) return;
+    fprintf(file, "%s\n%lld\n", session, (long long)idx);
+    fclose(file);
+}
+
+static void p4ap_grant_received_treasures(Cpu *c) {
+    const char *dir = getenv("P4AP_BRIDGE_DIR");
+    const char *journal = getenv("P4AP_JOURNAL_DIR");
+    char session[4096] = {0};
+    P4APItem items[256];
+    size_t count = 0;
+    uint64_t root, save;
+    if (!dir || !p4_give_treasure_original) return;
+    if (!p4ap_load_treasure_items(dir)) return;
+    root = p4_read64(p4_main + P4_SAVE_ROOT);
+    if (!root || !mem_guest_readable(root, P4_SAVE_AT + 8)) return;
+    save = p4_read64(root + P4_SAVE_AT);
+    if (!save || !mem_guest_readable(save, 0xf98)) return;
+    if (!p4ap_read_items(dir, session, sizeof session, items, 256, &count) || !session[0]) return;
+    p4ap_load_granted_cursor(journal, session);
+    /* Deliver at most one treasure per tick to keep frames smooth and safe. */
+    for (size_t i = 0; i < count; ++i) {
+        if (items[i].index <= p4_last_granted_idx) continue;
+        P4TreasureMap *hit = NULL;
+        for (size_t k = 0; k < p4_treasure_map_count; ++k) {
+            if (p4_treasure_map[k].item_id == items[i].item) {
+                hit = &p4_treasure_map[k];
+                break;
+            }
+        }
+        if (!hit) continue;
+        if (!hit->fname_resolved) {
+            if (p4ap_find_fname(hit->code, &hit->fname_index)) {
+                hit->fname_resolved = 1;
+            } else {
+                rt_log("p4ap: could not resolve FName for AP treasure %s (idx=%lld)",
+                       hit->code, (long long)items[i].index);
+                p4ap_save_granted_cursor(journal, session, items[i].index);
+                break;
+            }
+        }
+        Cpu call = *c;
+        call.x[0] = (uint64_t)hit->fname_index;
+        call.x[1] = 1ull;
+        call.x[2] = 0ull;
+        p4ap_give_treasure_active = 1;
+        p4_give_treasure_original(&call);
+        p4ap_give_treasure_active = 0;
+        p4ap_save_granted_cursor(journal, session, items[i].index);
+        rt_log("p4ap: delivered AP treasure %s (idx=%lld item=%lld fname=0x%x)",
+               hit->code, (long long)items[i].index, (long long)items[i].item, hit->fname_index);
+        break;
+    }
+}
+
+static void p4_controller_tick(Cpu *c) {
+    static unsigned frames;
+    static int pak_baked = -1;
+    if (pak_baked < 0) pak_baked = getenv("P4AP_PAK_PATCH") != NULL;
+    ++frames;
+    if (!pak_baked && (frames % 4) == 0) {
+        p4ap_fast_scan_mission_text(c, 1);
+    }
+    if ((frames % 120) == 0) {
+        p4ap_observe_save_layout();
+        p4ap_observe_collect_history(c->x[0]);
+        p4_apply_area_passes();
+        p4ap_grant_received_treasures(c);
+    }
+    __attribute__((musttail)) return p4_tick_original(c);
+}
+
+
+/* Title flow update in the supported v2.0.0 executable. The title's state
+ * machine is separate from the boot sequence, which remains in MenuTitle
+ * while confirmation dialogs are open. */
+#define P4_TITLE_FLOW 0x1f5a5b0u
+static GuestFn p4_flow_original;
+
+
+static int p4ap_activity(void) {
+    const char *dir = getenv("P4AP_BRIDGE_DIR");
+    char path[4096], header[16];
+    int activity = -1, n;
+    FILE *file;
+    if (!dir || !*dir) return -1;
+    n = snprintf(path, sizeof path, "%s/game-settings.native", dir);
+    if (n < 0 || (size_t)n >= sizeof path || !(file = fopen(path, "rb"))) return -1;
+    if (!fgets(header, sizeof header, file) || strcmp(header, "P4GS1\n") ||
+        fscanf(file, "%d", &activity) != 1 || activity < 0 || activity > 2) activity = -1;
+    fclose(file);
+    return activity;
+}
+
+/* Supply the same response that the game's dialog callback supplies. */
+static void p4ap_flow_answer(uint64_t machine, uint32_t next, uint64_t token, int32_t answer) {
+    *(uint8_t *)(uintptr_t)(machine + 0xe8) = 1;
+    memcpy((void *)(uintptr_t)(machine + 0xec), &token, sizeof token);
+    if (next == 36) *(int32_t *)(uintptr_t)(machine + 0xfc) = answer;
+    else *(int32_t *)(uintptr_t)(machine + 0xf4) = answer;
+    *(uint32_t *)(uintptr_t)(machine + 0xd8) = next;
+}
+
+static void p4ap_flow_update(Cpu *c) {
+    uint64_t machine = c->x[0];
+    if (machine && mem_guest_readable(machine, 0x100)) {
+        uint32_t state = *(const uint32_t *)(uintptr_t)(machine + 0xd8);
+        __atomic_store_n(&p4_flow_title, state <= 4, __ATOMIC_RELAXED);
+        if (state == 60 && mem_guest_readable(p4_main + 0x93d24d0u, 8)) {
+            /* The choice at state 60 is the game's built-in first-day skip.
+             * For AP starts, always accept it: 0 starts the Olimar/tutorial day. */
+            p4ap_flow_answer(machine, 61, p4_read64(p4_main + 0x93d24d0u), 1);
+            rt_log("p4ap: forced the game's skip-tutorial-and-first-day option");
+        } else if (state == 35 && mem_guest_readable(p4_main + 0x93d24d0u, 8)) {
+            p4ap_flow_answer(machine, 36, p4_read64(p4_main + 0x93d24d0u), 0);
+            rt_log("p4ap: selected one player");
+        } else if (state == 58 && mem_guest_readable(p4_main + 0x93d24f0u, 8)) {
+            int activity = p4ap_activity();
+            if (activity >= 0) {
+                p4ap_flow_answer(machine, 59, p4_read64(p4_main + 0x93d24f0u) ^ 1u, activity + 2);
+                rt_log("p4ap: selected creature activity %d", activity);
+            }
+        }
+        static uint32_t probed_state = UINT32_MAX;
+        if (getenv("P4AP_UI_PROBE") && state != probed_state && (state == 60 || state == 62)) {
+            uint64_t root = p4_read64(p4_main + 0x93cb038u);
+            uint64_t manager = root && mem_guest_readable(root, 0x1f8) ? p4_read64(root + 0x1f0) : 0;
+            int slot = *(const int32_t *)(uintptr_t)(machine + 0xfc);
+            if (manager && mem_guest_readable(manager, 0x2e8) && slot >= 0) {
+                uint64_t values = p4_read64(manager + 0x2d8);
+                int count = *(const int32_t *)(uintptr_t)(manager + 0x2e0);
+                if (values && slot < count && mem_guest_readable(values + slot, 1))
+                    rt_log("p4ap-probe: saved slot %d difficulty %u", slot,
+                           *(const uint8_t *)(uintptr_t)(values + slot));
+            }
+        }
+        probed_state = state;
+        if (getenv("P4AP_UI_PROBE")) {
+            static uint32_t previous = UINT32_MAX;
+            if (state != previous) {
+                previous = state;
+                rt_log("p4ap-flow: state %u machine %llx owner %llx next %u response %d", state,
+                       (unsigned long long)machine,
+                       (unsigned long long)p4_read64(machine + 0x68),
+                       *(const uint32_t *)(uintptr_t)(machine + 0xdc),
+                       *(const int32_t *)(uintptr_t)(machine + 0xfc));
+            }
+        }
+    }
+    __attribute__((musttail)) return p4_flow_original(c);
+}
+
+static void p4ap_install_title_flow(const RtLoaded *module) {
+    static const char names[] = "OnStart, OnMenu, Menu, MenuJump";
+    if (!module || strcmp(module->name, "main") || module->size <= 0x7fc0cc0u + sizeof names ||
+        memcmp((const void *)(uintptr_t)(module->base + 0x7fc0cc0u), names, sizeof names - 1)) return;
+    p4_main = module->base;
+    uint64_t address = module->base + P4_TITLE_FLOW;
+    p4_flow_original = rt_dispatch_lookup(address);
+    if (!p4_flow_original || !rt_dispatch_reroute(address, p4ap_flow_update)) {
+        rt_log("p4ap: title flow adapter unavailable");
+        return;
+    }
+    rt_log("p4ap: title flow adapter installed");
+}
+
+static void p4ap_treasure_log(const char *fmt, ...) {
+    const char *journal = getenv("P4AP_JOURNAL_DIR");
+    char path[4096];
+    FILE *f;
+    va_list args;
+    if (!journal || !*journal) return;
+    int n = snprintf(path, sizeof path, "%s/p4ap-treasures.log", journal);
+    if (n < 0 || (size_t)n >= sizeof path || !(f = fopen(path, "ab"))) return;
+    va_start(args, fmt);
+    vfprintf(f, fmt, args);
+    va_end(args);
+    fputc('\n', f);
+    fclose(f);
+}
+
+static void p4ap_give_treasure_hook(Cpu *c) {
+    if (!p4_give_treasure_original) return;
+    if (p4ap_give_treasure_active) {
+        p4_give_treasure_original(c);
+        return;
+    }
+    const char *dir = getenv("P4AP_BRIDGE_DIR");
+    const char *journal = getenv("P4AP_JOURNAL_DIR");
+    const char *shuffle_env = getenv("P4AP_TREASURE_SHUFFLE");
+    int shuffle = shuffle_env && strcmp(shuffle_env, "1") == 0;
+    char name[64] = {0};
+    char session[4096] = {0};
+    size_t item_count = 0;
+    int matched = 0;
+    if (dir && p4_name((uint32_t)c->x[0], name, sizeof name)) {
+        /* Cache live FName index so reverse AP delivery is instant if needed later. */
+        if (p4ap_load_treasure_items(dir)) {
+            for (size_t k = 0; k < p4_treasure_map_count; ++k) {
+                if (!p4_treasure_map[k].fname_resolved && strcmp(p4_treasure_map[k].code, name) == 0) {
+                    p4_treasure_map[k].fname_index = (uint32_t)c->x[0];
+                    p4_treasure_map[k].fname_resolved = 1;
+                    break;
+                }
+            }
+        }
+        if (p4ap_read_items(dir, session, sizeof session, NULL, 0, &item_count) || item_count) {
+            if (session[0] && p4ap_load_locations(dir, session)) {
+                for (size_t j = 0; j < p4_location_count; ++j) {
+                    P4Location *row = &p4_locations[j];
+                    if (row->type != 'T' || strcmp(row->name, name) != 0) continue;
+                    matched = 1;
+                    if (journal) p4ap_record_check(dir, journal, session, row->id, 0);
+                    rt_log("p4ap: GiveTreasure %s (arg1=%u arg2=%u) -> loc=%lld%s",
+                           name, (unsigned)c->x[1], (unsigned)c->x[2],
+                           (long long)row->id, shuffle ? " [BLOCKED]" : "");
+                    p4ap_treasure_log("pickup %s arg1=%u arg2=%u loc=%lld%s",
+                                      name, (unsigned)c->x[1], (unsigned)c->x[2],
+                                      (long long)row->id, shuffle ? " [BLOCKED]" : "");
+                    break;
+                }
+            }
+        }
+        if (!matched) {
+            rt_log("p4ap: GiveTreasure %s (arg1=%u arg2=%u) [unmatched]",
+                   name, (unsigned)c->x[1], (unsigned)c->x[2]);
+            p4ap_treasure_log("pickup %s arg1=%u arg2=%u [unmatched]",
+                              name, (unsigned)c->x[1], (unsigned)c->x[2]);
+        }
+    }
+    if (shuffle && matched) return;
+    p4_give_treasure_original(c);
+}
+
+static void p4ap_give_creature_hook(Cpu *c) {
+    if (!p4_give_creature_original) return;
+    const char *journal = getenv("P4AP_JOURNAL_DIR");
+    char name[64] = {0};
+    if (p4_name((uint32_t)c->x[0], name, sizeof name)) {
+        rt_log("p4ap: GiveCreature %s (arg1=%u arg2=%u)", name, (unsigned)c->x[1], (unsigned)c->x[2]);
+        if (journal && *journal) {
+            char path[4096];
+            int n = snprintf(path, sizeof path, "%s/p4ap-creatures.log", journal);
+            if (n > 0 && (size_t)n < sizeof path) {
+                FILE *f = fopen(path, "ab");
+                if (f) {
+                    fprintf(f, "defeat %s arg1=%u arg2=%u\n", name, (unsigned)c->x[1], (unsigned)c->x[2]);
+                    fclose(f);
+                }
+            }
+        }
+    }
+    p4_give_creature_original(c);
+}
+
+static void p4ap_install_give_creature(const RtLoaded *module) {
+    if (!module || strcmp(module->name, "main") || P4_GIVE_CREATURE >= module->size) return;
+    uint64_t address = module->base + P4_GIVE_CREATURE;
+    p4_give_creature_original = rt_dispatch_lookup(address);
+    if (!p4_give_creature_original || !rt_dispatch_reroute(address, p4ap_give_creature_hook)) {
+        rt_log("p4ap: GiveCreature hook unavailable");
+        return;
+    }
+    rt_log("p4ap: GiveCreature hook installed (0x%x)", P4_GIVE_CREATURE);
+}
+
+static void p4ap_install_give_treasure(const RtLoaded *module) {
+    if (!module || strcmp(module->name, "main") || P4_GIVE_TREASURE >= module->size) return;
+    uint64_t address = module->base + P4_GIVE_TREASURE;
+    p4_give_treasure_original = rt_dispatch_lookup(address);
+    if (!p4_give_treasure_original || !rt_dispatch_reroute(address, p4ap_give_treasure_hook)) {
+        rt_log("p4ap: GiveTreasure hook unavailable");
+        return;
+    }
+    rt_log("p4ap: GiveTreasure hook installed (0x%x)", P4_GIVE_TREASURE);
+    p4ap_treasure_log("hook installed at 0x%x", P4_GIVE_TREASURE);
+}
+
+void p4ap_install_game_adapter(void) {
+    const char *enabled = getenv("P4AP_APPLY_AREA_PASSES");
+    const RtLoaded *module;
+    static const char expected[] = "MyPlayerController";
+    uint64_t address;
+    module = ldr_module(0);
+    if (getenv("P4AP_BRIDGE_DIR")) {
+        p4ap_install_title_flow(module);
+        p4ap_install_briefing_text(module);
+    }
+    if (!enabled || strcmp(enabled, "1") || !getenv("P4AP_BRIDGE_DIR")) return;
+    if (!module || strcmp(module->name, "main") || P4_CHECK_TEXT + 64 >= module->size ||
+        P4_SAVE_ROOT + 8 >= module->size || P4_PC_TICK >= module->size) return;
+    for (size_t i = 0; i < sizeof expected; ++i)
+        if (((const uint16_t *)(uintptr_t)(module->base + P4_CHECK_TEXT))[i] != (uint8_t)expected[i]) return;
+    p4_main = module->base;
+    p4ap_install_give_treasure(module);
+    p4ap_install_give_creature(module);
+    address = p4_main + P4_PC_TICK;
+    p4_tick_original = rt_dispatch_lookup(address);
+    if (!p4_tick_original || !rt_dispatch_reroute(address, p4_controller_tick)) {
+        rt_log("p4ap: area-pass adapter could not be installed");
+        return;
+    }
+    rt_log("p4ap: experimental area-pass adapter installed");
+}
+
+
+#include "p4ap_title_menu.inc"

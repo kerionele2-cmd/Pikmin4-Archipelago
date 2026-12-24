@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.apworld
+*.exe
+*.zip
+*.log
+.pytest_cache/
+external/Pluckomp/
+external/DandoriDesktop/
+config.local.json
+

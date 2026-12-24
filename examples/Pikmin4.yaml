@@ -1,0 +1,14 @@
+name: PikminTester
+game: Pikmin 4
+Pikmin 4:
+  area_scope: first_three
+  include_olimar: false
+  include_caves: false
+  individual_cave_keys: false
+  story_logic: true
+  area_unlocks: individual
+  include_command_post: false
+  creature_activity: normal # easy, normal, hard
+  goal: treasure_hunt
+  treasure_goal_percentage: 50
+  randomizer: multiworld

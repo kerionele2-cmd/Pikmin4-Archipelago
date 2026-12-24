@@ -1,0 +1,4169 @@
+{
+  "source_revision": "69df427",
+  "markers": [
+    {
+      "id": 1347145728,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "entrances",
+      "type": "cave-battle",
+      "index": 0,
+      "position": {
+        "x": 902.2632,
+        "y": 756.08405,
+        "z": 288.12494
+      }
+    },
+    {
+      "id": 1347145729,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "entrances",
+      "type": "cave-challenge",
+      "index": 1,
+      "position": {
+        "x": -646.4329,
+        "y": -1527.8934,
+        "z": 201.65381
+      }
+    },
+    {
+      "id": 1347145730,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "entrances",
+      "type": "cave-challenge",
+      "index": 2,
+      "position": {
+        "x": 3048.0674,
+        "y": -41.314827,
+        "z": 298.88907
+      }
+    },
+    {
+      "id": 1347145731,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 3,
+      "position": {
+        "x": -991.68604,
+        "y": 899.70044,
+        "z": 396.88428
+      },
+      "destination": "Cave006_F00"
+    },
+    {
+      "id": 1347145732,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 4,
+      "position": {
+        "x": 986.211,
+        "y": -3024.9683,
+        "z": 219.04823
+      },
+      "destination": "Cave010_F00"
+    },
+    {
+      "id": 1347145733,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 5,
+      "position": {
+        "x": 1126.1545,
+        "y": -1837.4165,
+        "z": 227.88489
+      },
+      "destination": "Cave007_F00"
+    },
+    {
+      "id": 1347145734,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 6,
+      "position": {
+        "x": -1938.659,
+        "y": -173.1612,
+        "z": 108
+      },
+      "destination": "Cave009_F00"
+    },
+    {
+      "id": 1347145735,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 7,
+      "position": {
+        "x": -2192.869,
+        "y": -1073.2218,
+        "z": 138.18457
+      },
+      "destination": "Cave009_F00"
+    },
+    {
+      "id": 1347146496,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 0,
+      "position": {
+        "x": 251.38794,
+        "y": -1894.6403,
+        "z": 165.05586
+      }
+    },
+    {
+      "id": 1347146497,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 1,
+      "position": {
+        "x": -2030.3672,
+        "y": 123.2972,
+        "z": 95.0001
+      }
+    },
+    {
+      "id": 1347146498,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 2,
+      "position": {
+        "x": -3271.0767,
+        "y": 826.2549,
+        "z": -0.16662562
+      }
+    },
+    {
+      "id": 1347146499,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 3,
+      "position": {
+        "x": 2098.5713,
+        "y": 2124.4443,
+        "z": 386.35156
+      }
+    },
+    {
+      "id": 1347146500,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 4,
+      "position": {
+        "x": 3167.388,
+        "y": -638.64026,
+        "z": 276.77032
+      }
+    },
+    {
+      "id": 1347146501,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 5,
+      "position": {
+        "x": 416.40186,
+        "y": 1439.4094,
+        "z": 238.71547
+      }
+    },
+    {
+      "id": 1347146502,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 6,
+      "position": {
+        "x": 1593.0593,
+        "y": 1351.3068,
+        "z": 200.0001
+      }
+    },
+    {
+      "id": 1347146240,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "routes",
+      "type": "structure-bridge",
+      "index": 0,
+      "position": {
+        "x": -729.843,
+        "y": -346.00497,
+        "z": 50.004425
+      }
+    },
+    {
+      "id": 1347146241,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "routes",
+      "type": "structure-bridge",
+      "index": 1,
+      "position": {
+        "x": 372.607,
+        "y": 828.14386,
+        "z": 286.00003
+      }
+    },
+    {
+      "id": 1347146242,
+      "area": "Blossoming Arcadia",
+      "group": "Area002",
+      "map": "Area002/day.json",
+      "kind": "routes",
+      "type": "structure-bridge",
+      "index": 2,
+      "position": {
+        "x": 1492.1592,
+        "y": 1500.8601,
+        "z": 290.0002
+      }
+    },
+    {
+      "id": 1347149824,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "entrances",
+      "type": "cave-battle",
+      "index": 0,
+      "position": {
+        "x": 1529.2646,
+        "y": -725.3163,
+        "z": 23.481186
+      }
+    },
+    {
+      "id": 1347149825,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "entrances",
+      "type": "cave-challenge",
+      "index": 1,
+      "position": {
+        "x": 2768.948,
+        "y": 2578.8699,
+        "z": 130.29301
+      }
+    },
+    {
+      "id": 1347149826,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "entrances",
+      "type": "cave-challenge",
+      "index": 2,
+      "position": {
+        "x": -3541.521,
+        "y": 1860.6395,
+        "z": -106.07923
+      }
+    },
+    {
+      "id": 1347149827,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 3,
+      "position": {
+        "x": 1807.5271,
+        "y": 1714.3187,
+        "z": 0.015658379
+      },
+      "destination": "Cave012_F00"
+    },
+    {
+      "id": 1347149828,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 4,
+      "position": {
+        "x": 93.98181,
+        "y": -867.1321,
+        "z": 24.031548
+      },
+      "destination": "Cave011_F00"
+    },
+    {
+      "id": 1347149829,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 5,
+      "position": {
+        "x": 1213.0968,
+        "y": 1792.2612,
+        "z": -100.27902
+      },
+      "destination": "Cave014_F00"
+    },
+    {
+      "id": 1347149830,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 6,
+      "position": {
+        "x": -974.3186,
+        "y": -3226.1934,
+        "z": 284.93875
+      },
+      "destination": "Cave013_F00"
+    },
+    {
+      "id": 1347149831,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 7,
+      "position": {
+        "x": 1421.0968,
+        "y": 2209.2612,
+        "z": 66.922745
+      },
+      "destination": "Cave014_F04"
+    },
+    {
+      "id": 1347150592,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 0,
+      "position": {
+        "x": 1332.1559,
+        "y": -2936.7578,
+        "z": -59.40177
+      }
+    },
+    {
+      "id": 1347150593,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 1,
+      "position": {
+        "x": 3325.304,
+        "y": -204.59096,
+        "z": 60.0001
+      }
+    },
+    {
+      "id": 1347150594,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 2,
+      "position": {
+        "x": 1871,
+        "y": 800,
+        "z": 60.514526
+      }
+    },
+    {
+      "id": 1347150595,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 3,
+      "position": {
+        "x": -2404.9211,
+        "y": -2345.8328,
+        "z": 308.00015
+      }
+    },
+    {
+      "id": 1347150596,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 4,
+      "position": {
+        "x": -268.27414,
+        "y": 3489.851,
+        "z": 5.000626
+      }
+    },
+    {
+      "id": 1347150597,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 5,
+      "position": {
+        "x": 1155.1559,
+        "y": -2627.7578,
+        "z": -59.54982
+      }
+    },
+    {
+      "id": 1347150598,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 6,
+      "position": {
+        "x": -3428.8442,
+        "y": 1401.2422,
+        "z": -110.124374
+      }
+    },
+    {
+      "id": 1347150599,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 7,
+      "position": {
+        "x": -297.27414,
+        "y": 3609.851,
+        "z": 5.000626
+      }
+    },
+    {
+      "id": 1347150336,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "routes",
+      "type": "ridable-geyser",
+      "index": 0,
+      "position": {
+        "x": 737,
+        "y": 3367,
+        "z": 97.98628
+      }
+    },
+    {
+      "id": 1347150337,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "routes",
+      "type": "structure-bridge",
+      "index": 1,
+      "position": {
+        "x": -2174.3281,
+        "y": 1393.8933,
+        "z": -46
+      }
+    },
+    {
+      "id": 1347150338,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "routes",
+      "type": "structure-bridge",
+      "index": 2,
+      "position": {
+        "x": 2213.1387,
+        "y": -286.31235,
+        "z": -9
+      }
+    },
+    {
+      "id": 1347150339,
+      "area": "Serene Shores",
+      "group": "Area003",
+      "map": "Area003/day.json",
+      "kind": "routes",
+      "type": "structure-bridge",
+      "index": 3,
+      "position": {
+        "x": 494,
+        "y": 810,
+        "z": 23
+      }
+    },
+    {
+      "id": 1347153920,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/day.json",
+      "kind": "entrances",
+      "type": "cave-battle",
+      "index": 0,
+      "position": {
+        "x": 3336.0002,
+        "y": 511.99963,
+        "z": 432.0001
+      }
+    },
+    {
+      "id": 1347153921,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/day.json",
+      "kind": "entrances",
+      "type": "cave-challenge",
+      "index": 1,
+      "position": {
+        "x": 1028.5068,
+        "y": -4107.469,
+        "z": 603.5212
+      }
+    },
+    {
+      "id": 1347153922,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 2,
+      "position": {
+        "x": 1289.4199,
+        "y": 4021.2935,
+        "z": 310.3418
+      },
+      "destination": "Cave021_F00"
+    },
+    {
+      "id": 1347153923,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 3,
+      "position": {
+        "x": -725.8672,
+        "y": 512.65894,
+        "z": 401.0354
+      },
+      "destination": "Cave023_F00"
+    },
+    {
+      "id": 1347153924,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 4,
+      "position": {
+        "x": 2882.7532,
+        "y": -3299.921,
+        "z": 726
+      },
+      "destination": "Cave022_F00"
+    },
+    {
+      "id": 1347153925,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 5,
+      "position": {
+        "x": 3053.0625,
+        "y": -3859.9768,
+        "z": 740.0001
+      },
+      "destination": "Cave022_F03"
+    },
+    {
+      "id": 1347154688,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 0,
+      "position": {
+        "x": 2833.9585,
+        "y": -135.36157,
+        "z": 9.918213e-05
+      }
+    },
+    {
+      "id": 1347154689,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 1,
+      "position": {
+        "x": 2079.0476,
+        "y": 3721.3037,
+        "z": 9.9e-05
+      }
+    },
+    {
+      "id": 1347154690,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 2,
+      "position": {
+        "x": 376,
+        "y": 890,
+        "z": 261.29272
+      }
+    },
+    {
+      "id": 1347154691,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 3,
+      "position": {
+        "x": 946,
+        "y": -3863,
+        "z": 100.00007
+      }
+    },
+    {
+      "id": 1347154692,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 4,
+      "position": {
+        "x": 780,
+        "y": 2644,
+        "z": 5.300095
+      }
+    },
+    {
+      "id": 1347154693,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 5,
+      "position": {
+        "x": -1500,
+        "y": 3296,
+        "z": 295.67075
+      }
+    },
+    {
+      "id": 1347158016,
+      "area": "Giant's Hearth",
+      "group": "Area004",
+      "map": "Area004/day.json",
+      "kind": "entrances",
+      "type": "cave-battle",
+      "index": 0,
+      "position": {
+        "x": -4648.89,
+        "y": 1533.925,
+        "z": 32.36386
+      }
+    },
+    {
+      "id": 1347158017,
+      "area": "Giant's Hearth",
+      "group": "Area004",
+      "map": "Area004/day.json",
+      "kind": "entrances",
+      "type": "cave-challenge",
+      "index": 1,
+      "position": {
+        "x": -960.57794,
+        "y": -448.06168,
+        "z": 546.71875
+      }
+    },
+    {
+      "id": 1347158018,
+      "area": "Giant's Hearth",
+      "group": "Area004",
+      "map": "Area004/day.json",
+      "kind": "entrances",
+      "type": "cave-challenge",
+      "index": 2,
+      "position": {
+        "x": 1150.8921,
+        "y": -2073.15,
+        "z": 101.7146
+      }
+    },
+    {
+      "id": 1347158019,
+      "area": "Giant's Hearth",
+      "group": "Area004",
+      "map": "Area004/day.json",
+      "kind": "entrances",
+      "type": "cave-challenge",
+      "index": 3,
+      "position": {
+        "x": 259.00098,
+        "y": 3494.0002,
+        "z": 100.00009
+      }
+    },
+    {
+      "id": 1347158020,
+      "area": "Giant's Hearth",
+      "group": "Area004",
+      "map": "Area004/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 4,
+      "position": {
+        "x": 931.20825,
+        "y": 2775.0698,
+        "z": 196.64014
+      },
+      "destination": "Cave025_F00"
+    },
+    {
+      "id": 1347158021,
+      "area": "Giant's Hearth",
+      "group": "Area004",
+      "map": "Area004/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 5,
+      "position": {
+        "x": -966.8076,
+        "y": -2703.58,
+        "z": 99.48479
+      },
+      "destination": "Cave026_F00"
+    },
+    {
+      "id": 1347158022,
+      "area": "Giant's Hearth",
+      "group": "Area004",
+      "map": "Area004/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 6,
+      "position": {
+        "x": -1933.7495,
+        "y": 2516.7417,
+        "z": 178.83344
+      },
+      "destination": "Cave024_F00"
+    },
+    {
+      "id": 1347158784,
+      "area": "Giant's Hearth",
+      "group": "Area004",
+      "map": "Area004/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 0,
+      "position": {
+        "x": -956.05676,
+        "y": -1371.8209,
+        "z": 197.64613
+      }
+    },
+    {
+      "id": 1347158785,
+      "area": "Giant's Hearth",
+      "group": "Area004",
+      "map": "Area004/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 1,
+      "position": {
+        "x": -1378.7217,
+        "y": 835.0454,
+        "z": 200.892
+      }
+    },
+    {
+      "id": 1347158786,
+      "area": "Giant's Hearth",
+      "group": "Area004",
+      "map": "Area004/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 2,
+      "position": {
+        "x": 3072,
+        "y": 586,
+        "z": 18.465271
+      }
+    },
+    {
+      "id": 1347158787,
+      "area": "Giant's Hearth",
+      "group": "Area004",
+      "map": "Area004/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 3,
+      "position": {
+        "x": -2568,
+        "y": -587,
+        "z": 187.44734
+      }
+    },
+    {
+      "id": 1347158788,
+      "area": "Giant's Hearth",
+      "group": "Area004",
+      "map": "Area004/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 4,
+      "position": {
+        "x": 2681,
+        "y": -2008,
+        "z": 18.465271
+      }
+    },
+    {
+      "id": 1347158528,
+      "area": "Giant's Hearth",
+      "group": "Area004",
+      "map": "Area004/day.json",
+      "kind": "routes",
+      "type": "ridable-geyser",
+      "index": 0,
+      "position": {
+        "x": -2647.6794,
+        "y": -1445.1655,
+        "z": 137.53905
+      }
+    },
+    {
+      "id": 1347158529,
+      "area": "Giant's Hearth",
+      "group": "Area004",
+      "map": "Area004/day.json",
+      "kind": "routes",
+      "type": "structure-bridge",
+      "index": 1,
+      "position": {
+        "x": 1462.6572,
+        "y": 2104.4595,
+        "z": 96.29773
+      }
+    },
+    {
+      "id": 1347162112,
+      "area": "Primordial Thicket",
+      "group": "Area006",
+      "map": "Area006/day.json",
+      "kind": "entrances",
+      "type": "cave-battle",
+      "index": 0,
+      "position": {
+        "x": -1204.0057,
+        "y": 1422.5608,
+        "z": 189.99924
+      }
+    },
+    {
+      "id": 1347162113,
+      "area": "Primordial Thicket",
+      "group": "Area006",
+      "map": "Area006/day.json",
+      "kind": "entrances",
+      "type": "cave-challenge",
+      "index": 1,
+      "position": {
+        "x": 327.21506,
+        "y": 982.73456,
+        "z": 320.25745
+      }
+    },
+    {
+      "id": 1347162114,
+      "area": "Primordial Thicket",
+      "group": "Area006",
+      "map": "Area006/day.json",
+      "kind": "entrances",
+      "type": "cave-challenge",
+      "index": 2,
+      "position": {
+        "x": -1860.7852,
+        "y": 220.73456,
+        "z": 55.92972
+      }
+    },
+    {
+      "id": 1347162115,
+      "area": "Primordial Thicket",
+      "group": "Area006",
+      "map": "Area006/day.json",
+      "kind": "entrances",
+      "type": "cave-challenge",
+      "index": 3,
+      "position": {
+        "x": -2794.9858,
+        "y": 1309.6101,
+        "z": 159.88393
+      }
+    },
+    {
+      "id": 1347162116,
+      "area": "Primordial Thicket",
+      "group": "Area006",
+      "map": "Area006/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 4,
+      "position": {
+        "x": 1153.453,
+        "y": -2750.6274,
+        "z": 430.01538
+      },
+      "destination": "Cave018_F00"
+    },
+    {
+      "id": 1347162117,
+      "area": "Primordial Thicket",
+      "group": "Area006",
+      "map": "Area006/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 5,
+      "position": {
+        "x": 2899.8857,
+        "y": 3186.5715,
+        "z": 160.00008
+      },
+      "destination": "Cave016_F00"
+    },
+    {
+      "id": 1347162118,
+      "area": "Primordial Thicket",
+      "group": "Area006",
+      "map": "Area006/day.json",
+      "kind": "entrances",
+      "type": "cave-entrance",
+      "index": 6,
+      "position": {
+        "x": -2607.5925,
+        "y": -3157.6768,
+        "z": 100.00009
+      },
+      "destination": "Cave019_F00"
+    },
+    {
+      "id": 1347162880,
+      "area": "Primordial Thicket",
+      "group": "Area006",
+      "map": "Area006/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 0,
+      "position": {
+        "x": -3687.136,
+        "y": 1252.6759,
+        "z": 50.000084
+      }
+    },
+    {
+      "id": 1347162881,
+      "area": "Primordial Thicket",
+      "group": "Area006",
+      "map": "Area006/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 1,
+      "position": {
+        "x": -153.76376,
+        "y": -1138.6412,
+        "z": 100.00192
+      }
+    },
+    {
+      "id": 1347162882,
+      "area": "Primordial Thicket",
+      "group": "Area006",
+      "map": "Area006/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 2,
+      "position": {
+        "x": 2667.037,
+        "y": -1113.8452,
+        "z": 170.00009
+      }
+    },
+    {
+      "id": 1347162883,
+      "area": "Primordial Thicket",
+      "group": "Area006",
+      "map": "Area006/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 3,
+      "position": {
+        "x": 3065.5786,
+        "y": -1995.867,
+        "z": 340.50034
+      }
+    },
+    {
+      "id": 1347162884,
+      "area": "Primordial Thicket",
+      "group": "Area006",
+      "map": "Area006/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 4,
+      "position": {
+        "x": 1362.5786,
+        "y": -3369.867,
+        "z": 350.0001
+      }
+    },
+    {
+      "id": 1347162885,
+      "area": "Primordial Thicket",
+      "group": "Area006",
+      "map": "Area006/day.json",
+      "kind": "materials",
+      "type": "pile-materials",
+      "index": 5,
+      "position": {
+        "x": -479,
+        "y": 2469,
+        "z": 109.79719
+      }
+    },
+    {
+      "id": 1347162624,
+      "area": "Primordial Thicket",
+      "group": "Area006",
+      "map": "Area006/day.json",
+      "kind": "routes",
+      "type": "ridable-geyser",
+      "index": 0,
+      "position": {
+        "x": 2101,
+        "y": 2624,
+        "z": 197
+      }
+    },
+    {
+      "id": 1347162625,
+      "area": "Primordial Thicket",
+      "group": "Area006",
+      "map": "Area006/day.json",
+      "kind": "routes",
+      "type": "ridable-geyser",
+      "index": 1,
+      "position": {
+        "x": -4300,
+        "y": 1027,
+        "z": 77.17792
+      }
+    },
+    {
+      "id": 1347162626,
+      "area": "Primordial Thicket",
+      "group": "Area006",
+      "map": "Area006/day.json",
+      "kind": "routes",
+      "type": "structure-bridge",
+      "index": 2,
+      "position": {
+        "x": 1472.7028,
+        "y": 547.44415,
+        "z": 298
+      }
+    },
+    {
+      "id": 1347174400,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 0,
+      "position": {
+        "x": -669.9652,
+        "y": -142.61061,
+        "z": 51.17787
+      }
+    },
+    {
+      "id": 1347174401,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 1,
+      "position": {
+        "x": 1996,
+        "y": 3283,
+        "z": 0.0001
+      }
+    },
+    {
+      "id": 1347174402,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 2,
+      "position": {
+        "x": 2153.3152,
+        "y": 967.748,
+        "z": 5.500099
+      }
+    },
+    {
+      "id": 1347174403,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 3,
+      "position": {
+        "x": 285.7051,
+        "y": 1157.3573,
+        "z": 5.500099
+      }
+    },
+    {
+      "id": 1347174404,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 4,
+      "position": {
+        "x": 1085.7051,
+        "y": 2991.3574,
+        "z": 5.500099
+      }
+    },
+    {
+      "id": 1347174405,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 5,
+      "position": {
+        "x": 913.7051,
+        "y": 2979.3574,
+        "z": 96.736015
+      }
+    },
+    {
+      "id": 1347174406,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 6,
+      "position": {
+        "x": 913.7051,
+        "y": 2797.3574,
+        "z": 95.990425
+      }
+    },
+    {
+      "id": 1347174407,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 7,
+      "position": {
+        "x": -430.34933,
+        "y": 3966.9622,
+        "z": 18.861692
+      }
+    },
+    {
+      "id": 1347174408,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 8,
+      "position": {
+        "x": 103.70511,
+        "y": 1467.3573,
+        "z": 5.500099
+      }
+    },
+    {
+      "id": 1347174409,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 9,
+      "position": {
+        "x": -681.68945,
+        "y": -116.20153,
+        "z": 56.17787
+      }
+    },
+    {
+      "id": 1347174410,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 10,
+      "position": {
+        "x": -667.3384,
+        "y": -108.849815,
+        "z": 45.638237
+      }
+    },
+    {
+      "id": 1347174411,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 11,
+      "position": {
+        "x": -644.4119,
+        "y": -113.86079,
+        "z": 44.42098
+      }
+    },
+    {
+      "id": 1347174412,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 12,
+      "position": {
+        "x": -647.80914,
+        "y": -142.5811,
+        "z": 45.517677
+      }
+    },
+    {
+      "id": 1347174413,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 13,
+      "position": {
+        "x": 2055,
+        "y": 3294,
+        "z": 0.0001
+      }
+    },
+    {
+      "id": 1347174414,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 14,
+      "position": {
+        "x": 2070,
+        "y": 3263,
+        "z": 0.0001
+      }
+    },
+    {
+      "id": 1347174415,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 15,
+      "position": {
+        "x": 2028,
+        "y": 3243,
+        "z": 0.0001
+      }
+    },
+    {
+      "id": 1347174416,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 16,
+      "position": {
+        "x": 1971,
+        "y": 3230,
+        "z": 0.0001
+      }
+    },
+    {
+      "id": 1347174417,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 17,
+      "position": {
+        "x": 2080,
+        "y": -648,
+        "z": 268.58676
+      }
+    },
+    {
+      "id": 1347174418,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 18,
+      "position": {
+        "x": 1110.8153,
+        "y": 3926.5342,
+        "z": 0.0001
+      }
+    },
+    {
+      "id": 1347174419,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 19,
+      "position": {
+        "x": 2260.0854,
+        "y": 2405.7852,
+        "z": 279.86508
+      }
+    },
+    {
+      "id": 1347174420,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 20,
+      "position": {
+        "x": 3563.0854,
+        "y": 2784.7852,
+        "z": 112.93046
+      }
+    },
+    {
+      "id": 1347174421,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 21,
+      "position": {
+        "x": 554.7052,
+        "y": 1284.3573,
+        "z": 5.500122
+      }
+    },
+    {
+      "id": 1347174422,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 22,
+      "position": {
+        "x": 607.7052,
+        "y": 1324.3573,
+        "z": 5.500122
+      }
+    },
+    {
+      "id": 1347174423,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 23,
+      "position": {
+        "x": 991.7052,
+        "y": 1363.3573,
+        "z": 5.500122
+      }
+    },
+    {
+      "id": 1347174424,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 24,
+      "position": {
+        "x": 830.7052,
+        "y": 1480.3573,
+        "z": 5.500122
+      }
+    },
+    {
+      "id": 1347174425,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 25,
+      "position": {
+        "x": 1221.7052,
+        "y": 1407.3573,
+        "z": 5.500122
+      }
+    },
+    {
+      "id": 1347174426,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 26,
+      "position": {
+        "x": 718.8153,
+        "y": 3931.5342,
+        "z": 0.000101
+      }
+    },
+    {
+      "id": 1347174427,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 27,
+      "position": {
+        "x": 2033.3152,
+        "y": 1444.748,
+        "z": 26.04237
+      }
+    },
+    {
+      "id": 1347174428,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 28,
+      "position": {
+        "x": 2124.3152,
+        "y": 1479.748,
+        "z": 26.12635
+      }
+    },
+    {
+      "id": 1347174429,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 29,
+      "position": {
+        "x": 2058.3152,
+        "y": 1492.748,
+        "z": 26.058231
+      }
+    },
+    {
+      "id": 1347174430,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 30,
+      "position": {
+        "x": -1836.2949,
+        "y": 2185.3574,
+        "z": 295.67075
+      }
+    },
+    {
+      "id": 1347174431,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 31,
+      "position": {
+        "x": -1862.2949,
+        "y": 2210.3574,
+        "z": 295.67075
+      }
+    },
+    {
+      "id": 1347174432,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 32,
+      "position": {
+        "x": -1710.2949,
+        "y": 1096.3574,
+        "z": 301.67075
+      }
+    },
+    {
+      "id": 1347174433,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 33,
+      "position": {
+        "x": 2232.0854,
+        "y": 2483.7852,
+        "z": 277.86508
+      }
+    },
+    {
+      "id": 1347174434,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 34,
+      "position": {
+        "x": 2263.0854,
+        "y": 2461.7852,
+        "z": 278.86508
+      }
+    },
+    {
+      "id": 1347174435,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 35,
+      "position": {
+        "x": 2233.0854,
+        "y": 2393.7852,
+        "z": 279.86508
+      }
+    },
+    {
+      "id": 1347174436,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 36,
+      "position": {
+        "x": 2221.0854,
+        "y": 2447.7852,
+        "z": 276.86508
+      }
+    },
+    {
+      "id": 1347174437,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 37,
+      "position": {
+        "x": 2059,
+        "y": -635,
+        "z": 268.58676
+      }
+    },
+    {
+      "id": 1347174438,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 38,
+      "position": {
+        "x": 3521,
+        "y": 1781,
+        "z": 140.1001
+      }
+    },
+    {
+      "id": 1347174439,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 39,
+      "position": {
+        "x": 193.70523,
+        "y": 1123.3573,
+        "z": 201.37181
+      }
+    },
+    {
+      "id": 1347174440,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 40,
+      "position": {
+        "x": 3589,
+        "y": 1794.7852,
+        "z": 140.1001
+      }
+    },
+    {
+      "id": 1347174441,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 41,
+      "position": {
+        "x": 1262,
+        "y": 3315,
+        "z": 60.017517
+      }
+    },
+    {
+      "id": 1347174442,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 42,
+      "position": {
+        "x": -313.44257,
+        "y": -778.38135,
+        "z": 90.0005
+      }
+    },
+    {
+      "id": 1347174443,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 43,
+      "position": {
+        "x": 2423.0854,
+        "y": 2178.7852,
+        "z": 0.0001
+      }
+    },
+    {
+      "id": 1347174444,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 44,
+      "position": {
+        "x": 2348.0854,
+        "y": 2108.7852,
+        "z": 0.0001
+      }
+    },
+    {
+      "id": 1347174445,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 45,
+      "position": {
+        "x": 1583,
+        "y": 3423,
+        "z": 255.23235
+      }
+    },
+    {
+      "id": 1347174446,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 46,
+      "position": {
+        "x": 1483,
+        "y": 3275,
+        "z": 119.09008
+      }
+    },
+    {
+      "id": 1347174447,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 47,
+      "position": {
+        "x": 364.7051,
+        "y": 1254.3573,
+        "z": 5.500099
+      }
+    },
+    {
+      "id": 1347174448,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 48,
+      "position": {
+        "x": -198.44257,
+        "y": -739.38135,
+        "z": 69.999954
+      }
+    },
+    {
+      "id": 1347174449,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 49,
+      "position": {
+        "x": -441.44257,
+        "y": -726.38135,
+        "z": 110.00038
+      }
+    },
+    {
+      "id": 1347174450,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 50,
+      "position": {
+        "x": 2090,
+        "y": -632,
+        "z": 268.5868
+      }
+    },
+    {
+      "id": 1347174451,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 51,
+      "position": {
+        "x": 2228,
+        "y": -613,
+        "z": 268.5868
+      }
+    },
+    {
+      "id": 1347174452,
+      "area": "Hero's Hideaway",
+      "group": "Area010",
+      "map": "Area010/olimar.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 52,
+      "position": {
+        "x": 2222,
+        "y": -617,
+        "z": 268.5868
+      }
+    },
+    {
+      "id": 1347174453,
+      "area": null,
+      "group": "Cave001",
+      "map": "Cave001/Cave001_F00.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 53,
+      "position": {
+        "x": -229.5,
+        "y": 964.5,
+        "z": 50.00009
+      }
+    },
+    {
+      "id": 1347174454,
+      "area": null,
+      "group": "Cave002",
+      "map": "Cave002/Cave002_F00.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 54,
+      "position": {
+        "x": -1515,
+        "y": -412,
+        "z": -1.2999
+      }
+    },
+    {
+      "id": 1347174455,
+      "area": null,
+      "group": "Cave002",
+      "map": "Cave002/Cave002_F00.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 55,
+      "position": {
+        "x": -399,
+        "y": -1249,
+        "z": 129.35794
+      }
+    },
+    {
+      "id": 1347174456,
+      "area": null,
+      "group": "Cave002",
+      "map": "Cave002/Cave002_F01.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 56,
+      "position": {
+        "x": 930,
+        "y": 822.5,
+        "z": 9.918213e-05
+      }
+    },
+    {
+      "id": 1347174457,
+      "area": null,
+      "group": "Cave002",
+      "map": "Cave002/Cave002_F01.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 57,
+      "position": {
+        "x": -452,
+        "y": -272.5,
+        "z": -50.006775
+      }
+    },
+    {
+      "id": 1347174458,
+      "area": null,
+      "group": "Cave003",
+      "map": "Cave003/Cave003_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 58,
+      "position": {
+        "x": -985.6105,
+        "y": 157.75523,
+        "z": 100.00013
+      }
+    },
+    {
+      "id": 1347174459,
+      "area": null,
+      "group": "Cave003",
+      "map": "Cave003/Cave003_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 59,
+      "position": {
+        "x": 612.5,
+        "y": -43,
+        "z": 0.000103
+      }
+    },
+    {
+      "id": 1347174460,
+      "area": null,
+      "group": "Cave003",
+      "map": "Cave003/Cave003_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 60,
+      "position": {
+        "x": -534.5,
+        "y": -712,
+        "z": 50.0001
+      }
+    },
+    {
+      "id": 1347174461,
+      "area": null,
+      "group": "Cave003",
+      "map": "Cave003/Cave003_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 61,
+      "position": {
+        "x": 531.8208,
+        "y": -967.0913,
+        "z": 10
+      }
+    },
+    {
+      "id": 1347174462,
+      "area": null,
+      "group": "Cave003",
+      "map": "Cave003/Cave003_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 62,
+      "position": {
+        "x": -737.3475,
+        "y": -167.20068,
+        "z": 9.918213e-05
+      }
+    },
+    {
+      "id": 1347174463,
+      "area": null,
+      "group": "Cave004",
+      "map": "Cave004/Cave004_F00.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 63,
+      "position": {
+        "x": -297.93475,
+        "y": 271.77075,
+        "z": 45
+      }
+    },
+    {
+      "id": 1347174464,
+      "area": null,
+      "group": "Cave004",
+      "map": "Cave004/Cave004_F01.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 64,
+      "position": {
+        "x": 1220.999,
+        "y": -229.40439,
+        "z": -0.0011257031
+      }
+    },
+    {
+      "id": 1347174465,
+      "area": null,
+      "group": "Cave005",
+      "map": "Cave005/Cave005_F00.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 65,
+      "position": {
+        "x": -396.33606,
+        "y": -412.5089,
+        "z": 75.0001
+      }
+    },
+    {
+      "id": 1347174466,
+      "area": null,
+      "group": "Cave005",
+      "map": "Cave005/Cave005_F01.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 66,
+      "position": {
+        "x": 553.7565,
+        "y": -292.17645,
+        "z": -74.9999
+      }
+    },
+    {
+      "id": 1347174467,
+      "area": null,
+      "group": "Cave006",
+      "map": "Cave006/Cave006_F02.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 67,
+      "position": {
+        "x": -355,
+        "y": 1455,
+        "z": 125.0001
+      }
+    },
+    {
+      "id": 1347174468,
+      "area": null,
+      "group": "Cave006",
+      "map": "Cave006/Cave006_F02.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 68,
+      "position": {
+        "x": -551,
+        "y": -745,
+        "z": 200.0001
+      }
+    },
+    {
+      "id": 1347174469,
+      "area": null,
+      "group": "Cave006",
+      "map": "Cave006/Cave006_F03.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 69,
+      "position": {
+        "x": 427,
+        "y": -142,
+        "z": 100.00009
+      }
+    },
+    {
+      "id": 1347174470,
+      "area": null,
+      "group": "Cave007",
+      "map": "Cave007/Cave007_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 70,
+      "position": {
+        "x": -11.5,
+        "y": 164,
+        "z": 75.0001
+      }
+    },
+    {
+      "id": 1347174471,
+      "area": null,
+      "group": "Cave007",
+      "map": "Cave007/Cave007_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 71,
+      "position": {
+        "x": -909,
+        "y": -58,
+        "z": 25.000092
+      }
+    },
+    {
+      "id": 1347174472,
+      "area": null,
+      "group": "Cave007",
+      "map": "Cave007/Cave007_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 72,
+      "position": {
+        "x": -969.1668,
+        "y": -220.64894,
+        "z": 25.000092
+      }
+    },
+    {
+      "id": 1347174473,
+      "area": null,
+      "group": "Cave007",
+      "map": "Cave007/Cave007_F01.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 73,
+      "position": {
+        "x": -140,
+        "y": -1204.5,
+        "z": 50.0001
+      }
+    },
+    {
+      "id": 1347174474,
+      "area": null,
+      "group": "Cave007",
+      "map": "Cave007/Cave007_F02.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 74,
+      "position": {
+        "x": 550,
+        "y": 1050,
+        "z": -74.99988
+      }
+    },
+    {
+      "id": 1347174475,
+      "area": null,
+      "group": "Cave008",
+      "map": "Cave008/Cave008_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 75,
+      "position": {
+        "x": 1306.4185,
+        "y": 275.40952,
+        "z": 24.97109
+      }
+    },
+    {
+      "id": 1347174476,
+      "area": null,
+      "group": "Cave008",
+      "map": "Cave008/Cave008_F00.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 76,
+      "position": {
+        "x": -450.5932,
+        "y": 1105.198,
+        "z": 20.126337
+      }
+    },
+    {
+      "id": 1347174477,
+      "area": null,
+      "group": "Cave008",
+      "map": "Cave008/Cave008_F00.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 77,
+      "position": {
+        "x": -831.5,
+        "y": -1071.3756,
+        "z": 49.418644
+      }
+    },
+    {
+      "id": 1347174478,
+      "area": null,
+      "group": "Cave009",
+      "map": "Cave009/Cave009_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 78,
+      "position": {
+        "x": 1108.1799,
+        "y": 1624.4131,
+        "z": 26.23508
+      }
+    },
+    {
+      "id": 1347174479,
+      "area": null,
+      "group": "Cave009",
+      "map": "Cave009/Cave009_F00.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 79,
+      "position": {
+        "x": -3.965332,
+        "y": 1652,
+        "z": 25.0001
+      }
+    },
+    {
+      "id": 1347174480,
+      "area": null,
+      "group": "Cave009",
+      "map": "Cave009/Cave009_F00.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 80,
+      "position": {
+        "x": -800,
+        "y": -549.8572,
+        "z": -25.000168
+      }
+    },
+    {
+      "id": 1347174481,
+      "area": null,
+      "group": "Cave010",
+      "map": "Cave010/Cave010_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 81,
+      "position": {
+        "x": -549.66486,
+        "y": 222.2916,
+        "z": 9.918213e-05
+      }
+    },
+    {
+      "id": 1347174482,
+      "area": null,
+      "group": "Cave010",
+      "map": "Cave010/Cave010_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 82,
+      "position": {
+        "x": 555,
+        "y": -420,
+        "z": -49.9999
+      }
+    },
+    {
+      "id": 1347174483,
+      "area": null,
+      "group": "Cave010",
+      "map": "Cave010/Cave010_F01.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 83,
+      "position": {
+        "x": -381.8414,
+        "y": -413.2509,
+        "z": 0.000102996826
+      }
+    },
+    {
+      "id": 1347174484,
+      "area": null,
+      "group": "Cave010",
+      "map": "Cave010/Cave010_F01.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 84,
+      "position": {
+        "x": -136.8414,
+        "y": 675.74915,
+        "z": 24.965933
+      }
+    },
+    {
+      "id": 1347174485,
+      "area": null,
+      "group": "Cave010",
+      "map": "Cave010/Cave010_F03.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 85,
+      "position": {
+        "x": 550,
+        "y": -105,
+        "z": 0.00010000186
+      }
+    },
+    {
+      "id": 1347174486,
+      "area": null,
+      "group": "Cave010",
+      "map": "Cave010/Cave010_F04.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 86,
+      "position": {
+        "x": -291.18457,
+        "y": -810.3584,
+        "z": -0.44649506
+      }
+    },
+    {
+      "id": 1347174487,
+      "area": null,
+      "group": "Cave010",
+      "map": "Cave010/Cave010_F04.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 87,
+      "position": {
+        "x": 320,
+        "y": 595,
+        "z": 9.918213e-05
+      }
+    },
+    {
+      "id": 1347174488,
+      "area": null,
+      "group": "Cave011",
+      "map": "Cave011/Cave011_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 88,
+      "position": {
+        "x": 702,
+        "y": -373,
+        "z": -0.3911568
+      }
+    },
+    {
+      "id": 1347174489,
+      "area": null,
+      "group": "Cave011",
+      "map": "Cave011/Cave011_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 89,
+      "position": {
+        "x": -1140,
+        "y": 1089,
+        "z": 9.536743e-05
+      }
+    },
+    {
+      "id": 1347174490,
+      "area": null,
+      "group": "Cave011",
+      "map": "Cave011/Cave011_F00.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 90,
+      "position": {
+        "x": -5.044983,
+        "y": -69.978485,
+        "z": 2.9205399
+      }
+    },
+    {
+      "id": 1347174491,
+      "area": null,
+      "group": "Cave011",
+      "map": "Cave011/Cave011_F01.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 91,
+      "position": {
+        "x": 679,
+        "y": 1030,
+        "z": 0.000107
+      }
+    },
+    {
+      "id": 1347174492,
+      "area": null,
+      "group": "Cave011",
+      "map": "Cave011/Cave011_F02.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 92,
+      "position": {
+        "x": -353,
+        "y": -748,
+        "z": -45.790775
+      }
+    },
+    {
+      "id": 1347174493,
+      "area": null,
+      "group": "Cave011",
+      "map": "Cave011/Cave011_F02.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 93,
+      "position": {
+        "x": 288.1897,
+        "y": 248.90234,
+        "z": -45.69356
+      }
+    },
+    {
+      "id": 1347174494,
+      "area": null,
+      "group": "Cave011",
+      "map": "Cave011/Cave011_F03.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 94,
+      "position": {
+        "x": 1006.05286,
+        "y": 671.2552,
+        "z": 50.0001
+      }
+    },
+    {
+      "id": 1347174495,
+      "area": null,
+      "group": "Cave011",
+      "map": "Cave011/Cave011_F03.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 95,
+      "position": {
+        "x": 1555.4996,
+        "y": -1035.0736,
+        "z": 9.536743e-05
+      }
+    },
+    {
+      "id": 1347174496,
+      "area": null,
+      "group": "Cave011",
+      "map": "Cave011/Cave011_F03.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 96,
+      "position": {
+        "x": -692.77386,
+        "y": 1096.0999,
+        "z": 9.918213e-05
+      }
+    },
+    {
+      "id": 1347174497,
+      "area": null,
+      "group": "Cave012",
+      "map": "Cave012/Cave012_F01.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 97,
+      "position": {
+        "x": 660.10986,
+        "y": -578.70374,
+        "z": -19.9999
+      }
+    },
+    {
+      "id": 1347174498,
+      "area": null,
+      "group": "Cave012",
+      "map": "Cave012/Cave012_F01.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 98,
+      "position": {
+        "x": 670.10986,
+        "y": 23.296265,
+        "z": 9.3e-05
+      }
+    },
+    {
+      "id": 1347174499,
+      "area": null,
+      "group": "Cave013",
+      "map": "Cave013/Cave013_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 99,
+      "position": {
+        "x": 275,
+        "y": -769,
+        "z": 77
+      }
+    },
+    {
+      "id": 1347174500,
+      "area": null,
+      "group": "Cave013",
+      "map": "Cave013/Cave013_F01.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 100,
+      "position": {
+        "x": 155,
+        "y": -175,
+        "z": -15.999786
+      }
+    },
+    {
+      "id": 1347174501,
+      "area": null,
+      "group": "Cave013",
+      "map": "Cave013/Cave013_F03.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 101,
+      "position": {
+        "x": 516.4049,
+        "y": -430.66208,
+        "z": -45.9998
+      }
+    },
+    {
+      "id": 1347174502,
+      "area": null,
+      "group": "Cave013",
+      "map": "Cave013/Cave013_F03.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 102,
+      "position": {
+        "x": 481.27185,
+        "y": -632.64215,
+        "z": -45.9998
+      }
+    },
+    {
+      "id": 1347174503,
+      "area": null,
+      "group": "Cave014",
+      "map": "Cave014/Cave014_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 103,
+      "position": {
+        "x": -1064.0009,
+        "y": 555.17145,
+        "z": -53.11105
+      }
+    },
+    {
+      "id": 1347174504,
+      "area": null,
+      "group": "Cave014",
+      "map": "Cave014/Cave014_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 104,
+      "position": {
+        "x": 837.5,
+        "y": 11,
+        "z": 9.918213e-05
+      }
+    },
+    {
+      "id": 1347174505,
+      "area": null,
+      "group": "Cave014",
+      "map": "Cave014/Cave014_F01.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 105,
+      "position": {
+        "x": -261.95532,
+        "y": 82.66855,
+        "z": -104.24476
+      }
+    },
+    {
+      "id": 1347174506,
+      "area": null,
+      "group": "Cave014",
+      "map": "Cave014/Cave014_F01.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 106,
+      "position": {
+        "x": -3048.155,
+        "y": 1577.7446,
+        "z": -77.53607
+      }
+    },
+    {
+      "id": 1347174507,
+      "area": null,
+      "group": "Cave014",
+      "map": "Cave014/Cave014_F02.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 107,
+      "position": {
+        "x": -262.5,
+        "y": -262.5,
+        "z": 25.000122
+      }
+    },
+    {
+      "id": 1347174508,
+      "area": null,
+      "group": "Cave014",
+      "map": "Cave014/Cave014_F02.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 108,
+      "position": {
+        "x": 12.5,
+        "y": 912.5,
+        "z": 55.400208
+      }
+    },
+    {
+      "id": 1347174509,
+      "area": null,
+      "group": "Cave014",
+      "map": "Cave014/Cave014_F03.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 109,
+      "position": {
+        "x": -4.9987793,
+        "y": -340.5005,
+        "z": -76.299904
+      }
+    },
+    {
+      "id": 1347174510,
+      "area": null,
+      "group": "Cave014",
+      "map": "Cave014/Cave014_F03.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 110,
+      "position": {
+        "x": 837.5,
+        "y": -700,
+        "z": -76.299904
+      }
+    },
+    {
+      "id": 1347174511,
+      "area": null,
+      "group": "Cave014",
+      "map": "Cave014/Cave014_F04.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 111,
+      "position": {
+        "x": 1100,
+        "y": 644.7673,
+        "z": -24.9999
+      }
+    },
+    {
+      "id": 1347174512,
+      "area": null,
+      "group": "Cave015",
+      "map": "Cave015/Cave015_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 112,
+      "position": {
+        "x": -1790.7585,
+        "y": -824.6957,
+        "z": 25.0001
+      }
+    },
+    {
+      "id": 1347174513,
+      "area": null,
+      "group": "Cave015",
+      "map": "Cave015/Cave015_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 113,
+      "position": {
+        "x": -192.59106,
+        "y": 239.41211,
+        "z": -53.72094
+      }
+    },
+    {
+      "id": 1347174514,
+      "area": null,
+      "group": "Cave015",
+      "map": "Cave015/Cave015_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 114,
+      "position": {
+        "x": 1291.6633,
+        "y": -514.3546,
+        "z": -49.9999
+      }
+    },
+    {
+      "id": 1347174515,
+      "area": null,
+      "group": "Cave015",
+      "map": "Cave015/Cave015_F00.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 115,
+      "position": {
+        "x": 1762.8965,
+        "y": -806.9712,
+        "z": 9.449753
+      }
+    },
+    {
+      "id": 1347174516,
+      "area": null,
+      "group": "Cave015",
+      "map": "Cave015/Cave015_F00.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 116,
+      "position": {
+        "x": 772.6633,
+        "y": 437.6454,
+        "z": 1.000103
+      }
+    },
+    {
+      "id": 1347174517,
+      "area": null,
+      "group": "Cave015",
+      "map": "Cave015/Cave015_F00.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 117,
+      "position": {
+        "x": -997.1035,
+        "y": -28.971191,
+        "z": 9.481136
+      }
+    },
+    {
+      "id": 1347174518,
+      "area": null,
+      "group": "Cave018",
+      "map": "Cave018/Cave018_F00.json",
+      "kind": "wild",
+      "type": "pikmin-wing",
+      "index": 118,
+      "position": {
+        "x": 1277.1702,
+        "y": 590.7256,
+        "z": 25.000092
+      }
+    },
+    {
+      "id": 1347174519,
+      "area": null,
+      "group": "Cave018",
+      "map": "Cave018/Cave018_F00.json",
+      "kind": "wild",
+      "type": "pikmin-wing",
+      "index": 119,
+      "position": {
+        "x": -916,
+        "y": -1084,
+        "z": 100.00021
+      }
+    },
+    {
+      "id": 1347174520,
+      "area": null,
+      "group": "Cave018",
+      "map": "Cave018/Cave018_F01.json",
+      "kind": "wild",
+      "type": "pikmin-wing",
+      "index": 120,
+      "position": {
+        "x": 975.5394,
+        "y": 667.234,
+        "z": 0.0001
+      }
+    },
+    {
+      "id": 1347174521,
+      "area": null,
+      "group": "Cave018",
+      "map": "Cave018/Cave018_F01.json",
+      "kind": "wild",
+      "type": "pikmin-wing",
+      "index": 121,
+      "position": {
+        "x": -269,
+        "y": -586,
+        "z": -0.45889926
+      }
+    },
+    {
+      "id": 1347174522,
+      "area": null,
+      "group": "Cave020",
+      "map": "Cave020/Cave020_F00.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 122,
+      "position": {
+        "x": -664,
+        "y": 1085,
+        "z": 9.1552734e-05
+      }
+    },
+    {
+      "id": 1347174523,
+      "area": null,
+      "group": "Cave020",
+      "map": "Cave020/Cave020_F00.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 123,
+      "position": {
+        "x": 274,
+        "y": 1125,
+        "z": 0.0001001358
+      }
+    },
+    {
+      "id": 1347174524,
+      "area": null,
+      "group": "Cave020",
+      "map": "Cave020/Cave020_F00.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 124,
+      "position": {
+        "x": -652,
+        "y": 242,
+        "z": 8.773804e-05
+      }
+    },
+    {
+      "id": 1347174525,
+      "area": null,
+      "group": "Cave020",
+      "map": "Cave020/Cave020_F00.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 125,
+      "position": {
+        "x": 390,
+        "y": 260,
+        "z": 0.35613298
+      }
+    },
+    {
+      "id": 1347174526,
+      "area": null,
+      "group": "Cave021",
+      "map": "Cave021/Cave021_F01.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 126,
+      "position": {
+        "x": 324.6741,
+        "y": -619.94543,
+        "z": 9.918213e-05
+      }
+    },
+    {
+      "id": 1347174527,
+      "area": null,
+      "group": "Cave022",
+      "map": "Cave022/Cave022_F01.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 127,
+      "position": {
+        "x": -21.291931,
+        "y": 933.2296,
+        "z": -40.82453
+      }
+    },
+    {
+      "id": 1347174528,
+      "area": null,
+      "group": "Cave022",
+      "map": "Cave022/Cave022_F01.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 128,
+      "position": {
+        "x": 594.87286,
+        "y": -457.83594,
+        "z": -40.631374
+      }
+    },
+    {
+      "id": 1347174529,
+      "area": null,
+      "group": "Cave023",
+      "map": "Cave023/Cave023_F01.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 129,
+      "position": {
+        "x": -403.57092,
+        "y": 340.41968,
+        "z": 150.0001
+      }
+    },
+    {
+      "id": 1347174530,
+      "area": null,
+      "group": "Cave023",
+      "map": "Cave023/Cave023_F01.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 130,
+      "position": {
+        "x": 832,
+        "y": 888,
+        "z": 9.9e-05
+      }
+    },
+    {
+      "id": 1347174531,
+      "area": null,
+      "group": "Cave023",
+      "map": "Cave023/Cave023_F02.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 131,
+      "position": {
+        "x": -666.5327,
+        "y": 218.9165,
+        "z": 25.000092
+      }
+    },
+    {
+      "id": 1347174532,
+      "area": null,
+      "group": "Cave024",
+      "map": "Cave024/Cave024_F00.json",
+      "kind": "wild",
+      "type": "pikmin-wing",
+      "index": 132,
+      "position": {
+        "x": 339.167,
+        "y": 550.25854,
+        "z": -74.99994
+      }
+    },
+    {
+      "id": 1347174533,
+      "area": null,
+      "group": "Cave024",
+      "map": "Cave024/Cave024_F03.json",
+      "kind": "wild",
+      "type": "pikmin-wing",
+      "index": 133,
+      "position": {
+        "x": 160.68677,
+        "y": -1248.8859,
+        "z": -49.9999
+      }
+    },
+    {
+      "id": 1347174534,
+      "area": null,
+      "group": "Cave024",
+      "map": "Cave024/Cave024_F03.json",
+      "kind": "wild",
+      "type": "pikmin-wing",
+      "index": 134,
+      "position": {
+        "x": 684,
+        "y": 964.5,
+        "z": 3.0001
+      }
+    },
+    {
+      "id": 1347174535,
+      "area": null,
+      "group": "Cave026",
+      "map": "Cave026/Cave026_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 135,
+      "position": {
+        "x": -983.8428,
+        "y": -173.15112,
+        "z": 50.000103
+      }
+    },
+    {
+      "id": 1347174536,
+      "area": null,
+      "group": "Cave026",
+      "map": "Cave026/Cave026_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 136,
+      "position": {
+        "x": -435,
+        "y": 375,
+        "z": 25.000092
+      }
+    },
+    {
+      "id": 1347174537,
+      "area": null,
+      "group": "Cave026",
+      "map": "Cave026/Cave026_F01.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 137,
+      "position": {
+        "x": -615,
+        "y": -485,
+        "z": 50.000122
+      }
+    },
+    {
+      "id": 1347174538,
+      "area": null,
+      "group": "Cave026",
+      "map": "Cave026/Cave026_F01.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 138,
+      "position": {
+        "x": 115,
+        "y": -685,
+        "z": 0.000102996826
+      }
+    },
+    {
+      "id": 1347174539,
+      "area": null,
+      "group": "Cave028",
+      "map": "Cave028/Cave028_F00.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 139,
+      "position": {
+        "x": 632.5,
+        "y": -648,
+        "z": 51.00009
+      }
+    },
+    {
+      "id": 1347174540,
+      "area": null,
+      "group": "Cave028",
+      "map": "Cave028/Cave028_F00.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 140,
+      "position": {
+        "x": -319.5,
+        "y": 1053,
+        "z": 75.00009
+      }
+    },
+    {
+      "id": 1347174541,
+      "area": null,
+      "group": "Cave028",
+      "map": "Cave028/Cave028_F00.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 141,
+      "position": {
+        "x": 101.5,
+        "y": 250.5,
+        "z": 25.000092
+      }
+    },
+    {
+      "id": 1347174542,
+      "area": null,
+      "group": "Cave028",
+      "map": "Cave028/Cave028_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 142,
+      "position": {
+        "x": -516.59717,
+        "y": 162.33237,
+        "z": 100.00012
+      }
+    },
+    {
+      "id": 1347174543,
+      "area": null,
+      "group": "Cave028",
+      "map": "Cave028/Cave028_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 143,
+      "position": {
+        "x": -327.5,
+        "y": 516,
+        "z": 113.50021
+      }
+    },
+    {
+      "id": 1347174544,
+      "area": null,
+      "group": "Cave029",
+      "map": "Cave029/Cave029_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 144,
+      "position": {
+        "x": -665,
+        "y": 1482,
+        "z": -49.9999
+      }
+    },
+    {
+      "id": 1347174545,
+      "area": null,
+      "group": "Cave029",
+      "map": "Cave029/Cave029_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 145,
+      "position": {
+        "x": 361.99976,
+        "y": -1241,
+        "z": -49.999897
+      }
+    },
+    {
+      "id": 1347174546,
+      "area": null,
+      "group": "Cave029",
+      "map": "Cave029/Cave029_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 146,
+      "position": {
+        "x": 191.0008,
+        "y": 520.999,
+        "z": -49.9999
+      }
+    },
+    {
+      "id": 1347174547,
+      "area": null,
+      "group": "Cave029",
+      "map": "Cave029/Cave029_F00.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 147,
+      "position": {
+        "x": -316.9983,
+        "y": 1349.9998,
+        "z": -49.9999
+      }
+    },
+    {
+      "id": 1347174548,
+      "area": null,
+      "group": "Cave029",
+      "map": "Cave029/Cave029_F00.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 148,
+      "position": {
+        "x": -971.2233,
+        "y": 380.79742,
+        "z": 50.021355
+      }
+    },
+    {
+      "id": 1347174549,
+      "area": null,
+      "group": "Cave029",
+      "map": "Cave029/Cave029_F00.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 149,
+      "position": {
+        "x": -921.2767,
+        "y": -736.4077,
+        "z": -49.9999
+      }
+    },
+    {
+      "id": 1347174550,
+      "area": null,
+      "group": "Cave029",
+      "map": "Cave029/Cave029_F00.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 150,
+      "position": {
+        "x": 948.0008,
+        "y": -166.00098,
+        "z": -49.9999
+      }
+    },
+    {
+      "id": 1347174551,
+      "area": null,
+      "group": "Cave030",
+      "map": "Cave030/Cave030_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 151,
+      "position": {
+        "x": -647.001,
+        "y": 306.27637,
+        "z": 75.0001
+      }
+    },
+    {
+      "id": 1347174552,
+      "area": null,
+      "group": "Cave030",
+      "map": "Cave030/Cave030_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 152,
+      "position": {
+        "x": 1116.0173,
+        "y": 1210.7881,
+        "z": 49.78755
+      }
+    },
+    {
+      "id": 1347174553,
+      "area": null,
+      "group": "Cave030",
+      "map": "Cave030/Cave030_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 153,
+      "position": {
+        "x": -279.98096,
+        "y": -165.21167,
+        "z": 3.0000992
+      }
+    },
+    {
+      "id": 1347174554,
+      "area": null,
+      "group": "Cave030",
+      "map": "Cave030/Cave030_F00.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 154,
+      "position": {
+        "x": -40.66162,
+        "y": 300.318,
+        "z": 154.51125
+      }
+    },
+    {
+      "id": 1347174555,
+      "area": null,
+      "group": "Cave030",
+      "map": "Cave030/Cave030_F00.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 155,
+      "position": {
+        "x": -1649,
+        "y": -289,
+        "z": 75.0001
+      }
+    },
+    {
+      "id": 1347174556,
+      "area": null,
+      "group": "Cave030",
+      "map": "Cave030/Cave030_F00.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 156,
+      "position": {
+        "x": 570.3949,
+        "y": -1559.9907,
+        "z": 99.8541
+      }
+    },
+    {
+      "id": 1347174557,
+      "area": null,
+      "group": "Cave030",
+      "map": "Cave030/Cave030_F00.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 157,
+      "position": {
+        "x": 98.33374,
+        "y": 1485.2502,
+        "z": 50.00009
+      }
+    },
+    {
+      "id": 1347174558,
+      "area": null,
+      "group": "Cave031",
+      "map": "Cave031/Cave031_F00.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 158,
+      "position": {
+        "x": -123.936584,
+        "y": 394.53418,
+        "z": 9.727478e-05
+      }
+    },
+    {
+      "id": 1347174559,
+      "area": null,
+      "group": "Cave031",
+      "map": "Cave031/Cave031_F00.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 159,
+      "position": {
+        "x": -1296.0746,
+        "y": -705.36255,
+        "z": 9.918213e-05
+      }
+    },
+    {
+      "id": 1347174560,
+      "area": null,
+      "group": "Cave031",
+      "map": "Cave031/Cave031_F00.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 160,
+      "position": {
+        "x": -1493.5,
+        "y": 977.5,
+        "z": 30.400097
+      }
+    },
+    {
+      "id": 1347174561,
+      "area": null,
+      "group": "Cave031",
+      "map": "Cave031/Cave031_F00.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 161,
+      "position": {
+        "x": 890.5,
+        "y": 18.5,
+        "z": 26.0001
+      }
+    },
+    {
+      "id": 1347174562,
+      "area": null,
+      "group": "Cave031",
+      "map": "Cave031/Cave031_F00.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 162,
+      "position": {
+        "x": -141.5,
+        "y": -571.5,
+        "z": 25.000092
+      }
+    },
+    {
+      "id": 1347174563,
+      "area": null,
+      "group": "Cave031",
+      "map": "Cave031/Cave031_F00.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 163,
+      "position": {
+        "x": 1740.9254,
+        "y": 178.63745,
+        "z": 75.0001
+      }
+    },
+    {
+      "id": 1347174564,
+      "area": null,
+      "group": "Cave032",
+      "map": "Cave032/Cave032_F00.json",
+      "kind": "wild",
+      "type": "pikmin-white",
+      "index": 164,
+      "position": {
+        "x": -1015,
+        "y": 245.75,
+        "z": 30.620178
+      }
+    },
+    {
+      "id": 1347174565,
+      "area": null,
+      "group": "Cave032",
+      "map": "Cave032/Cave032_F00.json",
+      "kind": "wild",
+      "type": "pikmin-white",
+      "index": 165,
+      "position": {
+        "x": 1037.25,
+        "y": -1025,
+        "z": 64.98255
+      }
+    },
+    {
+      "id": 1347174566,
+      "area": null,
+      "group": "Cave032",
+      "map": "Cave032/Cave032_F00.json",
+      "kind": "wild",
+      "type": "pikmin-white",
+      "index": 166,
+      "position": {
+        "x": -970,
+        "y": -968,
+        "z": 37.500095
+      }
+    },
+    {
+      "id": 1347174567,
+      "area": null,
+      "group": "Cave032",
+      "map": "Cave032/Cave032_F00.json",
+      "kind": "wild",
+      "type": "pikmin-white",
+      "index": 167,
+      "position": {
+        "x": 1029,
+        "y": 907,
+        "z": 64.732216
+      }
+    },
+    {
+      "id": 1347174568,
+      "area": null,
+      "group": "Cave032",
+      "map": "Cave032/Cave032_F00.json",
+      "kind": "wild",
+      "type": "pikmin-white",
+      "index": 168,
+      "position": {
+        "x": 404,
+        "y": 362.75,
+        "z": 173.0001
+      }
+    },
+    {
+      "id": 1347174569,
+      "area": null,
+      "group": "Cave032",
+      "map": "Cave032/Cave032_F00.json",
+      "kind": "wild",
+      "type": "pikmin-wing",
+      "index": 169,
+      "position": {
+        "x": -266.0023,
+        "y": -368.44333,
+        "z": 64.50805
+      }
+    },
+    {
+      "id": 1347174570,
+      "area": null,
+      "group": "Cave033",
+      "map": "Cave033/Cave033_F00.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 170,
+      "position": {
+        "x": 433.54044,
+        "y": 1229.1654,
+        "z": 25.000092
+      }
+    },
+    {
+      "id": 1347174571,
+      "area": null,
+      "group": "Cave033",
+      "map": "Cave033/Cave033_F00.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 171,
+      "position": {
+        "x": -675.5608,
+        "y": -255.80267,
+        "z": 50.00009
+      }
+    },
+    {
+      "id": 1347174572,
+      "area": null,
+      "group": "Cave033",
+      "map": "Cave033/Cave033_F00.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 172,
+      "position": {
+        "x": -244.56079,
+        "y": -122.80267,
+        "z": 50.0001
+      }
+    },
+    {
+      "id": 1347174573,
+      "area": null,
+      "group": "Cave033",
+      "map": "Cave033/Cave033_F01.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 173,
+      "position": {
+        "x": -812.6569,
+        "y": 262.61606,
+        "z": 9.5e-05
+      }
+    },
+    {
+      "id": 1347174574,
+      "area": null,
+      "group": "Cave034",
+      "map": "Cave034/Cave034_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 174,
+      "position": {
+        "x": 1019.75,
+        "y": -1017.5,
+        "z": 100.00009
+      }
+    },
+    {
+      "id": 1347174575,
+      "area": null,
+      "group": "Cave034",
+      "map": "Cave034/Cave034_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 175,
+      "position": {
+        "x": -116,
+        "y": -1014.25,
+        "z": 50.000095
+      }
+    },
+    {
+      "id": 1347174576,
+      "area": null,
+      "group": "Cave034",
+      "map": "Cave034/Cave034_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 176,
+      "position": {
+        "x": 958,
+        "y": 415.75,
+        "z": 50.00009
+      }
+    },
+    {
+      "id": 1347174577,
+      "area": null,
+      "group": "Cave034",
+      "map": "Cave034/Cave034_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 177,
+      "position": {
+        "x": -939,
+        "y": 864.75,
+        "z": 50.000095
+      }
+    },
+    {
+      "id": 1347174578,
+      "area": null,
+      "group": "Cave034",
+      "map": "Cave034/Cave034_F00.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 178,
+      "position": {
+        "x": 72.75,
+        "y": 635.5,
+        "z": 100.0001
+      }
+    },
+    {
+      "id": 1347174579,
+      "area": null,
+      "group": "Cave034",
+      "map": "Cave034/Cave034_F00.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 179,
+      "position": {
+        "x": -461,
+        "y": 632.75,
+        "z": 9.918213e-05
+      }
+    },
+    {
+      "id": 1347174580,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F00.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 180,
+      "position": {
+        "x": 277,
+        "y": 968,
+        "z": 9.1552734e-05
+      }
+    },
+    {
+      "id": 1347174581,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F00.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 181,
+      "position": {
+        "x": -963,
+        "y": -822,
+        "z": 0.000102996826
+      }
+    },
+    {
+      "id": 1347174582,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 182,
+      "position": {
+        "x": 807,
+        "y": -826,
+        "z": 150.0001
+      }
+    },
+    {
+      "id": 1347174583,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 183,
+      "position": {
+        "x": -628,
+        "y": 242,
+        "z": 9.918213e-05
+      }
+    },
+    {
+      "id": 1347174584,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F00.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 184,
+      "position": {
+        "x": 977,
+        "y": 554,
+        "z": 150.0001
+      }
+    },
+    {
+      "id": 1347174585,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F01.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 185,
+      "position": {
+        "x": 887.7766,
+        "y": 764.7974,
+        "z": 78.00217
+      }
+    },
+    {
+      "id": 1347174586,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F01.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 186,
+      "position": {
+        "x": -1803,
+        "y": -550,
+        "z": 56.608997
+      }
+    },
+    {
+      "id": 1347174587,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F01.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 187,
+      "position": {
+        "x": 2128,
+        "y": 70,
+        "z": 81.643936
+      }
+    },
+    {
+      "id": 1347174588,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F01.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 188,
+      "position": {
+        "x": 1308,
+        "y": -770,
+        "z": 26.0001
+      }
+    },
+    {
+      "id": 1347174589,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F02.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 189,
+      "position": {
+        "x": 909,
+        "y": -550,
+        "z": 64.9109
+      }
+    },
+    {
+      "id": 1347174590,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F02.json",
+      "kind": "wild",
+      "type": "pikmin-white",
+      "index": 190,
+      "position": {
+        "x": -458,
+        "y": -758,
+        "z": 144.54317
+      }
+    },
+    {
+      "id": 1347174591,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F02.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 191,
+      "position": {
+        "x": -1003,
+        "y": 590,
+        "z": 79.18493
+      }
+    },
+    {
+      "id": 1347174592,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F02.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 192,
+      "position": {
+        "x": 130,
+        "y": -119,
+        "z": 44.28911
+      }
+    },
+    {
+      "id": 1347174593,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F02.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 193,
+      "position": {
+        "x": 541,
+        "y": 398,
+        "z": 173.01195
+      }
+    },
+    {
+      "id": 1347174594,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F02.json",
+      "kind": "wild",
+      "type": "pikmin-yellow",
+      "index": 194,
+      "position": {
+        "x": 961,
+        "y": 970,
+        "z": 61.82422
+      }
+    },
+    {
+      "id": 1347174595,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F03.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 195,
+      "position": {
+        "x": 1099.0062,
+        "y": -825.7875,
+        "z": -0.081941605
+      }
+    },
+    {
+      "id": 1347174596,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F03.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 196,
+      "position": {
+        "x": 742.84564,
+        "y": -1320.0681,
+        "z": 100.038246
+      }
+    },
+    {
+      "id": 1347174597,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F03.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 197,
+      "position": {
+        "x": 1188.5,
+        "y": 1497.5,
+        "z": 50.319366
+      }
+    },
+    {
+      "id": 1347174598,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F03.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 198,
+      "position": {
+        "x": -1632.0914,
+        "y": -528.4081,
+        "z": 75.000496
+      }
+    },
+    {
+      "id": 1347174599,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F03.json",
+      "kind": "wild",
+      "type": "pikmin-blue",
+      "index": 199,
+      "position": {
+        "x": -1135.7738,
+        "y": 333.74988,
+        "z": 75.00012
+      }
+    },
+    {
+      "id": 1347174600,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F03.json",
+      "kind": "wild",
+      "type": "pikmin-wing",
+      "index": 200,
+      "position": {
+        "x": 17.908539,
+        "y": -38.40808,
+        "z": 75.00011
+      }
+    },
+    {
+      "id": 1347174601,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F03.json",
+      "kind": "wild",
+      "type": "pikmin-wing",
+      "index": 201,
+      "position": {
+        "x": -314.74454,
+        "y": -801.5262,
+        "z": 75.00011
+      }
+    },
+    {
+      "id": 1347174602,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F03.json",
+      "kind": "wild",
+      "type": "pikmin-wing",
+      "index": 202,
+      "position": {
+        "x": 105.90857,
+        "y": 1385.5919,
+        "z": 49.994186
+      }
+    },
+    {
+      "id": 1347174603,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F04.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 203,
+      "position": {
+        "x": -1577,
+        "y": 276,
+        "z": 0.000107
+      }
+    },
+    {
+      "id": 1347174604,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F04.json",
+      "kind": "wild",
+      "type": "pikmin-white",
+      "index": 204,
+      "position": {
+        "x": 241.75531,
+        "y": 1339.7976,
+        "z": 9.1552734e-05
+      }
+    },
+    {
+      "id": 1347174605,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F04.json",
+      "kind": "wild",
+      "type": "pikmin-white",
+      "index": 205,
+      "position": {
+        "x": 300.49188,
+        "y": 1371.3495,
+        "z": 9.1552734e-05
+      }
+    },
+    {
+      "id": 1347174606,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F04.json",
+      "kind": "wild",
+      "type": "pikmin-white",
+      "index": 206,
+      "position": {
+        "x": -820,
+        "y": -262,
+        "z": 0.00010681152
+      }
+    },
+    {
+      "id": 1347174607,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F04.json",
+      "kind": "wild",
+      "type": "pikmin-wing",
+      "index": 207,
+      "position": {
+        "x": 813.89056,
+        "y": -1234.5,
+        "z": -0.00088882446
+      }
+    },
+    {
+      "id": 1347174608,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F04.json",
+      "kind": "wild",
+      "type": "pikmin-wing",
+      "index": 208,
+      "position": {
+        "x": 922.2938,
+        "y": -1171.5,
+        "z": 8.8e-05
+      }
+    },
+    {
+      "id": 1347174609,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F04.json",
+      "kind": "wild",
+      "type": "pikmin-wing",
+      "index": 209,
+      "position": {
+        "x": -930,
+        "y": 1219,
+        "z": 0.00010699034
+      }
+    },
+    {
+      "id": 1347174610,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F05.json",
+      "kind": "wild",
+      "type": "pikmin-red",
+      "index": 210,
+      "position": {
+        "x": 550.90857,
+        "y": 1084.5919,
+        "z": 23.0001
+      }
+    },
+    {
+      "id": 1347174611,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F07.json",
+      "kind": "wild",
+      "type": "pikmin-white",
+      "index": 211,
+      "position": {
+        "x": 81.00189,
+        "y": -276.8144,
+        "z": -49.999905
+      }
+    },
+    {
+      "id": 1347174612,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F08.json",
+      "kind": "wild",
+      "type": "pikmin-rock",
+      "index": 212,
+      "position": {
+        "x": -959,
+        "y": 497,
+        "z": -0.25302765
+      }
+    },
+    {
+      "id": 1347174613,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F09.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 213,
+      "position": {
+        "x": -990,
+        "y": 718,
+        "z": 75.0001
+      }
+    },
+    {
+      "id": 1347174614,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F09.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 214,
+      "position": {
+        "x": -523.2274,
+        "y": -247.10889,
+        "z": 75.0001
+      }
+    },
+    {
+      "id": 1347174615,
+      "area": null,
+      "group": "Cave035",
+      "map": "Cave035/Cave035_F09.json",
+      "kind": "wild",
+      "type": "pikmin-ice",
+      "index": 215,
+      "position": {
+        "x": -291.22742,
+        "y": 631.8911,
+        "z": 25.0001
+      }
+    }
+  ]
+}

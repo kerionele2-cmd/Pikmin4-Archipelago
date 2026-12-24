@@ -1,0 +1,227 @@
+"""Copy the project bridge into the pinned Pluckomp runtime source tree."""
+
+from pathlib import Path
+import hashlib
+import shutil
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+PLUCKOMP = ROOT / "external" / "Pluckomp"
+COMMIT = "d765b7c22db37c92f94e236d0171542f94248b27"
+PREVIOUS = {
+    "p4ap_boot.c": "e1ac3a1565c4d06d6282b968eba2d4ec85c26135ff95f5143d9d796991725bb0",
+    "p4ap_boot.h": "c0c99ed2897d8825ae0d00f3a89db4d27fb8a090549831ad1f2ba764455eccdb",
+}
+INTERMEDIATE_BOOT = "c0d53aff6f9f29495b95f2c8517a2a4e7cb83535ba0ea8c8e81b0d9c34b7aa79"
+INSTALLED_REVISION = {
+    "p4ap_boot.c": "080c852449f69e2008b0079b15b9ec28df047cb1dc3653862a704b7941b42ecd",
+    "p4ap_bridge.c": "ba2d223d1ad98d604adbc4abaaee3a199e9b651e398fff210f46b6a1ce73895a",
+    "p4ap_bridge.h": "b45ea19b232bb84851be42b7655f5230b8a12c7f7a59bf960fe95631990e47e9",
+}
+JOURNAL_REVISION = {
+    "p4ap_boot.c": "89a861ba33db948590e21833ed78fde0f80c91c3db671b1987841783d3e429d7",
+    "p4ap_bridge.c": "a735ce323c0db191ac6fc818a7a9f45c9323badc9419bd5a6114a1fceab9950f",
+    "p4ap_bridge.h": "f69d96f420c4c834808360b821e137593c5a5bcbc82abfca659da522da173b31",
+}
+LAYOUT_REVISION = "7a8a32abdad35033c21aa45dad07f8664703d2ce08e4cf76360748eab73bf6af"
+TITLE_PREVIOUS = {
+    "p4ap_boot.c": "4f827febf24200e9f0d31424dde17c99537350cb5b759ae93524cecaf65cc8e2",
+    "p4ap_boot.h": "8f75f99f5b2e08bc8a3aba56f4c9a3c230a3e5be8788648b8782005c5888d23b",
+}
+TITLE_LAYOUT_PREVIOUS = "43d68a07a91215de52f068d7ecfbee729de889c0f358c29058336bef705e45cf"
+FLORAL_PREVIOUS = "bf26a3799036c7def1c5bd9fefa2ca5be9e178d65fc507dc3560a3dda339ed17"
+SPRITE_PREVIOUS = "3a52ba0c435bab4661d3ee8d4e162f74594434db1f03b0fb9ed82a221191a7f8"
+ANIMATION_PREVIOUS = "ef62708fccdcad5ad5f9077018b34eb2be14771f60014f55fdd18292d70c10e9"
+FLORAL_ANIMATION_PREVIOUS = "339ce216ce64bb7c22f22384f738f5fd589fc8a1b5e18e01ae6390fcd40633ab"
+UI_REVISION = {'p4ap_boot.c': '3679bcbf1ea3cd81929c4f1ebc824b833880f3d76265da9a0d00a3a66e51f9dd', 'p4ap_title_menu.inc': '262328cda3b81a04ed89e5c43658c09402db694511fd785c4b66029d4fb204d9'}
+BRIEFING_PREVIOUS = "7c8074bde96b31e1ea812e1fff9e906be78ea6aa7ade531ada8b0f9c682a1ef3"
+BRIEFING_MATCH_PREVIOUS = "5cda71c8cf43536e253f85bfd3073ba40245d42d6a43c6983d7ffef8576fee2f"
+BRIEFING_SCAN_PREVIOUS = "bf4fc57e8fb4a7516551cf6d829eeab5aea01f37a076d2797269afa32278a343"
+BRIEFING_NOLAG_PREVIOUS = "ab9c8c608d35a80052b8596c2b75e61536a340458500d686ac9b9df258b0c0b0"
+BRIEFING_FASTSCAN_PREVIOUS = "ea4d5aaf1450d95aa7c0ad2a9df3105814e1137dc6366166241a00cf9b0c1944"
+BRIEFING_INCREMENTAL_PREVIOUS = "e406e2102b8ae608fc4f8c8839dd2ed5529b95123e2e075c5784d2b24a973f95"
+BRIEFING_WRAP_PREVIOUS = "763bc38366c277e539ff0b434b2976212c824b4fcf26ac992c691d16c16a7923"
+BRIEFING_ICON_PREVIOUS = "d3cce2efbbc10bfe79ce04e2db940309f4bccdc3d388b64614575ce952434ea7"
+BRIEFING_512_PREVIOUS = "dd48a463bfee61875de482b9ac95b1d1c7dfc14c87ea1690a41a74a277030c1f"
+BRIEFING_ROTATE_PREVIOUS = "bd465d1622f2a3aa3fcfd5c21706fe7a0df929669d459ad19375359ec2b5ddba"
+BRIEFING_OPT_PREVIOUS = "c97a8cca148417330d52f862fe00975ae67e89192145a0cd1e6acdbde284a832"
+BRIEFING_LOGO_PREVIOUS = "a92b54f6edae02c506c15399a921beecd35d4fc2b237a7b16a7803b4849dd9d6"
+BRIEFING_BATCH_PREVIOUS = "6953dad6671047d3865d4d5e17689c0c7947341ac3ed82eb47063ff1aca93e97"
+BRIEFING_SHEPHERD_PREVIOUS = "692cfffc51bdfd5fb03b2cb8a0f57f9c22c52e06321a43a74869131244f9cab3"
+BRIEFING_VT_PREVIOUS = "e0eec6a3946d240386d3e1156078dedae3cd576ab1a79b03be2c7af6187d11f6"
+BRIEFING_BAKED_PREVIOUS = "eb3d32e51c799807fe2da674dd04db3414c86252bce4225d7e2eb4bcfefd9cde"
+GIVE_TREASURE_PREVIOUS = "db6bc8cfd886b4048b25cf973305ae91513e820b2dba9486c34a78b565168ecd"
+GIVE_TREASURE_QUEUE_PREVIOUS = "b4b9eea6f50a83eefb0a9916be317d6e7b95ff76fc18999a9c09db80b9cdbbcd"
+GIVE_TREASURE_LOG_PREVIOUS = "ef8b6b5174391130825473f78c7e8b950a58b9c20682bea7c1071e222d291ad3"
+CREATURESANITY_PREVIOUS = "f8e24be92d2bf468a240c1fdc78711c5ad2f0e834afbec583af6848e539c6d93"
+BOOT_H_ICON_PREVIOUS = "f3e203228709e04d6ae02c97daa69e5695640f53da3281d29ca273717261cbc0"
+TITLE_MENU_PREVIOUS = {
+    "p4ap_boot.c": "5f42813fbe4263f3aaf11c2f299b1911b636d6451b75e1b5ab82f241976e0e72",
+    "p4ap_boot.h": "a5c6bdb7cb1d9d649bb2969ee7e77685713c400e556cf35e6085fa032092b0fb",
+    "p4ap_title_menu.inc": "c5e818d4fde97443617320a46d4ad917de00246f6d69240318ab13036e6d3584",
+}
+
+
+def install_title_panel() -> None:
+    path = PLUCKOMP / "runtime" / "gfx_present.c"
+    original = subprocess.check_output(
+        ["git", "-C", str(PLUCKOMP), "show", "HEAD:runtime/gfx_present.c"], text=True, encoding="utf-8"
+    )
+    replacements = (
+        ('#include "fps_overlay.h"', '#include "fps_overlay.h"\n#include "p4ap_boot.h"'),
+        ('PANEL_MENU, PANEL_FPS, PANEL_OSK, PANELS', 'PANEL_MENU, PANEL_FPS, PANEL_OSK, PANEL_P4AP, PANEL_P4AP_ICON, PANELS'),
+        ('    if (fps_overlay_layout(sw, sh, &x, &y, &mw, &mh)',
+         '    if (p4ap_title_layout(sw, sh, &x, &y, &mw, &mh) &&\n'
+         '        stage_panel(PANEL_P4AP, slot, p4ap_title_paint, mw, mh, bgra))\n'
+         '        blend_panel(cb, dst, PANEL_P4AP, slot, x, y, mw, mh, 1);\n'
+         '    if (p4ap_icon_layout(sw, sh, &x, &y, &mw, &mh) &&\n'
+         '        stage_panel(PANEL_P4AP_ICON, slot, p4ap_icon_paint, mw, mh, bgra))\n'
+         '        blend_panel(cb, dst, PANEL_P4AP_ICON, slot, x, y, mw, mh, 1);\n'
+         '    if (fps_overlay_layout(sw, sh, &x, &y, &mw, &mh)'),
+    )
+    patched = original
+    for before, after in replacements:
+        if patched.count(before) != 1:
+            raise SystemExit("Unexpected Pluckomp presentation source")
+        patched = patched.replace(before, after, 1)
+    current = path.read_text(encoding="utf-8")
+    if current not in (original, patched):
+        raise SystemExit(f"Refusing to overwrite modified file: {path}")
+    path.write_text(patched, encoding="utf-8", newline="\n")
+
+
+def install_title_action() -> None:
+    path = PLUCKOMP / "runtime" / "game_settings.c"
+    original = subprocess.check_output(
+        ["git", "-C", str(PLUCKOMP), "show", "HEAD:runtime/game_settings.c"], text=True, encoding="utf-8"
+    )
+    current = path.read_text(encoding="utf-8")
+    digest = hashlib.sha256(current.encode()).hexdigest()
+    if current != original and digest != "3cda96695cd34698fb0a10b1cae058c3178cbdea5770cadee91f8fa4b83ac4ce":
+        raise SystemExit(f"Refusing to overwrite modified file: {path}")
+    path.write_text(original, encoding="utf-8", newline="\n")
+
+
+def install_title_input() -> None:
+    path = PLUCKOMP / "runtime" / "ov_hid.c"
+    original = subprocess.check_output(
+        ["git", "-C", str(PLUCKOMP), "show", "HEAD:runtime/ov_hid.c"], text=True, encoding="utf-8"
+    )
+    anchor = "        input_poll(&in);"
+    if original.count(anchor) != 1:
+        raise SystemExit("Unexpected Pluckomp input source")
+    patched = original.replace('#include "input.h"', '#include "input.h"\n#include "p4ap_boot.h"', 1)
+    if '#include "p4ap_boot.h"' not in patched:
+        raise SystemExit("Unexpected Pluckomp input includes")
+    patched = patched.replace(anchor, anchor + "\n        p4ap_title_filter(&in.buttons, &in.lx, &in.ly);", 1)
+    if path.read_text(encoding="utf-8") not in (original, patched):
+        raise SystemExit(f"Refusing to overwrite modified file: {path}")
+    path.write_text(patched, encoding="utf-8", newline="\n")
+
+
+def main() -> None:
+    head = subprocess.check_output(["git", "-C", str(PLUCKOMP), "rev-parse", "HEAD"], text=True).strip()
+    if head != COMMIT:
+        raise SystemExit("Pluckomp checkout does not match v0.4.0")
+    for name in ("p4ap_bridge.c", "p4ap_bridge.h", "p4ap_boot.c", "p4ap_boot.h", "p4ap_area.h", "p4ap_title_sprite.h", "p4ap_logo_icon.h", "p4ap_title_menu.inc"):
+        destination = PLUCKOMP / "runtime" / name
+        source = ROOT / "native" / name
+        if destination.exists() and destination.read_bytes() != source.read_bytes():
+            digest = hashlib.sha256(destination.read_bytes()).hexdigest()
+            if digest not in (PREVIOUS.get(name), INSTALLED_REVISION.get(name), JOURNAL_REVISION.get(name), TITLE_PREVIOUS.get(name), TITLE_MENU_PREVIOUS.get(name), UI_REVISION.get(name)) and not (
+                name == "p4ap_boot.c" and digest == LAYOUT_REVISION
+            ) and not (
+                name == "p4ap_boot.c" and digest == INTERMEDIATE_BOOT
+            ) and not (
+                name == "p4ap_boot.c" and digest == TITLE_LAYOUT_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == FLORAL_PREVIOUS
+            ) and not (
+                name == "p4ap_title_sprite.h" and digest == SPRITE_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == ANIMATION_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == FLORAL_ANIMATION_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == BRIEFING_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == BRIEFING_MATCH_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == BRIEFING_SCAN_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == BRIEFING_NOLAG_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == BRIEFING_FASTSCAN_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == BRIEFING_INCREMENTAL_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == BRIEFING_WRAP_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == BRIEFING_ICON_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == BRIEFING_512_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == BRIEFING_ROTATE_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == BRIEFING_OPT_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == BRIEFING_LOGO_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == BRIEFING_BATCH_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == BRIEFING_SHEPHERD_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == BRIEFING_VT_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == BRIEFING_BAKED_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == GIVE_TREASURE_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == GIVE_TREASURE_QUEUE_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == GIVE_TREASURE_LOG_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == CREATURESANITY_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.h" and digest == BOOT_H_ICON_PREVIOUS
+            ):
+                raise SystemExit(f"Refusing to overwrite modified file: {destination}")
+        shutil.copyfile(source, destination)
+    state_file = PLUCKOMP / "runtime" / "game_state.c"
+    content = state_file.read_text(encoding="utf-8")
+    include = '#include "p4ap_boot.h"'
+    call = '    p4ap_observe_boot(s);\n'
+    anchor = '    uint32_t s = *(const uint32_t *)(uintptr_t)(c->x[0] + SEQ_STATE);\n'
+    if include not in content:
+        if content.count(anchor) != 1:
+            raise SystemExit("Unexpected Pluckomp game state source")
+        content = content.replace('#include "host.h"', '#include "host.h"\n' + include, 1)
+        content = content.replace(anchor, anchor + call, 1)
+        state_file.write_text(content, encoding="utf-8", newline="\n")
+    elif call not in content:
+        raise SystemExit("Unexpected existing AP integration")
+    content = state_file.read_text(encoding="utf-8")
+    menu_call = "    p4ap_update_title_menu(c);\n"
+    if menu_call not in content:
+        if content.count(call) != 1:
+            raise SystemExit("Unexpected title update point")
+        content = content.replace(call, call + menu_call, 1)
+        state_file.write_text(content, encoding="utf-8", newline="\n")
+    adapter = "    p4ap_install_game_adapter();\n"
+    anchor = "    debug_install();"
+    if adapter not in content:
+        if content.count(anchor) != 1:
+            raise SystemExit("Unexpected Pluckomp adapter installation point")
+        pos = content.index("\n", content.index(anchor)) + 1
+        content = content[:pos] + adapter + content[pos:]
+        state_file.write_text(content, encoding="utf-8", newline="\n")
+    install_title_panel()
+    install_title_action()
+    install_title_input()
+    from install_map_adapter import install_map_adapter
+    install_map_adapter()
+    print("Native bridge, area-pass adapter and title panel installed.")
+
+
+if __name__ == "__main__":
+    main()

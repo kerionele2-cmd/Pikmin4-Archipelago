@@ -1,0 +1,642 @@
+{
+  "source_revision": "69df427",
+  "markers": [
+    {
+      "id": 1347129344,
+      "group": "Area002",
+      "area": "Blossoming Arcadia",
+      "map": "Area002/day.json",
+      "kind": "leafling",
+      "index": 0,
+      "position": {
+        "x": 743.1885,
+        "y": 641.2404,
+        "z": 302.2178
+      }
+    },
+    {
+      "id": 1347129345,
+      "group": "Area002",
+      "area": "Blossoming Arcadia",
+      "map": "Area002/day.json",
+      "kind": "leafling",
+      "index": 1,
+      "position": {
+        "x": 2950.871,
+        "y": 131.35721,
+        "z": 308.4447
+      }
+    },
+    {
+      "id": 1347129346,
+      "group": "Area002",
+      "area": "Blossoming Arcadia",
+      "map": "Area002/day.json",
+      "kind": "leafling",
+      "index": 2,
+      "position": {
+        "x": -665.82324,
+        "y": -1689.1804,
+        "z": 212.13814
+      }
+    },
+    {
+      "id": 1347129347,
+      "group": "Area002",
+      "area": "Blossoming Arcadia",
+      "map": "Area002/day.json",
+      "kind": "flarlic",
+      "index": 0,
+      "position": {
+        "x": -721.87305,
+        "y": -1145.9164,
+        "z": 123.52868
+      }
+    },
+    {
+      "id": 1347129348,
+      "group": "Area002",
+      "area": "Blossoming Arcadia",
+      "map": "Area002/day.json",
+      "kind": "yellow",
+      "index": 0,
+      "position": {
+        "x": 2079.117,
+        "y": -1728.2637,
+        "z": 284.64606
+      }
+    },
+    {
+      "id": 1347129349,
+      "group": "Area003",
+      "area": "Serene Shores",
+      "map": "Area003/day.json",
+      "kind": "leafling",
+      "index": 0,
+      "position": {
+        "x": 1536.9489,
+        "y": -526.6245,
+        "z": 32.0601
+      }
+    },
+    {
+      "id": 1347129350,
+      "group": "Area003",
+      "area": "Serene Shores",
+      "map": "Area003/day.json",
+      "kind": "leafling",
+      "index": 1,
+      "position": {
+        "x": 2584,
+        "y": 2659,
+        "z": 137.88515
+      }
+    },
+    {
+      "id": 1347129351,
+      "group": "Area003",
+      "area": "Serene Shores",
+      "map": "Area003/day.json",
+      "kind": "leafling",
+      "index": 2,
+      "position": {
+        "x": -3537.1636,
+        "y": 1659.2542,
+        "z": -100.25982
+      }
+    },
+    {
+      "id": 1347129352,
+      "group": "Area003",
+      "area": "Serene Shores",
+      "map": "Area003/day.json",
+      "kind": "blue",
+      "index": 0,
+      "position": {
+        "x": -3306.7917,
+        "y": -3340.8967,
+        "z": 552.71796
+      }
+    },
+    {
+      "id": 1347129353,
+      "group": "Area004",
+      "area": "Giant's Hearth",
+      "map": "Area004/day.json",
+      "kind": "leafling",
+      "index": 0,
+      "position": {
+        "x": 1147.5803,
+        "y": -1875.7229,
+        "z": 112.0601
+      }
+    },
+    {
+      "id": 1347129354,
+      "group": "Area004",
+      "area": "Giant's Hearth",
+      "map": "Area004/day.json",
+      "kind": "leafling",
+      "index": 1,
+      "position": {
+        "x": 107,
+        "y": 3363,
+        "z": 113.759796
+      }
+    },
+    {
+      "id": 1347129355,
+      "group": "Area004",
+      "area": "Giant's Hearth",
+      "map": "Area004/day.json",
+      "kind": "leafling",
+      "index": 2,
+      "position": {
+        "x": -1085,
+        "y": -593,
+        "z": 558.77893
+      }
+    },
+    {
+      "id": 1347129356,
+      "group": "Area004",
+      "area": "Giant's Hearth",
+      "map": "Area004/day.json",
+      "kind": "castaway",
+      "index": 0,
+      "position": {
+        "x": -4446.7324,
+        "y": 1543.579,
+        "z": 37.060104
+      }
+    },
+    {
+      "id": 1347129357,
+      "group": "Area004",
+      "area": "Giant's Hearth",
+      "map": "Area004/day.json",
+      "kind": "flarlic",
+      "index": 0,
+      "position": {
+        "x": -1672,
+        "y": -82,
+        "z": 569.46906
+      }
+    },
+    {
+      "id": 1347129358,
+      "group": "Area004",
+      "area": "Giant's Hearth",
+      "map": "Area004/day.json",
+      "kind": "rock",
+      "index": 0,
+      "position": {
+        "x": -1947,
+        "y": -2866,
+        "z": 122.02525
+      }
+    },
+    {
+      "id": 1347129359,
+      "group": "Area006",
+      "area": "Primordial Thicket",
+      "map": "Area006/day.json",
+      "kind": "leafling",
+      "index": 0,
+      "position": {
+        "x": 391.94818,
+        "y": 801.34955,
+        "z": 332.31747
+      }
+    },
+    {
+      "id": 1347129360,
+      "group": "Area006",
+      "area": "Primordial Thicket",
+      "map": "Area006/day.json",
+      "kind": "leafling",
+      "index": 1,
+      "position": {
+        "x": -1676,
+        "y": 152,
+        "z": 62.060074
+      }
+    },
+    {
+      "id": 1347129361,
+      "group": "Area006",
+      "area": "Primordial Thicket",
+      "map": "Area006/day.json",
+      "kind": "leafling",
+      "index": 2,
+      "position": {
+        "x": -2881,
+        "y": 1251,
+        "z": 171.92201
+      }
+    },
+    {
+      "id": 1347129362,
+      "group": "Area006",
+      "area": "Primordial Thicket",
+      "map": "Area006/day.json",
+      "kind": "castaway",
+      "index": 0,
+      "position": {
+        "x": -1066.7356,
+        "y": 1573.1038,
+        "z": 203.17627
+      }
+    },
+    {
+      "id": 1347129363,
+      "group": "Area006",
+      "area": "Primordial Thicket",
+      "map": "Area006/day.json",
+      "kind": "flarlic",
+      "index": 0,
+      "position": {
+        "x": 422,
+        "y": 3591,
+        "z": 172.12537
+      }
+    },
+    {
+      "id": 1347129364,
+      "group": "Area006",
+      "area": "Primordial Thicket",
+      "map": "Area006/day.json",
+      "kind": "wing",
+      "index": 0,
+      "position": {
+        "x": -3723,
+        "y": 1573,
+        "z": 155
+      }
+    },
+    {
+      "id": 1347129365,
+      "group": "Area010",
+      "area": "Hero's Hideaway",
+      "map": "Area010/day.json",
+      "kind": "leafling",
+      "index": 0,
+      "position": {
+        "x": 3132,
+        "y": 506,
+        "z": 422.3601
+      }
+    },
+    {
+      "id": 1347129366,
+      "group": "Area010",
+      "area": "Hero's Hideaway",
+      "map": "Area010/day.json",
+      "kind": "leafling",
+      "index": 1,
+      "position": {
+        "x": 917.8382,
+        "y": -3932.423,
+        "z": 615.58124
+      }
+    },
+    {
+      "id": 1347129367,
+      "group": "Area010",
+      "area": "Hero's Hideaway",
+      "map": "Area010/day.json",
+      "kind": "flarlic",
+      "index": 0,
+      "position": {
+        "x": 779,
+        "y": -2834,
+        "z": 693.073
+      }
+    },
+    {
+      "id": 1347129368,
+      "group": "Area010",
+      "area": "Hero's Hideaway",
+      "map": "Area010/day.json",
+      "kind": "ice",
+      "index": 0,
+      "position": {
+        "x": 1513,
+        "y": -3451,
+        "z": 518
+      }
+    },
+    {
+      "id": 1347129369,
+      "group": "Cave001",
+      "area": null,
+      "map": "Cave001/Cave001_F00.json",
+      "kind": "castaway",
+      "index": 0,
+      "position": {
+        "x": 549.70557,
+        "y": -741.635,
+        "z": 65
+      }
+    },
+    {
+      "id": 1347129370,
+      "group": "Cave001",
+      "area": null,
+      "map": "Cave001/Cave001_F00.json",
+      "kind": "flarlic",
+      "index": 0,
+      "position": {
+        "x": 766.5228,
+        "y": 522.6247,
+        "z": 76.12547
+      }
+    },
+    {
+      "id": 1347129371,
+      "group": "Cave002",
+      "area": null,
+      "map": "Cave002/Cave002_F01.json",
+      "kind": "castaway",
+      "index": 0,
+      "position": {
+        "x": -701.00006,
+        "y": -386.00003,
+        "z": 37.06009
+      }
+    },
+    {
+      "id": 1347129372,
+      "group": "Cave005",
+      "area": null,
+      "map": "Cave005/Cave005_F01.json",
+      "kind": "castaway",
+      "index": 0,
+      "position": {
+        "x": -131.41882,
+        "y": -690.249,
+        "z": 149.86522
+      }
+    },
+    {
+      "id": 1347129373,
+      "group": "Cave007",
+      "area": null,
+      "map": "Cave007/Cave007_F01.json",
+      "kind": "castaway",
+      "index": 0,
+      "position": {
+        "x": 1117.7532,
+        "y": -143.87943,
+        "z": 138.18205
+      }
+    },
+    {
+      "id": 1347129374,
+      "group": "Cave007",
+      "area": null,
+      "map": "Cave007/Cave007_F02.json",
+      "kind": "flarlic",
+      "index": 0,
+      "position": {
+        "x": -101.00001,
+        "y": -675.5,
+        "z": 121.30762
+      }
+    },
+    {
+      "id": 1347129375,
+      "group": "Cave009",
+      "area": null,
+      "map": "Cave009/Cave009_F00.json",
+      "kind": "castaway",
+      "index": 0,
+      "position": {
+        "x": 1,
+        "y": -1275,
+        "z": 85.0011
+      }
+    },
+    {
+      "id": 1347129376,
+      "group": "Cave011",
+      "area": null,
+      "map": "Cave011/Cave011_F00.json",
+      "kind": "flarlic",
+      "index": 0,
+      "position": {
+        "x": -429,
+        "y": 1123,
+        "z": 165
+      }
+    },
+    {
+      "id": 1347129377,
+      "group": "Cave011",
+      "area": null,
+      "map": "Cave011/Cave011_F01.json",
+      "kind": "castaway",
+      "index": 0,
+      "position": {
+        "x": -1392.1796,
+        "y": 678.9692,
+        "z": 15.000671
+      }
+    },
+    {
+      "id": 1347129378,
+      "group": "Cave011",
+      "area": null,
+      "map": "Cave011/Cave011_F03.json",
+      "kind": "castaway",
+      "index": 0,
+      "position": {
+        "x": 1237.146,
+        "y": 373.20807,
+        "z": -72.04655
+      }
+    },
+    {
+      "id": 1347129379,
+      "group": "Cave012",
+      "area": null,
+      "map": "Cave012/Cave012_F01.json",
+      "kind": "castaway",
+      "index": 0,
+      "position": {
+        "x": 788.18164,
+        "y": -597.3161,
+        "z": -7.9399033
+      }
+    },
+    {
+      "id": 1347129380,
+      "group": "Cave013",
+      "area": null,
+      "map": "Cave013/Cave013_F04.json",
+      "kind": "castaway",
+      "index": 0,
+      "position": {
+        "x": 1117,
+        "y": 301,
+        "z": 40
+      }
+    },
+    {
+      "id": 1347129381,
+      "group": "Cave014",
+      "area": null,
+      "map": "Cave014/Cave014_F04.json",
+      "kind": "castaway",
+      "index": 0,
+      "position": {
+        "x": 820.4833,
+        "y": -470.82303,
+        "z": -35
+      }
+    },
+    {
+      "id": 1347129382,
+      "group": "Cave018",
+      "area": null,
+      "map": "Cave018/Cave018_F01.json",
+      "kind": "flarlic",
+      "index": 0,
+      "position": {
+        "x": 830,
+        "y": -1115,
+        "z": 25.125105
+      }
+    },
+    {
+      "id": 1347129383,
+      "group": "Cave019",
+      "area": null,
+      "map": "Cave019/Cave019_F02.json",
+      "kind": "leafling",
+      "index": 0,
+      "position": {
+        "x": 14,
+        "y": 849,
+        "z": 15
+      }
+    },
+    {
+      "id": 1347129384,
+      "group": "Cave022",
+      "area": null,
+      "map": "Cave022/Cave022_F03.json",
+      "kind": "leafling",
+      "index": 0,
+      "position": {
+        "x": 280.84454,
+        "y": -978.0499,
+        "z": 62.060097
+      }
+    },
+    {
+      "id": 1347129385,
+      "group": "Cave023",
+      "area": null,
+      "map": "Cave023/Cave023_F04.json",
+      "kind": "leafling",
+      "index": 0,
+      "position": {
+        "x": 432.06348,
+        "y": -262.8291,
+        "z": 65
+      }
+    },
+    {
+      "id": 1347129386,
+      "group": "Cave023",
+      "area": null,
+      "map": "Cave023/Cave023_F04.json",
+      "kind": "flarlic",
+      "index": 0,
+      "position": {
+        "x": -501.07742,
+        "y": -923.1194,
+        "z": 431.07483
+      }
+    },
+    {
+      "id": 1347129387,
+      "group": "Cave024",
+      "area": null,
+      "map": "Cave024/Cave024_F02.json",
+      "kind": "leafling",
+      "index": 0,
+      "position": {
+        "x": -436.88644,
+        "y": 1238.2963,
+        "z": 132
+      }
+    },
+    {
+      "id": 1347129388,
+      "group": "Cave025",
+      "area": null,
+      "map": "Cave025/Cave025_F00.json",
+      "kind": "flarlic",
+      "index": 0,
+      "position": {
+        "x": -1357.9784,
+        "y": 176.48743,
+        "z": 199.9904
+      }
+    },
+    {
+      "id": 1347129389,
+      "group": "Cave026",
+      "area": null,
+      "map": "Cave026/Cave026_F02.json",
+      "kind": "castaway",
+      "index": 0,
+      "position": {
+        "x": 306.03937,
+        "y": 673.802,
+        "z": -35
+      }
+    },
+    {
+      "id": 1347129390,
+      "group": "Cave033",
+      "area": null,
+      "map": "Cave033/Cave033_F01.json",
+      "kind": "castaway",
+      "index": 0,
+      "position": {
+        "x": 231.30206,
+        "y": 172.01308,
+        "z": 162.0601
+      }
+    },
+    {
+      "id": 1347129391,
+      "group": "Cave035",
+      "area": null,
+      "map": "Cave035/Cave035_F04.json",
+      "kind": "white",
+      "index": 0,
+      "position": {
+        "x": -1239.5,
+        "y": -409,
+        "z": 25
+      }
+    },
+    {
+      "id": 1347129392,
+      "group": "Cave035",
+      "area": null,
+      "map": "Cave035/Cave035_F09.json",
+      "kind": "purple",
+      "index": 0,
+      "position": {
+        "x": -433,
+        "y": -500,
+        "z": 150.1251
+      }
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+"""File exchange helpers for the experimental game adapter."""
+
+import json
+import os
+from collections import Counter
+from pathlib import Path
+import re
+from tempfile import NamedTemporaryFile
+import textwrap
+
+SCHEMA_VERSION = 1
+
+
+def goal_reached(goal: dict, received) -> bool:
+    counts = Counter(item.item for item in received)
+    if goal.get("type") == "treasure_hunt":
+        token, required = goal.get("token_id"), goal.get("required")
+        return type(token) is int and type(required) is int and required > 0 and counts[token] >= required
+    if goal.get("type") == "unlock_areas":
+        ids = goal.get("item_ids")
+        return isinstance(ids, list) and bool(ids) and all(counts[item_id] for item_id in ids)
+    if goal.get("type") in ("progressive_areas", "expand_field", "rescue_olimar"):
+        item_id, required = goal.get("item_id"), goal.get("required")
+        return type(item_id) is int and type(required) is int and required > 0 and counts[item_id] >= required
+    return False
+
+
+def _wrap_mission_text(text: str, width: int = 36) -> str:
+    """Wrap mission text with CRLF line breaks to fit the 4-line card."""
+    return "\r\n".join(textwrap.wrap(text, width=width))
+
+
+def goal_message(goal: dict) -> str:
+    """Spanish objective text wrapped for the in-game first-mission card."""
+    if not isinstance(goal, dict):
+        return _wrap_mission_text("Conecta con Archipelago para cargar el objetivo de esta partida.")
+    kind = goal.get("type")
+    if kind == "treasure_hunt":
+        count = goal.get("required")
+        if type(count) is int and count > 0:
+            return _wrap_mission_text(f"Objetivo AP: reúne {count} tesoros (Treasure Token) para completar la partida.")
+    if kind == "unlock_areas":
+        count = len(goal.get("item_ids", [])) if isinstance(goal.get("item_ids"), list) else 0
+        if count:
+            return _wrap_mission_text(f"Objetivo AP: desbloquea las {count} áreas de la partida para completar el objetivo.")
+        return _wrap_mission_text("Objetivo AP: desbloquea todas las áreas de la partida para completar el objetivo.")
+    if kind == "progressive_areas":
+        count = goal.get("required", 1)
+        if type(count) is int and count > 1:
+            return _wrap_mission_text(f"Objetivo AP: consigue {count} Pases de área para desbloquear las zonas y ganar.")
+        return _wrap_mission_text("Objetivo AP: consigue 1 Pase de área para desbloquear la siguiente zona y ganar.")
+    if kind == "expand_field":
+        return _wrap_mission_text("Objetivo AP: consigue 8 Flarlic para ampliar tu escuadrón a 100 y completar la partida.")
+    if kind == "rescue_olimar":
+        return _wrap_mission_text("Objetivo AP: rescata al Capitán Olimar (Olimar Rescued) para completar la partida.")
+    return _wrap_mission_text("Completa el objetivo configurado para esta partida de Archipelago.")
+
+
+def write_snapshot(path: Path, data: dict) -> None:
+    """Replace a snapshot atomically so readers never see a partial JSON file."""
+    write_text_atomic(path, json.dumps(data, ensure_ascii=False, indent=2))
+
+
+def write_text_atomic(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=path.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(content)
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def write_native_snapshot(path: Path, snapshot: dict) -> None:
+    session = json.dumps(snapshot["session"], ensure_ascii=True, separators=(",", ":"))
+    lines = ["P4AP1", session]
+    for item in snapshot["items"]:
+        lines.append(" ".join(str(item[key]) for key in ("index", "item", "location", "player", "flags")))
+    write_text_atomic(path, "\n".join(lines) + "\n")
+
+
+def native_map_name(path: str) -> str | None:
+    """Convert catalog paths to the level names used by Unreal."""
+    match = re.match(r"^(Area\d{3}|Cave\d{3}_F\d{2})(?:$|[/.])", path, re.IGNORECASE)
+    if match:
+        return match.group(1).upper()
+    match = re.search(r"(?:^|/)(Cave\d{3}_F\d{2})(?:\.json)?$", path, re.IGNORECASE)
+    return match.group(1).upper() if match else None
+
+
+def _load_real_treasures_by_name() -> dict[str, tuple[str, list[str]]]:
+    """Load real OTA code + levels indexed by lowercase English/Spanish name."""
+    path = Path(__file__).resolve().parents[1] / "worlds" / "pikmin4" / "real_treasures.json"
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    out: dict[str, tuple[str, list[str]]] = {}
+    for code, info in (data.get("codes") or {}).items():
+        if not isinstance(info, dict):
+            continue
+        levels = [str(lv).upper() for lv in info.get("levels", [])]
+        for key in ("name_en", "name_es"):
+            name = str(info.get(key, "")).strip().casefold()
+            if name and name not in out:
+                out[name] = (str(code).upper(), levels)
+    return out
+
+
+def write_native_catalog(path: Path, session: dict, slot: dict, all_treasures, all_story) -> None:
+    """Export unambiguous matches to locations.native (enriching missing OTA codes from real_treasures.json)."""
+    real_by_name = _load_real_treasures_by_name()
+    treasures = []
+    for t in all_treasures:
+        level = native_map_name(t.get("map", ""))
+        name = str(t.get("treasure_id", "")).upper()
+        if not name and t.get("name"):
+            match = real_by_name.get(str(t["name"]).strip().casefold())
+            if match:
+                name, levels = match
+                if not level and len(levels) == 1:
+                    level = levels[0]
+        treasures.append((level, name, t["id"]))
+    counts = Counter((level, name) for level, name, _ in treasures if level and name)
+    global_counts = Counter(name for level, name, _ in treasures if level and name)
+    rescues = [(native_map_name(t.get("map", "")), t["id"]) for t in all_story
+               if t.get("kind") in ("castaway", "leafling")]
+    rescue_counts = Counter(level for level, _ in rescues if level)
+    active_treasures = {t["id"] for t in slot.get("treasures", [])}
+    active_story = {t["id"] for t in slot.get("story_markers", [])}
+    rows = ["P4LOC1", json.dumps(session, ensure_ascii=True, separators=(",", ":"))]
+    for level, name, location in treasures:
+        if location not in active_treasures or not level or not re.fullmatch(r"[A-Z0-9_]+", name):
+            continue
+        if global_counts[name] == 1:
+            rows.append(f"T * {name} {location}")
+        elif counts[level, name] == 1:
+            rows.append(f"T {level} {name} {location}")
+    for level, location in rescues:
+        if level and location in active_story and rescue_counts[level] == 1:
+            rows.append(f"R {level} * {location}")
+    write_text_atomic(path, "\n".join(rows) + "\n")
+
+
+def write_native_treasure_items(path: Path) -> None:
+    """Export mapping of AP Treasure item IDs to game OTA codes for native delivery."""
+    data_path = Path(__file__).resolve().parents[1] / "worlds" / "pikmin4" / "real_treasures.json"
+    if not data_path.is_file():
+        return
+    try:
+        catalog = json.loads(data_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    codes = sorted((catalog.get("codes") or {}).keys())
+    item_base = 0x504B4000 + 0x300
+    rows = ["P4TR1"]
+    for idx, code in enumerate(codes):
+        clean = str(code).upper()
+        if re.fullmatch(r"[A-Z0-9_]+", clean):
+            rows.append(f"{item_base + idx} {clean}")
+    write_text_atomic(path, "\n".join(rows) + "\n")
+
+
+def read_checks(path: Path, session: dict, valid_ids: set[int]) -> tuple[set[int], bool] | None:
+    """Read the game's full check history for this session, if available."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, OSError, ValueError):
+        return None
+    if not isinstance(data, dict) or data.get("schema_version") != SCHEMA_VERSION or data.get("session") != session:
+        return None
+    checks = data.get("checked_locations")
+    goal = data.get("goal", False)
+    if not isinstance(checks, list) or type(goal) is not bool:
+        return None
+    if any(type(value) is not int or value not in valid_ids for value in checks):
+        return None
+    return set(checks), goal

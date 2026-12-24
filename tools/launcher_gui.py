@@ -1,0 +1,1281 @@
+"""Desktop launcher and read-only Archipelago tracker for Pikmin 4."""
+import json
+import os
+from pathlib import Path
+import queue
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import tkinter as tk
+from tkinter import filedialog, messagebox, ttk
+import zipfile
+
+from tools.dandori_preset import yaml_options
+from tools.launch import seed_signature
+from tools.unified_randomizer import RandomizerEditor
+
+ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[1]
+RESOURCES = Path(getattr(sys, "_MEIPASS", ROOT))
+CONFIG = ROOT / "config.local.json"
+
+# Botanical dark palette
+BG_SIDE = "#0e141b"
+BG_MAIN = "#131b24"
+BG_CARD = "#1a2532"
+BG_INPUT = "#151f2b"
+BG_BORDER = "#243447"
+BG_HOVER = "#233345"
+BG_ACTIVE = "#1f3229"
+ACCENT = "#a7e05a"
+ACCENT_HOVER = "#bcf075"
+ACCENT_DARK = "#122014"
+TEAL = "#5ec4b6"
+FG = "#edf3f8"
+FG_MUTED = "#8ea2b8"
+FG_DIM = "#647a91"
+OK = "#6fe08b"
+WARN = "#f2c14e"
+ERR = "#f06c75"
+
+OPTION_HELP = {
+    "creature_activity": ("Actividad de criaturas", "Nivel de actividad del juego.",
+        {"easy": "Apacible. Las criaturas se mantienen tranquilas hasta que las molestes.",
+         "normal": "Actividad normal de las criaturas.",
+         "hard": "Feroz. Las criaturas son más activas."}),
+    "exploration_checks": ("Exploración", "Añade ubicaciones de descubrimiento de entradas, rutas y materiales.", {}),
+    "wild_pikmin_checks": ("Pikmin salvajes", "Añade hallazgos de Pikmin en cuevas y el relato de Olimar cuando estén habilitados.", {}),
+    "dandori_preset": ("Generador en YAML", "Incluye la configuración del generador en los datos de la sala AP.", {}),
+    "area_scope": ("Áreas", "Determina qué regiones entran en la partida.",
+        {"first_two": "Sun-Speckled Terrace y Blossoming Arcadia.",
+         "first_three": "Añade Serene Shores a las dos primeras áreas.",
+         "all_areas": "Incluye las seis áreas principales, hasta Primordial Thicket."}),
+    "goal": ("Objetivo", "Elige un objetivo para ver qué debes conseguir.",
+        {"treasure_hunt": "Consigue los Treasure Token indicados en el tracker. Recíbelos al completar ubicaciones propias o al recibir objetos de otros jugadores. La cantidad depende del porcentaje de tesoros y de la partida.",
+         "unlock_areas": "Consigue los pases de todas las áreas seleccionadas. Con acceso progresivo, recibe una copia de Progressive Area Access por cada área después de la primera. Consulta el progreso en el tracker.",
+         "expand_field": "Consigue 8 Flarlic de AP para subir la capacidad de tu escuadrón de 20 a 100. Cada Flarlic añade 10. El tracker muestra cuántos llevas.",
+         "rescue_olimar": "Rescata al Capitán Olimar recibiendo el objeto Olimar Rescued desde Archipelago (encontrado en tu mundo o enviado por otro jugador)."}),
+    **{key: (label, "Elige dónde pueden aparecer estos objetos.",
+             {"inherit": "Usa la opción randomizer de YAML antiguos. Sin ella permite cualquier mundo.",
+              "anywhere": "Puede aparecer en tu mundo o en el de otro jugador, salvo restricciones de Archipelago.",
+              "local": "Solo aparece en tu mundo de Pikmin 4.",
+              "other": "Solo aparece en el mundo de otro jugador. Requiere una partida con varios jugadores."})
+       for key, label in (("pass_placement", "Ubicación de pases"), ("key_placement", "Ubicación de llaves"),
+                          ("story_placement", "Objetos de historia"), ("token_placement", "Treasure Token"))},
+    "randomizer": ("Randomizer", "Controla dónde pueden aparecer los objetos de progresión.",
+        {"multiworld": "Los pases, llaves y objetos de historia pueden aparecer en otros mundos.",
+         "local_progression": "Mantiene esos objetos en el mundo de Pikmin 4. Los Treasure Token pueden viajar a otros mundos."}),
+    "area_unlocks": ("Acceso a áreas", "Elige cómo se desbloquean las regiones después de la primera.",
+        {"individual": "Cada área tiene un pase propio.",
+         "progressive": "Cada copia de Progressive Area Access abre la siguiente área en orden."}),
+    "treasure_goal_percentage": ("Porcentaje de tesoros", "Solo afecta a treasure_hunt. Calcula cuántos Treasure Token se colocan sobre las plazas disponibles después de reservar la progresión. Los tokens pueden recibirse desde otros mundos.", {}),
+    "include_caves": ("Incluir cuevas", "Añade los marcadores de tesoros de las cuevas del catálogo. La cantidad depende de las áreas y del modo de llaves. Los marcadores son experimentales.", {}),
+    "individual_cave_keys": ("Llaves individuales", "Con las cuevas activadas, coloca una llave distinta para cada cueva. Las cuevas con área identificada también requieren acceso a ella. Desactivado, se usa un acceso común.", {}),
+    "onion_logic": ("Cebollas", "Añade cebollas y sus ubicaciones. La lógica usa ciertos tipos de Pikmin para acceder a objetos y mecanismos.", {}),
+    "flarlic_logic": ("Flarlic", "Añade ocho Flarlic y sus ubicaciones. El objetivo de ampliar el límite de campo activa esta opción.", {}),
+    "rescue_logic": ("Rescates", "Añade a Russ, Dingo, Yonny y un rescate de hoja como objetos de progreso. La lógica de rescates es parcial.", {}),
+    "oatchi_logic": ("Habilidades de Oatchi", "Añade Oatchi Rush y exige esa habilidad para Temporal Mechanism.", {}),
+    "include_night": ("Expediciones nocturnas", "Añade dos comprobaciones nocturnas. Activa rescates porque se requieren para acceder a la noche.", {}),
+    "surface_treasures": ("Tesoros de superficie", "Añade 14 marcadores experimentales de Sun-Speckled Terrace. Sus ubicaciones requieren verificación en el juego.", {}),
+    "include_olimar": ("Incluir Olimar", "Añade los marcadores de tesoros del relato de Olimar en las áreas seleccionadas. Es una categoría experimental.", {}),
+    "include_command_post": ("Puesto de rescate", "Añade los tres marcadores de tesoros del Rescue Command Post presentes en el catálogo.", {}),
+    "creaturesanity": ("Creaturesanity", "Convierte cada criatura hostil de las áreas activas en una ubicación (check) de Archipelago.", {}),
+}
+
+PAGE_META = (
+    ("Jugar", "Carga tu .appikmin4, revisa la sala y lanza la partida"),
+    ("Opciones", "Configura las reglas del mundo y el randomizador de mapas"),
+    ("Tracker", "Ubicaciones, objetos recibidos y progreso del objetivo"),
+    ("Partidas", "Perfiles locales guardados por seed y sala"),
+    ("Ajustes", "Rutas de instalación, APWorld y herramientas"),
+    ("Registro", "Salida en vivo del cliente, parches y servidor"),
+)
+
+
+def read_json(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+def read_appikmin4_meta(path):
+    """Extract room metadata (server, slot_name, seed) from a .appikmin4 file."""
+    path = Path(path)
+    data = {}
+    manifest = {}
+    if zipfile.is_zipfile(path):
+        with zipfile.ZipFile(path, "r") as zf:
+            names = set(zf.namelist())
+            if "patch.json" in names:
+                data = json.loads(zf.read("patch.json").decode("utf-8"))
+            if "archipelago.json" in names:
+                manifest = json.loads(zf.read("archipelago.json").decode("utf-8"))
+    else:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        data = {}
+    if not isinstance(manifest, dict):
+        manifest = {}
+    return {
+        "server": str(data.get("server") or manifest.get("server") or "").strip(),
+        "slot_name": str(data.get("slot_name") or manifest.get("player_name") or "").strip(),
+        "seed": str(data.get("seed") or "").strip(),
+    }
+
+
+def defaults():
+    install = Path(r"C:\Recomp Library\pluckomp")
+    roots = sorted(Path(tempfile.gettempdir()).glob("archipelago-pikmin4-*"),
+                   key=lambda p: p.stat().st_mtime, reverse=True)
+    ap = next((p for p in roots if (p / "CommonClient.py").is_file()), Path(""))
+    python = ap / ".venv313/Scripts/python.exe"
+    extract = install / "work/extract/0100B7C00933A800/v327680"
+    return {"ap_root": str(ap) if ap != Path("") else "",
+            "python": str(python) if python.is_file() else (shutil.which("python") or ""),
+            "game": str(ROOT / "build/pluckomp-ap-test/pluckomp-ap.exe"),
+            "exefs": str(extract / "exefs"), "romfs": str(extract / "romfs"),
+            "name": "PikminTester", "server": "archipelago.gg:38281", "area_scope": "first_three",
+            "goal": "treasure_hunt", "treasure_goal_percentage": 50, "creature_activity": "normal",
+            "pass_placement": "anywhere", "key_placement": "anywhere",
+            "story_placement": "anywhere", "token_placement": "anywhere",
+            "randomizer": "multiworld", "area_unlocks": "individual",
+            "include_caves": True, "individual_cave_keys": True, "story_logic": True,
+            "story_components": True, "onion_logic": True, "flarlic_logic": True,
+            "rescue_logic": True, "oatchi_logic": True, "include_night": True, "surface_treasures": True,
+            "include_olimar": False, "include_command_post": False, "creaturesanity": False,
+            "exploration_checks": False, "wild_pikmin_checks": False, "encounter_checks": False, "breakable_checks": False,
+            "mechanism_checks": False, "discovery_checks": False, "dandori_preset": True,
+            "button_style": "nintendo"}
+
+
+class Launcher:
+    def __init__(self, root):
+        self.root = root
+        saved = read_json(CONFIG)
+        self.config = defaults() | saved
+        if not saved.get("story_components", False) and "story_logic" in saved:
+            for key in ("onion_logic", "flarlic_logic", "rescue_logic", "oatchi_logic", "include_night", "surface_treasures"):
+                self.config[key] = saved["story_logic"]
+        for key in ("pass_placement", "key_placement", "story_placement", "token_placement"):
+            if key not in saved or saved[key] == "inherit":
+                legacy_local = saved.get("randomizer") == "local_progression" and key != "token_placement"
+                self.config[key] = "local" if legacy_local else "anywhere"
+        if self.config.get("server") == "local":
+            self.config["server"] = "archipelago.gg:38281"
+
+        self.values = {}
+        self.process = None
+        self.runtime = None
+        self.events = queue.Queue()
+        self.tracker_data = {}
+        self.password = tk.StringVar()
+        self.last_rows = None
+        self.last_patch_info = tk.StringVar(
+            value=self.config.get("last_patch_summary") or "Ningún archivo .appikmin4 cargado todavía."
+        )
+        self.status = tk.StringVar(value="Inactivo")
+        self.paths_health = tk.StringVar(value="")
+        self.path_badges = {}
+
+        root.title("Pikmin 4 · Archipelago")
+        root.geometry("1180x760")
+        root.minsize(920, 620)
+        root.configure(bg=BG_MAIN)
+        icon = RESOURCES / "assets/launcher.ico"
+        if icon.is_file():
+            root.iconbitmap(str(icon))
+        root.protocol("WM_DELETE_WINDOW", self.close)
+
+        self._configure_styles(root)
+
+        shell = tk.Frame(root, bg=BG_MAIN)
+        shell.pack(fill="both", expand=True)
+
+        # Left navigation rail
+        self._build_sidebar(shell)
+
+        # Right main area
+        main = tk.Frame(shell, bg=BG_MAIN)
+        main.pack(side="left", fill="both", expand=True)
+
+        # Compact header bar (replaces the tall 112px hero banner)
+        header = tk.Frame(main, bg=BG_MAIN, padx=24, pady=14)
+        header.pack(fill="x")
+        title_box = tk.Frame(header, bg=BG_MAIN)
+        title_box.pack(side="left", fill="x", expand=True)
+        self.page_title = tk.Label(title_box, text="Jugar", bg=BG_MAIN, fg=FG,
+                                   font=("Segoe UI", 18, "bold"))
+        self.page_title.pack(anchor="w")
+        self.page_subtitle = tk.Label(title_box, text=PAGE_META[0][1], bg=BG_MAIN, fg=FG_MUTED,
+                                      font=("Segoe UI", 9))
+        self.page_subtitle.pack(anchor="w", pady=(1, 0))
+
+        # Global quick action cluster in header
+        actions = tk.Frame(header, bg=BG_MAIN)
+        actions.pack(side="right")
+        self.stop_button = ttk.Button(actions, text="Detener", command=self.stop, state="disabled")
+        self.stop_button.pack(side="right", padx=(6, 0))
+        self.start_button = ttk.Button(actions, text="▶  Iniciar sesión", style="Primary.TButton",
+                                       command=lambda: self.start(False))
+        self.start_button.pack(side="right")
+
+        # Subtle hairline divider
+        tk.Frame(main, bg=BG_BORDER, height=1).pack(fill="x", padx=24)
+
+        # Content pages
+        self.tabs = ttk.Notebook(main, style="Hidden.TNotebook")
+        self.tabs.pack(fill="both", expand=True, padx=24, pady=(14, 16))
+
+        self.paths = ttk.Frame(self.tabs, style="Main.TFrame")
+        self.options = ttk.Frame(self.tabs, style="Main.TFrame")
+        self.tracker = ttk.Frame(self.tabs, style="Main.TFrame")
+        self.games = ttk.Frame(self.tabs, style="Main.TFrame")
+        self.settings = ttk.Frame(self.tabs, style="Main.TFrame")
+        self.logs = ttk.Frame(self.tabs, style="Main.TFrame")
+
+        for frame, title in (
+            (self.paths, "Jugar"),
+            (self.options, "Opciones"),
+            (self.tracker, "Tracker"),
+            (self.games, "Partidas"),
+            (self.settings, "Ajustes"),
+            (self.logs, "Registro"),
+        ):
+            self.tabs.add(frame, text=title)
+        self.tabs.bind("<<NotebookTabChanged>>", self.change_page)
+
+        self.build_paths()
+        self.build_options()
+        self.build_tracker()
+        self.build_games()
+        self.build_settings()
+        self.build_logs()
+
+        self.update_path_health()
+        self.change_page()
+        root.after(300, self.poll)
+
+    def _configure_styles(self, root):
+        style = ttk.Style(root)
+        style.theme_use("clam")
+        style.configure(".", background=BG_MAIN, foreground=FG, fieldbackground=BG_INPUT,
+                        bordercolor=BG_BORDER, lightcolor=BG_MAIN, darkcolor=BG_MAIN,
+                        troughcolor=BG_INPUT, focuscolor=BG_MAIN, font=("Segoe UI", 10))
+        style.configure("Main.TFrame", background=BG_MAIN)
+        style.configure("Card.TFrame", background=BG_CARD)
+        style.configure("CardTitle.TLabel", background=BG_CARD, foreground=FG_MUTED,
+                        font=("Segoe UI", 8, "bold"))
+        style.configure("CardHeading.TLabel", background=BG_CARD, foreground=FG,
+                        font=("Segoe UI", 12, "bold"))
+        style.configure("CardText.TLabel", background=BG_CARD, foreground=FG, font=("Segoe UI", 10))
+        style.configure("CardMuted.TLabel", background=BG_CARD, foreground=FG_MUTED, font=("Segoe UI", 9))
+        style.configure("CardValue.TLabel", background=BG_CARD, foreground=ACCENT,
+                        font=("Segoe UI", 18, "bold"))
+        style.configure("Muted.TLabel", background=BG_MAIN, foreground=FG_MUTED, font=("Segoe UI", 9))
+        style.configure("TEntry", fieldbackground=BG_INPUT, foreground=FG, bordercolor=BG_BORDER,
+                        lightcolor=BG_INPUT, darkcolor=BG_INPUT, insertcolor=FG, padding=(10, 7))
+        style.map("TEntry", bordercolor=[("focus", TEAL)])
+        style.configure("TCombobox", fieldbackground=BG_INPUT, background=BG_CARD, foreground=FG,
+                        arrowcolor=FG_MUTED, bordercolor=BG_BORDER, lightcolor=BG_CARD,
+                        darkcolor=BG_CARD, padding=(8, 6))
+        style.map("TCombobox", fieldbackground=[("readonly", BG_INPUT)],
+                  foreground=[("readonly", FG)], bordercolor=[("focus", TEAL)],
+                  arrowcolor=[("active", FG)])
+        style.configure("TButton", background=BG_CARD, foreground=FG, relief="flat",
+                        borderwidth=1, bordercolor=BG_BORDER, lightcolor=BG_CARD, darkcolor=BG_CARD,
+                        focuscolor=BG_CARD, padding=(12, 7), font=("Segoe UI", 9, "bold"))
+        style.map("TButton", background=[("disabled", "#17202b"), ("active", BG_HOVER)],
+                  foreground=[("disabled", FG_DIM), ("active", FG)],
+                  bordercolor=[("active", "#334860"), ("disabled", "#1d2836")])
+        style.configure("Primary.TButton", background=ACCENT, foreground=ACCENT_DARK,
+                        relief="flat", borderwidth=0, bordercolor=ACCENT, lightcolor=ACCENT,
+                        darkcolor=ACCENT, focuscolor=ACCENT, font=("Segoe UI", 10, "bold"), padding=(16, 8))
+        style.map("Primary.TButton", background=[("active", ACCENT_HOVER), ("disabled", "#2e3d28")],
+                  foreground=[("disabled", "#7c9473")])
+        style.configure("Secondary.TButton", background="#1f3142", foreground=TEAL,
+                        relief="flat", borderwidth=1, bordercolor="#2d495a", lightcolor="#1f3142",
+                        darkcolor="#1f3142", focuscolor="#1f3142", padding=(14, 8),
+                        font=("Segoe UI", 9, "bold"))
+        style.map("Secondary.TButton", background=[("active", "#284156"), ("disabled", "#17202b")])
+        style.configure("Danger.TButton", background="#2d1d24", foreground=ERR,
+                        relief="flat", borderwidth=1, bordercolor="#4a2a33", lightcolor="#2d1d24",
+                        darkcolor="#2d1d24", focuscolor="#2d1d24", padding=(12, 7),
+                        font=("Segoe UI", 9, "bold"))
+        style.map("Danger.TButton", background=[("active", "#3e242f"), ("disabled", "#1c181d")])
+        style.configure("TCheckbutton", background=BG_MAIN, foreground=FG,
+                        indicatorbackground=BG_INPUT, indicatorforeground=ACCENT_DARK,
+                        upperbordercolor=BG_BORDER, lowerbordercolor=BG_BORDER,
+                        focuscolor=BG_MAIN, padding=(4, 4))
+        style.map("TCheckbutton",
+                  background=[("disabled", BG_MAIN), ("pressed", BG_MAIN), ("active", BG_MAIN)],
+                  foreground=[("disabled", FG_DIM), ("active", FG)],
+                  indicatorbackground=[("disabled", "#1b2430"), ("selected", ACCENT), ("active", BG_HOVER)],
+                  indicatorforeground=[("disabled", "#556475"), ("selected", ACCENT_DARK)])
+        style.configure("Vertical.TScrollbar", background="#2a3a4d", troughcolor="#111821",
+                        bordercolor="#111821", lightcolor="#2a3a4d", darkcolor="#2a3a4d",
+                        arrowcolor=FG_MUTED, gripcount=0, borderwidth=0, width=11)
+        style.map("Vertical.TScrollbar", background=[("active", "#3b5069"), ("pressed", "#47607d")])
+        style.configure("Horizontal.TScrollbar", background="#2a3a4d", troughcolor="#111821",
+                        bordercolor="#111821", lightcolor="#2a3a4d", darkcolor="#2a3a4d",
+                        arrowcolor=FG_MUTED, gripcount=0, borderwidth=0, width=11)
+        style.configure("TNotebook", background=BG_MAIN, borderwidth=0,
+                        bordercolor=BG_MAIN, lightcolor=BG_MAIN, darkcolor=BG_MAIN)
+        style.configure("TNotebook.Tab", background=BG_CARD, foreground=FG_MUTED,
+                        borderwidth=0, bordercolor=BG_MAIN, lightcolor=BG_CARD,
+                        darkcolor=BG_CARD, focuscolor=BG_CARD, padding=(14, 8))
+        root.option_add("*TCombobox*Listbox.background", BG_INPUT)
+        root.option_add("*TCombobox*Listbox.foreground", FG)
+        root.option_add("*TCombobox*Listbox.selectBackground", "#2d4c45")
+        root.option_add("*TCombobox*Listbox.selectForeground", "#ffffff")
+        style.configure("Horizontal.TProgressbar", background=ACCENT, troughcolor=BG_INPUT,
+                        bordercolor=BG_INPUT, lightcolor=ACCENT, darkcolor=ACCENT,
+                        borderwidth=0, thickness=8)
+        style.configure("Treeview", background=BG_CARD, fieldbackground=BG_CARD,
+                        foreground=FG, bordercolor=BG_CARD, lightcolor=BG_CARD, darkcolor=BG_CARD,
+                        rowheight=30, borderwidth=0)
+        style.configure("Treeview.Heading", background="#213040", foreground=FG_MUTED,
+                        bordercolor="#213040", lightcolor="#213040", darkcolor="#213040",
+                        font=("Segoe UI", 9, "bold"), padding=(8, 7), borderwidth=0)
+        style.map("Treeview", background=[("selected", "#27443d")],
+                  foreground=[("selected", "#ffffff")])
+        style.layout("Hidden.TNotebook.Tab", [])
+        style.configure("Hidden.TNotebook", background=BG_MAIN, borderwidth=0,
+                        bordercolor=BG_MAIN, lightcolor=BG_MAIN, darkcolor=BG_MAIN)
+
+    def _build_sidebar(self, shell):
+        sidebar = tk.Frame(shell, bg=BG_SIDE, width=212)
+        sidebar.pack(side="left", fill="y")
+        sidebar.pack_propagate(False)
+
+        brand = tk.Frame(sidebar, bg=BG_SIDE, padx=18, pady=20)
+        brand.pack(fill="x")
+        self.logo = None
+        logo_path = RESOURCES / "assets/launcher-mark.png"
+        if logo_path.is_file():
+            self.logo = tk.PhotoImage(file=str(logo_path))
+            tk.Label(brand, image=self.logo, bg=BG_SIDE).pack(side="left", padx=(0, 10))
+        brand_text = tk.Frame(brand, bg=BG_SIDE)
+        brand_text.pack(side="left")
+        tk.Label(brand_text, text="Pikmin 4", bg=BG_SIDE, fg=FG,
+                 font=("Segoe UI", 14, "bold")).pack(anchor="w")
+        tk.Label(brand_text, text="ARCHIPELAGO", bg=BG_SIDE, fg=ACCENT,
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w")
+
+        tk.Frame(sidebar, bg=BG_BORDER, height=1).pack(fill="x", padx=16, pady=(0, 12))
+
+        nav_items = (
+            ("▶", "Jugar"),
+            ("◈", "Opciones"),
+            ("◎", "Tracker"),
+            ("▤", "Partidas"),
+            ("⚙", "Ajustes"),
+            ("≡", "Registro"),
+        )
+        self.nav_rows = []
+        for index, (glyph, title) in enumerate(nav_items):
+            row = tk.Frame(sidebar, bg=BG_SIDE, cursor="hand2")
+            row.pack(fill="x", padx=10, pady=2)
+            bar = tk.Frame(row, bg=BG_SIDE, width=3)
+            bar.pack(side="left", fill="y")
+            icon_lbl = tk.Label(row, text=glyph, bg=BG_SIDE, fg=FG_MUTED,
+                                font=("Segoe UI", 10), width=3)
+            icon_lbl.pack(side="left", pady=9)
+            text_lbl = tk.Label(row, text=title, bg=BG_SIDE, fg=FG_MUTED,
+                                font=("Segoe UI", 10), anchor="w")
+            text_lbl.pack(side="left", fill="x", expand=True, pady=9)
+            for widget in (row, icon_lbl, text_lbl):
+                widget.bind("<Button-1>", lambda _, i=index: self.tabs.select(i))
+            self.nav_rows.append((row, bar, icon_lbl, text_lbl))
+
+        # Status card pinned at the bottom of the sidebar
+        status_card = tk.Frame(sidebar, bg=BG_CARD, padx=12, pady=10,
+                               highlightbackground=BG_BORDER, highlightthickness=1)
+        status_card.pack(side="bottom", fill="x", padx=12, pady=14)
+        status_head = tk.Frame(status_card, bg=BG_CARD)
+        status_head.pack(fill="x")
+        self.status_dot = tk.Label(status_head, text="●", bg=BG_CARD, fg=FG_DIM,
+                                   font=("Segoe UI", 9))
+        self.status_dot.pack(side="left", padx=(0, 6))
+        tk.Label(status_head, text="ESTADO", bg=BG_CARD, fg=FG_MUTED,
+                 font=("Segoe UI", 7, "bold")).pack(side="left")
+        tk.Label(status_card, textvariable=self.status, bg=BG_CARD, fg=FG,
+                 font=("Segoe UI", 9), wraplength=160, justify="left").pack(anchor="w", pady=(4, 0))
+
+        # Right border separating sidebar from content
+        tk.Frame(shell, bg=BG_BORDER, width=1).pack(side="left", fill="y")
+
+    def _card(self, parent, padding=(18, 16)):
+        outer = tk.Frame(parent, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1)
+        inner = tk.Frame(outer, bg=BG_CARD, padx=padding[0], pady=padding[1])
+        inner.pack(fill="both", expand=True)
+        return outer, inner
+
+    def _set_status(self, text, color=None):
+        self.status.set(text)
+        if not hasattr(self, "status_dot"):
+            return
+        if color is None:
+            low = text.casefold()
+            if "error" in low or "desconectado" in low:
+                color = ERR
+            elif "juego iniciado" in low or "listo" in low or "guardada" in low:
+                color = OK
+            elif "preparando" in low or "conectando" in low or "construyendo" in low or "cerrando" in low:
+                color = WARN
+            else:
+                color = FG_DIM
+        self.status_dot.configure(fg=color)
+
+    def change_page(self, *_):
+        if not hasattr(self, "nav_rows"):
+            return
+        selected = self.tabs.index(self.tabs.select()) if self.tabs.select() else 0
+        title, subtitle = PAGE_META[selected]
+        self.page_title.configure(text=title)
+        self.page_subtitle.configure(text=subtitle)
+        for index, (row, bar, icon_lbl, text_lbl) in enumerate(self.nav_rows):
+            active = index == selected
+            bg = BG_ACTIVE if active else BG_SIDE
+            fg = ACCENT if active else FG_MUTED
+            row.configure(bg=bg)
+            bar.configure(bg=ACCENT if active else BG_SIDE)
+            icon_lbl.configure(bg=bg, fg=fg)
+            text_lbl.configure(bg=bg, fg=FG if active else FG_MUTED,
+                               font=("Segoe UI", 10, "bold" if active else "normal"))
+
+    def variable(self, key, boolean=False):
+        if key not in self.values:
+            cls = tk.BooleanVar if boolean else tk.StringVar
+            self.values[key] = cls(value=self.config.get(key, False if boolean else ""))
+        return self.values[key]
+
+    # ───────────────────────── Page 0: Jugar ─────────────────────────
+    def build_paths(self):
+        # Card 1: .appikmin4 quick loader
+        patch_outer, patch_inner = self._card(self.paths)
+        patch_outer.pack(fill="x", pady=(0, 14))
+        top_row = tk.Frame(patch_inner, bg=BG_CARD)
+        top_row.pack(fill="x")
+        info_col = tk.Frame(top_row, bg=BG_CARD)
+        info_col.pack(side="left", fill="x", expand=True)
+        tk.Label(info_col, text="ARCHIVO DE SALA (.APPIKMIN4)", bg=BG_CARD, fg=TEAL,
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w")
+        tk.Label(info_col, text="Carga la sala automáticamente desde tu .appikmin4",
+                 bg=BG_CARD, fg=FG, font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(2, 3))
+        tk.Label(info_col, textvariable=self.last_patch_info, bg=BG_CARD, fg=FG_MUTED,
+                 font=("Segoe UI", 9), wraplength=540, justify="left").pack(anchor="w")
+        ttk.Button(top_row, text="Abrir .appikmin4", style="Secondary.TButton",
+                   command=self.open_appikmin4).pack(side="right", padx=(14, 0), pady=4)
+
+        # Card 2: Connection details
+        conn_outer, conn_inner = self._card(self.paths)
+        conn_outer.pack(fill="x", pady=(0, 14))
+        conn_head = tk.Frame(conn_inner, bg=BG_CARD)
+        conn_head.pack(fill="x", pady=(0, 12))
+        tk.Label(conn_head, text="Conexión a la sala", bg=BG_CARD, fg=FG,
+                 font=("Segoe UI", 12, "bold")).pack(side="left")
+        self.health_label = tk.Label(conn_head, textvariable=self.paths_health, bg=BG_CARD,
+                                     fg=OK, font=("Segoe UI", 9, "bold"), cursor="hand2")
+        self.health_label.pack(side="right")
+        self.health_label.bind("<Button-1>", lambda _: self.tabs.select(4))
+
+        grid = tk.Frame(conn_inner, bg=BG_CARD)
+        grid.pack(fill="x")
+        grid.columnconfigure(0, weight=2)
+        grid.columnconfigure(1, weight=1)
+        grid.columnconfigure(2, weight=1)
+
+        tk.Label(grid, text="SERVIDOR AP", bg=BG_CARD, fg=FG_MUTED,
+                 font=("Segoe UI", 8, "bold")).grid(row=0, column=0, sticky="w", pady=(0, 4))
+        tk.Label(grid, text="NOMBRE DEL SLOT", bg=BG_CARD, fg=FG_MUTED,
+                 font=("Segoe UI", 8, "bold")).grid(row=0, column=1, sticky="w", padx=(12, 0), pady=(0, 4))
+        tk.Label(grid, text="CONTRASEÑA (OPCIONAL)", bg=BG_CARD, fg=FG_MUTED,
+                 font=("Segoe UI", 8, "bold")).grid(row=0, column=2, sticky="w", padx=(12, 0), pady=(0, 4))
+
+        ttk.Entry(grid, textvariable=self.variable("server")).grid(row=1, column=0, sticky="ew")
+        ttk.Entry(grid, textvariable=self.variable("name")).grid(row=1, column=1, sticky="ew", padx=(12, 0))
+        ttk.Entry(grid, textvariable=self.password, show="•").grid(row=1, column=2, sticky="ew", padx=(12, 0))
+
+        action_bar = tk.Frame(conn_inner, bg=BG_CARD)
+        action_bar.pack(fill="x", pady=(14, 0))
+        ttk.Button(action_bar, text="Guardar conexión", command=self.save).pack(side="left")
+        self.new_button = ttk.Button(action_bar, text="Exportar YAML", command=self.export_yaml)
+        self.new_button.pack(side="left", padx=(8, 0))
+        ttk.Button(action_bar, text="Ver partidas", command=lambda: self.tabs.select(3)).pack(side="left", padx=(8, 0))
+        ttk.Button(action_bar, text="Configurar rutas", command=lambda: self.tabs.select(4)).pack(side="right")
+
+        # Card 3: Quick workflow guide
+        guide_outer, guide_inner = self._card(self.paths, padding=(18, 14))
+        guide_outer.pack(fill="x")
+        tk.Label(guide_inner, text="FLUJO RÁPIDO", bg=BG_CARD, fg=FG_MUTED,
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w", pady=(0, 8))
+        steps = (
+            ("1", "Descarga tu archivo .appikmin4 desde la sala de archipelago.gg."),
+            ("2", "Ábrelo arriba: el lanzador completa el servidor, el slot y prepara el parche."),
+            ("3", "Pulsa «Iniciar sesión» en la esquina superior derecha para jugar."),
+        )
+        for num, desc in steps:
+            row = tk.Frame(guide_inner, bg=BG_CARD)
+            row.pack(fill="x", pady=3)
+            tk.Label(row, text=num, bg=BG_ACTIVE, fg=ACCENT, width=3,
+                     font=("Segoe UI", 9, "bold")).pack(side="left", padx=(0, 10))
+            tk.Label(row, text=desc, bg=BG_CARD, fg=FG_MUTED,
+                     font=("Segoe UI", 9)).pack(side="left")
+
+    # ───────────────────────── Page 1: Opciones ─────────────────────────
+    def build_options(self):
+        self.randomizer_editor = RandomizerEditor(self.options, self, ROOT, OPTION_HELP)
+        self.randomizer_editor.pack(fill="both", expand=True)
+
+    # ───────────────────────── Page 2: Tracker ─────────────────────────
+    def build_tracker(self):
+        metrics = tk.Frame(self.tracker, bg=BG_MAIN)
+        metrics.pack(fill="x", pady=(0, 10))
+        self.metric_values = [tk.StringVar(value="—") for _ in range(3)]
+        for index, title in enumerate(("UBICACIONES", "PROGRESO", "OBJETIVO")):
+            outer, inner = self._card(metrics, padding=(16, 12))
+            outer.pack(side="left", fill="x", expand=True, padx=(0, 10 if index < 2 else 0))
+            tk.Label(inner, text=title, bg=BG_CARD, fg=FG_MUTED,
+                     font=("Segoe UI", 8, "bold")).pack(anchor="w")
+            tk.Label(inner, textvariable=self.metric_values[index], bg=BG_CARD,
+                     fg=ACCENT if index < 2 else TEAL, font=("Segoe UI", 18, "bold")).pack(anchor="w", pady=(2, 0))
+
+        self.summary = tk.StringVar(value="Conecta una partida para ver el progreso.")
+        prog_row = tk.Frame(self.tracker, bg=BG_MAIN)
+        prog_row.pack(fill="x", pady=(2, 6))
+        tk.Label(prog_row, textvariable=self.summary, bg=BG_MAIN, fg=FG,
+                 font=("Segoe UI", 10, "bold")).pack(side="left")
+        ttk.Button(prog_row, text="Marcar ubicación como hecha",
+                   command=self.send_selected_location).pack(side="right")
+
+        self.progress = ttk.Progressbar(self.tracker, maximum=100)
+        self.progress.pack(fill="x", pady=(0, 12))
+
+        bar = tk.Frame(self.tracker, bg=BG_MAIN)
+        bar.pack(fill="x", pady=(0, 10))
+        self.search = tk.StringVar()
+        self.filter = tk.StringVar(value="Todas")
+        self.area = tk.StringVar(value="Todas las zonas")
+        self.category = tk.StringVar(value="Todas las categorías")
+        ttk.Label(bar, text="Buscar").pack(side="left", padx=(0, 8))
+        ttk.Entry(bar, textvariable=self.search).pack(side="left", fill="x", expand=True, padx=(0, 8))
+        ttk.Combobox(bar, textvariable=self.category, state="readonly", width=19,
+                     values=("Todas las categorías", "Tesoros", "Criaturas", "Objetos",
+                             "Rutas y entorno", "Historia", "General")).pack(side="left", padx=(0, 8))
+        self.area_box = ttk.Combobox(bar, textvariable=self.area, values=("Todas las zonas",),
+                                     state="readonly", width=22)
+        self.area_box.pack(side="left", padx=(0, 8))
+        ttk.Combobox(bar, textvariable=self.filter, values=("Todas", "Pendientes", "Completadas"),
+                     state="readonly", width=13).pack(side="left")
+        self.category.trace_add("write", lambda *_: self.render_tracker())
+        self.search.trace_add("write", lambda *_: self.render_tracker())
+        self.filter.trace_add("write", lambda *_: self.render_tracker())
+        self.area.trace_add("write", lambda *_: self.render_tracker())
+
+        pane = ttk.Panedwindow(self.tracker, orient="horizontal")
+        pane.pack(fill="both", expand=True)
+        left, right = tk.Frame(pane, bg=BG_MAIN), tk.Frame(pane, bg=BG_MAIN)
+        pane.add(left, weight=3)
+        pane.add(right, weight=1)
+
+        table_outer = tk.Frame(left, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1)
+        table_outer.pack(fill="both", expand=True)
+        self.locations = ttk.Treeview(table_outer, columns=("status", "category", "name"), show="headings")
+        self.locations.heading("status", text="Estado")
+        self.locations.heading("category", text="Categoría")
+        self.locations.heading("name", text="Ubicación")
+        self.locations.column("status", width=92, stretch=False)
+        self.locations.column("category", width=120, stretch=False)
+        self.locations.column("name", width=400)
+        self.locations.tag_configure("done", foreground=OK)
+        self.locations.pack(side="left", fill="both", expand=True)
+        scroll = ttk.Scrollbar(table_outer, orient="vertical", command=self.locations.yview)
+        scroll.pack(side="right", fill="y")
+        self.locations.configure(yscrollcommand=scroll.set)
+
+        inv_outer, inv_inner = self._card(right, padding=(12, 10))
+        inv_outer.pack(fill="both", expand=True, padx=(10, 0))
+        tk.Label(inv_inner, text="OBJETOS RECIBIDOS", bg=BG_CARD, fg=FG_MUTED,
+                 font=("Segoe UI", 8, "bold")).pack(anchor="w", pady=(0, 8))
+        self.inventory = tk.Listbox(inv_inner, bg=BG_INPUT, fg=FG, selectbackground="#27443d",
+                                    selectforeground="#ffffff", borderwidth=0, highlightthickness=0,
+                                    font=("Segoe UI", 9))
+        self.inventory.pack(fill="both", expand=True)
+
+    # ───────────────────────── Page 3: Partidas ─────────────────────────
+    def build_games(self):
+        bar = tk.Frame(self.games, bg=BG_MAIN)
+        bar.pack(fill="x", pady=(0, 12))
+        ttk.Button(bar, text="▶  Jugar seleccionada", style="Primary.TButton",
+                   command=self.play_game).pack(side="left")
+        ttk.Button(bar, text="Abrir .appikmin4", style="Secondary.TButton",
+                   command=self.open_appikmin4).pack(side="left", padx=(8, 0))
+        ttk.Button(bar, text="Actualizar", command=self.refresh_games).pack(side="left", padx=(8, 0))
+        ttk.Button(bar, text="Eliminar perfil", style="Danger.TButton",
+                   command=self.delete_game).pack(side="right")
+
+        table_outer = tk.Frame(self.games, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1)
+        table_outer.pack(fill="both", expand=True)
+        self.game_list = ttk.Treeview(table_outer, columns=("seed", "slot", "server"),
+                                      show="headings", selectmode="browse")
+        for key, label, width in (("seed", "Seed", 240), ("slot", "Slot", 180), ("server", "Servidor", 280)):
+            self.game_list.heading(key, text=label)
+            self.game_list.column(key, width=width)
+        self.game_list.bind("<Double-1>", lambda _: self.play_game())
+        self.game_list.pack(fill="both", expand=True)
+        self.game_metadata = {}
+
+        tk.Label(self.games, text="Consejo: haz doble clic en un perfil para reconectar directamente a su sala.",
+                 bg=BG_MAIN, fg=FG_MUTED, font=("Segoe UI", 9)).pack(anchor="w", pady=(8, 0))
+        self.refresh_games()
+
+    # ───────────────────────── Page 4: Ajustes ─────────────────────────
+    def build_settings(self):
+        outer, inner = self._card(self.settings)
+        outer.pack(fill="x", pady=(0, 14))
+        tk.Label(inner, text="Rutas de instalación", bg=BG_CARD, fg=FG,
+                 font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(0, 10))
+
+        grid = tk.Frame(inner, bg=BG_CARD)
+        grid.pack(fill="x")
+        grid.columnconfigure(2, weight=1)
+
+        fields = (
+            ("Archipelago", "ap_root", "dir", "CommonClient.py"),
+            ("Python de AP", "python", "file", None),
+            ("Pluckomp AP", "game", "file", None),
+            ("exefs", "exefs", "dir", None),
+            ("romfs (solo lectura)", "romfs", "dir", None),
+        )
+        for row, (label, key, kind, marker) in enumerate(fields):
+            badge = tk.Label(grid, text="●", bg=BG_CARD, fg=FG_DIM, font=("Segoe UI", 10), width=2)
+            badge.grid(row=row, column=0, sticky="w", pady=6)
+            self.path_badges[key] = (badge, marker)
+            tk.Label(grid, text=label, bg=BG_CARD, fg=FG_MUTED, width=18, anchor="w",
+                     font=("Segoe UI", 9)).grid(row=row, column=1, sticky="w", pady=6)
+            var = self.variable(key)
+            var.trace_add("write", lambda *_: self.update_path_health())
+            ttk.Entry(grid, textvariable=var).grid(row=row, column=2, sticky="ew", pady=6, padx=(0, 8))
+
+            def browse(v=var, mode=kind):
+                value = filedialog.askdirectory() if mode == "dir" else filedialog.askopenfilename()
+                if value:
+                    v.set(value)
+
+            ttk.Button(grid, text="Examinar", command=browse).grid(row=row, column=3, pady=6)
+
+        ctrl_outer, ctrl_inner = self._card(self.settings)
+        ctrl_outer.pack(fill="x", pady=(0, 14))
+        ctrl_row = tk.Frame(ctrl_inner, bg=BG_CARD)
+        ctrl_row.pack(fill="x")
+        ctrl_text = tk.Frame(ctrl_row, bg=BG_CARD)
+        ctrl_text.pack(side="left", fill="x", expand=True)
+        tk.Label(ctrl_text, text="Botones del mando en el juego", bg=BG_CARD, fg=FG,
+                 font=("Segoe UI", 12, "bold")).pack(anchor="w")
+        tk.Label(ctrl_text, text="Cambia los iconos de botones dentro de Pikmin 4 (se aplica al iniciar sesión).",
+                 bg=BG_CARD, fg=FG_MUTED, font=("Segoe UI", 9)).pack(anchor="w", pady=(2, 0))
+        button_labels = {
+            "nintendo": "Nintendo (Original)",
+            "ps5": "PS5 (DualSense)",
+            "ps4": "PS4 (DualShock 4)",
+            "xbox": "Xbox",
+        }
+        button_keys = {label: key for key, label in button_labels.items()}
+        btn_var = self.variable("button_style")
+        btn_display = tk.StringVar(value=button_labels.get(btn_var.get(), "Nintendo (Original)"))
+        combo = ttk.Combobox(ctrl_row, textvariable=btn_display,
+                             values=tuple(button_labels.values()), state="readonly", width=22)
+        combo.pack(side="right", padx=(12, 0))
+        combo.bind("<<ComboboxSelected>>", lambda _: btn_var.set(button_keys.get(btn_display.get(), "nintendo")))
+
+        tools_outer, tools_inner = self._card(self.settings)
+        tools_outer.pack(fill="x")
+        tk.Label(tools_inner, text="Herramientas", bg=BG_CARD, fg=FG,
+                 font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(0, 10))
+        btn_row = tk.Frame(tools_inner, bg=BG_CARD)
+        btn_row.pack(fill="x")
+        ttk.Button(btn_row, text="Guardar ajustes", style="Primary.TButton",
+                   command=self.save).pack(side="left")
+        ttk.Button(btn_row, text="Instalar / actualizar APWorld",
+                   command=self.install).pack(side="left", padx=(8, 0))
+        ttk.Button(btn_row, text="Abrir carpeta de diagnóstico",
+                   command=self.open_diagnostics).pack(side="left", padx=(8, 0))
+        ttk.Button(btn_row, text="Abrir carpeta de parches",
+                   command=self.open_patches_dir).pack(side="left", padx=(8, 0))
+
+    # ───────────────────────── Page 5: Registro ─────────────────────────
+    def build_logs(self):
+        bar = tk.Frame(self.logs, bg=BG_MAIN)
+        bar.pack(fill="x", pady=(0, 10))
+        ttk.Button(bar, text="Copiar registro", command=self.copy_logs).pack(side="left")
+        ttk.Button(bar, text="Limpiar", command=self.clear_logs).pack(side="left", padx=(8, 0))
+        ttk.Button(bar, text="Abrir carpeta de diagnóstico",
+                   command=self.open_diagnostics).pack(side="right")
+
+        box_outer = tk.Frame(self.logs, bg=BG_INPUT, highlightbackground=BG_BORDER, highlightthickness=1)
+        box_outer.pack(fill="both", expand=True)
+        self.log_text = tk.Text(box_outer, bg=BG_INPUT, fg="#dce8f2", insertbackground="white",
+                                wrap="word", state="disabled", borderwidth=0, padx=12, pady=10,
+                                font=("Consolas", 9))
+        self.log_text.tag_configure("error", foreground=ERR)
+        self.log_text.tag_configure("ok", foreground=OK)
+        self.log_text.tag_configure("info", foreground=TEAL)
+        self.log_text.pack(side="left", fill="both", expand=True)
+        scroll = ttk.Scrollbar(box_outer, orient="vertical", command=self.log_text.yview)
+        scroll.pack(side="right", fill="y")
+        self.log_text.configure(yscrollcommand=scroll.set)
+
+    # ───────────────────────── Helpers & actions ─────────────────────────
+    def update_path_health(self):
+        ok_count = 0
+        total = len(self.path_badges)
+        for key, (badge, marker) in self.path_badges.items():
+            raw = self.variable(key).get().strip()
+            path = Path(raw) if raw else None
+            valid = bool(path and ((path / marker).is_file() if marker else path.exists()))
+            badge.configure(fg=OK if valid else ERR, text="✓" if valid else "✗")
+            if valid:
+                ok_count += 1
+        if total:
+            if ok_count == total:
+                self.paths_health.set(f"✓ Rutas listas ({ok_count}/{total})")
+                if hasattr(self, "health_label"):
+                    self.health_label.configure(fg=OK)
+            else:
+                self.paths_health.set(f"⚠ Revisar rutas en Ajustes ({ok_count}/{total})")
+                if hasattr(self, "health_label"):
+                    self.health_label.configure(fg=WARN)
+
+    def copy_logs(self):
+        content = self.log_text.get("1.0", "end-1c")
+        self.root.clipboard_clear()
+        self.root.clipboard_append(content)
+        self._set_status("Registro copiado", OK)
+
+    def clear_logs(self):
+        self.log_text.configure(state="normal")
+        self.log_text.delete("1.0", "end")
+        self.log_text.configure(state="disabled")
+
+    def open_patches_dir(self):
+        folder = ROOT / "build" / "patches"
+        folder.mkdir(parents=True, exist_ok=True)
+        try:
+            os.startfile(str(folder))
+        except OSError as exc:
+            messagebox.showerror("Parches", str(exc))
+
+    def open_diagnostics(self):
+        bridge = getattr(self, "active_bridge", None)
+        if not bridge or not Path(bridge).is_dir():
+            messagebox.showinfo("Diagnóstico", "Conecta una partida para abrir su carpeta de diagnóstico.")
+            return
+        try:
+            os.startfile(str(bridge))
+        except OSError as exc:
+            messagebox.showerror("Diagnóstico", str(exc))
+
+    def refresh_games(self):
+        self.game_list.delete(*self.game_list.get_children())
+        self.game_metadata.clear()
+        folder = ROOT / "build/profiles"
+        if not folder.exists():
+            return
+        for profile in sorted(folder.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
+            if not profile.is_dir() or len(profile.name) != 16 or any(c not in "0123456789abcdef" for c in profile.name):
+                continue
+            meta = read_json(profile / "p4ap-profile.json")
+            if not meta:
+                journal = read_json(profile / "p4ap/checks.json")
+                meta = {"session": journal.get("session", {})}
+            self.game_metadata[profile.name] = meta
+            self.game_list.insert("", "end", iid=profile.name, values=(
+                meta.get("session", {}).get("seed", profile.name), meta.get("name", "Desconocido"),
+                meta.get("server", "Sin datos")))
+
+    def play_game(self):
+        selection = self.game_list.selection()
+        if not selection or (self.process and self.process.poll() is None):
+            return
+        key = selection[0]
+        meta = self.game_metadata[key]
+        if not meta.get("server") or not meta.get("name"):
+            messagebox.showinfo("Partida antigua", "Introduce manualmente la sala y el slot originales en Jugar.")
+            return
+        self.variable("server").set(meta["server"])
+        self.variable("name").set(meta["name"])
+        self.selected_profile = key
+        try:
+            self.start(False)
+        finally:
+            self.selected_profile = None
+
+    def delete_game(self):
+        selection = self.game_list.selection()
+        if not selection or (self.process and self.process.poll() is None):
+            return
+        key = selection[0]
+        if not messagebox.askyesno("Eliminar partida", "¿Eliminar permanentemente este perfil y su progreso local?"):
+            return
+        root = (ROOT / "build/profiles").resolve()
+        profile = (root / key).resolve()
+        if profile.parent != root or profile.name != key or profile.is_symlink():
+            return
+        try:
+            shutil.rmtree(profile)
+        except OSError as exc:
+            messagebox.showerror("Eliminar partida", str(exc))
+        self.refresh_games()
+
+    def render_tracker(self):
+        if not hasattr(self, "locations"):
+            return
+        rows = self.tracker_data.get("locations", [])
+        done = sum(bool(row.get("checked")) for row in rows)
+        percent = 100 * done / len(rows) if rows else 0
+        self.progress["value"] = percent
+        self.metric_values[0].set(f"{done} / {len(rows)}" if rows else "—")
+        self.metric_values[1].set(f"{percent:.0f}%" if rows else "—")
+        self.metric_values[2].set("Completo" if self.tracker_data.get("goal_reached") else
+                                  ("En curso" if rows else "—"))
+        goal = " · Objetivo completado" if self.tracker_data.get("goal_reached") else ""
+        config = self.tracker_data.get("goal") or {}
+        if config.get("type") in ("treasure_hunt", "progressive_areas", "expand_field", "rescue_olimar"):
+            target = config.get("token_id", config.get("item_id"))
+            count = sum(i["count"] for i in self.tracker_data.get("inventory", []) if i.get("id") == target)
+            goal += f' · Objetivo {count}/{config.get("required", "?")}'
+        elif config.get("type") == "unlock_areas":
+            ids = set(config.get("item_ids", []))
+            owned = {i.get("id") for i in self.tracker_data.get("inventory", [])}
+            goal += f" · Áreas {len(ids & owned)}/{len(ids)}"
+        self.summary.set(f"{done} / {len(rows)} ubicaciones{goal}" if rows else "Conecta una partida para ver el progreso.")
+        query, mode = self.search.get().casefold(), self.filter.get()
+        area = self.area.get()
+        category = self.category.get()
+        visible = [(r["id"], r["name"], bool(r.get("checked")), r.get("category", "General")) for r in rows
+                   if query in r["name"].casefold() and
+                   (category == "Todas las categorías" or r.get("category", "General") == category) and
+                   (area == "Todas las zonas" or r["name"].split(" - ", 1)[0] == area) and
+                   (mode == "Todas" or (mode == "Completadas") == bool(r.get("checked")))]
+        signature = (visible, self.tracker_data.get("inventory", []))
+        if signature == self.last_rows:
+            return
+        self.last_rows = signature
+        self.locations.delete(*self.locations.get_children())
+        for location_id, name, checked, category in visible:
+            self.locations.insert("", "end", iid=str(location_id),
+                                  values=("Hecha" if checked else "Pendiente", category, name),
+                                  tags=("done",) if checked else ())
+        self.inventory.delete(0, "end")
+        for item in self.tracker_data.get("inventory", []):
+            self.inventory.insert("end", f'{item["count"]} × {item["name"]}')
+
+    def send_selected_location(self):
+        bridge = getattr(self, "active_bridge", None)
+        selected = self.locations.selection()
+        session = self.tracker_data.get("session")
+        if not bridge or not selected or not isinstance(session, dict):
+            self._set_status("Conecta una partida y selecciona una ubicación.", WARN)
+            return
+        location_id = int(selected[0])
+        rows = {r["id"]: r for r in self.tracker_data.get("locations", [])}
+        if location_id not in rows or rows[location_id].get("checked"):
+            return
+        path = bridge / "manual-checks.json"
+        previous = read_json(path)
+        ids = set(previous.get("checked_locations", [])) if previous.get("session") == session else set()
+        ids.add(location_id)
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=bridge, delete=False) as stream:
+                temporary = Path(stream.name)
+                json.dump({"schema_version": 1, "session": session, "checked_locations": sorted(ids),
+                           "goal": False}, stream)
+            os.replace(temporary, path)
+            self._set_status("Ubicación enviada al cliente AP.", OK)
+        except OSError as exc:
+            messagebox.showerror("Ubicación", str(exc))
+        finally:
+            if temporary:
+                temporary.unlink(missing_ok=True)
+
+    def collect(self):
+        config = dict(self.config)
+        config.update({key: var.get() for key, var in self.values.items()})
+        for key, required in (("flarlic_logic", config.get("goal") == "expand_field"),
+                              ("rescue_logic", config.get("include_night", False))):
+            if required:
+                self.variable(key, True).set(True)
+                config[key] = True
+        config["story_components"] = True
+        config["story_logic"] = any(config.get(key, False) for key in
+            ("onion_logic", "flarlic_logic", "rescue_logic", "oatchi_logic", "include_night", "surface_treasures"))
+        config["auto_checks"] = True
+        config["dandori_preset"] = True
+        config["treasure_goal_percentage"] = int(config["treasure_goal_percentage"])
+        if not 10 <= config["treasure_goal_percentage"] <= 100:
+            raise ValueError("El porcentaje debe estar entre 10 y 100.")
+        if not config["name"].strip() or not config["server"].strip():
+            raise ValueError("Completa el nombre y el servidor.")
+        config["dandori_yaml"] = {}
+        if config.get("dandori_preset"):
+            config["dandori_yaml"] = yaml_options(self.randomizer_editor.collect())
+        return config
+
+    def save(self):
+        try:
+            self.config = self.collect()
+            self.randomizer_editor.save_preset()
+            saved = read_json(CONFIG)
+            for key in ("local_multidata", "seed_signature"):
+                if key in saved:
+                    self.config[key] = saved[key]
+            CONFIG.write_text(json.dumps(self.config, ensure_ascii=False, indent=2), encoding="utf-8")
+            self._set_status("Configuración guardada", OK)
+            return True
+        except (ValueError, OSError) as exc:
+            messagebox.showerror("Configuración", str(exc))
+            return False
+
+    def export_yaml(self):
+        try:
+            config = self.collect()
+            path = filedialog.asksaveasfilename(defaultextension=".yaml",
+                filetypes=(("YAML", "*.yaml"), ("Todos los archivos", "*.*")),
+                initialfile="Pikmin4.yaml")
+            if not path:
+                return
+            keys = ("area_scope", "goal", "treasure_goal_percentage", "creature_activity", "randomizer", "area_unlocks",
+                    "include_caves", "individual_cave_keys", "story_logic", "story_components",
+                    "onion_logic", "flarlic_logic", "rescue_logic", "oatchi_logic", "include_night", "surface_treasures",
+                    "include_olimar", "include_command_post", "creaturesanity",
+                    "auto_checks", "pass_placement", "key_placement", "story_placement", "token_placement")
+            lines = [f'name: {json.dumps(config["name"], ensure_ascii=False)}', 'game: "Pikmin 4"', 'Pikmin 4:']
+            lines.extend(f"  {key}: {json.dumps(config[key], ensure_ascii=False)}" for key in keys)
+            lines.extend(f"  {key}: {json.dumps(value, ensure_ascii=False)}"
+                         for key, value in config.get("dandori_yaml", {}).items())
+            Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+            messagebox.showinfo("YAML", "Archivo exportado para generar la partida.")
+        except (OSError, ValueError, KeyError) as exc:
+            messagebox.showerror("YAML", str(exc))
+
+    def open_appikmin4(self):
+        if self.process and self.process.poll() is None:
+            messagebox.showinfo("Parche AP", "Detén la sesión actual antes de construir un parche .appikmin4.")
+            return
+        romfs = self.variable("romfs").get().strip()
+        if not romfs or not Path(romfs).is_dir():
+            messagebox.showerror("Parche AP", "Configura primero la carpeta romfs en Ajustes.")
+            self.tabs.select(4)
+            return
+        path = filedialog.askopenfilename(
+            title="Seleccionar archivo .appikmin4",
+            filetypes=(("Pikmin 4 AP", "*.appikmin4"), ("JSON", "*.json"), ("Todos los archivos", "*.*")),
+        )
+        if not path:
+            return
+        try:
+            meta = read_appikmin4_meta(path)
+        except (OSError, ValueError, zipfile.BadZipFile) as exc:
+            messagebox.showerror("Parche AP", f"No se pudo leer el archivo .appikmin4:\n{exc}")
+            return
+
+        detected = []
+        if meta["server"]:
+            detected.append(f"Servidor: {meta['server']}")
+        if meta["slot_name"]:
+            detected.append(f"Slot: {meta['slot_name']}")
+        if meta["seed"]:
+            detected.append(f"Seed: {meta['seed']}")
+
+        slug_seed = re.sub(r"[^A-Za-z0-9_-]", "", meta["seed"])[:16] or "patch"
+        slug_slot = re.sub(r"[^A-Za-z0-9_-]", "", meta["slot_name"])[:24] or "player"
+        out_dir = str(ROOT / "build" / "patches" / f"{slug_seed}-{slug_slot}")
+
+        if detected:
+            summary_lines = "\n".join(detected)
+            note = (
+                "\n\nSe actualizarán automáticamente el servidor y el slot en Jugar."
+                if meta["server"]
+                else "\n\nEste archivo no incluye servidor (solo seed/slot); se mantendrá el servidor actual."
+            )
+            if not messagebox.askyesno(
+                "Cargar sala desde .appikmin4",
+                f"{summary_lines}\nCarpeta: build/patches/{slug_seed}-{slug_slot}{note}\n\n¿Cargar estos datos y construir el parche?",
+            ):
+                return
+            if meta["server"]:
+                self.variable("server").set(meta["server"])
+            if meta["slot_name"]:
+                self.variable("name").set(meta["slot_name"])
+            summary_text = " · ".join(detected)
+            self.config["last_patch_summary"] = summary_text
+            self.last_patch_info.set(summary_text)
+            if meta["server"] or meta["slot_name"]:
+                self.save()
+        else:
+            out_dir = filedialog.askdirectory(
+                title="Carpeta de salida para mission.pak y mapas",
+                initialdir=str(ROOT / "build" / "patches"),
+            )
+            if not out_dir:
+                return
+
+        python = self.variable("python").get().strip() or sys.executable
+        if not Path(python).is_file():
+            python = sys.executable
+        self._set_status("Construyendo parche .appikmin4", WARN)
+        self.tabs.select(5)
+        self.events.put(f"[.appikmin4] Construyendo parche desde {path} → {out_dir}\n")
+
+        def worker():
+            try:
+                proc = subprocess.Popen(
+                    [python, "-u", str(ROOT / "tools" / "ap_patch.py"),
+                     path, "--romfs", romfs, "--output", out_dir],
+                    cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                    text=True, encoding="utf-8", errors="replace", **self.hidden(),
+                )
+                for line in proc.stdout:
+                    self.events.put(line)
+                code = proc.wait()
+                if code == 0:
+                    self.events.put("[.appikmin4] Parche construido correctamente.\n")
+                    ready_msg = (
+                        f"Parche generado en:\n{out_dir}\n\n"
+                        f"Sala cargada: {meta['server']} ({meta['slot_name'] or 'sin slot'}).\n"
+                        "Pulsa «Iniciar sesión» para jugar."
+                        if meta["server"]
+                        else f"Parche generado en:\n{out_dir}"
+                    )
+                    self.root.after(0, lambda m=ready_msg: (
+                        self._set_status("Parche .appikmin4 listo", OK),
+                        self.refresh_games(),
+                        messagebox.showinfo("Parche AP", m),
+                    ))
+                else:
+                    self.events.put(f"[.appikmin4] Error (código {code}).\n")
+                    self.root.after(0, lambda: (
+                        self._set_status(f"Error .appikmin4 · código {code}", ERR),
+                        messagebox.showerror("Parche AP", f"No se pudo construir el parche (código {code}). Revisa Registro."),
+                    ))
+            except OSError as exc:
+                self.events.put(f"[.appikmin4] Error: {exc}\n")
+                self.root.after(0, lambda e=exc: (
+                    self._set_status("Error .appikmin4", ERR),
+                    messagebox.showerror("Parche AP", str(e)),
+                ))
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def install(self, silent=False):
+        try:
+            ap = Path(self.variable("ap_root").get())
+            if not (ap / "CommonClient.py").is_file():
+                raise ValueError("Selecciona la carpeta de Archipelago en Ajustes.")
+            destination = ap / "custom_worlds/pikmin4.apworld"
+            python = self.variable("python").get()
+            if not Path(python).is_file():
+                raise ValueError("Selecciona el Python de Archipelago en Ajustes.")
+            subprocess.run([python, str(ROOT / "tools/build_world.py")], check=True,
+                           capture_output=True, **self.hidden())
+            source = ROOT / "dist/pikmin4.apworld"
+            if destination.exists() and destination.read_bytes() == source.read_bytes():
+                if not silent:
+                    messagebox.showinfo("APWorld", "El APWorld ya está actualizado.")
+                return True
+            if destination.exists() and not messagebox.askyesno("APWorld", "¿Reemplazar el APWorld instalado?"):
+                return False
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, destination)
+            if not silent:
+                messagebox.showinfo("APWorld", "APWorld instalado.")
+            return True
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            messagebox.showerror("APWorld", str(exc))
+            return False
+
+    @staticmethod
+    def hidden():
+        return {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+
+    def start(self, new_seed):
+        if self.process and self.process.poll() is None:
+            return
+        address = self.variable("server").get().strip()
+        if address == "local" or "/room/" in address or address.startswith(("https://", "http://")):
+            messagebox.showerror("Servidor", "Introduce el servidor y puerto de la sala, por ejemplo archipelago.gg:38281.")
+            return
+        if ":" not in address:
+            messagebox.showerror("Servidor", "Añade el puerto que aparece en la página de tu sala.")
+            return
+        if new_seed and self.variable("server").get() != "local":
+            messagebox.showerror("Partida", "La generación local requiere servidor «local».")
+            return
+        if new_seed and not messagebox.askyesno("Nueva partida", "¿Generar otra partida local y abrir el juego?"):
+            return
+        if not self.save():
+            return
+        for key, required in (("ap_root", "CommonClient.py"), ("python", None), ("game", None),
+                              ("exefs", None), ("romfs", None)):
+            path = Path(self.config[key])
+            if not (path / required if required else path).exists():
+                messagebox.showerror("Ajustes", f"Ruta no encontrada: {key}. Revísala en Ajustes.")
+                self.tabs.select(4)
+                return
+        if not self.install(silent=True):
+            return
+        if (not new_seed and self.config["server"] == "local" and self.config.get("local_multidata")
+                and Path(self.config["local_multidata"]).is_file()
+                and self.config.get("seed_signature") != seed_signature(self.config)):
+            if not messagebox.askyesno("Opciones modificadas", "¿Crear una partida con las opciones actuales?"):
+                return
+            new_seed = True
+        self.runtime = Path(tempfile.mkdtemp(prefix="p4ap-gui-"))
+        env = os.environ.copy()
+        env["P4AP_LAUNCHER_STATE"] = str(self.runtime / "state.json")
+        env["P4AP_LAUNCHER_STOP"] = str(self.runtime / "stop")
+        env["PYTHONIOENCODING"] = "utf-8"
+        if getattr(self, "selected_profile", None):
+            env["P4AP_SELECTED_PROFILE"] = self.selected_profile
+        if self.password.get():
+            env["P4AP_SERVER_PASSWORD"] = self.password.get()
+        python = Path(self.config["python"])
+        command = [str(python), "-u", str(ROOT / "tools/launch.py")]
+        if new_seed:
+            command.append("--new-seed")
+        try:
+            self.process = subprocess.Popen(command, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
+                                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                            text=True, encoding="utf-8", errors="replace", **self.hidden())
+        except OSError as exc:
+            messagebox.showerror("Inicio", str(exc))
+            return
+        threading.Thread(target=self.read_logs, args=(self.process,), daemon=True).start()
+        self.tracker_data = {}
+        self.last_rows = None
+        self.render_tracker()
+        self._set_status("Preparando", WARN)
+        self.start_button.configure(state="disabled")
+        self.new_button.configure(state="disabled")
+        self.stop_button.configure(state="normal")
+        self.tabs.select(self.tracker)
+
+    def read_logs(self, process):
+        for line in process.stdout:
+            self.events.put(line)
+        process.stdout.close()
+
+    def stop(self):
+        if self.process and self.process.poll() is None and messagebox.askyesno(
+                "Detener", "¿Cerrar la sesión? Guarda el progreso en el juego antes de continuar."):
+            (self.runtime / "stop").touch()
+            self._set_status("Cerrando", WARN)
+
+    def poll(self):
+        self.active_bridge = None
+        while True:
+            try:
+                line = self.events.get_nowait()
+            except queue.Empty:
+                break
+            tag = None
+            low = line.casefold()
+            if "error" in low or "traceback" in low or "exception" in low:
+                tag = "error"
+            elif line.startswith("[.appikmin4]"):
+                tag = "info"
+            elif "correctamente" in low or "ok" in low:
+                tag = "ok"
+            self.log_text.configure(state="normal")
+            if tag:
+                self.log_text.insert("end", line, tag)
+            else:
+                self.log_text.insert("end", line)
+            self.log_text.see("end")
+            self.log_text.configure(state="disabled")
+        if self.process:
+            if self.process.poll() is not None:
+                code = self.process.returncode
+                self._set_status(f"Finalizado · código {code}", ERR if code else FG_DIM)
+                if code:
+                    self.tabs.select(self.logs)
+                self.start_button.configure(state="normal")
+                self.new_button.configure(state="normal")
+                self.stop_button.configure(state="disabled")
+                self.config.update(read_json(CONFIG))
+                self.process = None
+            else:
+                state = read_json(self.runtime / "state.json")
+                phase = state.get("phase")
+                if not (self.runtime / "stop").exists():
+                    self._set_status({"preparing": "Preparando", "connecting": "Conectando",
+                                      "playing": "Juego iniciado", "stopped": "Cerrando"}.get(phase, "Preparando"))
+                if state.get("bridge"):
+                    bridge = Path(state["bridge"])
+                    status = read_json(bridge / "tracker-status.json")
+                    if status.get("connected"):
+                        self.active_bridge = bridge
+                        data = read_json(bridge / "tracker.json")
+                        if data != self.tracker_data:
+                            self.tracker_data = data
+                            areas = sorted({r["name"].split(" - ", 1)[0] for r in data.get("locations", [])})
+                            self.area_box.configure(values=("Todas las zonas", *areas))
+                            if self.area.get() not in areas:
+                                self.area.set("Todas las zonas")
+                        self.render_tracker()
+                    elif phase == "playing" and not (self.runtime / "stop").exists():
+                        self._set_status("Juego iniciado · AP desconectado", ERR)
+        self.root.after(500, self.poll)
+
+    def close(self):
+        if self.process and self.process.poll() is None:
+            if not (self.runtime / "stop").exists():
+                self.stop()
+            if (self.runtime / "stop").exists():
+                self.root.after(500, self.close)
+            return
+        self.root.destroy()
+
+
+def main():
+    root = tk.Tk()
+    app = Launcher(root)
+    test_path = os.environ.get("P4AP_GUI_SELFTEST")
+    if test_path:
+        root.withdraw()
+        for index in range(6):
+            app.tabs.select(index)
+            root.update_idletasks()
+        app.tracker_data = {"session": {"seed": "test", "team": 0, "slot": 1},
+                            "locations": [{"id": 1, "name": "Test - Location", "checked": False}],
+                            "inventory": [{"id": 1, "name": "Flarlic", "count": 2}],
+                            "goal": {"type": "expand_field", "item_id": 1, "required": 8}}
+        app.render_tracker()
+        assert len(app.locations.get_children()) == 1 and "2/8" in app.summary.get()
+        app.category.set("Tesoros")
+        assert len(app.locations.get_children()) == 0
+        app.category.set("Todas las categorías")
+        assert len(app.locations.get_children()) == 1
+        with tempfile.TemporaryDirectory() as folder:
+            app.active_bridge = Path(folder)
+            app.locations.selection_set("1")
+            app.send_selected_location()
+            assert read_json(Path(folder) / "manual-checks.json")["checked_locations"] == [1]
+        assert app.randomizer_editor.tabs.index("end") == 5
+        from tools.dandori_preset import DEFAULTS
+        assert len(app.randomizer_editor.collect()) == len(DEFAULTS)
+        root.update_idletasks()
+        assert len(yaml_options({})) == len(DEFAULTS) + 1
+        Path(test_path).write_text(json.dumps({"ok": True, "root": str(ROOT),
+                                              "icon": app.logo is not None}), encoding="utf-8")
+        root.destroy()
+        return
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()

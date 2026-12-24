@@ -1,0 +1,1175 @@
+{
+  "source_revision": "69df427",
+  "treasures": [
+    {
+      "id": 1347113216,
+      "area": "Blossoming Arcadia",
+      "map": "Area002",
+      "marker": 0,
+      "treasure_id": "OTABOAT",
+      "name": "Unfloatable Boat",
+      "position": {
+        "x": -1706.8269,
+        "y": 272.85608,
+        "z": 25.115398
+      }
+    },
+    {
+      "id": 1347113217,
+      "area": "Blossoming Arcadia",
+      "map": "Area002",
+      "marker": 1,
+      "treasure_id": "OTABIWA",
+      "name": "Velvety Dreamdrop",
+      "position": {
+        "x": -637,
+        "y": 2040,
+        "z": 272.0003
+      }
+    },
+    {
+      "id": 1347113218,
+      "area": "Blossoming Arcadia",
+      "map": "Area002",
+      "marker": 2,
+      "treasure_id": "OTACHERRY",
+      "name": "Cupid's Grenade",
+      "position": {
+        "x": 1842,
+        "y": 491,
+        "z": 303.2897
+      }
+    },
+    {
+      "id": 1347113219,
+      "area": "Blossoming Arcadia",
+      "map": "Area002",
+      "marker": 3,
+      "treasure_id": "OTACHERRY",
+      "name": "Cupid's Grenade",
+      "position": {
+        "x": 1783,
+        "y": 617,
+        "z": 301.47934
+      }
+    },
+    {
+      "id": 1347113220,
+      "area": "Blossoming Arcadia",
+      "map": "Area002",
+      "marker": 4,
+      "treasure_id": "OTACHERRY",
+      "name": "Cupid's Grenade",
+      "position": {
+        "x": 1973,
+        "y": 460,
+        "z": 302.5353
+      }
+    },
+    {
+      "id": 1347113221,
+      "area": "Blossoming Arcadia",
+      "map": "Area002",
+      "marker": 5,
+      "treasure_id": "OTATAKOWIENER",
+      "name": "Octoplus",
+      "position": {
+        "x": -2656.553,
+        "y": 1152.8694,
+        "z": 35.090057
+      }
+    },
+    {
+      "id": 1347113222,
+      "area": "Blossoming Arcadia",
+      "map": "Area002",
+      "marker": 6,
+      "treasure_id": "OTAMATDOLLMA",
+      "name": "Daughter Doll Head",
+      "position": {
+        "x": 448.06467,
+        "y": -606.6815,
+        "z": 301.812
+      }
+    },
+    {
+      "id": 1347113223,
+      "area": "Blossoming Arcadia",
+      "map": "Area002",
+      "marker": 7,
+      "treasure_id": "OTAMATDOLLMB",
+      "name": "Mooching Vase",
+      "position": {
+        "x": -2314.1106,
+        "y": 2122.4568,
+        "z": 120
+      }
+    },
+    {
+      "id": 1347113224,
+      "area": "Blossoming Arcadia",
+      "map": "Area002",
+      "marker": 8,
+      "treasure_id": "OTATENNISBALL",
+      "name": "Sphere of Fuzzy Feelings",
+      "position": {
+        "x": 1870,
+        "y": 1883,
+        "z": 369.23737
+      }
+    },
+    {
+      "id": 1347113225,
+      "area": "Blossoming Arcadia",
+      "map": "Area002",
+      "marker": 9,
+      "treasure_id": "OTAHAIRPIN",
+      "name": "Floral Instigator",
+      "position": {
+        "x": 1575,
+        "y": -1757,
+        "z": 153.36815
+      }
+    },
+    {
+      "id": 1347113226,
+      "area": "Blossoming Arcadia",
+      "map": "Area002",
+      "marker": 10,
+      "treasure_id": "OTAHARMONICA",
+      "name": "Wind Detector",
+      "position": {
+        "x": -2980.6492,
+        "y": 1340.3429,
+        "z": -52
+      }
+    },
+    {
+      "id": 1347113227,
+      "area": "Blossoming Arcadia",
+      "map": "Area002",
+      "marker": 11,
+      "treasure_id": "OTACASTANETS",
+      "name": "Harmonic Synthesizer",
+      "position": {
+        "x": -1355.3384,
+        "y": 1277.2285,
+        "z": 98.96721
+      }
+    },
+    {
+      "id": 1347113228,
+      "area": "Blossoming Arcadia",
+      "map": "Area002",
+      "marker": 12,
+      "treasure_id": "OTAAPRICOT",
+      "name": "Searing Acidshock",
+      "position": {
+        "x": -587,
+        "y": -2220,
+        "z": 220.62183
+      }
+    },
+    {
+      "id": 1347113229,
+      "area": "Blossoming Arcadia",
+      "map": "Area002",
+      "marker": 13,
+      "treasure_id": "OTAMUSICBOXA",
+      "name": "Mechanical Harp (Memory Song)",
+      "position": {
+        "x": -3349.4028,
+        "y": -864.8765,
+        "z": 230.7253
+      }
+    },
+    {
+      "id": 1347113230,
+      "area": "Blossoming Arcadia",
+      "map": "Area002",
+      "marker": 14,
+      "treasure_id": "OTARINGPOP",
+      "name": "Sticky Jewel",
+      "position": {
+        "x": 98.03117,
+        "y": -2583.623,
+        "z": 151.96954
+      }
+    },
+    {
+      "id": 1347113231,
+      "area": "Blossoming Arcadia",
+      "map": "Area002",
+      "marker": 15,
+      "treasure_id": "OTAPAPERCRANEBLU",
+      "name": "Sweat-Soaked Blue Bird",
+      "position": {
+        "x": 2685.321,
+        "y": -516.34106,
+        "z": 225.84645
+      }
+    },
+    {
+      "id": 1347113232,
+      "area": "Blossoming Arcadia",
+      "map": "Area002",
+      "marker": 16,
+      "treasure_id": "OTAMELON",
+      "name": "Wayward Moon",
+      "position": {
+        "x": 364,
+        "y": 2721,
+        "z": 320.04797
+      }
+    },
+    {
+      "id": 1347113472,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 0,
+      "treasure_id": "OTAFRUITSPICKYEL",
+      "name": "Bright Sword",
+      "position": {
+        "x": -317,
+        "y": 1669.0566,
+        "z": 103.32571
+      }
+    },
+    {
+      "id": 1347113473,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 1,
+      "treasure_id": "OTAPEACH",
+      "name": "Mock Bottom",
+      "position": {
+        "x": -533.60004,
+        "y": -28.89708,
+        "z": -7.3059654
+      }
+    },
+    {
+      "id": 1347113474,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 2,
+      "treasure_id": "OTAMOAI",
+      "name": "Giant's Fossil",
+      "position": {
+        "x": -2886.8425,
+        "y": 1368.8765,
+        "z": 69.36554
+      }
+    },
+    {
+      "id": 1347113475,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 3,
+      "treasure_id": "OTARASPBERRY",
+      "name": "Juicy Gaggle",
+      "position": {
+        "x": 1094.1108,
+        "y": 3420.1902,
+        "z": 141.93925
+      }
+    },
+    {
+      "id": 1347113476,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 4,
+      "treasure_id": "OTAWATERMELON",
+      "name": "Crimson Banquet",
+      "position": {
+        "x": -159.53949,
+        "y": -1679.461,
+        "z": 13.804931
+      }
+    },
+    {
+      "id": 1347113477,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 5,
+      "treasure_id": "OTAGOLFBALL",
+      "name": "Orbital Communication Sphere",
+      "position": {
+        "x": 1678.0367,
+        "y": 203.3949,
+        "z": -4.892378
+      }
+    },
+    {
+      "id": 1347113478,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 6,
+      "treasure_id": "OTASTARFRUIT",
+      "name": "Stellar Extrusion",
+      "position": {
+        "x": -1275.1525,
+        "y": -1523.5133,
+        "z": 434.04102
+      }
+    },
+    {
+      "id": 1347113479,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 7,
+      "treasure_id": "OTAMUSCAT",
+      "name": "Dawn Pustules",
+      "position": {
+        "x": -3246,
+        "y": -1702,
+        "z": -59.40168
+      }
+    },
+    {
+      "id": 1347113480,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 8,
+      "treasure_id": "OTAPLUM",
+      "name": "Lesser Mock Bottom",
+      "position": {
+        "x": 2132.3887,
+        "y": 2850.0503,
+        "z": 101.0001
+      }
+    },
+    {
+      "id": 1347113481,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 9,
+      "treasure_id": "OTAWHISTLE",
+      "name": "Emperor Whistle",
+      "position": {
+        "x": 872.5461,
+        "y": -2990.3147,
+        "z": 206.19371
+      }
+    },
+    {
+      "id": 1347113482,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 10,
+      "treasure_id": "OTAAMMOLITE",
+      "name": "Newtolite Shell",
+      "position": {
+        "x": -3312.9934,
+        "y": 3446.3914,
+        "z": -115.28645
+      }
+    },
+    {
+      "id": 1347113483,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 11,
+      "treasure_id": "OTAFISHCRUET",
+      "name": "Mystery Squish Fish",
+      "position": {
+        "x": -3185.2507,
+        "y": 2492.784,
+        "z": -35.617783
+      }
+    },
+    {
+      "id": 1347113484,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 12,
+      "treasure_id": "OTAOCARINABRN",
+      "name": "Ambiguous Hostel",
+      "position": {
+        "x": 1885.9539,
+        "y": 3547.8035,
+        "z": 197.33957
+      }
+    },
+    {
+      "id": 1347113485,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 13,
+      "treasure_id": "OTALIME",
+      "name": "Zest Bomb",
+      "position": {
+        "x": -3715.087,
+        "y": -1007.6969,
+        "z": -73.15274
+      }
+    },
+    {
+      "id": 1347113486,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 14,
+      "treasure_id": "OTADUCKS",
+      "name": "Stately Rubber Cutie",
+      "position": {
+        "x": -1407.6309,
+        "y": -182.7116,
+        "z": -36.181152
+      }
+    },
+    {
+      "id": 1347113487,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 15,
+      "treasure_id": "OTADUCKS",
+      "name": "Stately Rubber Cutie",
+      "position": {
+        "x": -1407.6309,
+        "y": -259.7116,
+        "z": -28.002953
+      }
+    },
+    {
+      "id": 1347113488,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 16,
+      "treasure_id": "OTADUCKS",
+      "name": "Stately Rubber Cutie",
+      "position": {
+        "x": 1666.3114,
+        "y": 2182.9482,
+        "z": 135.91992
+      }
+    },
+    {
+      "id": 1347113489,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 17,
+      "treasure_id": "OTAMANGO",
+      "name": "Heroine's Tear",
+      "position": {
+        "x": 207.01596,
+        "y": 3300.9001,
+        "z": 55.689392
+      }
+    },
+    {
+      "id": 1347113490,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 18,
+      "treasure_id": "OTAEGGPLANT",
+      "name": "Foolish Fruit",
+      "position": {
+        "x": -593.6049,
+        "y": -1297.3384,
+        "z": 216
+      }
+    },
+    {
+      "id": 1347113491,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 19,
+      "treasure_id": "OTAGODDESS",
+      "name": "Lamp of Inspiration",
+      "position": {
+        "x": 1221.6152,
+        "y": 951.62823,
+        "z": 283.5496
+      }
+    },
+    {
+      "id": 1347113492,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 20,
+      "treasure_id": "OTABANANA",
+      "name": "Slapstick Crescent",
+      "position": {
+        "x": -4326,
+        "y": 1455,
+        "z": -23.720703
+      }
+    },
+    {
+      "id": 1347113493,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 21,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 172.9291,
+        "y": 474.65793,
+        "z": -48.806595
+      }
+    },
+    {
+      "id": 1347113494,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 22,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -1729.8938,
+        "y": 1713.1764,
+        "z": -49.99734
+      }
+    },
+    {
+      "id": 1347113495,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 23,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -1960,
+        "y": -2111,
+        "z": 460.0001
+      }
+    },
+    {
+      "id": 1347113496,
+      "area": "Serene Shores",
+      "map": "Area003",
+      "marker": 24,
+      "treasure_id": "OTASPONGEC",
+      "name": "Fishy Bed",
+      "position": {
+        "x": 1058.1367,
+        "y": -617.1602,
+        "z": 22.00608
+      }
+    },
+    {
+      "id": 1347113728,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 0,
+      "treasure_id": "OTAPAPERCRANEGLD",
+      "name": "Priceless Bird",
+      "position": {
+        "x": -318.1521,
+        "y": 3313.348,
+        "z": 330.41376
+      }
+    },
+    {
+      "id": 1347113729,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 1,
+      "treasure_id": "OTABANKCARDA",
+      "name": "Courage Emblem",
+      "position": {
+        "x": 989,
+        "y": -3980,
+        "z": 347.4607
+      }
+    },
+    {
+      "id": 1347113730,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 2,
+      "treasure_id": "OTABANKCARDB",
+      "name": "Power Emblem",
+      "position": {
+        "x": 3558,
+        "y": 1548,
+        "z": 275.61523
+      }
+    },
+    {
+      "id": 1347113731,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 3,
+      "treasure_id": "OTATOMATOM",
+      "name": "Love Nugget",
+      "position": {
+        "x": 2937,
+        "y": -2139,
+        "z": 627.5814
+      }
+    },
+    {
+      "id": 1347113732,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 4,
+      "treasure_id": "OTATOMATOM",
+      "name": "Love Nugget",
+      "position": {
+        "x": 2835,
+        "y": -2001,
+        "z": 627.5814
+      }
+    },
+    {
+      "id": 1347113733,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 5,
+      "treasure_id": "OTABANKCARDC",
+      "name": "Wisdom Emblem",
+      "position": {
+        "x": -1446.5712,
+        "y": 908.6219,
+        "z": 379.22272
+      }
+    },
+    {
+      "id": 1347113734,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 6,
+      "treasure_id": "OTAROBOHEAD",
+      "name": "Think-Tank Combobot",
+      "position": {
+        "x": 1363,
+        "y": -2584,
+        "z": 509.91037
+      }
+    },
+    {
+      "id": 1347113735,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 7,
+      "treasure_id": "OTASPONGEA",
+      "name": "Doggy Bed",
+      "position": {
+        "x": 3376.4236,
+        "y": -2144.0747,
+        "z": 831.65314
+      }
+    },
+    {
+      "id": 1347113736,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 8,
+      "treasure_id": "OTAROBOHANDL",
+      "name": "Peacemaker Combobot",
+      "position": {
+        "x": 966.85266,
+        "y": 3875.288,
+        "z": 18.571123
+      }
+    },
+    {
+      "id": 1347113737,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 9,
+      "treasure_id": "OTAROBOLEGL",
+      "name": "Sure-Footed Combobot",
+      "position": {
+        "x": 2260.477,
+        "y": -2091.9082,
+        "z": 132.68895
+      }
+    },
+    {
+      "id": 1347113738,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 10,
+      "treasure_id": "OTADENTAKU",
+      "name": "Number Jumper",
+      "position": {
+        "x": 1818,
+        "y": 2301,
+        "z": 279.34396
+      }
+    },
+    {
+      "id": 1347113739,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 11,
+      "treasure_id": "OTADARTS",
+      "name": "Relentless Spear",
+      "position": {
+        "x": -1415.1543,
+        "y": 945.8895,
+        "z": 422.35742
+      }
+    },
+    {
+      "id": 1347113740,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 12,
+      "treasure_id": "OTAENGAGERING",
+      "name": "Unbreakable Promise",
+      "position": {
+        "x": 1941.8456,
+        "y": -644.25793,
+        "z": 307.72678
+      }
+    },
+    {
+      "id": 1347113741,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 13,
+      "treasure_id": "OTAMACARONB",
+      "name": "S.S. Peppermint",
+      "position": {
+        "x": 410,
+        "y": -2385,
+        "z": 716.0017
+      }
+    },
+    {
+      "id": 1347113742,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 14,
+      "treasure_id": "OTAPINBADGEE",
+      "name": "Shooting-Star Shield",
+      "position": {
+        "x": 1531,
+        "y": 3358,
+        "z": 209.14261
+      }
+    },
+    {
+      "id": 1347113743,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 15,
+      "treasure_id": "OTAPHOTOFRAME",
+      "name": "Buddy Display",
+      "position": {
+        "x": -747,
+        "y": 37,
+        "z": 582.0056
+      }
+    },
+    {
+      "id": 1347113744,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 16,
+      "treasure_id": "OTAMUSICBOXC",
+      "name": "Mechanical Harp (Windmills)",
+      "position": {
+        "x": -717,
+        "y": -3500,
+        "z": 608.12573
+      }
+    },
+    {
+      "id": 1347113745,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 17,
+      "treasure_id": "OTAGBAROMBLK",
+      "name": "Spinning Memories Plank",
+      "position": {
+        "x": 1696.5863,
+        "y": 3980.4893,
+        "z": 5.0251
+      }
+    },
+    {
+      "id": 1347113746,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 18,
+      "treasure_id": "OTAMACARONC",
+      "name": "S.S. Chocolate",
+      "position": {
+        "x": 487,
+        "y": -2278,
+        "z": 715.149
+      }
+    },
+    {
+      "id": 1347113747,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 19,
+      "treasure_id": "OTABUTTONMETAL",
+      "name": "Trap Lid",
+      "position": {
+        "x": -430,
+        "y": 3941,
+        "z": 29.133427
+      }
+    },
+    {
+      "id": 1347113748,
+      "area": "Hero's Hideaway",
+      "map": "Area010",
+      "marker": 20,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 1299,
+        "y": 690,
+        "z": 367.1965
+      }
+    },
+    {
+      "id": 1347113984,
+      "area": "Giant's Hearth",
+      "map": "Area004",
+      "marker": 0,
+      "treasure_id": "OTADUCKL",
+      "name": "Universal Rubber Cutie",
+      "position": {
+        "x": -3516.8335,
+        "y": 3185.218,
+        "z": 42.697258
+      }
+    },
+    {
+      "id": 1347113985,
+      "area": "Giant's Hearth",
+      "map": "Area004",
+      "marker": 1,
+      "treasure_id": "OTAKUSHIYAKI",
+      "name": "The Four Grill Brothers",
+      "position": {
+        "x": -1782,
+        "y": -185,
+        "z": 569.61115
+      }
+    },
+    {
+      "id": 1347113986,
+      "area": "Giant's Hearth",
+      "map": "Area004",
+      "marker": 2,
+      "treasure_id": "OTASPONGEB",
+      "name": "Birdy Bed",
+      "position": {
+        "x": 2321,
+        "y": -3075,
+        "z": 108.21713
+      }
+    },
+    {
+      "id": 1347113987,
+      "area": "Giant's Hearth",
+      "map": "Area004",
+      "marker": 3,
+      "treasure_id": "OTADUCKS",
+      "name": "Stately Rubber Cutie",
+      "position": {
+        "x": 1018,
+        "y": 52,
+        "z": 171.57246
+      }
+    },
+    {
+      "id": 1347113988,
+      "area": "Giant's Hearth",
+      "map": "Area004",
+      "marker": 4,
+      "treasure_id": "OTATRILOBITE",
+      "name": "Slipper-Bug Fossil",
+      "position": {
+        "x": -4043,
+        "y": -358,
+        "z": 160.75737
+      }
+    },
+    {
+      "id": 1347113989,
+      "area": "Giant's Hearth",
+      "map": "Area004",
+      "marker": 5,
+      "treasure_id": "OTAZUCCHINI",
+      "name": "Crew-Cut Gourd",
+      "position": {
+        "x": 720,
+        "y": -3732,
+        "z": 34.94568
+      }
+    },
+    {
+      "id": 1347113990,
+      "area": "Giant's Hearth",
+      "map": "Area004",
+      "marker": 6,
+      "treasure_id": "OTAFRUITSPICKBLU",
+      "name": "Ice Sword",
+      "position": {
+        "x": -1663.911,
+        "y": -1246.7091,
+        "z": 441.15933
+      }
+    },
+    {
+      "id": 1347113991,
+      "area": "Giant's Hearth",
+      "map": "Area004",
+      "marker": 7,
+      "treasure_id": "OTAFRUITSPICKBLU",
+      "name": "Ice Sword",
+      "position": {
+        "x": -1893.3372,
+        "y": -532.1285,
+        "z": 644.20874
+      }
+    },
+    {
+      "id": 1347113992,
+      "area": "Giant's Hearth",
+      "map": "Area004",
+      "marker": 8,
+      "treasure_id": "OTATOMATOM",
+      "name": "Love Nugget",
+      "position": {
+        "x": 308.44095,
+        "y": -337.79565,
+        "z": 237.1851
+      }
+    },
+    {
+      "id": 1347113993,
+      "area": "Giant's Hearth",
+      "map": "Area004",
+      "marker": 9,
+      "treasure_id": "OTATAKENOKO",
+      "name": "Anxious Sprout",
+      "position": {
+        "x": 1138.9713,
+        "y": 1082,
+        "z": 152.57129
+      }
+    },
+    {
+      "id": 1347113994,
+      "area": "Giant's Hearth",
+      "map": "Area004",
+      "marker": 10,
+      "treasure_id": "OTADARUMA",
+      "name": "Persistence Machine",
+      "position": {
+        "x": -4237.3022,
+        "y": 2704.368,
+        "z": 79.032455
+      }
+    },
+    {
+      "id": 1347113995,
+      "area": "Giant's Hearth",
+      "map": "Area004",
+      "marker": 11,
+      "treasure_id": "OTAPEANUT",
+      "name": "Snack Bean",
+      "position": {
+        "x": -1138.7274,
+        "y": -1651.6007,
+        "z": 218.4146
+      }
+    },
+    {
+      "id": 1347113996,
+      "area": "Giant's Hearth",
+      "map": "Area004",
+      "marker": 12,
+      "treasure_id": "OTALEMON",
+      "name": "Face Wrinkler",
+      "position": {
+        "x": 1568.0184,
+        "y": -763.77057,
+        "z": 228.54985
+      }
+    },
+    {
+      "id": 1347113997,
+      "area": "Giant's Hearth",
+      "map": "Area004",
+      "marker": 13,
+      "treasure_id": "OTABANANA",
+      "name": "Slapstick Crescent",
+      "position": {
+        "x": -1529.9799,
+        "y": 1784.0121,
+        "z": 195
+      }
+    },
+    {
+      "id": 1347114240,
+      "area": "Primordial Thicket",
+      "map": "Area006",
+      "marker": 0,
+      "treasure_id": "OTAKAKI",
+      "name": "Portable Sunset",
+      "position": {
+        "x": 1150,
+        "y": 338,
+        "z": 285
+      }
+    },
+    {
+      "id": 1347114241,
+      "area": "Primordial Thicket",
+      "map": "Area006",
+      "marker": 1,
+      "treasure_id": "OTAFEEDDISH",
+      "name": "Bathing Pool",
+      "position": {
+        "x": 1993.699,
+        "y": 3920.2075,
+        "z": 253.499
+      }
+    },
+    {
+      "id": 1347114242,
+      "area": "Primordial Thicket",
+      "map": "Area006",
+      "marker": 2,
+      "treasure_id": "OTAPINBADGED",
+      "name": "Heroic Shield",
+      "position": {
+        "x": -2010,
+        "y": -2340,
+        "z": 228.43777
+      }
+    },
+    {
+      "id": 1347114243,
+      "area": "Primordial Thicket",
+      "map": "Area006",
+      "marker": 3,
+      "treasure_id": "OTAAVOCADO",
+      "name": "Scaly Custard",
+      "position": {
+        "x": -3788.9087,
+        "y": -2605.9941,
+        "z": 195.17514
+      }
+    },
+    {
+      "id": 1347114244,
+      "area": "Primordial Thicket",
+      "map": "Area006",
+      "marker": 4,
+      "treasure_id": "OTAGRAPE",
+      "name": "Dusk Pustules",
+      "position": {
+        "x": 3078,
+        "y": -1491,
+        "z": 435
+      }
+    },
+    {
+      "id": 1347114245,
+      "area": "Primordial Thicket",
+      "map": "Area006",
+      "marker": 5,
+      "treasure_id": "OTANASHI",
+      "name": "Crunchy Deluge",
+      "position": {
+        "x": 1132.5981,
+        "y": 2342.304,
+        "z": 91.74648
+      }
+    },
+    {
+      "id": 1347114246,
+      "area": "Primordial Thicket",
+      "map": "Area006",
+      "marker": 6,
+      "treasure_id": "OTABUTTONPLASTIC",
+      "name": "Fastening Item",
+      "position": {
+        "x": 2706,
+        "y": 38,
+        "z": 159.0803
+      }
+    },
+    {
+      "id": 1347114247,
+      "area": "Primordial Thicket",
+      "map": "Area006",
+      "marker": 7,
+      "treasure_id": "OTABUTTONPLASTIC",
+      "name": "Fastening Item",
+      "position": {
+        "x": 2770.2915,
+        "y": 61.9559,
+        "z": 158.8254
+      }
+    },
+    {
+      "id": 1347114248,
+      "area": "Primordial Thicket",
+      "map": "Area006",
+      "marker": 8,
+      "treasure_id": "OTAGOLDBAR",
+      "name": "Golden Vaulting Table",
+      "position": {
+        "x": -471.23404,
+        "y": 568.086,
+        "z": 355.78714
+      }
+    },
+    {
+      "id": 1347114249,
+      "area": "Primordial Thicket",
+      "map": "Area006",
+      "marker": 9,
+      "treasure_id": "OTAPEACH",
+      "name": "Mock Bottom",
+      "position": {
+        "x": -3937.5083,
+        "y": -108.16513,
+        "z": 169.6976
+      }
+    },
+    {
+      "id": 1347114250,
+      "area": "Primordial Thicket",
+      "map": "Area006",
+      "marker": 10,
+      "treasure_id": "OTAGOLDFISH",
+      "name": "Faux Fishy",
+      "position": {
+        "x": 3212.4124,
+        "y": -323.5785,
+        "z": 117.32486
+      }
+    },
+    {
+      "id": 1347114251,
+      "area": "Primordial Thicket",
+      "map": "Area006",
+      "marker": 11,
+      "treasure_id": "OTAICHIJIKU",
+      "name": "Delectable Bouquet",
+      "position": {
+        "x": -1260,
+        "y": 3494,
+        "z": 97.213715
+      }
+    },
+    {
+      "id": 1347114252,
+      "area": "Primordial Thicket",
+      "map": "Area006",
+      "marker": 12,
+      "treasure_id": "OTAMANEKINEKO",
+      "name": "Beckoning Mannequin",
+      "position": {
+        "x": -4316,
+        "y": 876,
+        "z": 100.18804
+      }
+    }
+  ]
+}

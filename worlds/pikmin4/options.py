@@ -1,0 +1,249 @@
+from dataclasses import dataclass, make_dataclass
+import json
+from pkgutil import get_data
+
+from Options import Choice, OptionDict, PerGameCommonOptions, Range, Toggle
+
+from .settings_rules import prepare_settings
+
+
+class CreatureActivity(Choice):
+    """Set the game's creature activity for this slot. Easy makes creatures calmer."""
+    display_name = "Creature Activity"
+    option_easy = 0
+    option_normal = 1
+    option_hard = 2
+    default = option_normal
+
+
+class AreaScope(Choice):
+    """Select the areas included in the prototype's AP location pool."""
+
+    display_name = "Area Scope"
+    option_first_two = 0
+    option_first_three = 1
+    option_all_areas = 2
+    default = option_first_three
+
+
+class IncludeOlimar(Toggle):
+    """Include experimental Olimar's Shipwreck Tale treasure checks."""
+
+
+class IncludeCaves(Toggle):
+    """Include cave treasure markers."""
+
+
+class IndividualCaveKeys(Toggle):
+    """Use individual cave keys when cave locations are enabled."""
+
+
+class StoryLogic(Toggle):
+    """Add story collectibles and experimental requirements for selected locations."""
+
+
+class StoryComponents(Toggle):
+    """Use individual story settings instead of the legacy story_logic setting."""
+
+
+class OnionLogic(Toggle):
+    """Include onion unlocks and onion-based access rules."""
+
+
+class FlarlicLogic(Toggle):
+    """Include eight Flarlic progression items and Flarlic checks."""
+
+
+class RescueLogic(Toggle):
+    """Include rescue unlocks and castaway checks."""
+
+
+class OatchiLogic(Toggle):
+    """Include Oatchi Rush and its associated access rule."""
+
+
+class NightChecks(Toggle):
+    """Include night expedition checks. Requires rescue logic."""
+
+
+class SurfaceTreasures(Toggle):
+    """Include supplemental Sun-Speckled Terrace treasures."""
+
+
+class ExplorationChecks(Toggle):
+    """Add optional daytime discoveries of entrances, routes and material piles."""
+
+
+class WildPikminChecks(Toggle):
+    """Add wild Pikmin discoveries in enabled caves and Olimar maps."""
+
+
+class EncounterChecks(Toggle):
+    """Add one check per creature encounter slot."""
+
+
+class Creaturesanity(Toggle):
+    """Turn every hostile creature encounter in active areas into an Archipelago check."""
+    display_name = "Creaturesanity"
+
+
+class BreakableChecks(Toggle):
+    """Add checks for breakable objects and collectible pellet piles."""
+
+
+class MechanismChecks(Toggle):
+    """Add checks for gates, switches and other interactive mechanisms."""
+
+
+class DiscoveryChecks(Toggle):
+    """Add discovery checks for environmental features and bases."""
+
+
+class AreaUnlocks(Choice):
+    """Choose individual area passes or sequential progressive access."""
+
+    option_individual = 0
+    option_progressive = 1
+    default = option_individual
+
+
+class IncludeCommandPost(Toggle):
+    """Include the Rescue Command Post treasure markers."""
+
+
+class Goal(Choice):
+    """Choose the prototype completion condition."""
+
+    option_treasure_hunt = 0
+    option_unlock_areas = 1
+    option_expand_field = 2
+    option_rescue_olimar = 3
+    default = option_treasure_hunt
+
+
+class TreasureGoalPercentage(Range):
+    """Percentage of available item slots used for goal tokens in treasure hunt."""
+
+    range_start = 10
+    range_end = 100
+    default = 50
+
+
+class Randomizer(Choice):
+    """Choose whether area access items may be placed in other worlds."""
+
+    option_multiworld = 0
+    option_local_progression = 1
+    default = option_multiworld
+
+
+class ItemPlacement(Choice):
+    """Choose where this item family can be placed. Inherit uses the legacy distribution."""
+    option_inherit = 0
+    option_anywhere = 1
+    option_local = 2
+    option_other = 3
+    default = option_inherit
+
+
+class PassPlacement(ItemPlacement):
+    """Placement of area access passes."""
+
+
+class KeyPlacement(ItemPlacement):
+    """Placement of cave access keys."""
+
+
+class StoryPlacement(ItemPlacement):
+    """Placement of onions, Flarlic and story unlocks."""
+
+
+class TokenPlacement(ItemPlacement):
+    """Placement of treasure goal tokens."""
+
+
+class AutoChecks(Toggle):
+    """Derive optional checks from the map randomizer settings."""
+
+
+class DandoriPreset(Toggle):
+    """Include Dandori settings in slot data for the separate Dandori runner."""
+
+
+@dataclass
+class BasePikmin4Options(PerGameCommonOptions):
+    creature_activity: CreatureActivity
+    area_scope: AreaScope
+    include_olimar: IncludeOlimar
+    include_caves: IncludeCaves
+    individual_cave_keys: IndividualCaveKeys
+    story_logic: StoryLogic
+    story_components: StoryComponents
+    onion_logic: OnionLogic
+    flarlic_logic: FlarlicLogic
+    rescue_logic: RescueLogic
+    oatchi_logic: OatchiLogic
+    include_night: NightChecks
+    surface_treasures: SurfaceTreasures
+    exploration_checks: ExplorationChecks
+    wild_pikmin_checks: WildPikminChecks
+    encounter_checks: EncounterChecks
+    creaturesanity: Creaturesanity
+    breakable_checks: BreakableChecks
+    mechanism_checks: MechanismChecks
+    discovery_checks: DiscoveryChecks
+    dandori_preset: DandoriPreset
+    auto_checks: AutoChecks
+    area_unlocks: AreaUnlocks
+    include_command_post: IncludeCommandPost
+    goal: Goal
+    treasure_goal_percentage: TreasureGoalPercentage
+    randomizer: Randomizer
+    pass_placement: PassPlacement
+    key_placement: KeyPlacement
+    story_placement: StoryPlacement
+    token_placement: TokenPlacement
+
+
+DANDORI_SCHEMA = json.loads(get_data(__package__, "dandori_options.json").decode("utf-8"))
+
+
+def dandori_option(row):
+    default = row["default"]
+    attrs = {"__module__": __name__, "__doc__": row["description"], "display_name": row["label"]}
+    if type(default) is bool:
+        base = Toggle
+        attrs["default"] = int(default)
+    elif type(default) is dict:
+        base = OptionDict
+        attrs["default"] = {}
+    elif type(default) is int:
+        base = Range
+        attrs["range_start"] = -999 if row["key"] == "randMaterialPiles" else 0
+        attrs["range_end"] = (200 if row["key"].endswith(("MultiplierMin", "MultiplierMax")) else
+                              8 if row["key"] == "startingFlarlics" else
+                              100 if row["key"] in ("creatureDropChance", "bossDropChance",
+                                                    "asInfiniteChance", "objectDropChance") else 999)
+        attrs["default"] = default
+    else:
+        base = Choice
+        attrs.update(option_even=0, option_low_weighted=1, default=0)
+    return type("Dandori" + row["key"], (base,), attrs)
+
+
+Pikmin4Options = make_dataclass("Pikmin4Options",
+    [(row["option"], dandori_option(row)) for row in DANDORI_SCHEMA],
+    bases=(BasePikmin4Options,), namespace={"__module__": __name__})
+
+
+def dandori_values(options):
+    values = {}
+    for row in DANDORI_SCHEMA:
+        value = getattr(options, row["option"]).value
+        if type(row["default"]) is bool:
+            value = bool(value)
+        elif row["key"] == "randIntFunction":
+            value = "lowWeighted" if value else "even"
+        values[row["key"]] = value
+    defaults = {row["key"]: row["default"] for row in DANDORI_SCHEMA}
+    return prepare_settings(values, defaults)

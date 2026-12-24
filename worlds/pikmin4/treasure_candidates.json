@@ -1,0 +1,6440 @@
+{
+  "source_revision": "69df427",
+  "treasures": [
+    {
+      "id": 1347121152,
+      "kind": "olimar",
+      "group": "Area001",
+      "area": "Sun-Speckled Terrace",
+      "map": "Area001/olimar.json",
+      "marker": 0,
+      "treasure_id": "OTAHEROPARTSF",
+      "name": "Libra",
+      "position": {
+        "x": -3561.1145,
+        "y": 2106.1472,
+        "z": 209.74867
+      }
+    },
+    {
+      "id": 1347121153,
+      "kind": "olimar",
+      "group": "Area001",
+      "area": "Sun-Speckled Terrace",
+      "map": "Area001/olimar.json",
+      "marker": 1,
+      "treasure_id": "OTAHEROPARTSA",
+      "name": "Whimsical Radar",
+      "position": {
+        "x": 2250.6477,
+        "y": -107.97095,
+        "z": 226.29918
+      }
+    },
+    {
+      "id": 1347121154,
+      "kind": "olimar",
+      "group": "Area001",
+      "area": "Sun-Speckled Terrace",
+      "map": "Area001/olimar.json",
+      "marker": 2,
+      "treasure_id": "OTAHEROPARTSL",
+      "name": "Repair-Type Bolt",
+      "position": {
+        "x": 946.5487,
+        "y": 3783.325,
+        "z": 251.10777
+      }
+    },
+    {
+      "id": 1347121155,
+      "kind": "olimar",
+      "group": "Area001",
+      "area": "Sun-Speckled Terrace",
+      "map": "Area001/olimar.json",
+      "marker": 3,
+      "treasure_id": "OTAHEROPARTSV",
+      "name": "Extraordinary Bolt",
+      "position": {
+        "x": -391.59244,
+        "y": -1481.9832,
+        "z": 319.19632
+      }
+    },
+    {
+      "id": 1347121156,
+      "kind": "olimar",
+      "group": "Area001",
+      "area": "Sun-Speckled Terrace",
+      "map": "Area001/olimar.json",
+      "marker": 4,
+      "treasure_id": "OTAHEROPARTSAA",
+      "name": "Automatic Gear",
+      "position": {
+        "x": -1495.3934,
+        "y": -76.39349,
+        "z": 188.8226
+      }
+    },
+    {
+      "id": 1347121157,
+      "kind": "olimar",
+      "group": "Area001",
+      "area": "Sun-Speckled Terrace",
+      "map": "Area001/olimar.json",
+      "marker": 5,
+      "treasure_id": "OTAHEROPARTSO",
+      "name": "Nova Blaster",
+      "position": {
+        "x": -11.111801,
+        "y": 3316.007,
+        "z": 370
+      }
+    },
+    {
+      "id": 1347121158,
+      "kind": "olimar",
+      "group": "Area002",
+      "area": "Blossoming Arcadia",
+      "map": "Area002/olimar.json",
+      "marker": 0,
+      "treasure_id": "OTAHEROPARTSC",
+      "name": "Ionium Jet",
+      "position": {
+        "x": -3365.131,
+        "y": -876.052,
+        "z": 242.36139
+      }
+    },
+    {
+      "id": 1347121159,
+      "kind": "olimar",
+      "group": "Area002",
+      "area": "Blossoming Arcadia",
+      "map": "Area002/olimar.json",
+      "marker": 1,
+      "treasure_id": "OTAHEROPARTSAB",
+      "name": "Automatic Gear",
+      "position": {
+        "x": -732.1941,
+        "y": -1152.184,
+        "z": 111.35282
+      }
+    },
+    {
+      "id": 1347121160,
+      "kind": "olimar",
+      "group": "Area002",
+      "area": "Blossoming Arcadia",
+      "map": "Area002/olimar.json",
+      "marker": 2,
+      "treasure_id": "OTAHEROPARTSN",
+      "name": "Repair-Type Bolt",
+      "position": {
+        "x": 311.989,
+        "y": -1994.39,
+        "z": 187.69087
+      }
+    },
+    {
+      "id": 1347121161,
+      "kind": "olimar",
+      "group": "Area002",
+      "area": "Blossoming Arcadia",
+      "map": "Area002/olimar.json",
+      "marker": 3,
+      "treasure_id": "OTAHEROPARTSJ",
+      "name": "Omega Stabilizer",
+      "position": {
+        "x": 449.4581,
+        "y": -610.1775,
+        "z": 284.22452
+      }
+    },
+    {
+      "id": 1347121162,
+      "kind": "olimar",
+      "group": "Area002",
+      "area": "Blossoming Arcadia",
+      "map": "Area002/olimar.json",
+      "marker": 4,
+      "treasure_id": "OTAHEROPARTSU",
+      "name": "Extraordinary Bolt",
+      "position": {
+        "x": -3242.2368,
+        "y": 1359.6681,
+        "z": 26.691889
+      }
+    },
+    {
+      "id": 1347121163,
+      "kind": "olimar",
+      "group": "Area002",
+      "area": "Blossoming Arcadia",
+      "map": "Area002/olimar.json",
+      "marker": 5,
+      "treasure_id": "OTAHEROPARTSR",
+      "name": "Extraordinary Bolt",
+      "position": {
+        "x": 5,
+        "y": 2340,
+        "z": 388.71652
+      }
+    },
+    {
+      "id": 1347121164,
+      "kind": "olimar",
+      "group": "Area003",
+      "area": "Serene Shores",
+      "map": "Area003/olimar.json",
+      "marker": 0,
+      "treasure_id": "OTAHEROPARTSI",
+      "name": "Bowsprit",
+      "position": {
+        "x": -4526.7188,
+        "y": 985.073,
+        "z": 25.357292
+      }
+    },
+    {
+      "id": 1347121165,
+      "kind": "olimar",
+      "group": "Area003",
+      "area": "Serene Shores",
+      "map": "Area003/olimar.json",
+      "marker": 1,
+      "treasure_id": "OTAHEROPARTSK",
+      "name": "Repair-Type Bolt",
+      "position": {
+        "x": -1660.1023,
+        "y": 831.05164,
+        "z": 46.365887
+      }
+    },
+    {
+      "id": 1347121166,
+      "kind": "olimar",
+      "group": "Area003",
+      "area": "Serene Shores",
+      "map": "Area003/olimar.json",
+      "marker": 2,
+      "treasure_id": "OTAHEROPARTSW",
+      "name": "Automatic Gear",
+      "position": {
+        "x": 1803.1182,
+        "y": 1684.1729,
+        "z": 35
+      }
+    },
+    {
+      "id": 1347121167,
+      "kind": "olimar",
+      "group": "Area003",
+      "area": "Serene Shores",
+      "map": "Area003/olimar.json",
+      "marker": 3,
+      "treasure_id": "OTAHEROPARTSX",
+      "name": "Automatic Gear",
+      "position": {
+        "x": -3446.985,
+        "y": -3478.3435,
+        "z": 538.88074
+      }
+    },
+    {
+      "id": 1347121168,
+      "kind": "olimar",
+      "group": "Area010",
+      "area": "Hero's Hideaway",
+      "map": "Area010/olimar.json",
+      "marker": 0,
+      "treasure_id": "OTAHEROPARTSAD",
+      "name": "Pilot's Seat",
+      "position": {
+        "x": 3338.4565,
+        "y": 504.85938,
+        "z": 440.59283
+      }
+    },
+    {
+      "id": 1347121169,
+      "kind": "olimar",
+      "group": "Area010",
+      "area": "Hero's Hideaway",
+      "map": "Area010/olimar.json",
+      "marker": 1,
+      "treasure_id": "OTAHEROPARTSM",
+      "name": "Repair-Type Bolt",
+      "position": {
+        "x": 2957.2126,
+        "y": -2165.8884,
+        "z": 609.89343
+      }
+    },
+    {
+      "id": 1347121170,
+      "kind": "olimar",
+      "group": "Area010",
+      "area": "Hero's Hideaway",
+      "map": "Area010/olimar.json",
+      "marker": 2,
+      "treasure_id": "OTAHEROPARTSP",
+      "name": "Interstellar Radio",
+      "position": {
+        "x": 868.693,
+        "y": 2184.611,
+        "z": 283.24136
+      }
+    },
+    {
+      "id": 1347121171,
+      "kind": "olimar",
+      "group": "Area010",
+      "area": "Hero's Hideaway",
+      "map": "Area010/olimar.json",
+      "marker": 3,
+      "treasure_id": "OTAHEROPARTSY",
+      "name": "Automatic Gear",
+      "position": {
+        "x": -698,
+        "y": 506,
+        "z": 408.91458
+      }
+    },
+    {
+      "id": 1347121172,
+      "kind": "olimar",
+      "group": "Area010",
+      "area": "Hero's Hideaway",
+      "map": "Area010/olimar.json",
+      "marker": 4,
+      "treasure_id": "OTAHEROPARTSH",
+      "name": "Geiger Counter",
+      "position": {
+        "x": 1842,
+        "y": -925,
+        "z": 711.9752
+      }
+    },
+    {
+      "id": 1347121173,
+      "kind": "olimar",
+      "group": "Area010",
+      "area": "Hero's Hideaway",
+      "map": "Area010/olimar.json",
+      "marker": 5,
+      "treasure_id": "OTAHEROPARTSQ",
+      "name": "Extraordinary Bolt",
+      "position": {
+        "x": 2623.3455,
+        "y": -3968.861,
+        "z": 766.26965
+      }
+    },
+    {
+      "id": 1347121174,
+      "kind": "command_post",
+      "group": "Area500",
+      "area": "Rescue Command Post",
+      "map": "Area500/day.json",
+      "marker": 0,
+      "treasure_id": "OTAHORNBELL",
+      "name": "Path Creator",
+      "position": {
+        "x": -246,
+        "y": -559,
+        "z": 329.134
+      }
+    },
+    {
+      "id": 1347121175,
+      "kind": "command_post",
+      "group": "Area500",
+      "area": "Rescue Command Post",
+      "map": "Area500/day.json",
+      "marker": 1,
+      "treasure_id": "OTAHIMEFORK",
+      "name": "Noble Bident",
+      "position": {
+        "x": 938.81165,
+        "y": -1270.2954,
+        "z": 306.64877
+      }
+    },
+    {
+      "id": 1347121176,
+      "kind": "command_post",
+      "group": "Area500",
+      "area": "Rescue Command Post",
+      "map": "Area500/day.json",
+      "marker": 2,
+      "treasure_id": "OTAGBASP",
+      "name": "Stone of Advancement",
+      "position": {
+        "x": 169.47473,
+        "y": -1992.6018,
+        "z": 394.04263
+      }
+    },
+    {
+      "id": 1347121177,
+      "kind": "cave",
+      "group": "Cave001",
+      "area": "Last-Frost Cavern",
+      "map": "Cave001/Cave001_F00.json",
+      "marker": 0,
+      "treasure_id": "OTAPAINTSAQU",
+      "name": "Refreshing Goo",
+      "position": {
+        "x": 740.8137,
+        "y": -201.54724,
+        "z": 58.542595
+      }
+    },
+    {
+      "id": 1347121178,
+      "kind": "cave",
+      "group": "Cave001",
+      "area": "Last-Frost Cavern",
+      "map": "Cave001/Cave001_F00.json",
+      "marker": 1,
+      "treasure_id": "OTACOMPASS",
+      "name": "Director of Destiny",
+      "position": {
+        "x": -698.86346,
+        "y": 164.1148,
+        "z": 65.908
+      }
+    },
+    {
+      "id": 1347121179,
+      "kind": "cave",
+      "group": "Cave002",
+      "area": "Crackling Cauldron",
+      "map": "Cave002/Cave002_F00.json",
+      "marker": 0,
+      "treasure_id": "OTABOARDERASER",
+      "name": "Dusty Bed",
+      "position": {
+        "x": 398,
+        "y": -689.36115,
+        "z": 175
+      }
+    },
+    {
+      "id": 1347121180,
+      "kind": "cave",
+      "group": "Cave002",
+      "area": "Crackling Cauldron",
+      "map": "Cave002/Cave002_F00.json",
+      "marker": 1,
+      "treasure_id": "OTAPAINTSYEL",
+      "name": "Illumination Goo",
+      "position": {
+        "x": -861,
+        "y": -508,
+        "z": 70.43594
+      }
+    },
+    {
+      "id": 1347121181,
+      "kind": "cave",
+      "group": "Cave002",
+      "area": "Crackling Cauldron",
+      "map": "Cave002/Cave002_F00.json",
+      "marker": 2,
+      "treasure_id": "OTAISOBEYAKI",
+      "name": "Deceptive Snack",
+      "position": {
+        "x": -965,
+        "y": 64,
+        "z": 6.5326004
+      }
+    },
+    {
+      "id": 1347121182,
+      "kind": "cave",
+      "group": "Cave002",
+      "area": "Crackling Cauldron",
+      "map": "Cave002/Cave002_F01.json",
+      "marker": 0,
+      "treasure_id": "OTASWEETPOTATO",
+      "name": "Daughter of the Earth",
+      "position": {
+        "x": 544.53815,
+        "y": 843.5971,
+        "z": -14.446818
+      }
+    },
+    {
+      "id": 1347121183,
+      "kind": "cave",
+      "group": "Cave002",
+      "area": "Crackling Cauldron",
+      "map": "Cave002/Cave002_F01.json",
+      "marker": 1,
+      "treasure_id": "OTAYOSHICOOKIEA",
+      "name": "Cookie of Nibbled Circles",
+      "position": {
+        "x": 360.55463,
+        "y": -115.34644,
+        "z": 85.527534
+      }
+    },
+    {
+      "id": 1347121184,
+      "kind": "cave",
+      "group": "Cave002",
+      "area": "Crackling Cauldron",
+      "map": "Cave002/Cave002_F01.json",
+      "marker": 2,
+      "treasure_id": "OTAMACARONC",
+      "name": "S.S. Chocolate",
+      "position": {
+        "x": 336.60385,
+        "y": -26.5,
+        "z": 96.07998
+      }
+    },
+    {
+      "id": 1347121185,
+      "kind": "cave",
+      "group": "Cave003",
+      "area": "Dandori Day Care",
+      "map": "Cave003/Cave003_F00.json",
+      "marker": 0,
+      "treasure_id": "OTAAPRICOT",
+      "name": "Searing Acidshock",
+      "position": {
+        "x": 755,
+        "y": 576,
+        "z": 195.1002
+      }
+    },
+    {
+      "id": 1347121186,
+      "kind": "cave",
+      "group": "Cave003",
+      "area": "Dandori Day Care",
+      "map": "Cave003/Cave003_F00.json",
+      "marker": 1,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 164,
+        "y": -437,
+        "z": 50.0001
+      }
+    },
+    {
+      "id": 1347121187,
+      "kind": "cave",
+      "group": "Cave003",
+      "area": "Dandori Day Care",
+      "map": "Cave003/Cave003_F00.json",
+      "marker": 2,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 208,
+        "y": 721,
+        "z": 150.0001
+      }
+    },
+    {
+      "id": 1347121188,
+      "kind": "cave",
+      "group": "Cave003",
+      "area": "Dandori Day Care",
+      "map": "Cave003/Cave003_F00.json",
+      "marker": 3,
+      "treasure_id": "OTAJAMICHIGO",
+      "name": "Condensed Sunshine",
+      "position": {
+        "x": 703,
+        "y": -683,
+        "z": 57.2001
+      }
+    },
+    {
+      "id": 1347121189,
+      "kind": "cave",
+      "group": "Cave003",
+      "area": "Dandori Day Care",
+      "map": "Cave003/Cave003_F00.json",
+      "marker": 4,
+      "treasure_id": "OTAYOSHICOOKIEC",
+      "name": "Vanishing Cookie",
+      "position": {
+        "x": -862,
+        "y": 450,
+        "z": 5.5276003
+      }
+    },
+    {
+      "id": 1347121190,
+      "kind": "cave",
+      "group": "Cave003",
+      "area": "Dandori Day Care",
+      "map": "Cave003/Cave003_F00.json",
+      "marker": 5,
+      "treasure_id": "OTAECLAIR",
+      "name": "Sweet Torrent",
+      "position": {
+        "x": -988.8123,
+        "y": -143.49847,
+        "z": 19.59407
+      }
+    },
+    {
+      "id": 1347121191,
+      "kind": "cave",
+      "group": "Cave003",
+      "area": "Dandori Day Care",
+      "map": "Cave003/Cave003_F00.json",
+      "marker": 6,
+      "treasure_id": "OTAWAFFLE",
+      "name": "Cushion Cake",
+      "position": {
+        "x": -436,
+        "y": 840.30273,
+        "z": 30.593142
+      }
+    },
+    {
+      "id": 1347121192,
+      "kind": "cave",
+      "group": "Cave004",
+      "area": "Aquiferous Summit",
+      "map": "Cave004/Cave004_F00.json",
+      "marker": 0,
+      "treasure_id": "OTAHANAFUDAA",
+      "name": "Talisman of Life (Crane)",
+      "position": {
+        "x": 168.02402,
+        "y": -323.99927,
+        "z": 150
+      }
+    },
+    {
+      "id": 1347121193,
+      "kind": "cave",
+      "group": "Cave004",
+      "area": "Aquiferous Summit",
+      "map": "Cave004/Cave004_F01.json",
+      "marker": 0,
+      "treasure_id": "OTAPAPERCRANERED",
+      "name": "Skin of the Phoenix",
+      "position": {
+        "x": 1109,
+        "y": -200,
+        "z": 140
+      }
+    },
+    {
+      "id": 1347121194,
+      "kind": "cave",
+      "group": "Cave004",
+      "area": "Aquiferous Summit",
+      "map": "Cave004/Cave004_F01.json",
+      "marker": 1,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -10,
+        "y": 685,
+        "z": 50.00019
+      }
+    },
+    {
+      "id": 1347121195,
+      "kind": "cave",
+      "group": "Cave004",
+      "area": "Aquiferous Summit",
+      "map": "Cave004/Cave004_F01.json",
+      "marker": 2,
+      "treasure_id": "OTAPUZZLEA",
+      "name": "Memory Fragment (Top Left)",
+      "position": {
+        "x": 93.02977,
+        "y": 558.7801,
+        "z": 52.7136
+      }
+    },
+    {
+      "id": 1347121196,
+      "kind": "cave",
+      "group": "Cave005",
+      "area": "Industrial Maze",
+      "map": "Cave005/Cave005_F00.json",
+      "marker": 0,
+      "treasure_id": "OTAFINGERBOARD",
+      "name": "Personal-Injury Plank",
+      "position": {
+        "x": 867,
+        "y": -134,
+        "z": 181.0302
+      }
+    },
+    {
+      "id": 1347121197,
+      "kind": "cave",
+      "group": "Cave005",
+      "area": "Industrial Maze",
+      "map": "Cave005/Cave005_F00.json",
+      "marker": 1,
+      "treasure_id": "OTAPUZZLED",
+      "name": "Memory Fragment (Top Right)",
+      "position": {
+        "x": -984.7115,
+        "y": 92.24266,
+        "z": 27.713596
+      }
+    },
+    {
+      "id": 1347121198,
+      "kind": "cave",
+      "group": "Cave005",
+      "area": "Industrial Maze",
+      "map": "Cave005/Cave005_F01.json",
+      "marker": 0,
+      "treasure_id": "OTATRAINA",
+      "name": "Unlimited Locomotive",
+      "position": {
+        "x": -814.1361,
+        "y": -1103.7922,
+        "z": 84.11525
+      }
+    },
+    {
+      "id": 1347121199,
+      "kind": "cave",
+      "group": "Cave005",
+      "area": "Industrial Maze",
+      "map": "Cave005/Cave005_F01.json",
+      "marker": 1,
+      "treasure_id": "OTALOUPE",
+      "name": "Detective's Truth Seeker",
+      "position": {
+        "x": -802.0913,
+        "y": 1059.3326,
+        "z": 9.045105
+      }
+    },
+    {
+      "id": 1347121200,
+      "kind": "cave",
+      "group": "Cave006",
+      "area": "Drafty Gallery",
+      "map": "Cave006/Cave006_F00.json",
+      "marker": 0,
+      "treasure_id": "OTASMALLBELL",
+      "name": "Spouse Alert",
+      "position": {
+        "x": -324.79755,
+        "y": -511.79077,
+        "z": 193.08972
+      }
+    },
+    {
+      "id": 1347121201,
+      "kind": "cave",
+      "group": "Cave006",
+      "area": "Drafty Gallery",
+      "map": "Cave006/Cave006_F00.json",
+      "marker": 1,
+      "treasure_id": "OTAPUZZLEC",
+      "name": "Memory Fragment (Top...Probably?)",
+      "position": {
+        "x": 605,
+        "y": 550,
+        "z": 77.71361
+      }
+    },
+    {
+      "id": 1347121202,
+      "kind": "cave",
+      "group": "Cave006",
+      "area": "Drafty Gallery",
+      "map": "Cave006/Cave006_F00.json",
+      "marker": 2,
+      "treasure_id": "OTALIGHTUPRINGYEL",
+      "name": "Hoop of Fortune",
+      "position": {
+        "x": -487,
+        "y": 74,
+        "z": -20.98566
+      }
+    },
+    {
+      "id": 1347121203,
+      "kind": "cave",
+      "group": "Cave006",
+      "area": "Drafty Gallery",
+      "map": "Cave006/Cave006_F01.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 139.08786,
+        "y": 52.38411,
+        "z": -75.00091
+      }
+    },
+    {
+      "id": 1347121204,
+      "kind": "cave",
+      "group": "Cave006",
+      "area": "Drafty Gallery",
+      "map": "Cave006/Cave006_F01.json",
+      "marker": 1,
+      "treasure_id": "OTARAILWAYLINED",
+      "name": "Back-at-the-Beginning Track",
+      "position": {
+        "x": -966.079,
+        "y": 549.313,
+        "z": 84.430145
+      }
+    },
+    {
+      "id": 1347121205,
+      "kind": "cave",
+      "group": "Cave006",
+      "area": "Drafty Gallery",
+      "map": "Cave006/Cave006_F01.json",
+      "marker": 2,
+      "treasure_id": "OTABILLIARDBALL9",
+      "name": "Sphere of Support",
+      "position": {
+        "x": 856.1014,
+        "y": -403.55624,
+        "z": 40.60751
+      }
+    },
+    {
+      "id": 1347121206,
+      "kind": "cave",
+      "group": "Cave006",
+      "area": "Drafty Gallery",
+      "map": "Cave006/Cave006_F01.json",
+      "marker": 3,
+      "treasure_id": "OTAGRIPPER",
+      "name": "Tandem Trainer",
+      "position": {
+        "x": -329,
+        "y": 754,
+        "z": -32.939903
+      }
+    },
+    {
+      "id": 1347121207,
+      "kind": "cave",
+      "group": "Cave006",
+      "area": "Drafty Gallery",
+      "map": "Cave006/Cave006_F02.json",
+      "marker": 0,
+      "treasure_id": "OTATRAINB",
+      "name": "Middle-Management Tank Car",
+      "position": {
+        "x": 4.7693787,
+        "y": 1700.9741,
+        "z": 226.6326
+      }
+    },
+    {
+      "id": 1347121208,
+      "kind": "cave",
+      "group": "Cave006",
+      "area": "Drafty Gallery",
+      "map": "Cave006/Cave006_F02.json",
+      "marker": 1,
+      "treasure_id": "OTACOUNTER",
+      "name": "Internal-Clock Measurer",
+      "position": {
+        "x": 240,
+        "y": 832,
+        "z": 339.14084
+      }
+    },
+    {
+      "id": 1347121209,
+      "kind": "cave",
+      "group": "Cave006",
+      "area": "Drafty Gallery",
+      "map": "Cave006/Cave006_F03.json",
+      "marker": 0,
+      "treasure_id": "OTABILLIARDBALL2",
+      "name": "Sphere of Family",
+      "position": {
+        "x": 32.32611,
+        "y": -1042.9316,
+        "z": 31.155098
+      }
+    },
+    {
+      "id": 1347121210,
+      "kind": "cave",
+      "group": "Cave007",
+      "area": "Secluded Courtyard",
+      "map": "Cave007/Cave007_F00.json",
+      "marker": 0,
+      "treasure_id": "OTAPAINTSBLU",
+      "name": "Decorative Goo",
+      "position": {
+        "x": 828.70575,
+        "y": 618.4569,
+        "z": 158.5426
+      }
+    },
+    {
+      "id": 1347121211,
+      "kind": "cave",
+      "group": "Cave007",
+      "area": "Secluded Courtyard",
+      "map": "Cave007/Cave007_F00.json",
+      "marker": 1,
+      "treasure_id": "OTADUCKL",
+      "name": "Universal Rubber Cutie",
+      "position": {
+        "x": -1325.3049,
+        "y": 378.95618,
+        "z": 151.17769
+      }
+    },
+    {
+      "id": 1347121212,
+      "kind": "cave",
+      "group": "Cave007",
+      "area": "Secluded Courtyard",
+      "map": "Cave007/Cave007_F00.json",
+      "marker": 2,
+      "treasure_id": "OTAMIKAN",
+      "name": "Citrus Lump",
+      "position": {
+        "x": 33,
+        "y": -140.22769,
+        "z": 166
+      }
+    },
+    {
+      "id": 1347121213,
+      "kind": "cave",
+      "group": "Cave007",
+      "area": "Secluded Courtyard",
+      "map": "Cave007/Cave007_F01.json",
+      "marker": 0,
+      "treasure_id": "OTAHANDBELL",
+      "name": "Time Marker",
+      "position": {
+        "x": 341.5158,
+        "y": -188.00488,
+        "z": 182.2001
+      }
+    },
+    {
+      "id": 1347121214,
+      "kind": "cave",
+      "group": "Cave007",
+      "area": "Secluded Courtyard",
+      "map": "Cave007/Cave007_F01.json",
+      "marker": 1,
+      "treasure_id": "OTAHANAFUDAB",
+      "name": "Talisman of Life (Cherry Blossom)",
+      "position": {
+        "x": -414,
+        "y": -1246.5,
+        "z": 170.70361
+      }
+    },
+    {
+      "id": 1347121215,
+      "kind": "cave",
+      "group": "Cave007",
+      "area": "Secluded Courtyard",
+      "map": "Cave007/Cave007_F01.json",
+      "marker": 2,
+      "treasure_id": "OTAKIWI",
+      "name": "Disguised Delicacy",
+      "position": {
+        "x": -154,
+        "y": -389,
+        "z": 125.46272
+      }
+    },
+    {
+      "id": 1347121216,
+      "kind": "cave",
+      "group": "Cave007",
+      "area": "Secluded Courtyard",
+      "map": "Cave007/Cave007_F02.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 852,
+        "y": 1098.8513,
+        "z": -70.335075
+      }
+    },
+    {
+      "id": 1347121217,
+      "kind": "cave",
+      "group": "Cave007",
+      "area": "Secluded Courtyard",
+      "map": "Cave007/Cave007_F02.json",
+      "marker": 1,
+      "treasure_id": "OTAGRAPEFRUIT",
+      "name": "Astringent Clump",
+      "position": {
+        "x": 692.84204,
+        "y": 554.65625,
+        "z": 73
+      }
+    },
+    {
+      "id": 1347121218,
+      "kind": "cave",
+      "group": "Cave007",
+      "area": "Secluded Courtyard",
+      "map": "Cave007/Cave007_F02.json",
+      "marker": 2,
+      "treasure_id": "OTAKIWIGLD",
+      "name": "Blonde Impostor",
+      "position": {
+        "x": -134.16878,
+        "y": -1160.4698,
+        "z": 145
+      }
+    },
+    {
+      "id": 1347121219,
+      "kind": "cave",
+      "group": "Cave007",
+      "area": "Secluded Courtyard",
+      "map": "Cave007/Cave007_F03.json",
+      "marker": 0,
+      "treasure_id": "OTAMASK",
+      "name": "Expression Hider",
+      "position": {
+        "x": 907,
+        "y": 88.05127,
+        "z": 93.38648
+      }
+    },
+    {
+      "id": 1347121220,
+      "kind": "cave",
+      "group": "Cave008",
+      "area": "Hotshock Canyon",
+      "map": "Cave008/Cave008_F00.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -117.06299,
+        "y": 1261.7196,
+        "z": 21.07846
+      }
+    },
+    {
+      "id": 1347121221,
+      "kind": "cave",
+      "group": "Cave008",
+      "area": "Hotshock Canyon",
+      "map": "Cave008/Cave008_F00.json",
+      "marker": 1,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -550.5,
+        "y": -1316.1241,
+        "z": 49.831573
+      }
+    },
+    {
+      "id": 1347121222,
+      "kind": "cave",
+      "group": "Cave008",
+      "area": "Hotshock Canyon",
+      "map": "Cave008/Cave008_F00.json",
+      "marker": 2,
+      "treasure_id": "OTAECLAIR",
+      "name": "Sweet Torrent",
+      "position": {
+        "x": 1073.765,
+        "y": 546.83704,
+        "z": 44.59407
+      }
+    },
+    {
+      "id": 1347121223,
+      "kind": "cave",
+      "group": "Cave008",
+      "area": "Hotshock Canyon",
+      "map": "Cave008/Cave008_F00.json",
+      "marker": 3,
+      "treasure_id": "OTAWAFFLE",
+      "name": "Cushion Cake",
+      "position": {
+        "x": 987,
+        "y": -617,
+        "z": 124.68932
+      }
+    },
+    {
+      "id": 1347121224,
+      "kind": "cave",
+      "group": "Cave008",
+      "area": "Hotshock Canyon",
+      "map": "Cave008/Cave008_F00.json",
+      "marker": 4,
+      "treasure_id": "OTAISOBEYAKI",
+      "name": "Deceptive Snack",
+      "position": {
+        "x": -1326,
+        "y": -565,
+        "z": 95
+      }
+    },
+    {
+      "id": 1347121225,
+      "kind": "cave",
+      "group": "Cave008",
+      "area": "Hotshock Canyon",
+      "map": "Cave008/Cave008_F00.json",
+      "marker": 5,
+      "treasure_id": "OTARINGPOP",
+      "name": "Sticky Jewel",
+      "position": {
+        "x": -893,
+        "y": -281,
+        "z": 63
+      }
+    },
+    {
+      "id": 1347121226,
+      "kind": "cave",
+      "group": "Cave008",
+      "area": "Hotshock Canyon",
+      "map": "Cave008/Cave008_F00.json",
+      "marker": 6,
+      "treasure_id": "OTAPRETZEL",
+      "name": "Puzzle Snack",
+      "position": {
+        "x": 645,
+        "y": 1303,
+        "z": 43.07019
+      }
+    },
+    {
+      "id": 1347121227,
+      "kind": "cave",
+      "group": "Cave008",
+      "area": "Hotshock Canyon",
+      "map": "Cave008/Cave008_F00.json",
+      "marker": 7,
+      "treasure_id": "OTAJAMICHIGO",
+      "name": "Condensed Sunshine",
+      "position": {
+        "x": 802,
+        "y": -1109,
+        "z": 156.22633
+      }
+    },
+    {
+      "id": 1347121228,
+      "kind": "cave",
+      "group": "Cave009",
+      "area": "Sightless Passage",
+      "map": "Cave009/Cave009_F00.json",
+      "marker": 0,
+      "treasure_id": "OTAGBMICROFC",
+      "name": "Micromanagement Station",
+      "position": {
+        "x": 1375.7887,
+        "y": 1110,
+        "z": 62.236385
+      }
+    },
+    {
+      "id": 1347121229,
+      "kind": "cave",
+      "group": "Cave009",
+      "area": "Sightless Passage",
+      "map": "Cave009/Cave009_F00.json",
+      "marker": 1,
+      "treasure_id": "OTATHERMOMETER",
+      "name": "Heat Sensor",
+      "position": {
+        "x": -1041.9089,
+        "y": -1286.4292,
+        "z": -175
+      }
+    },
+    {
+      "id": 1347121230,
+      "kind": "cave",
+      "group": "Cave009",
+      "area": "Sightless Passage",
+      "map": "Cave009/Cave009_F00.json",
+      "marker": 2,
+      "treasure_id": "OTALIGHTUPRINGBLU",
+      "name": "Hoop of Healing",
+      "position": {
+        "x": 1653,
+        "y": -1488,
+        "z": 27.5126
+      }
+    },
+    {
+      "id": 1347121231,
+      "kind": "cave",
+      "group": "Cave009",
+      "area": "Sightless Passage",
+      "map": "Cave009/Cave009_F00.json",
+      "marker": 3,
+      "treasure_id": "OTAGBAROMYEL",
+      "name": "Masterpiece Plank",
+      "position": {
+        "x": -552,
+        "y": 1830,
+        "z": 105.02509
+      }
+    },
+    {
+      "id": 1347121232,
+      "kind": "cave",
+      "group": "Cave010",
+      "area": "Kingdom of Beasts",
+      "map": "Cave010/Cave010_F00.json",
+      "marker": 0,
+      "treasure_id": "OTACROISSANT",
+      "name": "Flaky Temptation",
+      "position": {
+        "x": 535,
+        "y": 62,
+        "z": -27.885292
+      }
+    },
+    {
+      "id": 1347121233,
+      "kind": "cave",
+      "group": "Cave010",
+      "area": "Kingdom of Beasts",
+      "map": "Cave010/Cave010_F00.json",
+      "marker": 1,
+      "treasure_id": "OTAPUZZLEL",
+      "name": "Memory Fragment (Bottom Right)",
+      "position": {
+        "x": -281,
+        "y": -126,
+        "z": 2.7136002
+      }
+    },
+    {
+      "id": 1347121234,
+      "kind": "cave",
+      "group": "Cave010",
+      "area": "Kingdom of Beasts",
+      "map": "Cave010/Cave010_F01.json",
+      "marker": 0,
+      "treasure_id": "OTATAKENOKO",
+      "name": "Anxious Sprout",
+      "position": {
+        "x": 1059.6627,
+        "y": -7.9061966,
+        "z": -97
+      }
+    },
+    {
+      "id": 1347121235,
+      "kind": "cave",
+      "group": "Cave010",
+      "area": "Kingdom of Beasts",
+      "map": "Cave010/Cave010_F01.json",
+      "marker": 1,
+      "treasure_id": "OTAPAINTSBLK",
+      "name": "Ambiguous Goo",
+      "position": {
+        "x": -566.6908,
+        "y": -820.99976,
+        "z": 8.542603
+      }
+    },
+    {
+      "id": 1347121236,
+      "kind": "cave",
+      "group": "Cave010",
+      "area": "Kingdom of Beasts",
+      "map": "Cave010/Cave010_F02.json",
+      "marker": 0,
+      "treasure_id": "OTACASINOCHIP1",
+      "name": "Disk of Joyous Wisdom",
+      "position": {
+        "x": -173.56636,
+        "y": 810.95074,
+        "z": 26.649513
+      }
+    },
+    {
+      "id": 1347121237,
+      "kind": "cave",
+      "group": "Cave010",
+      "area": "Kingdom of Beasts",
+      "map": "Cave010/Cave010_F02.json",
+      "marker": 1,
+      "treasure_id": "OTACASINOCHIP1",
+      "name": "Disk of Joyous Wisdom",
+      "position": {
+        "x": -114.56299,
+        "y": 734.88,
+        "z": 21.40435
+      }
+    },
+    {
+      "id": 1347121238,
+      "kind": "cave",
+      "group": "Cave010",
+      "area": "Kingdom of Beasts",
+      "map": "Cave010/Cave010_F02.json",
+      "marker": 2,
+      "treasure_id": "OTACASINOCHIP1",
+      "name": "Disk of Joyous Wisdom",
+      "position": {
+        "x": -158.93117,
+        "y": 719.51355,
+        "z": 21.40435
+      }
+    },
+    {
+      "id": 1347121239,
+      "kind": "cave",
+      "group": "Cave010",
+      "area": "Kingdom of Beasts",
+      "map": "Cave010/Cave010_F03.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 538.59766,
+        "y": -826.46655,
+        "z": -49.9999
+      }
+    },
+    {
+      "id": 1347121240,
+      "kind": "cave",
+      "group": "Cave010",
+      "area": "Kingdom of Beasts",
+      "map": "Cave010/Cave010_F03.json",
+      "marker": 1,
+      "treasure_id": "OTADUCKM",
+      "name": "Planetary Rubber Cutie",
+      "position": {
+        "x": 1125.1864,
+        "y": 270.65158,
+        "z": 26.989944
+      }
+    },
+    {
+      "id": 1347121241,
+      "kind": "cave",
+      "group": "Cave010",
+      "area": "Kingdom of Beasts",
+      "map": "Cave010/Cave010_F04.json",
+      "marker": 0,
+      "treasure_id": "OTAZUCCHINI",
+      "name": "Crew-Cut Gourd",
+      "position": {
+        "x": -271.70477,
+        "y": 1054,
+        "z": -18.539131
+      }
+    },
+    {
+      "id": 1347121242,
+      "kind": "cave",
+      "group": "Cave010",
+      "area": "Kingdom of Beasts",
+      "map": "Cave010/Cave010_F04.json",
+      "marker": 1,
+      "treasure_id": "OTAYOSHICOOKIEB",
+      "name": "Cookie of Prosperity",
+      "position": {
+        "x": 271.6005,
+        "y": 364.2735,
+        "z": 5.5275993
+      }
+    },
+    {
+      "id": 1347121243,
+      "kind": "cave",
+      "group": "Cave010",
+      "area": "Kingdom of Beasts",
+      "map": "Cave010/Cave010_F05.json",
+      "marker": 0,
+      "treasure_id": "OTADOGUHEAD",
+      "name": "Ancient Statue Head",
+      "position": {
+        "x": 1.292725,
+        "y": -1183.2515,
+        "z": 133.13498
+      }
+    },
+    {
+      "id": 1347121244,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F00.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 752,
+        "y": -866,
+        "z": 9.9e-05
+      }
+    },
+    {
+      "id": 1347121245,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F00.json",
+      "marker": 1,
+      "treasure_id": "OTAOSHABURIBLU",
+      "name": "False Lollipop",
+      "position": {
+        "x": 1377.6139,
+        "y": -500.2832,
+        "z": -83.825424
+      }
+    },
+    {
+      "id": 1347121246,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F00.json",
+      "marker": 2,
+      "treasure_id": "OTABOTTLE",
+      "name": "Maternal Sculpture",
+      "position": {
+        "x": 288.63257,
+        "y": 361,
+        "z": 120
+      }
+    },
+    {
+      "id": 1347121247,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F00.json",
+      "marker": 3,
+      "treasure_id": "OTAICHIGO",
+      "name": "Sunseed Berry",
+      "position": {
+        "x": -993.3683,
+        "y": 266.35825,
+        "z": 93.09011
+      }
+    },
+    {
+      "id": 1347121248,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F00.json",
+      "marker": 4,
+      "treasure_id": "OTASUSHIMAGURO",
+      "name": "Maestro of Flavor",
+      "position": {
+        "x": 1470.276,
+        "y": 638.35175,
+        "z": 71.55762
+      }
+    },
+    {
+      "id": 1347121249,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F00.json",
+      "marker": 5,
+      "treasure_id": "OTASUSHIMAGURO",
+      "name": "Maestro of Flavor",
+      "position": {
+        "x": 1470.0289,
+        "y": 592.4251,
+        "z": 71.55762
+      }
+    },
+    {
+      "id": 1347121250,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F01.json",
+      "marker": 0,
+      "treasure_id": "OTADUCKM",
+      "name": "Planetary Rubber Cutie",
+      "position": {
+        "x": 1129,
+        "y": 405,
+        "z": 26.989937
+      }
+    },
+    {
+      "id": 1347121251,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F01.json",
+      "marker": 1,
+      "treasure_id": "OTADUCKM",
+      "name": "Planetary Rubber Cutie",
+      "position": {
+        "x": 1267,
+        "y": 328,
+        "z": 26.989937
+      }
+    },
+    {
+      "id": 1347121252,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F01.json",
+      "marker": 2,
+      "treasure_id": "OTATAKOWIENER",
+      "name": "Octoplus",
+      "position": {
+        "x": -1222.6088,
+        "y": -1702.4348,
+        "z": 52.077003
+      }
+    },
+    {
+      "id": 1347121253,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F01.json",
+      "marker": 3,
+      "treasure_id": "OTATAKOWIENER",
+      "name": "Octoplus",
+      "position": {
+        "x": -1266.9982,
+        "y": -1644.7808,
+        "z": 52.079834
+      }
+    },
+    {
+      "id": 1347121254,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F01.json",
+      "marker": 4,
+      "treasure_id": "OTAMANGOSTEEN",
+      "name": "Dapper Blob",
+      "position": {
+        "x": -592.36414,
+        "y": -479.27084,
+        "z": 16.663322
+      }
+    },
+    {
+      "id": 1347121255,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F01.json",
+      "marker": 5,
+      "treasure_id": "OTABUTTONMETAL",
+      "name": "Trap Lid",
+      "position": {
+        "x": -790,
+        "y": -13,
+        "z": -47.286083
+      }
+    },
+    {
+      "id": 1347121256,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F01.json",
+      "marker": 6,
+      "treasure_id": "OTADUCKL",
+      "name": "Universal Rubber Cutie",
+      "position": {
+        "x": 236,
+        "y": -958,
+        "z": 91.2052
+      }
+    },
+    {
+      "id": 1347121257,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F02.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 1438,
+        "y": 418,
+        "z": 75.0001
+      }
+    },
+    {
+      "id": 1347121258,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F02.json",
+      "marker": 1,
+      "treasure_id": "OTAFRUITSPICKGRN",
+      "name": "Spirit Sword",
+      "position": {
+        "x": 546.3018,
+        "y": -594.4991,
+        "z": -43.88233
+      }
+    },
+    {
+      "id": 1347121259,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F02.json",
+      "marker": 2,
+      "treasure_id": "OTAFRUITSPICKGRN",
+      "name": "Spirit Sword",
+      "position": {
+        "x": 567.29126,
+        "y": -515.7877,
+        "z": -43.38453
+      }
+    },
+    {
+      "id": 1347121260,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F02.json",
+      "marker": 3,
+      "treasure_id": "OTAFRUITSPICKGRN",
+      "name": "Spirit Sword",
+      "position": {
+        "x": 492.56577,
+        "y": -530.474,
+        "z": -43.944405
+      }
+    },
+    {
+      "id": 1347121261,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F02.json",
+      "marker": 4,
+      "treasure_id": "OTAFISHCRUET",
+      "name": "Mystery Squish Fish",
+      "position": {
+        "x": 175.08276,
+        "y": 136.3362,
+        "z": -41.98093
+      }
+    },
+    {
+      "id": 1347121262,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F02.json",
+      "marker": 5,
+      "treasure_id": "OTAFISHCRUET",
+      "name": "Mystery Squish Fish",
+      "position": {
+        "x": 102.873856,
+        "y": 119.75608,
+        "z": -41.979958
+      }
+    },
+    {
+      "id": 1347121263,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F02.json",
+      "marker": 6,
+      "treasure_id": "OTAFISHCRUET",
+      "name": "Mystery Squish Fish",
+      "position": {
+        "x": -512.1991,
+        "y": -73.152336,
+        "z": -27.999878
+      }
+    },
+    {
+      "id": 1347121264,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F02.json",
+      "marker": 7,
+      "treasure_id": "OTABRUSHB",
+      "name": "Brush of Foolishness",
+      "position": {
+        "x": 1171.1262,
+        "y": 716.56696,
+        "z": 111.0501
+      }
+    },
+    {
+      "id": 1347121265,
+      "kind": "cave",
+      "group": "Cave011",
+      "area": "Seafloor Resort",
+      "map": "Cave011/Cave011_F02.json",
+      "marker": 8,
+      "treasure_id": "OTATOOTHMODEL",
+      "name": "Monster Teeth",
+      "position": {
+        "x": -1372.2953,
+        "y": -933.9447,
+        "z": 142.32352
+      }
+    },
+    {
+      "id": 1347121266,
+      "kind": "cave",
+      "group": "Cave012",
+      "area": "Subzero Sauna",
+      "map": "Cave012/Cave012_F00.json",
+      "marker": 0,
+      "treasure_id": "OTAKIWI",
+      "name": "Disguised Delicacy",
+      "position": {
+        "x": -540,
+        "y": -534.02136,
+        "z": 87
+      }
+    },
+    {
+      "id": 1347121267,
+      "kind": "cave",
+      "group": "Cave012",
+      "area": "Subzero Sauna",
+      "map": "Cave012/Cave012_F00.json",
+      "marker": 1,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 402,
+        "y": -138,
+        "z": -23.9999
+      }
+    },
+    {
+      "id": 1347121268,
+      "kind": "cave",
+      "group": "Cave012",
+      "area": "Subzero Sauna",
+      "map": "Cave012/Cave012_F01.json",
+      "marker": 0,
+      "treasure_id": "OTAPUZZLEE",
+      "name": "Memory Fragment (Left Edge)",
+      "position": {
+        "x": 611.46594,
+        "y": -451.70837,
+        "z": -17.213999
+      }
+    },
+    {
+      "id": 1347121269,
+      "kind": "cave",
+      "group": "Cave012",
+      "area": "Subzero Sauna",
+      "map": "Cave012/Cave012_F01.json",
+      "marker": 1,
+      "treasure_id": "OTAPAINTSWHT",
+      "name": "True Goo",
+      "position": {
+        "x": 946,
+        "y": -1085,
+        "z": 80
+      }
+    },
+    {
+      "id": 1347121270,
+      "kind": "cave",
+      "group": "Cave012",
+      "area": "Subzero Sauna",
+      "map": "Cave012/Cave012_F02.json",
+      "marker": 0,
+      "treasure_id": "OTARODAN",
+      "name": "Contemplation Station",
+      "position": {
+        "x": 710,
+        "y": -12,
+        "z": 90.33896
+      }
+    },
+    {
+      "id": 1347121271,
+      "kind": "cave",
+      "group": "Cave013",
+      "area": "Below-Grade Discotheque",
+      "map": "Cave013/Cave013_F00.json",
+      "marker": 0,
+      "treasure_id": "OTABILLIARDBALLCUE",
+      "name": "Sphere of Truth",
+      "position": {
+        "x": 68,
+        "y": -550,
+        "z": 161
+      }
+    },
+    {
+      "id": 1347121272,
+      "kind": "cave",
+      "group": "Cave013",
+      "area": "Below-Grade Discotheque",
+      "map": "Cave013/Cave013_F00.json",
+      "marker": 1,
+      "treasure_id": "OTARAILWAYLINEE",
+      "name": "Thrill-Ride Track",
+      "position": {
+        "x": -319.09198,
+        "y": 531.4716,
+        "z": 79.212364
+      }
+    },
+    {
+      "id": 1347121273,
+      "kind": "cave",
+      "group": "Cave013",
+      "area": "Below-Grade Discotheque",
+      "map": "Cave013/Cave013_F01.json",
+      "marker": 0,
+      "treasure_id": "OTAEFFECTSUNIT",
+      "name": "Soul Reverberator",
+      "position": {
+        "x": -970,
+        "y": 257,
+        "z": -97.86489
+      }
+    },
+    {
+      "id": 1347121274,
+      "kind": "cave",
+      "group": "Cave013",
+      "area": "Below-Grade Discotheque",
+      "map": "Cave013/Cave013_F01.json",
+      "marker": 1,
+      "treasure_id": "OTACANDLE",
+      "name": "Olfactory Sculpture",
+      "position": {
+        "x": 1211.9407,
+        "y": 0.0004272461,
+        "z": 103.7051
+      }
+    },
+    {
+      "id": 1347121275,
+      "kind": "cave",
+      "group": "Cave013",
+      "area": "Below-Grade Discotheque",
+      "map": "Cave013/Cave013_F02.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 1100,
+        "y": -217.5,
+        "z": 23.316387
+      }
+    },
+    {
+      "id": 1347121276,
+      "kind": "cave",
+      "group": "Cave013",
+      "area": "Below-Grade Discotheque",
+      "map": "Cave013/Cave013_F02.json",
+      "marker": 1,
+      "treasure_id": "OTARAILWAYLINEC",
+      "name": "Turn-of-Events Track",
+      "position": {
+        "x": -563.04083,
+        "y": 846.9457,
+        "z": 105.02509
+      }
+    },
+    {
+      "id": 1347121277,
+      "kind": "cave",
+      "group": "Cave013",
+      "area": "Below-Grade Discotheque",
+      "map": "Cave013/Cave013_F03.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -202.5,
+        "y": -687.5,
+        "z": -49.999905
+      }
+    },
+    {
+      "id": 1347121278,
+      "kind": "cave",
+      "group": "Cave013",
+      "area": "Below-Grade Discotheque",
+      "map": "Cave013/Cave013_F03.json",
+      "marker": 1,
+      "treasure_id": "OTABILLIARDBALL4",
+      "name": "Sphere of Beginnings",
+      "position": {
+        "x": 886.7781,
+        "y": 413.32922,
+        "z": -134.99957
+      }
+    },
+    {
+      "id": 1347121279,
+      "kind": "cave",
+      "group": "Cave014",
+      "area": "Engulfed Castle",
+      "map": "Cave014/Cave014_F00.json",
+      "marker": 0,
+      "treasure_id": "OTAPADLOCK",
+      "name": "Secured Satchel",
+      "position": {
+        "x": 486,
+        "y": -825,
+        "z": 63.60357
+      }
+    },
+    {
+      "id": 1347121280,
+      "kind": "cave",
+      "group": "Cave014",
+      "area": "Engulfed Castle",
+      "map": "Cave014/Cave014_F00.json",
+      "marker": 1,
+      "treasure_id": "OTAFRUITSPICKBLU",
+      "name": "Ice Sword",
+      "position": {
+        "x": -609.7221,
+        "y": -57.76017,
+        "z": -48.94845
+      }
+    },
+    {
+      "id": 1347121281,
+      "kind": "cave",
+      "group": "Cave014",
+      "area": "Engulfed Castle",
+      "map": "Cave014/Cave014_F00.json",
+      "marker": 2,
+      "treasure_id": "OTARASPBERRY",
+      "name": "Juicy Gaggle",
+      "position": {
+        "x": -591.7221,
+        "y": -85.76016,
+        "z": -39.8928
+      }
+    },
+    {
+      "id": 1347121282,
+      "kind": "cave",
+      "group": "Cave014",
+      "area": "Engulfed Castle",
+      "map": "Cave014/Cave014_F00.json",
+      "marker": 3,
+      "treasure_id": "OTALIGHTUPRINGRED",
+      "name": "Hoop of Passion",
+      "position": {
+        "x": 169.37735,
+        "y": 1.28846,
+        "z": 23.492908
+      }
+    },
+    {
+      "id": 1347121283,
+      "kind": "cave",
+      "group": "Cave014",
+      "area": "Engulfed Castle",
+      "map": "Cave014/Cave014_F01.json",
+      "marker": 0,
+      "treasure_id": "OTASWEETPOTATO",
+      "name": "Daughter of the Earth",
+      "position": {
+        "x": -3180.988,
+        "y": 1346.8013,
+        "z": -20
+      }
+    },
+    {
+      "id": 1347121284,
+      "kind": "cave",
+      "group": "Cave014",
+      "area": "Engulfed Castle",
+      "map": "Cave014/Cave014_F02.json",
+      "marker": 0,
+      "treasure_id": "OTAPUZZLEK",
+      "name": "Memory Fragment (Bottom...Probably?)",
+      "position": {
+        "x": -187.7771,
+        "y": -495.47485,
+        "z": 77.7136
+      }
+    },
+    {
+      "id": 1347121285,
+      "kind": "cave",
+      "group": "Cave014",
+      "area": "Engulfed Castle",
+      "map": "Cave014/Cave014_F02.json",
+      "marker": 1,
+      "treasure_id": "OTAAVOCADO",
+      "name": "Scaly Custard",
+      "position": {
+        "x": 520,
+        "y": -12,
+        "z": 159
+      }
+    },
+    {
+      "id": 1347121286,
+      "kind": "cave",
+      "group": "Cave014",
+      "area": "Engulfed Castle",
+      "map": "Cave014/Cave014_F02.json",
+      "marker": 2,
+      "treasure_id": "OTAPOTATO",
+      "name": "Child of the Earth",
+      "position": {
+        "x": -259.27838,
+        "y": -1069.0355,
+        "z": -1
+      }
+    },
+    {
+      "id": 1347121287,
+      "kind": "cave",
+      "group": "Cave014",
+      "area": "Engulfed Castle",
+      "map": "Cave014/Cave014_F03.json",
+      "marker": 0,
+      "treasure_id": "OTADICE4SIDED",
+      "name": "Difficult-Choice Totem",
+      "position": {
+        "x": 864.9019,
+        "y": 734.89874,
+        "z": -10.482231
+      }
+    },
+    {
+      "id": 1347121288,
+      "kind": "cave",
+      "group": "Cave014",
+      "area": "Engulfed Castle",
+      "map": "Cave014/Cave014_F03.json",
+      "marker": 1,
+      "treasure_id": "OTABIWA",
+      "name": "Velvety Dreamdrop",
+      "position": {
+        "x": -491.56787,
+        "y": 458.97366,
+        "z": 4.5314603
+      }
+    },
+    {
+      "id": 1347121289,
+      "kind": "cave",
+      "group": "Cave014",
+      "area": "Engulfed Castle",
+      "map": "Cave014/Cave014_F03.json",
+      "marker": 2,
+      "treasure_id": "OTARAILWAYLINEC",
+      "name": "Turn-of-Events Track",
+      "position": {
+        "x": 615.0977,
+        "y": -378.5111,
+        "z": -69.9749
+      }
+    },
+    {
+      "id": 1347121290,
+      "kind": "cave",
+      "group": "Cave014",
+      "area": "Engulfed Castle",
+      "map": "Cave014/Cave014_F04.json",
+      "marker": 0,
+      "treasure_id": "OTAPAINTSPPL",
+      "name": "Noble Goo",
+      "position": {
+        "x": -711.4966,
+        "y": 523.7124,
+        "z": -34.595818
+      }
+    },
+    {
+      "id": 1347121291,
+      "kind": "cave",
+      "group": "Cave015",
+      "area": "Test Tubs",
+      "map": "Cave015/Cave015_F00.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 195.43103,
+        "y": 601.2344,
+        "z": -49.9999
+      }
+    },
+    {
+      "id": 1347121292,
+      "kind": "cave",
+      "group": "Cave015",
+      "area": "Test Tubs",
+      "map": "Cave015/Cave015_F00.json",
+      "marker": 1,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 1640.4739,
+        "y": -678.50433,
+        "z": -0.0017547607
+      }
+    },
+    {
+      "id": 1347121293,
+      "kind": "cave",
+      "group": "Cave015",
+      "area": "Test Tubs",
+      "map": "Cave015/Cave015_F00.json",
+      "marker": 2,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -1802.5261,
+        "y": 15.4956665,
+        "z": 1.0000954
+      }
+    },
+    {
+      "id": 1347121294,
+      "kind": "cave",
+      "group": "Cave015",
+      "area": "Test Tubs",
+      "map": "Cave015/Cave015_F00.json",
+      "marker": 3,
+      "treasure_id": "OTADUCKM",
+      "name": "Planetary Rubber Cutie",
+      "position": {
+        "x": 127.08574,
+        "y": 185.98132,
+        "z": -24.953377
+      }
+    },
+    {
+      "id": 1347121295,
+      "kind": "cave",
+      "group": "Cave015",
+      "area": "Test Tubs",
+      "map": "Cave015/Cave015_F00.json",
+      "marker": 4,
+      "treasure_id": "OTADUCKM",
+      "name": "Planetary Rubber Cutie",
+      "position": {
+        "x": 225,
+        "y": 294,
+        "z": -24.264603
+      }
+    },
+    {
+      "id": 1347121296,
+      "kind": "cave",
+      "group": "Cave015",
+      "area": "Test Tubs",
+      "map": "Cave015/Cave015_F00.json",
+      "marker": 5,
+      "treasure_id": "OTADUCKL",
+      "name": "Universal Rubber Cutie",
+      "position": {
+        "x": 1524,
+        "y": -356.4996,
+        "z": -48.504898
+      }
+    },
+    {
+      "id": 1347121297,
+      "kind": "cave",
+      "group": "Cave015",
+      "area": "Test Tubs",
+      "map": "Cave015/Cave015_F00.json",
+      "marker": 6,
+      "treasure_id": "OTASPONGEC",
+      "name": "Fishy Bed",
+      "position": {
+        "x": 1309,
+        "y": -839,
+        "z": 19.592598
+      }
+    },
+    {
+      "id": 1347121298,
+      "kind": "cave",
+      "group": "Cave015",
+      "area": "Test Tubs",
+      "map": "Cave015/Cave015_F00.json",
+      "marker": 7,
+      "treasure_id": "OTASPONGEA",
+      "name": "Doggy Bed",
+      "position": {
+        "x": -980.7683,
+        "y": 308.4351,
+        "z": 8.001802
+      }
+    },
+    {
+      "id": 1347121299,
+      "kind": "cave",
+      "group": "Cave015",
+      "area": "Test Tubs",
+      "map": "Cave015/Cave015_F00.json",
+      "marker": 8,
+      "treasure_id": "OTADUCKM",
+      "name": "Planetary Rubber Cutie",
+      "position": {
+        "x": -962.9498,
+        "y": 743.09576,
+        "z": 9.990129
+      }
+    },
+    {
+      "id": 1347121300,
+      "kind": "cave",
+      "group": "Cave015",
+      "area": "Test Tubs",
+      "map": "Cave015/Cave015_F00.json",
+      "marker": 9,
+      "treasure_id": "OTABOAT",
+      "name": "Unfloatable Boat",
+      "position": {
+        "x": -1512,
+        "y": -839,
+        "z": 25.120098
+      }
+    },
+    {
+      "id": 1347121301,
+      "kind": "cave",
+      "group": "Cave015",
+      "area": "Test Tubs",
+      "map": "Cave015/Cave015_F00.json",
+      "marker": 10,
+      "treasure_id": "OTADUCKM",
+      "name": "Planetary Rubber Cutie",
+      "position": {
+        "x": -1163.783,
+        "y": -626.11224,
+        "z": -24.199484
+      }
+    },
+    {
+      "id": 1347121302,
+      "kind": "cave",
+      "group": "Cave015",
+      "area": "Test Tubs",
+      "map": "Cave015/Cave015_F00.json",
+      "marker": 11,
+      "treasure_id": "OTADUCKS",
+      "name": "Stately Rubber Cutie",
+      "position": {
+        "x": -1255,
+        "y": -673,
+        "z": -43.194885
+      }
+    },
+    {
+      "id": 1347121303,
+      "kind": "cave",
+      "group": "Cave016",
+      "area": "Cavern for a King",
+      "map": "Cave016/Cave016_F01.json",
+      "marker": 0,
+      "treasure_id": "OTAMUSICBOXB",
+      "name": "Mechanical Harp (Lullabies)",
+      "position": {
+        "x": -721.1963,
+        "y": -435.69104,
+        "z": 15.63509
+      }
+    },
+    {
+      "id": 1347121304,
+      "kind": "cave",
+      "group": "Cave016",
+      "area": "Cavern for a King",
+      "map": "Cave016/Cave016_F05.json",
+      "marker": 0,
+      "treasure_id": "OTADUCKM",
+      "name": "Planetary Rubber Cutie",
+      "position": {
+        "x": -322.58484,
+        "y": 164.10254,
+        "z": 211.857
+      }
+    },
+    {
+      "id": 1347121305,
+      "kind": "cave",
+      "group": "Cave016",
+      "area": "Cavern for a King",
+      "map": "Cave016/Cave016_F10.json",
+      "marker": 0,
+      "treasure_id": "OTACASINOCHIP50",
+      "name": "Disk of Amusing Wisdom",
+      "position": {
+        "x": 263.15015,
+        "y": 121.708435,
+        "z": -23.492401
+      }
+    },
+    {
+      "id": 1347121306,
+      "kind": "cave",
+      "group": "Cave016",
+      "area": "Cavern for a King",
+      "map": "Cave016/Cave016_F10.json",
+      "marker": 1,
+      "treasure_id": "OTACASINOCHIP25",
+      "name": "Disk of Sorrowful Wisdom",
+      "position": {
+        "x": 201.03845,
+        "y": 70.475525,
+        "z": -23.492401
+      }
+    },
+    {
+      "id": 1347121307,
+      "kind": "cave",
+      "group": "Cave016",
+      "area": "Cavern for a King",
+      "map": "Cave016/Cave016_F10.json",
+      "marker": 2,
+      "treasure_id": "OTAPAINTSGRN",
+      "name": "Neon Goo",
+      "position": {
+        "x": -654.4603,
+        "y": 45.662476,
+        "z": 8.059913
+      }
+    },
+    {
+      "id": 1347121308,
+      "kind": "cave",
+      "group": "Cave016",
+      "area": "Cavern for a King",
+      "map": "Cave016/Cave016_F10.json",
+      "marker": 3,
+      "treasure_id": "OTABILLIARDBALL1",
+      "name": "Sphere of Desire",
+      "position": {
+        "x": 827.0813,
+        "y": -1090.5537,
+        "z": -55
+      }
+    },
+    {
+      "id": 1347121309,
+      "kind": "cave",
+      "group": "Cave016",
+      "area": "Cavern for a King",
+      "map": "Cave016/Cave016_F11.json",
+      "marker": 0,
+      "treasure_id": "OTAVENUS",
+      "name": "Unfinished Statue",
+      "position": {
+        "x": 602.891,
+        "y": -563.34924,
+        "z": 140.13864
+      }
+    },
+    {
+      "id": 1347121310,
+      "kind": "cave",
+      "group": "Cave016",
+      "area": "Cavern for a King",
+      "map": "Cave016/Cave016_F18.json",
+      "marker": 0,
+      "treasure_id": "OTACHERRY",
+      "name": "Cupid's Grenade",
+      "position": {
+        "x": 205.05652,
+        "y": -111.52734,
+        "z": 24.5
+      }
+    },
+    {
+      "id": 1347121311,
+      "kind": "cave",
+      "group": "Cave016",
+      "area": "Cavern for a King",
+      "map": "Cave016/Cave016_F18.json",
+      "marker": 1,
+      "treasure_id": "OTACHERRY",
+      "name": "Cupid's Grenade",
+      "position": {
+        "x": 186.0719,
+        "y": 28.995605,
+        "z": 24.642056
+      }
+    },
+    {
+      "id": 1347121312,
+      "kind": "cave",
+      "group": "Cave016",
+      "area": "Cavern for a King",
+      "map": "Cave016/Cave016_F18.json",
+      "marker": 2,
+      "treasure_id": "OTACHERRY",
+      "name": "Cupid's Grenade",
+      "position": {
+        "x": -245.62854,
+        "y": -125.86633,
+        "z": 25.392145
+      }
+    },
+    {
+      "id": 1347121313,
+      "kind": "cave",
+      "group": "Cave016",
+      "area": "Cavern for a King",
+      "map": "Cave016/Cave016_F18.json",
+      "marker": 3,
+      "treasure_id": "OTAICHIGO",
+      "name": "Sunseed Berry",
+      "position": {
+        "x": 472.2061,
+        "y": 576.40576,
+        "z": 44.1077
+      }
+    },
+    {
+      "id": 1347121314,
+      "kind": "cave",
+      "group": "Cave016",
+      "area": "Cavern for a King",
+      "map": "Cave016/Cave016_F18.json",
+      "marker": 4,
+      "treasure_id": "OTAKIWIGLD",
+      "name": "Blonde Impostor",
+      "position": {
+        "x": 387.81213,
+        "y": 53.96753,
+        "z": 39.46685
+      }
+    },
+    {
+      "id": 1347121315,
+      "kind": "cave",
+      "group": "Cave016",
+      "area": "Cavern for a King",
+      "map": "Cave016/Cave016_F18.json",
+      "marker": 5,
+      "treasure_id": "OTARASPBERRY",
+      "name": "Juicy Gaggle",
+      "position": {
+        "x": 418.48315,
+        "y": 538.8856,
+        "z": 38.026627
+      }
+    },
+    {
+      "id": 1347121316,
+      "kind": "cave",
+      "group": "Cave016",
+      "area": "Cavern for a King",
+      "map": "Cave016/Cave016_F18.json",
+      "marker": 6,
+      "treasure_id": "OTALIME",
+      "name": "Zest Bomb",
+      "position": {
+        "x": 310.58557,
+        "y": -202.19775,
+        "z": 40.627983
+      }
+    },
+    {
+      "id": 1347121317,
+      "kind": "cave",
+      "group": "Cave016",
+      "area": "Cavern for a King",
+      "map": "Cave016/Cave016_F18.json",
+      "marker": 7,
+      "treasure_id": "OTAMANGO",
+      "name": "Heroine's Tear",
+      "position": {
+        "x": -128.33704,
+        "y": 267.86438,
+        "z": 140.59447
+      }
+    },
+    {
+      "id": 1347121318,
+      "kind": "cave",
+      "group": "Cave016",
+      "area": "Cavern for a King",
+      "map": "Cave016/Cave016_F18.json",
+      "marker": 8,
+      "treasure_id": "OTADEKOPON",
+      "name": "Pocked Airhead",
+      "position": {
+        "x": -781.8859,
+        "y": -167.55664,
+        "z": 54.20024
+      }
+    },
+    {
+      "id": 1347121319,
+      "kind": "cave",
+      "group": "Cave017",
+      "area": "Toggle Training",
+      "map": "Cave017/Cave017_F00.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 252,
+        "y": -1046,
+        "z": 0.8829384
+      }
+    },
+    {
+      "id": 1347121320,
+      "kind": "cave",
+      "group": "Cave017",
+      "area": "Toggle Training",
+      "map": "Cave017/Cave017_F00.json",
+      "marker": 1,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 1049.7476,
+        "y": -392.03418,
+        "z": 25.000097
+      }
+    },
+    {
+      "id": 1347121321,
+      "kind": "cave",
+      "group": "Cave017",
+      "area": "Toggle Training",
+      "map": "Cave017/Cave017_F00.json",
+      "marker": 2,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -693,
+        "y": 923.7894,
+        "z": -0.160789
+      }
+    },
+    {
+      "id": 1347121322,
+      "kind": "cave",
+      "group": "Cave017",
+      "area": "Toggle Training",
+      "map": "Cave017/Cave017_F00.json",
+      "marker": 3,
+      "treasure_id": "OTAWHISTLE",
+      "name": "Emperor Whistle",
+      "position": {
+        "x": 722,
+        "y": -1204,
+        "z": 36.2402
+      }
+    },
+    {
+      "id": 1347121323,
+      "kind": "cave",
+      "group": "Cave017",
+      "area": "Toggle Training",
+      "map": "Cave017/Cave017_F00.json",
+      "marker": 4,
+      "treasure_id": "OTAWHISTLE",
+      "name": "Emperor Whistle",
+      "position": {
+        "x": 639,
+        "y": -1170,
+        "z": 36.240204
+      }
+    },
+    {
+      "id": 1347121324,
+      "kind": "cave",
+      "group": "Cave017",
+      "area": "Toggle Training",
+      "map": "Cave017/Cave017_F00.json",
+      "marker": 5,
+      "treasure_id": "OTASMALLBELL",
+      "name": "Spouse Alert",
+      "position": {
+        "x": -975,
+        "y": -464,
+        "z": 17.280201
+      }
+    },
+    {
+      "id": 1347121325,
+      "kind": "cave",
+      "group": "Cave017",
+      "area": "Toggle Training",
+      "map": "Cave017/Cave017_F00.json",
+      "marker": 6,
+      "treasure_id": "OTASMALLBELL",
+      "name": "Spouse Alert",
+      "position": {
+        "x": -813,
+        "y": -316,
+        "z": 17.085098
+      }
+    },
+    {
+      "id": 1347121326,
+      "kind": "cave",
+      "group": "Cave017",
+      "area": "Toggle Training",
+      "map": "Cave017/Cave017_F00.json",
+      "marker": 7,
+      "treasure_id": "OTASMALLBELL",
+      "name": "Spouse Alert",
+      "position": {
+        "x": -860,
+        "y": -516,
+        "z": 17.085098
+      }
+    },
+    {
+      "id": 1347121327,
+      "kind": "cave",
+      "group": "Cave017",
+      "area": "Toggle Training",
+      "map": "Cave017/Cave017_F00.json",
+      "marker": 8,
+      "treasure_id": "OTAOCARINABRN",
+      "name": "Ambiguous Hostel",
+      "position": {
+        "x": -539,
+        "y": 832,
+        "z": 10.021754
+      }
+    },
+    {
+      "id": 1347121328,
+      "kind": "cave",
+      "group": "Cave017",
+      "area": "Toggle Training",
+      "map": "Cave017/Cave017_F00.json",
+      "marker": 9,
+      "treasure_id": "OTAHANDBELL",
+      "name": "Time Marker",
+      "position": {
+        "x": -412,
+        "y": 1055,
+        "z": 82.400215
+      }
+    },
+    {
+      "id": 1347121329,
+      "kind": "cave",
+      "group": "Cave017",
+      "area": "Toggle Training",
+      "map": "Cave017/Cave017_F00.json",
+      "marker": 10,
+      "treasure_id": "OTAHORNBELL",
+      "name": "Path Creator",
+      "position": {
+        "x": 945,
+        "y": -1080,
+        "z": 48.84543
+      }
+    },
+    {
+      "id": 1347121330,
+      "kind": "cave",
+      "group": "Cave017",
+      "area": "Toggle Training",
+      "map": "Cave017/Cave017_F00.json",
+      "marker": 11,
+      "treasure_id": "OTACASTANETS",
+      "name": "Harmonic Synthesizer",
+      "position": {
+        "x": -826.81775,
+        "y": 109.78015,
+        "z": 0.0906883
+      }
+    },
+    {
+      "id": 1347121331,
+      "kind": "cave",
+      "group": "Cave017",
+      "area": "Toggle Training",
+      "map": "Cave017/Cave017_F00.json",
+      "marker": 12,
+      "treasure_id": "OTAHARMONICA",
+      "name": "Wind Detector",
+      "position": {
+        "x": 1324.5155,
+        "y": -275.18372,
+        "z": 34.045097
+      }
+    },
+    {
+      "id": 1347121332,
+      "kind": "cave",
+      "group": "Cave017",
+      "area": "Toggle Training",
+      "map": "Cave017/Cave017_F00.json",
+      "marker": 13,
+      "treasure_id": "OTAHORNBELL",
+      "name": "Path Creator",
+      "position": {
+        "x": 446,
+        "y": -909,
+        "z": 23.902763
+      }
+    },
+    {
+      "id": 1347121333,
+      "kind": "cave",
+      "group": "Cave017",
+      "area": "Toggle Training",
+      "map": "Cave017/Cave017_F00.json",
+      "marker": 14,
+      "treasure_id": "OTAOCARINABRN",
+      "name": "Ambiguous Hostel",
+      "position": {
+        "x": 374.72345,
+        "y": -822.6375,
+        "z": 18.51294
+      }
+    },
+    {
+      "id": 1347121334,
+      "kind": "cave",
+      "group": "Cave018",
+      "area": "The Mud Pit",
+      "map": "Cave018/Cave018_F00.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -1040.2483,
+        "y": -1194.6692,
+        "z": 100.00006
+      }
+    },
+    {
+      "id": 1347121335,
+      "kind": "cave",
+      "group": "Cave018",
+      "area": "The Mud Pit",
+      "map": "Cave018/Cave018_F00.json",
+      "marker": 1,
+      "treasure_id": "OTABILLIARDBALL7",
+      "name": "Sphere of Good Fortune",
+      "position": {
+        "x": 229,
+        "y": 965,
+        "z": 81.15521
+      }
+    },
+    {
+      "id": 1347121336,
+      "kind": "cave",
+      "group": "Cave018",
+      "area": "The Mud Pit",
+      "map": "Cave018/Cave018_F00.json",
+      "marker": 2,
+      "treasure_id": "OTALIGHTUPRINGRED",
+      "name": "Hoop of Passion",
+      "position": {
+        "x": 336,
+        "y": 125,
+        "z": 3.512634
+      }
+    },
+    {
+      "id": 1347121337,
+      "kind": "cave",
+      "group": "Cave018",
+      "area": "The Mud Pit",
+      "map": "Cave018/Cave018_F01.json",
+      "marker": 0,
+      "treasure_id": "OTAPAPERCRANEBLU",
+      "name": "Sweat-Soaked Blue Bird",
+      "position": {
+        "x": 828.89404,
+        "y": -207.7687,
+        "z": 21.756676
+      }
+    },
+    {
+      "id": 1347121338,
+      "kind": "cave",
+      "group": "Cave018",
+      "area": "The Mud Pit",
+      "map": "Cave018/Cave018_F01.json",
+      "marker": 1,
+      "treasure_id": "OTAPAPERCRANERED",
+      "name": "Skin of the Phoenix",
+      "position": {
+        "x": 812.4613,
+        "y": -137.00316,
+        "z": 18.273079
+      }
+    },
+    {
+      "id": 1347121339,
+      "kind": "cave",
+      "group": "Cave018",
+      "area": "The Mud Pit",
+      "map": "Cave018/Cave018_F02.json",
+      "marker": 0,
+      "treasure_id": "OTARAILWAYLINEA",
+      "name": "Life Station",
+      "position": {
+        "x": 134,
+        "y": 397,
+        "z": 9.447113
+      }
+    },
+    {
+      "id": 1347121340,
+      "kind": "cave",
+      "group": "Cave019",
+      "area": "Subterranean Swarm",
+      "map": "Cave019/Cave019_F00.json",
+      "marker": 0,
+      "treasure_id": "OTALIGHTUPRINGBLU",
+      "name": "Hoop of Healing",
+      "position": {
+        "x": -474.5161,
+        "y": 487.96625,
+        "z": 100
+      }
+    },
+    {
+      "id": 1347121341,
+      "kind": "cave",
+      "group": "Cave019",
+      "area": "Subterranean Swarm",
+      "map": "Cave019/Cave019_F00.json",
+      "marker": 1,
+      "treasure_id": "OTALIGHTUPRINGYEL",
+      "name": "Hoop of Fortune",
+      "position": {
+        "x": -474.5161,
+        "y": 627.81616,
+        "z": 75
+      }
+    },
+    {
+      "id": 1347121342,
+      "kind": "cave",
+      "group": "Cave019",
+      "area": "Subterranean Swarm",
+      "map": "Cave019/Cave019_F00.json",
+      "marker": 2,
+      "treasure_id": "OTABILLIARDBALL6",
+      "name": "Sphere of Calm",
+      "position": {
+        "x": 392.10315,
+        "y": -250,
+        "z": 134
+      }
+    },
+    {
+      "id": 1347121343,
+      "kind": "cave",
+      "group": "Cave019",
+      "area": "Subterranean Swarm",
+      "map": "Cave019/Cave019_F01.json",
+      "marker": 0,
+      "treasure_id": "OTASMALLBELL",
+      "name": "Spouse Alert",
+      "position": {
+        "x": 806.42834,
+        "y": 92.60034,
+        "z": 192.66292
+      }
+    },
+    {
+      "id": 1347121344,
+      "kind": "cave",
+      "group": "Cave019",
+      "area": "Subterranean Swarm",
+      "map": "Cave019/Cave019_F01.json",
+      "marker": 1,
+      "treasure_id": "OTASUSHITAMAGO",
+      "name": "Belted Delicacy",
+      "position": {
+        "x": -503.25766,
+        "y": 9.634312,
+        "z": 84.5726
+      }
+    },
+    {
+      "id": 1347121345,
+      "kind": "cave",
+      "group": "Cave019",
+      "area": "Subterranean Swarm",
+      "map": "Cave019/Cave019_F01.json",
+      "marker": 2,
+      "treasure_id": "OTASUSHITAMAGO",
+      "name": "Belted Delicacy",
+      "position": {
+        "x": -554.694,
+        "y": 22.89046,
+        "z": 84.5726
+      }
+    },
+    {
+      "id": 1347121346,
+      "kind": "cave",
+      "group": "Cave019",
+      "area": "Subterranean Swarm",
+      "map": "Cave019/Cave019_F02.json",
+      "marker": 0,
+      "treasure_id": "OTARAILWAYLINED",
+      "name": "Back-at-the-Beginning Track",
+      "position": {
+        "x": 698.35425,
+        "y": 276.55872,
+        "z": 9.3499775
+      }
+    },
+    {
+      "id": 1347121347,
+      "kind": "cave",
+      "group": "Cave019",
+      "area": "Subterranean Swarm",
+      "map": "Cave019/Cave019_F03.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 692.9754,
+        "y": -182.41348,
+        "z": 0.00013051758
+      }
+    },
+    {
+      "id": 1347121348,
+      "kind": "cave",
+      "group": "Cave019",
+      "area": "Subterranean Swarm",
+      "map": "Cave019/Cave019_F03.json",
+      "marker": 1,
+      "treasure_id": "OTAPUZZLEF",
+      "name": "Memory Fragment (Center Left)",
+      "position": {
+        "x": -938,
+        "y": 71,
+        "z": 58.7136
+      }
+    },
+    {
+      "id": 1347121349,
+      "kind": "cave",
+      "group": "Cave019",
+      "area": "Subterranean Swarm",
+      "map": "Cave019/Cave019_F03.json",
+      "marker": 2,
+      "treasure_id": "OTARAPPA",
+      "name": "Mega Horn",
+      "position": {
+        "x": -132,
+        "y": 480,
+        "z": 82.1601
+      }
+    },
+    {
+      "id": 1347121350,
+      "kind": "cave",
+      "group": "Cave019",
+      "area": "Subterranean Swarm",
+      "map": "Cave019/Cave019_F04.json",
+      "marker": 0,
+      "treasure_id": "OTACANDYSTICK",
+      "name": "Sweet Stumble-Not",
+      "position": {
+        "x": 21.085629,
+        "y": -726.88275,
+        "z": 5.64688
+      }
+    },
+    {
+      "id": 1347121351,
+      "kind": "cave",
+      "group": "Cave020",
+      "area": "Cliff-Hanger's Hold",
+      "map": "Cave020/Cave020_F00.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -940,
+        "y": 0,
+        "z": 9.999997e-05
+      }
+    },
+    {
+      "id": 1347121352,
+      "kind": "cave",
+      "group": "Cave020",
+      "area": "Cliff-Hanger's Hold",
+      "map": "Cave020/Cave020_F00.json",
+      "marker": 1,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 687,
+        "y": 219,
+        "z": 150.0001
+      }
+    },
+    {
+      "id": 1347121353,
+      "kind": "cave",
+      "group": "Cave020",
+      "area": "Cliff-Hanger's Hold",
+      "map": "Cave020/Cave020_F00.json",
+      "marker": 2,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 146.99994,
+        "y": -1061,
+        "z": 9.918213e-05
+      }
+    },
+    {
+      "id": 1347121354,
+      "kind": "cave",
+      "group": "Cave020",
+      "area": "Cliff-Hanger's Hold",
+      "map": "Cave020/Cave020_F00.json",
+      "marker": 3,
+      "treasure_id": "OTAHANDBELL",
+      "name": "Time Marker",
+      "position": {
+        "x": -101,
+        "y": 229,
+        "z": 82.200096
+      }
+    },
+    {
+      "id": 1347121355,
+      "kind": "cave",
+      "group": "Cave020",
+      "area": "Cliff-Hanger's Hold",
+      "map": "Cave020/Cave020_F00.json",
+      "marker": 4,
+      "treasure_id": "OTAGARAGARA",
+      "name": "Shake-a-Smile",
+      "position": {
+        "x": 920.8134,
+        "y": -1074.9116,
+        "z": 173.6176
+      }
+    },
+    {
+      "id": 1347121356,
+      "kind": "cave",
+      "group": "Cave020",
+      "area": "Cliff-Hanger's Hold",
+      "map": "Cave020/Cave020_F00.json",
+      "marker": 5,
+      "treasure_id": "OTAOCARINABRN",
+      "name": "Ambiguous Hostel",
+      "position": {
+        "x": -97,
+        "y": -235,
+        "z": 18.021454
+      }
+    },
+    {
+      "id": 1347121357,
+      "kind": "cave",
+      "group": "Cave020",
+      "area": "Cliff-Hanger's Hold",
+      "map": "Cave020/Cave020_F00.json",
+      "marker": 6,
+      "treasure_id": "OTAWHISTLE",
+      "name": "Emperor Whistle",
+      "position": {
+        "x": -155,
+        "y": 589,
+        "z": 14.202942
+      }
+    },
+    {
+      "id": 1347121358,
+      "kind": "cave",
+      "group": "Cave020",
+      "area": "Cliff-Hanger's Hold",
+      "map": "Cave020/Cave020_F00.json",
+      "marker": 7,
+      "treasure_id": "OTAHORNBELL",
+      "name": "Path Creator",
+      "position": {
+        "x": 449,
+        "y": 55,
+        "z": 240
+      }
+    },
+    {
+      "id": 1347121359,
+      "kind": "cave",
+      "group": "Cave020",
+      "area": "Cliff-Hanger's Hold",
+      "map": "Cave020/Cave020_F00.json",
+      "marker": 8,
+      "treasure_id": "OTACASTANETS",
+      "name": "Harmonic Synthesizer",
+      "position": {
+        "x": 928,
+        "y": 0,
+        "z": 168.0901
+      }
+    },
+    {
+      "id": 1347121360,
+      "kind": "cave",
+      "group": "Cave020",
+      "area": "Cliff-Hanger's Hold",
+      "map": "Cave020/Cave020_F00.json",
+      "marker": 9,
+      "treasure_id": "OTAHARMONICA",
+      "name": "Wind Detector",
+      "position": {
+        "x": 954,
+        "y": 558,
+        "z": 160.0501
+      }
+    },
+    {
+      "id": 1347121361,
+      "kind": "cave",
+      "group": "Cave021",
+      "area": "Doppelgänger's Den",
+      "map": "Cave021/Cave021_F00.json",
+      "marker": 0,
+      "treasure_id": "OTALEMON",
+      "name": "Face Wrinkler",
+      "position": {
+        "x": -554.2171,
+        "y": -1074.9468,
+        "z": 81.81038
+      }
+    },
+    {
+      "id": 1347121362,
+      "kind": "cave",
+      "group": "Cave021",
+      "area": "Doppelgänger's Den",
+      "map": "Cave021/Cave021_F00.json",
+      "marker": 1,
+      "treasure_id": "OTASQUEEZER",
+      "name": "Merciless Extractor",
+      "position": {
+        "x": -326.72708,
+        "y": 824.8695,
+        "z": 47
+      }
+    },
+    {
+      "id": 1347121363,
+      "kind": "cave",
+      "group": "Cave021",
+      "area": "Doppelgänger's Den",
+      "map": "Cave021/Cave021_F00.json",
+      "marker": 2,
+      "treasure_id": "OTAGRAPEFRUIT",
+      "name": "Astringent Clump",
+      "position": {
+        "x": -226.58105,
+        "y": -60.45775,
+        "z": 23.06847
+      }
+    },
+    {
+      "id": 1347121364,
+      "kind": "cave",
+      "group": "Cave021",
+      "area": "Doppelgänger's Den",
+      "map": "Cave021/Cave021_F01.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -955,
+        "y": -287.5,
+        "z": 1.0000992
+      }
+    },
+    {
+      "id": 1347121365,
+      "kind": "cave",
+      "group": "Cave021",
+      "area": "Doppelgänger's Den",
+      "map": "Cave021/Cave021_F01.json",
+      "marker": 1,
+      "treasure_id": "OTAMATDOLLSA",
+      "name": "Granddaughter Doll Head",
+      "position": {
+        "x": -961.60925,
+        "y": -2.5,
+        "z": 64.55444
+      }
+    },
+    {
+      "id": 1347121366,
+      "kind": "cave",
+      "group": "Cave021",
+      "area": "Doppelgänger's Den",
+      "map": "Cave021/Cave021_F01.json",
+      "marker": 2,
+      "treasure_id": "OTANESCLASSICMINI",
+      "name": "Life Controller",
+      "position": {
+        "x": -885,
+        "y": 290.5,
+        "z": 150
+      }
+    },
+    {
+      "id": 1347121367,
+      "kind": "cave",
+      "group": "Cave021",
+      "area": "Doppelgänger's Den",
+      "map": "Cave021/Cave021_F01.json",
+      "marker": 3,
+      "treasure_id": "OTAMATDOLLSB",
+      "name": "Gifting Vase",
+      "position": {
+        "x": 1160,
+        "y": -827.5,
+        "z": 14.554458
+      }
+    },
+    {
+      "id": 1347121368,
+      "kind": "cave",
+      "group": "Cave021",
+      "area": "Doppelgänger's Den",
+      "map": "Cave021/Cave021_F02.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -1587.0656,
+        "y": -1262.258,
+        "z": 50.00007
+      }
+    },
+    {
+      "id": 1347121369,
+      "kind": "cave",
+      "group": "Cave021",
+      "area": "Doppelgänger's Den",
+      "map": "Cave021/Cave021_F02.json",
+      "marker": 1,
+      "treasure_id": "OTADEKOPON",
+      "name": "Pocked Airhead",
+      "position": {
+        "x": -410.6623,
+        "y": 67.09445,
+        "z": 219.55559
+      }
+    },
+    {
+      "id": 1347121370,
+      "kind": "cave",
+      "group": "Cave021",
+      "area": "Doppelgänger's Den",
+      "map": "Cave021/Cave021_F02.json",
+      "marker": 2,
+      "treasure_id": "OTAPUZZLEB",
+      "name": "Memory Fragment (Top-ish)",
+      "position": {
+        "x": -169.79044,
+        "y": 1356.1296,
+        "z": 127.71359
+      }
+    },
+    {
+      "id": 1347121371,
+      "kind": "cave",
+      "group": "Cave021",
+      "area": "Doppelgänger's Den",
+      "map": "Cave021/Cave021_F02.json",
+      "marker": 3,
+      "treasure_id": "OTAGRAPE",
+      "name": "Dusk Pustules",
+      "position": {
+        "x": 970,
+        "y": -855,
+        "z": 260
+      }
+    },
+    {
+      "id": 1347121372,
+      "kind": "cave",
+      "group": "Cave021",
+      "area": "Doppelgänger's Den",
+      "map": "Cave021/Cave021_F02.json",
+      "marker": 4,
+      "treasure_id": "OTAMIKAN",
+      "name": "Citrus Lump",
+      "position": {
+        "x": -1223,
+        "y": -1512,
+        "z": 138.19011
+      }
+    },
+    {
+      "id": 1347121373,
+      "kind": "cave",
+      "group": "Cave022",
+      "area": "Frozen Inferno",
+      "map": "Cave022/Cave022_F00.json",
+      "marker": 0,
+      "treasure_id": "OTAISOBEYAKI",
+      "name": "Deceptive Snack",
+      "position": {
+        "x": 409.77893,
+        "y": -833.3529,
+        "z": -43.00006
+      }
+    },
+    {
+      "id": 1347121374,
+      "kind": "cave",
+      "group": "Cave022",
+      "area": "Frozen Inferno",
+      "map": "Cave022/Cave022_F00.json",
+      "marker": 1,
+      "treasure_id": "OTAPRETZEL",
+      "name": "Puzzle Snack",
+      "position": {
+        "x": 958.6723,
+        "y": 46.806274,
+        "z": 38.070114
+      }
+    },
+    {
+      "id": 1347121375,
+      "kind": "cave",
+      "group": "Cave022",
+      "area": "Frozen Inferno",
+      "map": "Cave022/Cave022_F00.json",
+      "marker": 2,
+      "treasure_id": "OTAWAFFLE",
+      "name": "Cushion Cake",
+      "position": {
+        "x": -346.95007,
+        "y": -388.14856,
+        "z": 63.517593
+      }
+    },
+    {
+      "id": 1347121376,
+      "kind": "cave",
+      "group": "Cave022",
+      "area": "Frozen Inferno",
+      "map": "Cave022/Cave022_F00.json",
+      "marker": 3,
+      "treasure_id": "OTATAKOWIENER",
+      "name": "Octoplus",
+      "position": {
+        "x": -1009,
+        "y": 33,
+        "z": -27.917969
+      }
+    },
+    {
+      "id": 1347121377,
+      "kind": "cave",
+      "group": "Cave022",
+      "area": "Frozen Inferno",
+      "map": "Cave022/Cave022_F00.json",
+      "marker": 4,
+      "treasure_id": "OTAFRUITSPICKORN",
+      "name": "Heroic Sword",
+      "position": {
+        "x": -968,
+        "y": 1,
+        "z": -45.86828
+      }
+    },
+    {
+      "id": 1347121378,
+      "kind": "cave",
+      "group": "Cave022",
+      "area": "Frozen Inferno",
+      "map": "Cave022/Cave022_F01.json",
+      "marker": 0,
+      "treasure_id": "OTARINGO",
+      "name": "Insect Condo",
+      "position": {
+        "x": -1041.2334,
+        "y": -419.04846,
+        "z": 48.2351
+      }
+    },
+    {
+      "id": 1347121379,
+      "kind": "cave",
+      "group": "Cave022",
+      "area": "Frozen Inferno",
+      "map": "Cave022/Cave022_F01.json",
+      "marker": 1,
+      "treasure_id": "OTATOMATOS",
+      "name": "Crush Nugget",
+      "position": {
+        "x": -767.93835,
+        "y": 852.15656,
+        "z": -24.352009
+      }
+    },
+    {
+      "id": 1347121380,
+      "kind": "cave",
+      "group": "Cave022",
+      "area": "Frozen Inferno",
+      "map": "Cave022/Cave022_F02.json",
+      "marker": 0,
+      "treasure_id": "OTAPAPAYA",
+      "name": "Seed Hive",
+      "position": {
+        "x": -140,
+        "y": -61,
+        "z": -32.7949
+      }
+    },
+    {
+      "id": 1347121381,
+      "kind": "cave",
+      "group": "Cave022",
+      "area": "Frozen Inferno",
+      "map": "Cave022/Cave022_F02.json",
+      "marker": 1,
+      "treasure_id": "OTAMIKAN",
+      "name": "Citrus Lump",
+      "position": {
+        "x": -622.7742,
+        "y": 548.6064,
+        "z": 3.710655
+      }
+    },
+    {
+      "id": 1347121382,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F00.json",
+      "marker": 0,
+      "treasure_id": "OTACASINOCHIP100",
+      "name": "Disk of Surprising Wisdom",
+      "position": {
+        "x": -502.90027,
+        "y": 139.65942,
+        "z": 69.99933
+      }
+    },
+    {
+      "id": 1347121383,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F00.json",
+      "marker": 1,
+      "treasure_id": "OTADICE12",
+      "name": "Long-Shot Totem",
+      "position": {
+        "x": 687.2534,
+        "y": 435.01334,
+        "z": 140.4771
+      }
+    },
+    {
+      "id": 1347121384,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F00.json",
+      "marker": 2,
+      "treasure_id": "OTACASINOCHIP25",
+      "name": "Disk of Sorrowful Wisdom",
+      "position": {
+        "x": 568.5725,
+        "y": 266.03857,
+        "z": 1.5075989
+      }
+    },
+    {
+      "id": 1347121385,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F00.json",
+      "marker": 3,
+      "treasure_id": "OTACARDDENTAKU",
+      "name": "Solar-Powered Computing Machine",
+      "position": {
+        "x": 24.681152,
+        "y": 970.84644,
+        "z": 1.7204247
+      }
+    },
+    {
+      "id": 1347121386,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F00.json",
+      "marker": 4,
+      "treasure_id": "OTADICE20",
+      "name": "Go-with-the-Flow Totem",
+      "position": {
+        "x": -183.12355,
+        "y": 523.7279,
+        "z": 144.59761
+      }
+    },
+    {
+      "id": 1347121387,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F00.json",
+      "marker": 5,
+      "treasure_id": "OTADICE20",
+      "name": "Go-with-the-Flow Totem",
+      "position": {
+        "x": -126.83899,
+        "y": 591.7032,
+        "z": 144.59761
+      }
+    },
+    {
+      "id": 1347121388,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F01.json",
+      "marker": 0,
+      "treasure_id": "OTA3DMEGANE",
+      "name": "Dimension Converter",
+      "position": {
+        "x": -482.23804,
+        "y": 80.5343,
+        "z": 230
+      }
+    },
+    {
+      "id": 1347121389,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F01.json",
+      "marker": 1,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 513,
+        "y": 907,
+        "z": 0.0001
+      }
+    },
+    {
+      "id": 1347121390,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F01.json",
+      "marker": 2,
+      "treasure_id": "OTAROBOBODY",
+      "name": "Nexus Combobot",
+      "position": {
+        "x": 127.88751,
+        "y": 542.2842,
+        "z": 178.5118
+      }
+    },
+    {
+      "id": 1347121391,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F01.json",
+      "marker": 3,
+      "treasure_id": "OTAROBOLEGR",
+      "name": "Kick-Start Combobot",
+      "position": {
+        "x": 806.7803,
+        "y": -829.4511,
+        "z": 155.1401
+      }
+    },
+    {
+      "id": 1347121392,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F03.json",
+      "marker": 0,
+      "treasure_id": "OTACASINOCHIP1",
+      "name": "Disk of Joyous Wisdom",
+      "position": {
+        "x": 865.2235,
+        "y": 739.0489,
+        "z": 220.95436
+      }
+    },
+    {
+      "id": 1347121393,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F03.json",
+      "marker": 1,
+      "treasure_id": "OTACASINOCHIP1",
+      "name": "Disk of Joyous Wisdom",
+      "position": {
+        "x": 906.9093,
+        "y": 661.68134,
+        "z": 220.95436
+      }
+    },
+    {
+      "id": 1347121394,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F03.json",
+      "marker": 2,
+      "treasure_id": "OTACASINOCHIP1",
+      "name": "Disk of Joyous Wisdom",
+      "position": {
+        "x": 809.5615,
+        "y": 676.02844,
+        "z": 220.95436
+      }
+    },
+    {
+      "id": 1347121395,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F03.json",
+      "marker": 3,
+      "treasure_id": "OTADUCKM",
+      "name": "Planetary Rubber Cutie",
+      "position": {
+        "x": -940,
+        "y": -448,
+        "z": 135
+      }
+    },
+    {
+      "id": 1347121396,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F03.json",
+      "marker": 4,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 420,
+        "y": 500,
+        "z": 100.0001
+      }
+    },
+    {
+      "id": 1347121397,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F03.json",
+      "marker": 5,
+      "treasure_id": "OTAHANAFUDAD",
+      "name": "Talisman of Life (Rain)",
+      "position": {
+        "x": 603.96606,
+        "y": -896.8894,
+        "z": 50.703613
+      }
+    },
+    {
+      "id": 1347121398,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F03.json",
+      "marker": 6,
+      "treasure_id": "OTAPUZZLEI",
+      "name": "Memory Fragment (Bottom Left)",
+      "position": {
+        "x": 830.47705,
+        "y": 1172.3712,
+        "z": 52.7136
+      }
+    },
+    {
+      "id": 1347121399,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F03.json",
+      "marker": 7,
+      "treasure_id": "OTACASINOCHIP50",
+      "name": "Disk of Amusing Wisdom",
+      "position": {
+        "x": -11.988525,
+        "y": 178.4253,
+        "z": 19.999329
+      }
+    },
+    {
+      "id": 1347121400,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F03.json",
+      "marker": 8,
+      "treasure_id": "OTACASINOCHIP100",
+      "name": "Disk of Surprising Wisdom",
+      "position": {
+        "x": 626.44165,
+        "y": 480.31665,
+        "z": 220.95436
+      }
+    },
+    {
+      "id": 1347121401,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F04.json",
+      "marker": 0,
+      "treasure_id": "OTAYOSHICOOKIED",
+      "name": "Love's Fortune Cookie",
+      "position": {
+        "x": -866,
+        "y": 1351,
+        "z": 57.0351
+      }
+    },
+    {
+      "id": 1347121402,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F04.json",
+      "marker": 1,
+      "treasure_id": "OTAECLAIR",
+      "name": "Sweet Torrent",
+      "position": {
+        "x": -335.75952,
+        "y": -558.40454,
+        "z": 426.1697
+      }
+    },
+    {
+      "id": 1347121403,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F04.json",
+      "marker": 2,
+      "treasure_id": "OTAYOSHICOOKIEE",
+      "name": "Hearty Container",
+      "position": {
+        "x": -812,
+        "y": 1420,
+        "z": 55.527588
+      }
+    },
+    {
+      "id": 1347121404,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F04.json",
+      "marker": 3,
+      "treasure_id": "OTACANDYSTICK",
+      "name": "Sweet Stumble-Not",
+      "position": {
+        "x": 819.4901,
+        "y": 1326.0457,
+        "z": 81.2001
+      }
+    },
+    {
+      "id": 1347121405,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F04.json",
+      "marker": 4,
+      "treasure_id": "OTABUTTONWOOD",
+      "name": "Perforated Raft",
+      "position": {
+        "x": -37.829903,
+        "y": 36.336,
+        "z": 10.512695
+      }
+    },
+    {
+      "id": 1347121406,
+      "kind": "cave",
+      "group": "Cave023",
+      "area": "Plunder Palace",
+      "map": "Cave023/Cave023_F04.json",
+      "marker": 5,
+      "treasure_id": "OTAKIWI",
+      "name": "Disguised Delicacy",
+      "position": {
+        "x": -659.7402,
+        "y": -427.92184,
+        "z": 431.34747
+      }
+    },
+    {
+      "id": 1347121407,
+      "kind": "cave",
+      "group": "Cave024",
+      "area": "Ultimate Testing Range",
+      "map": "Cave024/Cave024_F00.json",
+      "marker": 0,
+      "treasure_id": "OTABILLIARDBALL8",
+      "name": "Sphere of Trust",
+      "position": {
+        "x": -410,
+        "y": 405,
+        "z": -22.854391
+      }
+    },
+    {
+      "id": 1347121408,
+      "kind": "cave",
+      "group": "Cave024",
+      "area": "Ultimate Testing Range",
+      "map": "Cave024/Cave024_F00.json",
+      "marker": 1,
+      "treasure_id": "OTADARTS",
+      "name": "Relentless Spear",
+      "position": {
+        "x": 953.0326,
+        "y": 4.3049755,
+        "z": 153.4096
+      }
+    },
+    {
+      "id": 1347121409,
+      "kind": "cave",
+      "group": "Cave024",
+      "area": "Ultimate Testing Range",
+      "map": "Cave024/Cave024_F00.json",
+      "marker": 2,
+      "treasure_id": "OTADICE12",
+      "name": "Long-Shot Totem",
+      "position": {
+        "x": -888.9894,
+        "y": -823.7583,
+        "z": 16.080097
+      }
+    },
+    {
+      "id": 1347121410,
+      "kind": "cave",
+      "group": "Cave024",
+      "area": "Ultimate Testing Range",
+      "map": "Cave024/Cave024_F01.json",
+      "marker": 0,
+      "treasure_id": "OTARAILWAYLINEB",
+      "name": "Straight-and-Narrow Track",
+      "position": {
+        "x": 138.46194,
+        "y": -1112.7306,
+        "z": -15.730614
+      }
+    },
+    {
+      "id": 1347121411,
+      "kind": "cave",
+      "group": "Cave024",
+      "area": "Ultimate Testing Range",
+      "map": "Cave024/Cave024_F01.json",
+      "marker": 1,
+      "treasure_id": "OTAJOYCONL",
+      "name": "Telekinesis Detector",
+      "position": {
+        "x": -687.0642,
+        "y": 900.6808,
+        "z": 110.415695
+      }
+    },
+    {
+      "id": 1347121412,
+      "kind": "cave",
+      "group": "Cave024",
+      "area": "Ultimate Testing Range",
+      "map": "Cave024/Cave024_F02.json",
+      "marker": 0,
+      "treasure_id": "OTABILLIARDBALL3",
+      "name": "Sphere of Heart",
+      "position": {
+        "x": 115.80286,
+        "y": 1736.2228,
+        "z": 77.03884
+      }
+    },
+    {
+      "id": 1347121413,
+      "kind": "cave",
+      "group": "Cave024",
+      "area": "Ultimate Testing Range",
+      "map": "Cave024/Cave024_F02.json",
+      "marker": 1,
+      "treasure_id": "OTAFRUITSPICKPNK",
+      "name": "Heart Sword",
+      "position": {
+        "x": -799,
+        "y": -843,
+        "z": 89.132034
+      }
+    },
+    {
+      "id": 1347121414,
+      "kind": "cave",
+      "group": "Cave024",
+      "area": "Ultimate Testing Range",
+      "map": "Cave024/Cave024_F02.json",
+      "marker": 2,
+      "treasure_id": "OTAFRUITSPICKPNK",
+      "name": "Heart Sword",
+      "position": {
+        "x": -840,
+        "y": -891,
+        "z": 89.13203
+      }
+    },
+    {
+      "id": 1347121415,
+      "kind": "cave",
+      "group": "Cave024",
+      "area": "Ultimate Testing Range",
+      "map": "Cave024/Cave024_F03.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -1108.0581,
+        "y": 280.5,
+        "z": -24.9999
+      }
+    },
+    {
+      "id": 1347121416,
+      "kind": "cave",
+      "group": "Cave024",
+      "area": "Ultimate Testing Range",
+      "map": "Cave024/Cave024_F03.json",
+      "marker": 1,
+      "treasure_id": "OTACASINOCHIP100",
+      "name": "Disk of Surprising Wisdom",
+      "position": {
+        "x": -232,
+        "y": 1092.5,
+        "z": 1.5075912
+      }
+    },
+    {
+      "id": 1347121417,
+      "kind": "cave",
+      "group": "Cave024",
+      "area": "Ultimate Testing Range",
+      "map": "Cave024/Cave024_F03.json",
+      "marker": 2,
+      "treasure_id": "OTAPUZZLEH",
+      "name": "Memory Fragment (Right Edge)",
+      "position": {
+        "x": -1371,
+        "y": 8.5,
+        "z": -22.286201
+      }
+    },
+    {
+      "id": 1347121418,
+      "kind": "cave",
+      "group": "Cave024",
+      "area": "Ultimate Testing Range",
+      "map": "Cave024/Cave024_F04.json",
+      "marker": 0,
+      "treasure_id": "OTAGCCONWB",
+      "name": "Winged Freedom Sculpture",
+      "position": {
+        "x": 372.27206,
+        "y": 780.2721,
+        "z": 83.667595
+      }
+    },
+    {
+      "id": 1347121419,
+      "kind": "cave",
+      "group": "Cave025",
+      "area": "Dream Home",
+      "map": "Cave025/Cave025_F00.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 446.6482,
+        "y": -418.0974,
+        "z": 6.866455e-05
+      }
+    },
+    {
+      "id": 1347121420,
+      "kind": "cave",
+      "group": "Cave025",
+      "area": "Dream Home",
+      "map": "Cave025/Cave025_F00.json",
+      "marker": 1,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -760.90027,
+        "y": 1451.3513,
+        "z": 0.000100000005
+      }
+    },
+    {
+      "id": 1347121421,
+      "kind": "cave",
+      "group": "Cave025",
+      "area": "Dream Home",
+      "map": "Cave025/Cave025_F00.json",
+      "marker": 2,
+      "treasure_id": "OTABANKCARDBLANK",
+      "name": "Deity's Portrait",
+      "position": {
+        "x": 250.1875,
+        "y": 1396.2273,
+        "z": 5.0251007
+      }
+    },
+    {
+      "id": 1347121422,
+      "kind": "cave",
+      "group": "Cave025",
+      "area": "Dream Home",
+      "map": "Cave025/Cave025_F00.json",
+      "marker": 3,
+      "treasure_id": "OTAHANDSPINNER",
+      "name": "Space Spinner",
+      "position": {
+        "x": -422.31677,
+        "y": 121.45154,
+        "z": 80.630066
+      }
+    },
+    {
+      "id": 1347121423,
+      "kind": "cave",
+      "group": "Cave025",
+      "area": "Dream Home",
+      "map": "Cave025/Cave025_F00.json",
+      "marker": 4,
+      "treasure_id": "OTATRAINC",
+      "name": "Leisure Car",
+      "position": {
+        "x": -1080.2877,
+        "y": 1356.2539,
+        "z": 82
+      }
+    },
+    {
+      "id": 1347121424,
+      "kind": "cave",
+      "group": "Cave025",
+      "area": "Dream Home",
+      "map": "Cave025/Cave025_F00.json",
+      "marker": 5,
+      "treasure_id": "OTAPAINTSPNK",
+      "name": "Captivation Goo",
+      "position": {
+        "x": -1308.9535,
+        "y": 772.74536,
+        "z": 194
+      }
+    },
+    {
+      "id": 1347121425,
+      "kind": "cave",
+      "group": "Cave025",
+      "area": "Dream Home",
+      "map": "Cave025/Cave025_F00.json",
+      "marker": 6,
+      "treasure_id": "OTAPINBADGEA",
+      "name": "Blast Shield",
+      "position": {
+        "x": 888,
+        "y": 1372,
+        "z": 125
+      }
+    },
+    {
+      "id": 1347121426,
+      "kind": "cave",
+      "group": "Cave025",
+      "area": "Dream Home",
+      "map": "Cave025/Cave025_F00.json",
+      "marker": 7,
+      "treasure_id": "OTABANKCARDD",
+      "name": "Love Emblem",
+      "position": {
+        "x": 870,
+        "y": 1370,
+        "z": 100
+      }
+    },
+    {
+      "id": 1347121427,
+      "kind": "cave",
+      "group": "Cave025",
+      "area": "Dream Home",
+      "map": "Cave025/Cave025_F00.json",
+      "marker": 8,
+      "treasure_id": "OTABANKCARDE",
+      "name": "Money Emblem",
+      "position": {
+        "x": -1010.625,
+        "y": 952.2815,
+        "z": 155.0251
+      }
+    },
+    {
+      "id": 1347121428,
+      "kind": "cave",
+      "group": "Cave025",
+      "area": "Dream Home",
+      "map": "Cave025/Cave025_F00.json",
+      "marker": 9,
+      "treasure_id": "OTABANKCARDF",
+      "name": "Work Emblem",
+      "position": {
+        "x": 705.75256,
+        "y": -413.9436,
+        "z": 55.0251
+      }
+    },
+    {
+      "id": 1347121429,
+      "kind": "cave",
+      "group": "Cave025",
+      "area": "Dream Home",
+      "map": "Cave025/Cave025_F00.json",
+      "marker": 10,
+      "treasure_id": "OTAPAPERBALLOON",
+      "name": "Divine Balloon",
+      "position": {
+        "x": -1370,
+        "y": -1383,
+        "z": 185.3001
+      }
+    },
+    {
+      "id": 1347121430,
+      "kind": "cave",
+      "group": "Cave025",
+      "area": "Dream Home",
+      "map": "Cave025/Cave025_F00.json",
+      "marker": 11,
+      "treasure_id": "OTABANKCARDBLANK2",
+      "name": "Devil's Portrait",
+      "position": {
+        "x": 335.6194,
+        "y": -1163.9039,
+        "z": 103.7751
+      }
+    },
+    {
+      "id": 1347121431,
+      "kind": "cave",
+      "group": "Cave025",
+      "area": "Dream Home",
+      "map": "Cave025/Cave025_F00.json",
+      "marker": 12,
+      "treasure_id": "OTAPUDDING",
+      "name": "Jiggle-Jiggle",
+      "position": {
+        "x": -218,
+        "y": 929,
+        "z": 69.81809
+      }
+    },
+    {
+      "id": 1347121432,
+      "kind": "cave",
+      "group": "Cave026",
+      "area": "Cradle of the Beast",
+      "map": "Cave026/Cave026_F00.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 939.14136,
+        "y": 949.26624,
+        "z": 50.000103
+      }
+    },
+    {
+      "id": 1347121433,
+      "kind": "cave",
+      "group": "Cave026",
+      "area": "Cradle of the Beast",
+      "map": "Cave026/Cave026_F00.json",
+      "marker": 1,
+      "treasure_id": "OTAPUZZLEJ",
+      "name": "Memory Fragment (Bottom-ish)",
+      "position": {
+        "x": -801.5176,
+        "y": 507.4382,
+        "z": 27.7136
+      }
+    },
+    {
+      "id": 1347121434,
+      "kind": "cave",
+      "group": "Cave026",
+      "area": "Cradle of the Beast",
+      "map": "Cave026/Cave026_F00.json",
+      "marker": 2,
+      "treasure_id": "OTAMIKAN",
+      "name": "Citrus Lump",
+      "position": {
+        "x": 1246.0986,
+        "y": 687.17834,
+        "z": 88.1901
+      }
+    },
+    {
+      "id": 1347121435,
+      "kind": "cave",
+      "group": "Cave026",
+      "area": "Cradle of the Beast",
+      "map": "Cave026/Cave026_F01.json",
+      "marker": 0,
+      "treasure_id": "OTASHINJITSU",
+      "name": "Mouth of Lies",
+      "position": {
+        "x": 987.08594,
+        "y": 645.4481,
+        "z": 120
+      }
+    },
+    {
+      "id": 1347121436,
+      "kind": "cave",
+      "group": "Cave026",
+      "area": "Cradle of the Beast",
+      "map": "Cave026/Cave026_F01.json",
+      "marker": 1,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -1085,
+        "y": -504.2558,
+        "z": 50.00004
+      }
+    },
+    {
+      "id": 1347121437,
+      "kind": "cave",
+      "group": "Cave027",
+      "area": "Aerial Incinerator",
+      "map": "Cave027/Cave027_F00.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 822.55664,
+        "y": -862.1299,
+        "z": 75.00009
+      }
+    },
+    {
+      "id": 1347121438,
+      "kind": "cave",
+      "group": "Cave027",
+      "area": "Aerial Incinerator",
+      "map": "Cave027/Cave027_F00.json",
+      "marker": 1,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 1270.2734,
+        "y": 411.2622,
+        "z": 9.1552734e-05
+      }
+    },
+    {
+      "id": 1347121439,
+      "kind": "cave",
+      "group": "Cave027",
+      "area": "Aerial Incinerator",
+      "map": "Cave027/Cave027_F00.json",
+      "marker": 2,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -2.7265625,
+        "y": -1147.7378,
+        "z": 0.00010681152
+      }
+    },
+    {
+      "id": 1347121440,
+      "kind": "cave",
+      "group": "Cave027",
+      "area": "Aerial Incinerator",
+      "map": "Cave027/Cave027_F00.json",
+      "marker": 3,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -822.67596,
+        "y": 1136.1025,
+        "z": 0.00010681152
+      }
+    },
+    {
+      "id": 1347121441,
+      "kind": "cave",
+      "group": "Cave027",
+      "area": "Aerial Incinerator",
+      "map": "Cave027/Cave027_F00.json",
+      "marker": 4,
+      "treasure_id": "OTAHANDBELL",
+      "name": "Time Marker",
+      "position": {
+        "x": 1296.5,
+        "y": -552,
+        "z": 157.20012
+      }
+    },
+    {
+      "id": 1347121442,
+      "kind": "cave",
+      "group": "Cave027",
+      "area": "Aerial Incinerator",
+      "map": "Cave027/Cave027_F00.json",
+      "marker": 5,
+      "treasure_id": "OTARAPPA",
+      "name": "Mega Horn",
+      "position": {
+        "x": 164,
+        "y": -969,
+        "z": 32.1501
+      }
+    },
+    {
+      "id": 1347121443,
+      "kind": "cave",
+      "group": "Cave027",
+      "area": "Aerial Incinerator",
+      "map": "Cave027/Cave027_F00.json",
+      "marker": 6,
+      "treasure_id": "OTACASTANETS",
+      "name": "Harmonic Synthesizer",
+      "position": {
+        "x": -826,
+        "y": -1016,
+        "z": 18.090096
+      }
+    },
+    {
+      "id": 1347121444,
+      "kind": "cave",
+      "group": "Cave027",
+      "area": "Aerial Incinerator",
+      "map": "Cave027/Cave027_F00.json",
+      "marker": 7,
+      "treasure_id": "OTAHARMONICA",
+      "name": "Wind Detector",
+      "position": {
+        "x": -1003.5233,
+        "y": 686.96576,
+        "z": 9.045175
+      }
+    },
+    {
+      "id": 1347121445,
+      "kind": "cave",
+      "group": "Cave027",
+      "area": "Aerial Incinerator",
+      "map": "Cave027/Cave027_F00.json",
+      "marker": 8,
+      "treasure_id": "OTAGARAGARA",
+      "name": "Shake-a-Smile",
+      "position": {
+        "x": -974,
+        "y": 963,
+        "z": 23.6176
+      }
+    },
+    {
+      "id": 1347121446,
+      "kind": "cave",
+      "group": "Cave027",
+      "area": "Aerial Incinerator",
+      "map": "Cave027/Cave027_F00.json",
+      "marker": 9,
+      "treasure_id": "OTAOCARINABRN",
+      "name": "Ambiguous Hostel",
+      "position": {
+        "x": 301,
+        "y": 1263,
+        "z": 18.021454
+      }
+    },
+    {
+      "id": 1347121447,
+      "kind": "cave",
+      "group": "Cave027",
+      "area": "Aerial Incinerator",
+      "map": "Cave027/Cave027_F00.json",
+      "marker": 10,
+      "treasure_id": "OTAWHISTLE",
+      "name": "Emperor Whistle",
+      "position": {
+        "x": 1031.531,
+        "y": 1031.3997,
+        "z": 41.0551
+      }
+    },
+    {
+      "id": 1347121448,
+      "kind": "cave",
+      "group": "Cave028",
+      "area": "Strategic Freezeway",
+      "map": "Cave028/Cave028_F00.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -263,
+        "y": 224.5,
+        "z": 100.00012
+      }
+    },
+    {
+      "id": 1347121449,
+      "kind": "cave",
+      "group": "Cave028",
+      "area": "Strategic Freezeway",
+      "map": "Cave028/Cave028_F00.json",
+      "marker": 1,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -521,
+        "y": -1067,
+        "z": 26.0001
+      }
+    },
+    {
+      "id": 1347121450,
+      "kind": "cave",
+      "group": "Cave028",
+      "area": "Strategic Freezeway",
+      "map": "Cave028/Cave028_F00.json",
+      "marker": 2,
+      "treasure_id": "OTATAKENOKO",
+      "name": "Anxious Sprout",
+      "position": {
+        "x": -754.39355,
+        "y": -816.29285,
+        "z": 71.160095
+      }
+    },
+    {
+      "id": 1347121451,
+      "kind": "cave",
+      "group": "Cave028",
+      "area": "Strategic Freezeway",
+      "map": "Cave028/Cave028_F00.json",
+      "marker": 3,
+      "treasure_id": "OTASWEETPOTATO",
+      "name": "Daughter of the Earth",
+      "position": {
+        "x": -277.36673,
+        "y": -555.8097,
+        "z": 58.525505
+      }
+    },
+    {
+      "id": 1347121452,
+      "kind": "cave",
+      "group": "Cave028",
+      "area": "Strategic Freezeway",
+      "map": "Cave028/Cave028_F00.json",
+      "marker": 4,
+      "treasure_id": "OTASWEETPOTATO",
+      "name": "Daughter of the Earth",
+      "position": {
+        "x": -791.2814,
+        "y": 237.58098,
+        "z": 129.48692
+      }
+    },
+    {
+      "id": 1347121453,
+      "kind": "cave",
+      "group": "Cave028",
+      "area": "Strategic Freezeway",
+      "map": "Cave028/Cave028_F00.json",
+      "marker": 5,
+      "treasure_id": "OTAPOTATO",
+      "name": "Child of the Earth",
+      "position": {
+        "x": -2.75,
+        "y": -1097.25,
+        "z": 62.714127
+      }
+    },
+    {
+      "id": 1347121454,
+      "kind": "cave",
+      "group": "Cave029",
+      "area": "Rockaway Cellars",
+      "map": "Cave029/Cave029_F00.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 187,
+        "y": -962,
+        "z": -45.99981
+      }
+    },
+    {
+      "id": 1347121455,
+      "kind": "cave",
+      "group": "Cave029",
+      "area": "Rockaway Cellars",
+      "map": "Cave029/Cave029_F00.json",
+      "marker": 1,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 671,
+        "y": 93,
+        "z": -49.84232
+      }
+    },
+    {
+      "id": 1347121456,
+      "kind": "cave",
+      "group": "Cave029",
+      "area": "Rockaway Cellars",
+      "map": "Cave029/Cave029_F00.json",
+      "marker": 2,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 385,
+        "y": 1200,
+        "z": -49.999905
+      }
+    },
+    {
+      "id": 1347121457,
+      "kind": "cave",
+      "group": "Cave029",
+      "area": "Rockaway Cellars",
+      "map": "Cave029/Cave029_F00.json",
+      "marker": 3,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -426,
+        "y": 82,
+        "z": -49.999905
+      }
+    },
+    {
+      "id": 1347121458,
+      "kind": "cave",
+      "group": "Cave029",
+      "area": "Rockaway Cellars",
+      "map": "Cave029/Cave029_F00.json",
+      "marker": 4,
+      "treasure_id": "OTATOMATOM",
+      "name": "Love Nugget",
+      "position": {
+        "x": -668,
+        "y": 869,
+        "z": 67.1851
+      }
+    },
+    {
+      "id": 1347121459,
+      "kind": "cave",
+      "group": "Cave029",
+      "area": "Rockaway Cellars",
+      "map": "Cave029/Cave029_F00.json",
+      "marker": 5,
+      "treasure_id": "OTAZUCCHINI",
+      "name": "Crew-Cut Gourd",
+      "position": {
+        "x": -917.2305,
+        "y": 883,
+        "z": -18.5593
+      }
+    },
+    {
+      "id": 1347121460,
+      "kind": "cave",
+      "group": "Cave029",
+      "area": "Rockaway Cellars",
+      "map": "Cave029/Cave029_F00.json",
+      "marker": 6,
+      "treasure_id": "OTAPOTATO",
+      "name": "Child of the Earth",
+      "position": {
+        "x": -675,
+        "y": -193,
+        "z": -12.999599
+      }
+    },
+    {
+      "id": 1347121461,
+      "kind": "cave",
+      "group": "Cave029",
+      "area": "Rockaway Cellars",
+      "map": "Cave029/Cave029_F00.json",
+      "marker": 7,
+      "treasure_id": "OTAPOTATO",
+      "name": "Child of the Earth",
+      "position": {
+        "x": -1176.9999,
+        "y": -996,
+        "z": -13.285674
+      }
+    },
+    {
+      "id": 1347121462,
+      "kind": "cave",
+      "group": "Cave029",
+      "area": "Rockaway Cellars",
+      "map": "Cave029/Cave029_F00.json",
+      "marker": 8,
+      "treasure_id": "OTAEGGPLANT",
+      "name": "Foolish Fruit",
+      "position": {
+        "x": 636,
+        "y": 656,
+        "z": -22.864902
+      }
+    },
+    {
+      "id": 1347121463,
+      "kind": "cave",
+      "group": "Cave029",
+      "area": "Rockaway Cellars",
+      "map": "Cave029/Cave029_F00.json",
+      "marker": 9,
+      "treasure_id": "OTATAKENOKO",
+      "name": "Anxious Sprout",
+      "position": {
+        "x": -224.44055,
+        "y": 380,
+        "z": -40.96402
+      }
+    },
+    {
+      "id": 1347121464,
+      "kind": "cave",
+      "group": "Cave029",
+      "area": "Rockaway Cellars",
+      "map": "Cave029/Cave029_F00.json",
+      "marker": 10,
+      "treasure_id": "OTATOMATOS",
+      "name": "Crush Nugget",
+      "position": {
+        "x": 500,
+        "y": -374,
+        "z": 50.6026
+      }
+    },
+    {
+      "id": 1347121465,
+      "kind": "cave",
+      "group": "Cave029",
+      "area": "Rockaway Cellars",
+      "map": "Cave029/Cave029_F00.json",
+      "marker": 11,
+      "treasure_id": "OTATOMATOS",
+      "name": "Crush Nugget",
+      "position": {
+        "x": 420,
+        "y": -386,
+        "z": 50.6026
+      }
+    },
+    {
+      "id": 1347121466,
+      "kind": "cave",
+      "group": "Cave030",
+      "area": "Planning Pools",
+      "map": "Cave030/Cave030_F00.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 273.89325,
+        "y": 1256.1953,
+        "z": 49.98181
+      }
+    },
+    {
+      "id": 1347121467,
+      "kind": "cave",
+      "group": "Cave030",
+      "area": "Planning Pools",
+      "map": "Cave030/Cave030_F00.json",
+      "marker": 1,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -277,
+        "y": 189.5,
+        "z": 3.000099
+      }
+    },
+    {
+      "id": 1347121468,
+      "kind": "cave",
+      "group": "Cave030",
+      "area": "Planning Pools",
+      "map": "Cave030/Cave030_F00.json",
+      "marker": 2,
+      "treasure_id": "OTABOAT",
+      "name": "Unfloatable Boat",
+      "position": {
+        "x": -19,
+        "y": 868.9999,
+        "z": 25.125265
+      }
+    },
+    {
+      "id": 1347121469,
+      "kind": "cave",
+      "group": "Cave030",
+      "area": "Planning Pools",
+      "map": "Cave030/Cave030_F00.json",
+      "marker": 3,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 577.6613,
+        "y": -1192.1982,
+        "z": 74.972275
+      }
+    },
+    {
+      "id": 1347121470,
+      "kind": "cave",
+      "group": "Cave030",
+      "area": "Planning Pools",
+      "map": "Cave030/Cave030_F00.json",
+      "marker": 4,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -782.2686,
+        "y": 464.03842,
+        "z": 74.947784
+      }
+    },
+    {
+      "id": 1347121471,
+      "kind": "cave",
+      "group": "Cave030",
+      "area": "Planning Pools",
+      "map": "Cave030/Cave030_F00.json",
+      "marker": 5,
+      "treasure_id": "OTADUCKL",
+      "name": "Universal Rubber Cutie",
+      "position": {
+        "x": 1007,
+        "y": 285,
+        "z": 100.32346
+      }
+    },
+    {
+      "id": 1347121472,
+      "kind": "cave",
+      "group": "Cave030",
+      "area": "Planning Pools",
+      "map": "Cave030/Cave030_F00.json",
+      "marker": 6,
+      "treasure_id": "OTASPONGEB",
+      "name": "Birdy Bed",
+      "position": {
+        "x": 129,
+        "y": -1377,
+        "z": 131.40704
+      }
+    },
+    {
+      "id": 1347121473,
+      "kind": "cave",
+      "group": "Cave030",
+      "area": "Planning Pools",
+      "map": "Cave030/Cave030_F00.json",
+      "marker": 7,
+      "treasure_id": "OTADUCKM",
+      "name": "Planetary Rubber Cutie",
+      "position": {
+        "x": 471,
+        "y": -549,
+        "z": 199.38277
+      }
+    },
+    {
+      "id": 1347121474,
+      "kind": "cave",
+      "group": "Cave030",
+      "area": "Planning Pools",
+      "map": "Cave030/Cave030_F00.json",
+      "marker": 8,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -843.8714,
+        "y": -705.23615,
+        "z": 75.0001
+      }
+    },
+    {
+      "id": 1347121475,
+      "kind": "cave",
+      "group": "Cave030",
+      "area": "Planning Pools",
+      "map": "Cave030/Cave030_F00.json",
+      "marker": 9,
+      "treasure_id": "OTAFISHCRUET",
+      "name": "Mystery Squish Fish",
+      "position": {
+        "x": 1232,
+        "y": 1453,
+        "z": 54.13453
+      }
+    },
+    {
+      "id": 1347121476,
+      "kind": "cave",
+      "group": "Cave030",
+      "area": "Planning Pools",
+      "map": "Cave030/Cave030_F00.json",
+      "marker": 10,
+      "treasure_id": "OTAFISHCRUET",
+      "name": "Mystery Squish Fish",
+      "position": {
+        "x": 1158.6423,
+        "y": 1560.9299,
+        "z": 54.13453
+      }
+    },
+    {
+      "id": 1347121477,
+      "kind": "cave",
+      "group": "Cave030",
+      "area": "Planning Pools",
+      "map": "Cave030/Cave030_F00.json",
+      "marker": 11,
+      "treasure_id": "OTAGOLDFISH",
+      "name": "Faux Fishy",
+      "position": {
+        "x": -1055,
+        "y": -550,
+        "z": 185
+      }
+    },
+    {
+      "id": 1347121478,
+      "kind": "cave",
+      "group": "Cave030",
+      "area": "Planning Pools",
+      "map": "Cave030/Cave030_F00.json",
+      "marker": 12,
+      "treasure_id": "OTASPONGEC",
+      "name": "Fishy Bed",
+      "position": {
+        "x": -1241.5779,
+        "y": -551.39417,
+        "z": 119.5926
+      }
+    },
+    {
+      "id": 1347121479,
+      "kind": "cave",
+      "group": "Cave030",
+      "area": "Planning Pools",
+      "map": "Cave030/Cave030_F00.json",
+      "marker": 13,
+      "treasure_id": "OTADUCKM",
+      "name": "Planetary Rubber Cutie",
+      "position": {
+        "x": -1292,
+        "y": 988,
+        "z": 101.98994
+      }
+    },
+    {
+      "id": 1347121480,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -1254.5,
+        "y": 1215.5,
+        "z": 25.0001
+      }
+    },
+    {
+      "id": 1347121481,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 1,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 1997.5137,
+        "y": 523.42676,
+        "z": 76.0001
+      }
+    },
+    {
+      "id": 1347121482,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 2,
+      "treasure_id": "OTATOMATOM",
+      "name": "Love Nugget",
+      "position": {
+        "x": -1743.5,
+        "y": 685.5,
+        "z": 57
+      }
+    },
+    {
+      "id": 1347121483,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 3,
+      "treasure_id": "OTAICHIJIKU",
+      "name": "Delectable Bouquet",
+      "position": {
+        "x": -1029.5,
+        "y": -1001.5,
+        "z": 130
+      }
+    },
+    {
+      "id": 1347121484,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 4,
+      "treasure_id": "OTADRAGONFRUIT",
+      "name": "Fire-Breathing Feast",
+      "position": {
+        "x": -1370.5,
+        "y": -1227.504,
+        "z": 107.04186
+      }
+    },
+    {
+      "id": 1347121485,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 5,
+      "treasure_id": "OTAAPRICOT",
+      "name": "Searing Acidshock",
+      "position": {
+        "x": 72.5,
+        "y": -261.5,
+        "z": 46.100098
+      }
+    },
+    {
+      "id": 1347121486,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 6,
+      "treasure_id": "OTANASHI",
+      "name": "Crunchy Deluge",
+      "position": {
+        "x": 822.5,
+        "y": 584.5,
+        "z": 47
+      }
+    },
+    {
+      "id": 1347121487,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 7,
+      "treasure_id": "OTAWATERMELON",
+      "name": "Crimson Banquet",
+      "position": {
+        "x": -411.135,
+        "y": 1156.6055,
+        "z": 59
+      }
+    },
+    {
+      "id": 1347121488,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 8,
+      "treasure_id": "OTAPOTATO",
+      "name": "Child of the Earth",
+      "position": {
+        "x": -408.5,
+        "y": -399,
+        "z": 64
+      }
+    },
+    {
+      "id": 1347121489,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 9,
+      "treasure_id": "OTAMUSCAT",
+      "name": "Dawn Pustules",
+      "position": {
+        "x": -1918.5,
+        "y": -1157.5,
+        "z": 83.28536
+      }
+    },
+    {
+      "id": 1347121490,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 10,
+      "treasure_id": "OTAGRAPE",
+      "name": "Dusk Pustules",
+      "position": {
+        "x": -1967.5,
+        "y": -680.5,
+        "z": 85.48667
+      }
+    },
+    {
+      "id": 1347121491,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 11,
+      "treasure_id": "OTAAPRICOT",
+      "name": "Searing Acidshock",
+      "position": {
+        "x": 286.5,
+        "y": -484.5,
+        "z": 46.100098
+      }
+    },
+    {
+      "id": 1347121492,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 12,
+      "treasure_id": "OTABANANA",
+      "name": "Slapstick Crescent",
+      "position": {
+        "x": 1278.5,
+        "y": -120.5,
+        "z": 141.01839
+      }
+    },
+    {
+      "id": 1347121493,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 13,
+      "treasure_id": "OTATOMATOM",
+      "name": "Love Nugget",
+      "position": {
+        "x": -1188.5,
+        "y": -1221.5,
+        "z": 90.1951
+      }
+    },
+    {
+      "id": 1347121494,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 14,
+      "treasure_id": "OTATOMATOS",
+      "name": "Crush Nugget",
+      "position": {
+        "x": 185.5,
+        "y": -370.5,
+        "z": 44.0901
+      }
+    },
+    {
+      "id": 1347121495,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 15,
+      "treasure_id": "OTASWEETPOTATO",
+      "name": "Daughter of the Earth",
+      "position": {
+        "x": 97.0611,
+        "y": -953.5,
+        "z": 94.61459
+      }
+    },
+    {
+      "id": 1347121496,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 16,
+      "treasure_id": "OTASWEETPOTATO",
+      "name": "Daughter of the Earth",
+      "position": {
+        "x": 982.5,
+        "y": 382.5,
+        "z": 160
+      }
+    },
+    {
+      "id": 1347121497,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 17,
+      "treasure_id": "OTALEMON",
+      "name": "Face Wrinkler",
+      "position": {
+        "x": -390.45483,
+        "y": 157.62901,
+        "z": 80.81037
+      }
+    },
+    {
+      "id": 1347121498,
+      "kind": "cave",
+      "group": "Cave031",
+      "area": "Hefty Haulway",
+      "map": "Cave031/Cave031_F00.json",
+      "marker": 18,
+      "treasure_id": "OTAMIKAN",
+      "name": "Citrus Lump",
+      "position": {
+        "x": -567.5,
+        "y": 226.5,
+        "z": 88.1901
+      }
+    },
+    {
+      "id": 1347121499,
+      "kind": "cave",
+      "group": "Cave032",
+      "area": "Oasis of Order",
+      "map": "Cave032/Cave032_F00.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 715,
+        "y": -576.5,
+        "z": 64.661545
+      }
+    },
+    {
+      "id": 1347121500,
+      "kind": "cave",
+      "group": "Cave032",
+      "area": "Oasis of Order",
+      "map": "Cave032/Cave032_F00.json",
+      "marker": 1,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 969,
+        "y": 468.5,
+        "z": 173.00012
+      }
+    },
+    {
+      "id": 1347121501,
+      "kind": "cave",
+      "group": "Cave032",
+      "area": "Oasis of Order",
+      "map": "Cave032/Cave032_F00.json",
+      "marker": 2,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -594.5,
+        "y": -713.5,
+        "z": 135.97461
+      }
+    },
+    {
+      "id": 1347121502,
+      "kind": "cave",
+      "group": "Cave032",
+      "area": "Oasis of Order",
+      "map": "Cave032/Cave032_F00.json",
+      "marker": 3,
+      "treasure_id": "OTASWEETPOTATO",
+      "name": "Daughter of the Earth",
+      "position": {
+        "x": 940.1278,
+        "y": -532.2044,
+        "z": 96.43532
+      }
+    },
+    {
+      "id": 1347121503,
+      "kind": "cave",
+      "group": "Cave032",
+      "area": "Oasis of Order",
+      "map": "Cave032/Cave032_F00.json",
+      "marker": 4,
+      "treasure_id": "OTAEGGPLANT",
+      "name": "Foolish Fruit",
+      "position": {
+        "x": -460.3208,
+        "y": -724.2775,
+        "z": 165.72865
+      }
+    },
+    {
+      "id": 1347121504,
+      "kind": "cave",
+      "group": "Cave032",
+      "area": "Oasis of Order",
+      "map": "Cave032/Cave032_F00.json",
+      "marker": 5,
+      "treasure_id": "OTATAKENOKO",
+      "name": "Anxious Sprout",
+      "position": {
+        "x": 3.5,
+        "y": 273,
+        "z": -6.999901
+      }
+    },
+    {
+      "id": 1347121505,
+      "kind": "cave",
+      "group": "Cave032",
+      "area": "Oasis of Order",
+      "map": "Cave032/Cave032_F00.json",
+      "marker": 6,
+      "treasure_id": "OTAZUCCHINI",
+      "name": "Crew-Cut Gourd",
+      "position": {
+        "x": 981.56384,
+        "y": -20.00012,
+        "z": 60.02294
+      }
+    },
+    {
+      "id": 1347121506,
+      "kind": "cave",
+      "group": "Cave032",
+      "area": "Oasis of Order",
+      "map": "Cave032/Cave032_F00.json",
+      "marker": 7,
+      "treasure_id": "OTATOMATOM",
+      "name": "Love Nugget",
+      "position": {
+        "x": 1030,
+        "y": 908,
+        "z": 104.69513
+      }
+    },
+    {
+      "id": 1347121507,
+      "kind": "cave",
+      "group": "Cave032",
+      "area": "Oasis of Order",
+      "map": "Cave032/Cave032_F00.json",
+      "marker": 8,
+      "treasure_id": "OTAEGGPLANT",
+      "name": "Foolish Fruit",
+      "position": {
+        "x": -988.17633,
+        "y": 575.3185,
+        "z": 103.13296
+      }
+    },
+    {
+      "id": 1347121508,
+      "kind": "cave",
+      "group": "Cave032",
+      "area": "Oasis of Order",
+      "map": "Cave032/Cave032_F00.json",
+      "marker": 9,
+      "treasure_id": "OTATAKENOKO",
+      "name": "Anxious Sprout",
+      "position": {
+        "x": 586,
+        "y": 395,
+        "z": 218.25551
+      }
+    },
+    {
+      "id": 1347121509,
+      "kind": "cave",
+      "group": "Cave032",
+      "area": "Oasis of Order",
+      "map": "Cave032/Cave032_F00.json",
+      "marker": 10,
+      "treasure_id": "OTATOMATOM",
+      "name": "Love Nugget",
+      "position": {
+        "x": 775,
+        "y": 433,
+        "z": 212.51065
+      }
+    },
+    {
+      "id": 1347121510,
+      "kind": "cave",
+      "group": "Cave032",
+      "area": "Oasis of Order",
+      "map": "Cave032/Cave032_F00.json",
+      "marker": 11,
+      "treasure_id": "OTATAKENOKO",
+      "name": "Anxious Sprout",
+      "position": {
+        "x": 1013,
+        "y": -1001,
+        "z": 109.647865
+      }
+    },
+    {
+      "id": 1347121511,
+      "kind": "cave",
+      "group": "Cave032",
+      "area": "Oasis of Order",
+      "map": "Cave032/Cave032_F00.json",
+      "marker": 12,
+      "treasure_id": "OTAPUMPKIN",
+      "name": "Mysterious Carriage",
+      "position": {
+        "x": -256,
+        "y": -644,
+        "z": 254.81598
+      }
+    },
+    {
+      "id": 1347121512,
+      "kind": "cave",
+      "group": "Cave032",
+      "area": "Oasis of Order",
+      "map": "Cave032/Cave032_F00.json",
+      "marker": 13,
+      "treasure_id": "OTAPOTATO",
+      "name": "Child of the Earth",
+      "position": {
+        "x": 801,
+        "y": -805,
+        "z": 181.71413
+      }
+    },
+    {
+      "id": 1347121513,
+      "kind": "cave",
+      "group": "Cave033",
+      "area": "Hectic Hollows",
+      "map": "Cave033/Cave033_F00.json",
+      "marker": 0,
+      "treasure_id": "OTAMATDOLLLA",
+      "name": "Mama Doll Head",
+      "position": {
+        "x": 1035,
+        "y": 612,
+        "z": 89.90502
+      }
+    },
+    {
+      "id": 1347121514,
+      "kind": "cave",
+      "group": "Cave033",
+      "area": "Hectic Hollows",
+      "map": "Cave033/Cave033_F01.json",
+      "marker": 0,
+      "treasure_id": "OTAKENDAMAB",
+      "name": "Aspiration-Ritual Pole",
+      "position": {
+        "x": 602,
+        "y": -197,
+        "z": 165
+      }
+    },
+    {
+      "id": 1347121515,
+      "kind": "cave",
+      "group": "Cave034",
+      "area": "Ice-Cross Course",
+      "map": "Cave034/Cave034_F00.json",
+      "marker": 0,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 480.75,
+        "y": -987.75,
+        "z": 50.0001
+      }
+    },
+    {
+      "id": 1347121516,
+      "kind": "cave",
+      "group": "Cave034",
+      "area": "Ice-Cross Course",
+      "map": "Cave034/Cave034_F00.json",
+      "marker": 1,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 433.5,
+        "y": 664.5,
+        "z": 100.00006
+      }
+    },
+    {
+      "id": 1347121517,
+      "kind": "cave",
+      "group": "Cave034",
+      "area": "Ice-Cross Course",
+      "map": "Cave034/Cave034_F00.json",
+      "marker": 2,
+      "treasure_id": "OTATAKOWIENER",
+      "name": "Octoplus",
+      "position": {
+        "x": 997.0168,
+        "y": -163,
+        "z": 116.06961
+      }
+    },
+    {
+      "id": 1347121518,
+      "kind": "cave",
+      "group": "Cave034",
+      "area": "Ice-Cross Course",
+      "map": "Cave034/Cave034_F00.json",
+      "marker": 3,
+      "treasure_id": "OTATAKOWIENER",
+      "name": "Octoplus",
+      "position": {
+        "x": 1049.5,
+        "y": -71,
+        "z": 116.076996
+      }
+    },
+    {
+      "id": 1347121519,
+      "kind": "cave",
+      "group": "Cave034",
+      "area": "Ice-Cross Course",
+      "map": "Cave034/Cave034_F00.json",
+      "marker": 4,
+      "treasure_id": "OTATAKOWIENER",
+      "name": "Octoplus",
+      "position": {
+        "x": 1049.5,
+        "y": -254,
+        "z": 116.08011
+      }
+    },
+    {
+      "id": 1347121520,
+      "kind": "cave",
+      "group": "Cave034",
+      "area": "Ice-Cross Course",
+      "map": "Cave034/Cave034_F00.json",
+      "marker": 5,
+      "treasure_id": "OTAFISHCRUET",
+      "name": "Mystery Squish Fish",
+      "position": {
+        "x": 640.25,
+        "y": -943.25,
+        "z": 104.02008
+      }
+    },
+    {
+      "id": 1347121521,
+      "kind": "cave",
+      "group": "Cave034",
+      "area": "Ice-Cross Course",
+      "map": "Cave034/Cave034_F00.json",
+      "marker": 6,
+      "treasure_id": "OTAFISHCRUET",
+      "name": "Mystery Squish Fish",
+      "position": {
+        "x": 735.75,
+        "y": -1029.75,
+        "z": 104.02008
+      }
+    },
+    {
+      "id": 1347121522,
+      "kind": "cave",
+      "group": "Cave034",
+      "area": "Ice-Cross Course",
+      "map": "Cave034/Cave034_F00.json",
+      "marker": 7,
+      "treasure_id": "OTADUCKM",
+      "name": "Planetary Rubber Cutie",
+      "position": {
+        "x": -688,
+        "y": 153,
+        "z": 46
+      }
+    },
+    {
+      "id": 1347121523,
+      "kind": "cave",
+      "group": "Cave034",
+      "area": "Ice-Cross Course",
+      "map": "Cave034/Cave034_F00.json",
+      "marker": 8,
+      "treasure_id": "OTADUCKL",
+      "name": "Universal Rubber Cutie",
+      "position": {
+        "x": 985,
+        "y": 992,
+        "z": 92.32344
+      }
+    },
+    {
+      "id": 1347121524,
+      "kind": "cave",
+      "group": "Cave034",
+      "area": "Ice-Cross Course",
+      "map": "Cave034/Cave034_F00.json",
+      "marker": 9,
+      "treasure_id": "OTABOAT",
+      "name": "Unfloatable Boat",
+      "position": {
+        "x": 690.5,
+        "y": 688,
+        "z": 29.486588
+      }
+    },
+    {
+      "id": 1347121525,
+      "kind": "cave",
+      "group": "Cave034",
+      "area": "Ice-Cross Course",
+      "map": "Cave034/Cave034_F00.json",
+      "marker": 10,
+      "treasure_id": "OTASPONGEC",
+      "name": "Fishy Bed",
+      "position": {
+        "x": 146,
+        "y": 136,
+        "z": 18.592598
+      }
+    },
+    {
+      "id": 1347121526,
+      "kind": "cave",
+      "group": "Cave034",
+      "area": "Ice-Cross Course",
+      "map": "Cave034/Cave034_F00.json",
+      "marker": 11,
+      "treasure_id": "OTASPONGEB",
+      "name": "Birdy Bed",
+      "position": {
+        "x": -963,
+        "y": -961,
+        "z": 118.59259
+      }
+    },
+    {
+      "id": 1347121527,
+      "kind": "cave",
+      "group": "Cave034",
+      "area": "Ice-Cross Course",
+      "map": "Cave034/Cave034_F00.json",
+      "marker": 12,
+      "treasure_id": "OTASPONGEA",
+      "name": "Doggy Bed",
+      "position": {
+        "x": -687,
+        "y": -963,
+        "z": 93.5926
+      }
+    },
+    {
+      "id": 1347121528,
+      "kind": "cave",
+      "group": "Cave034",
+      "area": "Ice-Cross Course",
+      "map": "Cave034/Cave034_F00.json",
+      "marker": 13,
+      "treasure_id": "OTABOAT",
+      "name": "Unfloatable Boat",
+      "position": {
+        "x": 965.55286,
+        "y": -679.9861,
+        "z": 24.120098
+      }
+    },
+    {
+      "id": 1347121529,
+      "kind": "cave",
+      "group": "Cave034",
+      "area": "Ice-Cross Course",
+      "map": "Cave034/Cave034_F00.json",
+      "marker": 14,
+      "treasure_id": "OTADUCKL",
+      "name": "Universal Rubber Cutie",
+      "position": {
+        "x": 136.75443,
+        "y": -413.7642,
+        "z": 92.32344
+      }
+    },
+    {
+      "id": 1347121530,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F02.json",
+      "marker": 0,
+      "treasure_id": "OTAMELON",
+      "name": "Wayward Moon",
+      "position": {
+        "x": 954,
+        "y": 438,
+        "z": 182.59966
+      }
+    },
+    {
+      "id": 1347121531,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F02.json",
+      "marker": 1,
+      "treasure_id": "OTARINGPOP",
+      "name": "Sticky Jewel",
+      "position": {
+        "x": -596,
+        "y": -700,
+        "z": 161.45923
+      }
+    },
+    {
+      "id": 1347121532,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F02.json",
+      "marker": 2,
+      "treasure_id": "OTADUCKL",
+      "name": "Universal Rubber Cutie",
+      "position": {
+        "x": 900,
+        "y": -807,
+        "z": 88
+      }
+    },
+    {
+      "id": 1347121533,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F02.json",
+      "marker": 3,
+      "treasure_id": "OTADUCKM",
+      "name": "Planetary Rubber Cutie",
+      "position": {
+        "x": 685,
+        "y": -692,
+        "z": 78.46694
+      }
+    },
+    {
+      "id": 1347121534,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F02.json",
+      "marker": 4,
+      "treasure_id": "OTADUCKM",
+      "name": "Planetary Rubber Cutie",
+      "position": {
+        "x": 683.134,
+        "y": -947.5,
+        "z": 78.46694
+      }
+    },
+    {
+      "id": 1347121535,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F02.json",
+      "marker": 5,
+      "treasure_id": "OTADICE12",
+      "name": "Long-Shot Totem",
+      "position": {
+        "x": -248.93262,
+        "y": -336.12946,
+        "z": 45.44377
+      }
+    },
+    {
+      "id": 1347121536,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F02.json",
+      "marker": 6,
+      "treasure_id": "OTACANDYSTICK",
+      "name": "Sweet Stumble-Not",
+      "position": {
+        "x": -267,
+        "y": -643,
+        "z": 188.00246
+      }
+    },
+    {
+      "id": 1347121537,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F02.json",
+      "marker": 7,
+      "treasure_id": "OTAGRAPEFRUIT",
+      "name": "Astringent Clump",
+      "position": {
+        "x": -4,
+        "y": 268,
+        "z": 50.926178
+      }
+    },
+    {
+      "id": 1347121538,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F02.json",
+      "marker": 8,
+      "treasure_id": "OTABIWA",
+      "name": "Velvety Dreamdrop",
+      "position": {
+        "x": -1012,
+        "y": 247,
+        "z": 47.81627
+      }
+    },
+    {
+      "id": 1347121539,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F02.json",
+      "marker": 9,
+      "treasure_id": "OTACHERRY",
+      "name": "Cupid's Grenade",
+      "position": {
+        "x": 892.9365,
+        "y": 26.139664,
+        "z": 75.64051
+      }
+    },
+    {
+      "id": 1347121540,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F02.json",
+      "marker": 10,
+      "treasure_id": "OTAICHIJIKU",
+      "name": "Delectable Bouquet",
+      "position": {
+        "x": -795,
+        "y": 776,
+        "z": 26.757454
+      }
+    },
+    {
+      "id": 1347121541,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F03.json",
+      "marker": 0,
+      "treasure_id": "OTASUSHIEBI",
+      "name": "Fish-Bed Snack",
+      "position": {
+        "x": 30.404694,
+        "y": -1357.168,
+        "z": 114.3716
+      }
+    },
+    {
+      "id": 1347121542,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F03.json",
+      "marker": 1,
+      "treasure_id": "OTASUSHIEBI",
+      "name": "Fish-Bed Snack",
+      "position": {
+        "x": 62.318237,
+        "y": -1312.0176,
+        "z": 114.3716
+      }
+    },
+    {
+      "id": 1347121543,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F03.json",
+      "marker": 2,
+      "treasure_id": "OTASUSHIMAGURO",
+      "name": "Maestro of Flavor",
+      "position": {
+        "x": 148.2431,
+        "y": -1504.8536,
+        "z": 116.00472
+      }
+    },
+    {
+      "id": 1347121544,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F03.json",
+      "marker": 3,
+      "treasure_id": "OTASUSHIMAGURO",
+      "name": "Maestro of Flavor",
+      "position": {
+        "x": 170.74388,
+        "y": -1452.6683,
+        "z": 116.00472
+      }
+    },
+    {
+      "id": 1347121545,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F03.json",
+      "marker": 4,
+      "treasure_id": "OTASUSHITAMAGO",
+      "name": "Belted Delicacy",
+      "position": {
+        "x": 186.10724,
+        "y": -1330.5236,
+        "z": 114.5726
+      }
+    },
+    {
+      "id": 1347121546,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F03.json",
+      "marker": 5,
+      "treasure_id": "OTADRAGONFRUIT",
+      "name": "Fire-Breathing Feast",
+      "position": {
+        "x": -1121.6559,
+        "y": -568.48413,
+        "z": 122.862976
+      }
+    },
+    {
+      "id": 1347121547,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F03.json",
+      "marker": 6,
+      "treasure_id": "OTASTARFRUIT",
+      "name": "Stellar Extrusion",
+      "position": {
+        "x": 1443.6167,
+        "y": 1226.4137,
+        "z": 33.887238
+      }
+    },
+    {
+      "id": 1347121548,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F03.json",
+      "marker": 7,
+      "treasure_id": "OTASUSHITAMAGO",
+      "name": "Belted Delicacy",
+      "position": {
+        "x": 209.73856,
+        "y": -1272.3165,
+        "z": 114.5726
+      }
+    },
+    {
+      "id": 1347121549,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F03.json",
+      "marker": 8,
+      "treasure_id": "OTAKIWI",
+      "name": "Disguised Delicacy",
+      "position": {
+        "x": -788.6231,
+        "y": 484.56366,
+        "z": 99.66132
+      }
+    },
+    {
+      "id": 1347121550,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F03.json",
+      "marker": 9,
+      "treasure_id": "OTAGRAPE",
+      "name": "Dusk Pustules",
+      "position": {
+        "x": 1005.4206,
+        "y": 283.71808,
+        "z": 91.40079
+      }
+    },
+    {
+      "id": 1347121551,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F03.json",
+      "marker": 10,
+      "treasure_id": "OTAAVOCADO",
+      "name": "Scaly Custard",
+      "position": {
+        "x": -370,
+        "y": -115,
+        "z": 35.17533
+      }
+    },
+    {
+      "id": 1347121552,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F03.json",
+      "marker": 11,
+      "treasure_id": "OTACHERRY",
+      "name": "Cupid's Grenade",
+      "position": {
+        "x": 200,
+        "y": 1710,
+        "z": 63.434734
+      }
+    },
+    {
+      "id": 1347121553,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F03.json",
+      "marker": 12,
+      "treasure_id": "OTACHERRY",
+      "name": "Cupid's Grenade",
+      "position": {
+        "x": 160,
+        "y": 1775,
+        "z": 63.401703
+      }
+    },
+    {
+      "id": 1347121554,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F03.json",
+      "marker": 13,
+      "treasure_id": "OTACHERRY",
+      "name": "Cupid's Grenade",
+      "position": {
+        "x": 105,
+        "y": 1700,
+        "z": 63.434734
+      }
+    },
+    {
+      "id": 1347121555,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F03.json",
+      "marker": 14,
+      "treasure_id": "OTAMANGO",
+      "name": "Heroine's Tear",
+      "position": {
+        "x": -305,
+        "y": 45,
+        "z": 36.202667
+      }
+    },
+    {
+      "id": 1347121556,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F04.json",
+      "marker": 0,
+      "treasure_id": "OTABILLIARDBALL2",
+      "name": "Sphere of Family",
+      "position": {
+        "x": -62.674255,
+        "y": 1378.9326,
+        "z": 39.931854
+      }
+    },
+    {
+      "id": 1347121557,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F04.json",
+      "marker": 1,
+      "treasure_id": "OTABILLIARDBALL3",
+      "name": "Sphere of Heart",
+      "position": {
+        "x": -173,
+        "y": 174,
+        "z": 250
+      }
+    },
+    {
+      "id": 1347121558,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F04.json",
+      "marker": 2,
+      "treasure_id": "OTABILLIARDBALL4",
+      "name": "Sphere of Beginnings",
+      "position": {
+        "x": 846,
+        "y": -864.79596,
+        "z": 4.563057
+      }
+    },
+    {
+      "id": 1347121559,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F04.json",
+      "marker": 3,
+      "treasure_id": "OTABILLIARDBALL1",
+      "name": "Sphere of Desire",
+      "position": {
+        "x": -478,
+        "y": 492,
+        "z": 196.15564
+      }
+    },
+    {
+      "id": 1347121560,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F04.json",
+      "marker": 4,
+      "treasure_id": "OTABILLIARDBALL5",
+      "name": "Sphere of Vitality",
+      "position": {
+        "x": 591,
+        "y": -1633,
+        "z": 104.74822
+      }
+    },
+    {
+      "id": 1347121561,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F04.json",
+      "marker": 5,
+      "treasure_id": "OTABILLIARDBALL6",
+      "name": "Sphere of Calm",
+      "position": {
+        "x": -693,
+        "y": 275,
+        "z": 100
+      }
+    },
+    {
+      "id": 1347121562,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F04.json",
+      "marker": 6,
+      "treasure_id": "OTABILLIARDBALL7",
+      "name": "Sphere of Good Fortune",
+      "position": {
+        "x": 840,
+        "y": -415,
+        "z": 145
+      }
+    },
+    {
+      "id": 1347121563,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F04.json",
+      "marker": 7,
+      "treasure_id": "OTABILLIARDBALL8",
+      "name": "Sphere of Trust",
+      "position": {
+        "x": 900,
+        "y": 851,
+        "z": 67.2481
+      }
+    },
+    {
+      "id": 1347121564,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F04.json",
+      "marker": 8,
+      "treasure_id": "OTABILLIARDBALL9",
+      "name": "Sphere of Support",
+      "position": {
+        "x": -716,
+        "y": 1306.0002,
+        "z": 45.420525
+      }
+    },
+    {
+      "id": 1347121565,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F05.json",
+      "marker": 0,
+      "treasure_id": "OTAGOLFBALL",
+      "name": "Orbital Communication Sphere",
+      "position": {
+        "x": 1098.5004,
+        "y": -1350.931,
+        "z": 72.1101
+      }
+    },
+    {
+      "id": 1347121566,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F05.json",
+      "marker": 1,
+      "treasure_id": "OTAGOLFBALL",
+      "name": "Orbital Communication Sphere",
+      "position": {
+        "x": 1376.5004,
+        "y": -946.931,
+        "z": 222.1101
+      }
+    },
+    {
+      "id": 1347121567,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F05.json",
+      "marker": 2,
+      "treasure_id": "OTAGOLFBALL",
+      "name": "Orbital Communication Sphere",
+      "position": {
+        "x": 830,
+        "y": -830,
+        "z": 145
+      }
+    },
+    {
+      "id": 1347121568,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F07.json",
+      "marker": 0,
+      "treasure_id": "OTAPUMPKIN",
+      "name": "Mysterious Carriage",
+      "position": {
+        "x": 72,
+        "y": -276,
+        "z": -10.803698
+      }
+    },
+    {
+      "id": 1347121569,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F07.json",
+      "marker": 1,
+      "treasure_id": "OTATAKENOKO",
+      "name": "Anxious Sprout",
+      "position": {
+        "x": -330.06793,
+        "y": 653.6997,
+        "z": -3.0843008
+      }
+    },
+    {
+      "id": 1347121570,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F07.json",
+      "marker": 2,
+      "treasure_id": "OTASWEETPOTATO",
+      "name": "Daughter of the Earth",
+      "position": {
+        "x": 825,
+        "y": -730,
+        "z": -90.28587
+      }
+    },
+    {
+      "id": 1347121571,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F07.json",
+      "marker": 3,
+      "treasure_id": "OTAMIKAN",
+      "name": "Citrus Lump",
+      "position": {
+        "x": 543,
+        "y": 165,
+        "z": 67.1851
+      }
+    },
+    {
+      "id": 1347121572,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F07.json",
+      "marker": 4,
+      "treasure_id": "OTAMIKAN",
+      "name": "Citrus Lump",
+      "position": {
+        "x": 658,
+        "y": 133,
+        "z": 67.1851
+      }
+    },
+    {
+      "id": 1347121573,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F07.json",
+      "marker": 5,
+      "treasure_id": "OTAEGGPLANT",
+      "name": "Foolish Fruit",
+      "position": {
+        "x": -5,
+        "y": 605,
+        "z": -22.864902
+      }
+    },
+    {
+      "id": 1347121574,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F07.json",
+      "marker": 6,
+      "treasure_id": "OTATOMATOM",
+      "name": "Love Nugget",
+      "position": {
+        "x": 518,
+        "y": -697,
+        "z": -10.804897
+      }
+    },
+    {
+      "id": 1347121575,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F07.json",
+      "marker": 7,
+      "treasure_id": "OTADRAGONFRUIT",
+      "name": "Fire-Breathing Feast",
+      "position": {
+        "x": -599,
+        "y": -678,
+        "z": -2.113411
+      }
+    },
+    {
+      "id": 1347121576,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F07.json",
+      "marker": 8,
+      "treasure_id": "OTAZUCCHINI",
+      "name": "Crew-Cut Gourd",
+      "position": {
+        "x": 704,
+        "y": 606,
+        "z": -23.507656
+      }
+    },
+    {
+      "id": 1347121577,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F07.json",
+      "marker": 9,
+      "treasure_id": "OTARINGO",
+      "name": "Insect Condo",
+      "position": {
+        "x": -1021,
+        "y": -436,
+        "z": -3.5554912
+      }
+    },
+    {
+      "id": 1347121578,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F07.json",
+      "marker": 10,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -419,
+        "y": 272,
+        "z": -49.99991
+      }
+    },
+    {
+      "id": 1347121579,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F07.json",
+      "marker": 11,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": 480,
+        "y": -195,
+        "z": -49.99991
+      }
+    },
+    {
+      "id": 1347121580,
+      "kind": "cave",
+      "group": "Cave035",
+      "area": "Trial of the Sage Leaf",
+      "map": "Cave035/Cave035_F07.json",
+      "marker": 12,
+      "treasure_id": "KINKAISTATION",
+      "name": "Gold Nugget",
+      "position": {
+        "x": -775,
+        "y": -228,
+        "z": -49.99991
+      }
+    }
+  ]
+}
