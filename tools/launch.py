@@ -268,8 +268,7 @@ def launch(config: dict, new_seed: bool = False) -> None:
         game_env = {**env, "PLUCKOMP_XLATE": str(translator),
                     "P4AP_APPLY_AREA_PASSES": "1", "P4AP_TREASURE_SHUFFLE": "1",
                     "P4AP_JOURNAL_DIR": str(journal),
-                    "P4AP_SAVE_LAYOUT": "1",
-                    **({"PLUCKOMP_SWKBD_ANSWER": config["name"].strip()} if config.get("name", "").strip() else {})}
+                    "P4AP_SAVE_LAYOUT": "1"}
         map_dir = profile / "p4ap-maps"
         pak_ready = False
         goal_file = bridge / "mission-goal.native"
