@@ -65,7 +65,7 @@ for group in sorted(CAVES):
 STORY_MARKERS = tuple(json.loads(get_data(__package__, "story_catalog.json").decode("utf-8"))["markers"])
 ONION_TYPES = ("Yellow", "Blue", "Ice", "Rock", "Wing", "White", "Purple")
 STORY_ITEMS = tuple(f"{color} Onion" for color in ONION_TYPES) + (
-    "Flarlic", "Russ Rescued", "Dingo Rescued", "Yonny Rescued", "Leafling Rescued", "Oatchi Rush")
+    "Flarlic", "Russ Rescued", "Dingo Rescued", "Yonny Rescued", "Leafling Rescued", "Oatchi Rush", "Glow Pikmin")
 for index, name in enumerate(STORY_ITEMS):
     ITEM_IDS[name] = ITEM_BASE + 0x200 + index
 

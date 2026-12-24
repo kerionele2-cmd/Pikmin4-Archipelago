@@ -116,6 +116,8 @@ class Pikmin4World(World):
             passes += ("Flarlic",) * 8
         if self.options.rescue_logic.value:
             passes += ("Russ Rescued", "Dingo Rescued", "Yonny Rescued", "Leafling Rescued")
+        if self.options.include_night.value:
+            passes += ("Glow Pikmin",)
         if self.options.oatchi_logic.value:
             passes += ("Oatchi Rush",)
         if not self.options.include_caves.value:
@@ -301,24 +303,23 @@ class Pikmin4World(World):
             else:
                 region = regions[marker["area"]]
             location = Pikmin4Location(self.player, world_check_name(marker), marker["id"], region)
+            night_reqs = ("Russ Rescued", "Dingo Rescued", "Yonny Rescued", "Leafling Rescued", "Glow Pikmin")
             if mode == "night":
-                location.access_rule = lambda state: state.has_all(
-                    ("Russ Rescued", "Dingo Rescued", "Yonny Rescued", "Leafling Rescued"), self.player)
+                location.access_rule = lambda state, reqs=night_reqs: state.has_all(reqs, self.player)
             gates_preserved = (not self.options.dandori_preset.value
                                or not self.options.dandori_rand_objects.value
                                or self.options.dandori_exclude_gates.value)
             if self.options.onion_logic.value and gates_preserved:
                 required = {"gate-electric": "Yellow Onion", "gate-ice": "Ice Onion"}.get(marker["type"])
                 if required:
-                    location.access_rule = lambda state, item=required, night=(mode == "night"): (
-                        state.has(item, self.player) and (not night or state.has_all(
-                            ("Russ Rescued", "Dingo Rescued", "Yonny Rescued", "Leafling Rescued"), self.player)))
+                    location.access_rule = lambda state, item=required, night=(mode == "night"), reqs=night_reqs: (
+                        state.has(item, self.player) and (not night or state.has_all(reqs, self.player)))
             region.locations.append(location)
         if self.options.include_night.value:
+            night_reqs = ("Russ Rescued", "Dingo Rescued", "Yonny Rescued", "Leafling Rescued", "Glow Pikmin")
             for name in NIGHT_CHECKS:
                 location = Pikmin4Location(self.player, f"Night Expedition - {name}", LOCATION_IDS[f"Night Expedition - {name}"], menu)
-                location.access_rule = lambda state: state.has_all(
-                    ("Russ Rescued", "Dingo Rescued", "Yonny Rescued", "Leafling Rescued"), self.player)
+                location.access_rule = lambda state, reqs=night_reqs: state.has_all(reqs, self.player)
                 menu.locations.append(location)
 
         goal = Pikmin4Location(self.player, GOAL_LOCATION, None, menu)
