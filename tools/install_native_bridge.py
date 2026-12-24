@@ -54,6 +54,7 @@ GIVE_TREASURE_PREVIOUS = "db6bc8cfd886b4048b25cf973305ae91513e820b2dba9486c34a78
 GIVE_TREASURE_QUEUE_PREVIOUS = "b4b9eea6f50a83eefb0a9916be317d6e7b95ff76fc18999a9c09db80b9cdbbcd"
 GIVE_TREASURE_LOG_PREVIOUS = "ef8b6b5174391130825473f78c7e8b950a58b9c20682bea7c1071e222d291ad3"
 CREATURESANITY_PREVIOUS = "f8e24be92d2bf468a240c1fdc78711c5ad2f0e834afbec583af6848e539c6d93"
+CREATURESANITY_OPT_PREVIOUS = "ab86bdf3e56e2233347f2905871505061e2f8b878d3462ca2ee837cf44a161bf"
 BOOT_H_ICON_PREVIOUS = "f3e203228709e04d6ae02c97daa69e5695640f53da3281d29ca273717261cbc0"
 TITLE_MENU_PREVIOUS = {
     "p4ap_boot.c": "5f42813fbe4263f3aaf11c2f299b1911b636d6451b75e1b5ab82f241976e0e72",
@@ -114,6 +115,31 @@ def install_title_input() -> None:
     if '#include "p4ap_boot.h"' not in patched:
         raise SystemExit("Unexpected Pluckomp input includes")
     patched = patched.replace(anchor, anchor + "\n        p4ap_title_filter(&in.buttons, &in.lx, &in.ly);", 1)
+    if path.read_text(encoding="utf-8") not in (original, patched):
+        raise SystemExit(f"Refusing to overwrite modified file: {path}")
+    path.write_text(patched, encoding="utf-8", newline="\n")
+
+
+def install_slot_nickname() -> None:
+    path = PLUCKOMP / "runtime" / "ov_system.c"
+    original = subprocess.check_output(
+        ["git", "-C", str(PLUCKOMP), "show", "HEAD:runtime/ov_system.c"], text=True, encoding="utf-8"
+    )
+    anchor = '        memset(out, 0, 33);\n        memcpy(out, "Local", 5);'
+    replacement = (
+        '        memset(out, 0, 33);\n'
+        '        const char *nick = getenv("P4AP_SLOT_NAME");\n'
+        '        if (nick && *nick) {\n'
+        '            size_t len = strlen(nick);\n'
+        '            if (len > 32) len = 32;\n'
+        '            memcpy(out, nick, len);\n'
+        '        } else {\n'
+        '            memcpy(out, "Local", 5);\n'
+        '        }'
+    )
+    if original.count(anchor) != 1:
+        raise SystemExit("Unexpected Pluckomp ov_system.c source")
+    patched = original.replace(anchor, replacement, 1)
     if path.read_text(encoding="utf-8") not in (original, patched):
         raise SystemExit(f"Refusing to overwrite modified file: {path}")
     path.write_text(patched, encoding="utf-8", newline="\n")
@@ -183,6 +209,8 @@ def main() -> None:
             ) and not (
                 name == "p4ap_boot.c" and digest == CREATURESANITY_PREVIOUS
             ) and not (
+                name == "p4ap_boot.c" and digest == CREATURESANITY_OPT_PREVIOUS
+            ) and not (
                 name == "p4ap_boot.h" and digest == BOOT_H_ICON_PREVIOUS
             ):
                 raise SystemExit(f"Refusing to overwrite modified file: {destination}")
@@ -218,6 +246,7 @@ def main() -> None:
     install_title_panel()
     install_title_action()
     install_title_input()
+    install_slot_nickname()
     from install_map_adapter import install_map_adapter
     install_map_adapter()
     print("Native bridge, area-pass adapter and title panel installed.")

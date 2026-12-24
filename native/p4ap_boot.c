@@ -1350,18 +1350,25 @@ static void p4ap_give_treasure_hook(Cpu *c) {
 
 static void p4ap_give_creature_hook(Cpu *c) {
     if (!p4_give_creature_original) return;
-    const char *journal = getenv("P4AP_JOURNAL_DIR");
-    char name[64] = {0};
-    if (p4_name((uint32_t)c->x[0], name, sizeof name)) {
-        rt_log("p4ap: GiveCreature %s (arg1=%u arg2=%u)", name, (unsigned)c->x[1], (unsigned)c->x[2]);
-        if (journal && *journal) {
-            char path[4096];
-            int n = snprintf(path, sizeof path, "%s/p4ap-creatures.log", journal);
-            if (n > 0 && (size_t)n < sizeof path) {
-                FILE *f = fopen(path, "ab");
-                if (f) {
-                    fprintf(f, "defeat %s arg1=%u arg2=%u\n", name, (unsigned)c->x[1], (unsigned)c->x[2]);
-                    fclose(f);
+    static int log_enabled = -1;
+    if (log_enabled < 0) {
+        const char *env = getenv("P4AP_LOG_CREATURES");
+        log_enabled = env && strcmp(env, "1") == 0;
+    }
+    if (log_enabled) {
+        const char *journal = getenv("P4AP_JOURNAL_DIR");
+        char name[64] = {0};
+        if (p4_name((uint32_t)c->x[0], name, sizeof name)) {
+            rt_log("p4ap: GiveCreature %s (arg1=%u arg2=%u)", name, (unsigned)c->x[1], (unsigned)c->x[2]);
+            if (journal && *journal) {
+                char path[4096];
+                int n = snprintf(path, sizeof path, "%s/p4ap-creatures.log", journal);
+                if (n > 0 && (size_t)n < sizeof path) {
+                    FILE *f = fopen(path, "ab");
+                    if (f) {
+                        fprintf(f, "defeat %s arg1=%u arg2=%u\n", name, (unsigned)c->x[1], (unsigned)c->x[2]);
+                        fclose(f);
+                    }
                 }
             }
         }

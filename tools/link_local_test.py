@@ -35,17 +35,17 @@ def main() -> None:
     installed_src = install / "work" / "src" / "runtime"
     local_src = ROOT / "external" / "Pluckomp" / "runtime"
     for path in local_src.rglob("*"):
-        if path.suffix not in {".c", ".cpp"} or path.name in {"game_state.c", "game_settings.c", "gfx_present.c", "ov_hid.c", "romfs.c", "p4ap_bridge.c", "p4ap_boot.c"}:
+        if path.suffix not in {".c", ".cpp"} or path.name in {"game_state.c", "game_settings.c", "gfx_present.c", "ov_hid.c", "ov_system.c", "romfs.c", "p4ap_bridge.c", "p4ap_boot.c"}:
             continue
         other = installed_src / path.relative_to(local_src)
         if not other.exists() or hashlib.sha256(path.read_bytes()).digest() != hashlib.sha256(other.read_bytes()).digest():
             raise SystemExit(f"Runtime source differs from installed build: {path.relative_to(local_src)}")
     original = install / "work" / "build" / "0100B7C00933A800-v327680" / "obj"
-    replacements = ("game_state.o", "game_settings.o", "gfx_present.o", "ov_hid.o", "romfs.o", "p4ap_bridge.o", "p4ap_boot.o")
+    replacements = ("game_state.o", "game_settings.o", "gfx_present.o", "ov_hid.o", "ov_system.o", "romfs.o", "p4ap_bridge.o", "p4ap_boot.o")
     objects = [p for p in original.rglob("*.o") if p not in
                (original / "runtime" / "game_state.o", original / "runtime" / "game_settings.o",
                 original / "runtime" / "gfx_present.o", original / "runtime" / "ov_hid.o",
-                original / "runtime" / "romfs.o")]
+                original / "runtime" / "ov_system.o", original / "runtime" / "romfs.o")]
     if not objects or not (original / "runtime" / "game_state.o").exists():
         raise SystemExit("Installed object files not found")
     toolchains = list((install / "toolchain").glob("*/bin/clang.exe"))
