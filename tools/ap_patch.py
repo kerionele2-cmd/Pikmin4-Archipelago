@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -98,8 +99,10 @@ def build_from_appikmin4(
             )
             print(f"[.appikmin4] Aviso: {maps_skipped_reason}", flush=True)
         else:
+            venv = Path(os.environ["VIRTUAL_ENV"]) if os.environ.get("VIRTUAL_ENV") else None
             map_python = next(
                 (p for p in (
+                    *((venv / "Scripts" / "python.exe", venv / "bin" / "python") if venv else ()),
                     ROOT / "build" / "launcher-venv" / "Scripts" / "python.exe",
                     ROOT / "build" / "launcher-venv" / "bin" / "python",
                 ) if p.is_file()),

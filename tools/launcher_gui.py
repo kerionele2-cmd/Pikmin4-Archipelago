@@ -891,20 +891,55 @@ class Launcher:
 
         threading.Thread(target=worker, daemon=True).start()
 
+    @staticmethod
+    def _find_compatible_ap_python():
+        """Return path to a Python 3.11-3.13 interpreter (required by Archipelago 0.6.8), or None."""
+        candidates = []
+        for name in ("python3.13", "python3.12", "python3.11", "python3", "python"):
+            found = shutil.which(name)
+            if found and found not in candidates:
+                candidates.append(found)
+        if sys.executable not in candidates:
+            candidates.append(sys.executable)
+        for cand in candidates:
+            try:
+                out = subprocess.check_output(
+                    [cand, "-c", "import sys; print(f'{sys.version_info[0]}.{sys.version_info[1]}')"],
+                    text=True, stderr=subprocess.DEVNULL, timeout=5,
+                ).strip()
+                major, minor = (int(x) for x in out.split(".")[:2])
+                if major == 3 and 11 <= minor <= 13:
+                    return cand
+            except (OSError, ValueError, subprocess.SubprocessError):
+                continue
+        return None
+
     def prepare_archipelago(self):
         """Download official Archipelago 0.6.8 source, create a venv, and install client deps."""
         if self.process and self.process.poll() is None:
             messagebox.showinfo("Archipelago", "Detén la sesión actual antes de preparar Archipelago.")
             return
+        base_py = self._find_compatible_ap_python()
+        if not base_py:
+            messagebox.showerror(
+                "Python incompatible",
+                "Archipelago 0.6.8 requiere Python 3.11, 3.12 o 3.13 (no soporta Python 3.14+).\n\n"
+                "En Linux instala uno compatible, por ejemplo:\n"
+                "• Arch/CachyOS: sudo pacman -S python312 (o con uv: uv python install 3.13)\n"
+                "• Ubuntu/Debian: sudo apt install python3.12 python3.12-venv\n"
+                "• Fedora: sudo dnf install python3.12\n\n"
+                "Después vuelve a pulsar «Preparar Archipelago (0.6.8)».",
+            )
+            return
         if not messagebox.askyesno(
             "Preparar Archipelago 0.6.8",
-            "Se descargará el código fuente oficial de Archipelago 0.6.8 en build/archipelago,\n"
-            "se creará un entorno virtual local y se instalarán las dependencias mínimas del cliente.\n\n"
+            f"Se descargará el código fuente oficial de Archipelago 0.6.8 en build/archipelago,\n"
+            f"se creará un entorno virtual usando:\n{base_py}\n"
+            "y se instalarán las dependencias exactas del cliente.\n\n"
             "¿Continuar?",
         ):
             return
         import urllib.request
-        base_py = shutil.which("python3") or shutil.which("python") or sys.executable
         ap_dir = ROOT / "build" / "archipelago"
         venv_dir = ap_dir / ".venv"
         venv_py = venv_dir / ("Scripts/python.exe" if os.name == "nt" else "bin/python")

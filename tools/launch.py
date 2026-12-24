@@ -291,8 +291,10 @@ def launch(config: dict, new_seed: bool = False) -> None:
         use_maps = slot_preset.is_file() and bool(shutil.which("node"))
         maps_ready = False
         if use_maps or button_style != "nintendo":
+            venv = Path(os.environ["VIRTUAL_ENV"]) if os.environ.get("VIRTUAL_ENV") else None
             map_python = next(
                 (p for p in (
+                    *((venv / "Scripts" / "python.exe", venv / "bin" / "python") if venv else ()),
                     build / "launcher-venv" / "Scripts" / "python.exe",
                     build / "launcher-venv" / "bin" / "python",
                 ) if p.is_file()),
