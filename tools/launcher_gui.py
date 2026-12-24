@@ -936,9 +936,15 @@ class Launcher:
                 if not venv_py.is_file():
                     self.events.put("[Archipelago] Creando entorno virtual (.venv)…\n")
                     subprocess.run([base_py, "-m", "venv", str(venv_dir)], check=True, **self.hidden())
-                self.events.put("[Archipelago] Instalando dependencias mínimas (websockets, typing_extensions)…\n")
+                self.events.put("[Archipelago] Instalando dependencias exactas de 0.6.8…\n")
                 proc = subprocess.Popen(
-                    [str(venv_py), "-m", "pip", "install", "--upgrade", "websockets", "typing_extensions"],
+                    [
+                        str(venv_py), "-m", "pip", "install",
+                        "websockets==13.1", "PyYAML==6.0.3", "typing_extensions==4.15.0",
+                        "platformdirs==4.10.1", "colorama==0.4.6", "certifi==2026.2.25",
+                        "pathspec==1.0.4", "bsdiff4==1.2.6", "schema==0.7.8",
+                        "jellyfish==1.2.1", "jinja2==3.1.6", "orjson==3.11.7",
+                    ],
                     cwd=ap_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                     text=True, encoding="utf-8", errors="replace", **self.hidden(),
                 )
