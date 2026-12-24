@@ -130,12 +130,10 @@ void p4ap_title_filter(uint64_t *buttons, int32_t *lx, int32_t *ly) {
     uint64_t frame = rt_presents();
     if (a && !was_a && was_locked && due && frame < due) {
         __atomic_store_n(&ap_title_confirm_at, 0, __ATOMIC_RELAXED);
-        __atomic_store_n(&p4ap_title_suppressed, 1, __ATOMIC_RELAXED);
         due = 0;
     }
     if (due && frame >= due) {
         if (frame < due + 4) *buttons |= NPAD_A;
-        __atomic_store_n(&p4ap_title_suppressed, 1, __ATOMIC_RELAXED);
         if (frame >= due + 4) __atomic_store_n(&ap_title_confirm_at, 0, __ATOMIC_RELAXED);
     }
     if (__atomic_load_n(&ap_title_locked, __ATOMIC_RELAXED)) {
