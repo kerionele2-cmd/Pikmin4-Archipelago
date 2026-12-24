@@ -662,8 +662,12 @@ class Launcher:
     def build_settings(self):
         outer, inner = self._card(self.settings)
         outer.pack(fill="x", pady=(0, 14))
-        tk.Label(inner, text="Rutas de instalación", bg=BG_CARD, fg=FG,
-                 font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(0, 10))
+        head_row = tk.Frame(inner, bg=BG_CARD)
+        head_row.pack(fill="x", pady=(0, 10))
+        tk.Label(head_row, text="Rutas de instalación", bg=BG_CARD, fg=FG,
+                 font=("Segoe UI", 12, "bold")).pack(side="left")
+        ttk.Button(head_row, text="Detectar desde carpeta de Pluckomp…", style="Secondary.TButton",
+                   command=self.autodetect_pluckomp).pack(side="right")
 
         grid = tk.Frame(inner, bg=BG_CARD)
         grid.pack(fill="x")
@@ -725,6 +729,8 @@ class Launcher:
         btn_row.pack(fill="x")
         ttk.Button(btn_row, text="Guardar ajustes", style="Primary.TButton",
                    command=self.save).pack(side="left")
+        ttk.Button(btn_row, text="Preparar Pluckomp AP", style="Secondary.TButton",
+                   command=self.prepare_pluckomp_ap).pack(side="left", padx=(8, 0))
         ttk.Button(btn_row, text="Instalar / actualizar APWorld",
                    command=self.install).pack(side="left", padx=(8, 0))
         ttk.Button(btn_row, text="Abrir carpeta de diagnóstico",
@@ -774,6 +780,114 @@ class Launcher:
                 self.paths_health.set(f"⚠ Revisar rutas en Ajustes ({ok_count}/{total})")
                 if hasattr(self, "health_label"):
                     self.health_label.configure(fg=WARN)
+
+    def autodetect_pluckomp(self):
+        chosen = filedialog.askdirectory(title="Selecciona tu carpeta raíz de Pluckomp 0.4.0")
+        if not chosen:
+            return
+        base = Path(chosen)
+        exefs = base / "work/extract/0100B7C00933A800/v327680/exefs"
+        romfs = base / "work/extract/0100B7C00933A800/v327680/romfs"
+        if not exefs.is_dir() or not romfs.is_dir():
+            extract_root = base / "work/extract"
+            if extract_root.is_dir():
+                exefs = next((p for p in extract_root.rglob("exefs") if p.is_dir()), exefs)
+                romfs = next((p for p in extract_root.rglob("romfs") if p.is_dir()), romfs)
+        found = []
+        if exefs.is_dir():
+            self.variable("exefs").set(str(exefs))
+            found.append("exefs")
+        if romfs.is_dir():
+            self.variable("romfs").set(str(romfs))
+            found.append("romfs")
+        exe_name = "pluckomp-ap.exe" if os.name == "nt" else "pluckomp-ap"
+        ap_exe = ROOT / "build/pluckomp-ap-test" / exe_name
+        if ap_exe.is_file():
+            self.variable("game").set(str(ap_exe))
+            found.append(exe_name)
+        self.update_path_health()
+        if found:
+            self.save()
+            msg = f"Rutas detectadas: {', '.join(found)}."
+            if not ap_exe.is_file():
+                msg += "\n\nAún falta compilar tu copia local de Pluckomp AP. Pulsa «Preparar Pluckomp AP» en Herramientas."
+            messagebox.showinfo("Pluckomp detectado", msg)
+        else:
+            messagebox.showwarning(
+                "Pluckomp",
+                "No se encontraron exefs/romfs en esa carpeta. Asegúrate de seleccionar la raíz de Pluckomp 0.4.0.",
+            )
+
+    def prepare_pluckomp_ap(self):
+        if self.process and self.process.poll() is None:
+            messagebox.showinfo("Pluckomp AP", "Detén la sesión actual antes de preparar Pluckomp AP.")
+            return
+        install_script = ROOT / "tools" / "install_native_bridge.py"
+        link_script = ROOT / "tools" / "link_local_test.py"
+        if not install_script.is_file() or not link_script.is_file():
+            messagebox.showerror(
+                "Pluckomp AP",
+                "Faltan los scripts de compilación en tools/. Descarga el código fuente o paquete completo desde GitHub.",
+            )
+            return
+        install_dir = None
+        exefs = self.variable("exefs").get().strip()
+        if exefs:
+            for parent in Path(exefs).resolve().parents:
+                if (parent / "current.txt").is_file():
+                    install_dir = parent
+                    break
+        if install_dir is None:
+            chosen = filedialog.askdirectory(title="Selecciona tu carpeta raíz de Pluckomp 0.4.0")
+            if not chosen:
+                return
+            install_dir = Path(chosen)
+        exe_name = "pluckomp-ap.exe" if os.name == "nt" else "pluckomp-ap"
+        python = self.variable("python").get().strip() or sys.executable
+        if not Path(python).is_file():
+            python = sys.executable
+        self._set_status("Preparando Pluckomp AP", WARN)
+        self.tabs.select(5)
+        self.events.put(f"[Pluckomp AP] Enlazando desde {install_dir}…\n")
+
+        def worker():
+            try:
+                steps = [
+                    [python, "-u", str(install_script)],
+                    [python, "-u", str(link_script), "--install", str(install_dir), "--output-name", exe_name],
+                ]
+                for cmd in steps:
+                    proc = subprocess.Popen(
+                        cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                        text=True, encoding="utf-8", errors="replace", **self.hidden(),
+                    )
+                    for line in proc.stdout:
+                        self.events.put(line)
+                    code = proc.wait()
+                    if code != 0:
+                        self.events.put(f"[Pluckomp AP] Error (código {code}).\n")
+                        self.root.after(0, lambda c=code: (
+                            self._set_status(f"Error Pluckomp AP · código {c}", ERR),
+                            messagebox.showerror("Pluckomp AP", f"Falló la compilación (código {c}). Revisa Registro."),
+                        ))
+                        return
+                target = str(ROOT / "build/pluckomp-ap-test" / exe_name)
+                self.events.put(f"[Pluckomp AP] Listo: {target}\n")
+                self.root.after(0, lambda t=target: (
+                    self.variable("game").set(t),
+                    self.update_path_health(),
+                    self.save(),
+                    self._set_status("Pluckomp AP listo", OK),
+                    messagebox.showinfo("Pluckomp AP", f"Copia AP creada correctamente en:\n{t}"),
+                ))
+            except OSError as exc:
+                self.events.put(f"[Pluckomp AP] Error: {exc}\n")
+                self.root.after(0, lambda e=exc: (
+                    self._set_status("Error Pluckomp AP", ERR),
+                    messagebox.showerror("Pluckomp AP", str(e)),
+                ))
+
+        threading.Thread(target=worker, daemon=True).start()
 
     def copy_logs(self):
         content = self.log_text.get("1.0", "end-1c")
