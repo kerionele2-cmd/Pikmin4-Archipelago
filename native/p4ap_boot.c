@@ -556,20 +556,31 @@ static void p4ap_observe_save_layout(void) {
         fprintf(file, "[%s]\n", class_name);
         field = p4_read64(cls + 0x50);
         for (unsigned i = 0; field && i < 1024; ++i) {
-            int32_t offset, size;
-            uint64_t field_class;
+            int32_t offset = -1, size = -1;
+            uint64_t field_class, next = 0;
             char type_name[128] = "?";
-            if (!mem_guest_readable(field, 0x54)) break;
-            if (!p4_name(*(const uint32_t *)(uintptr_t)(field + 0x20), field_name, sizeof field_name)) break;
-            offset = *(const int32_t *)(uintptr_t)(field + 0x50);
-            size = *(const int32_t *)(uintptr_t)(field + 0x34);
-            if (offset < 0 || offset > 0x100000 || size < 0 || size > 0x100000) break;
+            if (!mem_guest_readable(field, 0x58)) break;
+            int got_name = 0;
+            if (p4_name(*(const uint32_t *)(uintptr_t)(field + 0x28), field_name, sizeof field_name)) {
+                /* UE4.27 64-bit FField: Next=+0x20, NamePrivate=+0x28, Offset_Internal=+0x4c/+0x48 */
+                got_name = 1;
+                next = p4_read64(field + 0x20);
+                offset = *(const int32_t *)(uintptr_t)(field + 0x4c);
+                size = *(const int32_t *)(uintptr_t)(field + 0x38);
+                if (offset < 0 || offset > 0x100000) offset = *(const int32_t *)(uintptr_t)(field + 0x48);
+            } else if (p4_name(*(const uint32_t *)(uintptr_t)(field + 0x20), field_name, sizeof field_name)) {
+                got_name = 1;
+                next = p4_read64(field + 0x18);
+                offset = *(const int32_t *)(uintptr_t)(field + 0x50);
+                size = *(const int32_t *)(uintptr_t)(field + 0x34);
+            }
+            if (!got_name) break;
             field_class = p4_read64(field + 8);
             if (field_class && mem_guest_readable(field_class, 4))
                 p4_name(*(const uint32_t *)(uintptr_t)field_class, type_name, sizeof type_name);
-            fprintf(file, "%s offset=%d size=%d type=%s\n", field_name, offset, size, type_name);
+            fprintf(file, "%s offset=0x%x(%d) size=%d type=%s\n", field_name, offset, offset, size, type_name);
             ++fields;
-            field = p4_read64(field + 0x18);
+            field = next;
         }
         cls = p4_read64(cls + 0x40);
     }
