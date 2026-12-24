@@ -7,7 +7,7 @@
 **Integración experimental de [Archipelago](https://archipelago.gg/) para [Pluckomp 0.4.0](https://github.com/TheDemandingNinja/Pluckomp/releases/tag/v0.4.0) (*Pikmin 4* v2.0.0)**
 
 ![Estado](https://img.shields.io/badge/estado-beta%20experimental-a7e05a?style=flat-square)
-![Archipelago](https://img.shields.io/badge/Archipelago-0.6.9-5ec4b6?style=flat-square)
+![Archipelago](https://img.shields.io/badge/Archipelago-0.6.8-5ec4b6?style=flat-square)
 ![Pluckomp](https://img.shields.io/badge/Pluckomp-0.4.0-4f8ef7?style=flat-square)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-ffd43b?style=flat-square)
 
@@ -34,7 +34,7 @@
 1. Descarga de **Releases**:
    - `Pikmin 4 Launcher.exe`
    - `pikmin4.apworld`
-2. Copia `pikmin4.apworld` a la carpeta `custom_worlds/` de tu instalación de **Archipelago 0.6.9** (o súbelo al generar la sala en `archipelago.gg`).
+2. Copia `pikmin4.apworld` a la carpeta `custom_worlds/` de tu instalación de **Archipelago 0.6.8** (o súbelo al generar la sala en `archipelago.gg`).
 3. Abre **`Pikmin 4 Launcher.exe`**:
    - Ve a **Ajustes** y verifica que todas las rutas (`Archipelago`, `Python`, `Pluckomp`, `exefs`, `romfs`) aparezcan en verde (`✓`).
    - *(Opcional)* Elige tus **Botones del mando en el juego** (**Nintendo / PS5 / PS4 / Xbox**) y pulsa **Guardar ajustes**.

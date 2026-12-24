@@ -731,6 +731,8 @@ class Launcher:
                    command=self.save).pack(side="left")
         ttk.Button(btn_row, text="Preparar Pluckomp AP", style="Secondary.TButton",
                    command=self.prepare_pluckomp_ap).pack(side="left", padx=(8, 0))
+        ttk.Button(btn_row, text="Preparar Archipelago (0.6.8)", style="Secondary.TButton",
+                   command=self.prepare_archipelago).pack(side="left", padx=(8, 0))
         ttk.Button(btn_row, text="Instalar / actualizar APWorld",
                    command=self.install).pack(side="left", padx=(8, 0))
         ttk.Button(btn_row, text="Abrir carpeta de diagnóstico",
@@ -885,6 +887,80 @@ class Launcher:
                 self.root.after(0, lambda e=exc: (
                     self._set_status("Error Pluckomp AP", ERR),
                     messagebox.showerror("Pluckomp AP", str(e)),
+                ))
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def prepare_archipelago(self):
+        """Download official Archipelago 0.6.8 source, create a venv, and install client deps."""
+        if self.process and self.process.poll() is None:
+            messagebox.showinfo("Archipelago", "Detén la sesión actual antes de preparar Archipelago.")
+            return
+        if not messagebox.askyesno(
+            "Preparar Archipelago 0.6.8",
+            "Se descargará el código fuente oficial de Archipelago 0.6.8 en build/archipelago,\n"
+            "se creará un entorno virtual local y se instalarán las dependencias mínimas del cliente.\n\n"
+            "¿Continuar?",
+        ):
+            return
+        import urllib.request
+        base_py = shutil.which("python3") or shutil.which("python") or sys.executable
+        ap_dir = ROOT / "build" / "archipelago"
+        venv_dir = ap_dir / ".venv"
+        venv_py = venv_dir / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        url = "https://github.com/ArchipelagoMW/Archipelago/archive/refs/tags/0.6.8.zip"
+        self._set_status("Descargando Archipelago 0.6.8", WARN)
+        self.tabs.select(5)
+        self.events.put(f"[Archipelago] Descargando {url}…\n")
+
+        def worker():
+            try:
+                ap_dir.parent.mkdir(parents=True, exist_ok=True)
+                if not (ap_dir / "CommonClient.py").is_file():
+                    with tempfile.NamedTemporaryFile(suffix=".zip", delete=False) as tmp:
+                        zip_path = Path(tmp.name)
+                    try:
+                        urllib.request.urlretrieve(url, zip_path)
+                        self.events.put("[Archipelago] Extrayendo…\n")
+                        with tempfile.TemporaryDirectory() as extract_tmp:
+                            with zipfile.ZipFile(zip_path, "r") as zf:
+                                zf.extractall(extract_tmp)
+                            inner = Path(extract_tmp) / "Archipelago-0.6.8"
+                            if not inner.is_dir():
+                                raise RuntimeError("El ZIP descargado no contiene Archipelago-0.6.8.")
+                            if ap_dir.exists():
+                                shutil.rmtree(ap_dir)
+                            shutil.move(str(inner), str(ap_dir))
+                    finally:
+                        zip_path.unlink(missing_ok=True)
+                if not venv_py.is_file():
+                    self.events.put("[Archipelago] Creando entorno virtual (.venv)…\n")
+                    subprocess.run([base_py, "-m", "venv", str(venv_dir)], check=True, **self.hidden())
+                self.events.put("[Archipelago] Instalando dependencias mínimas (websockets, typing_extensions)…\n")
+                proc = subprocess.Popen(
+                    [str(venv_py), "-m", "pip", "install", "--upgrade", "websockets", "typing_extensions"],
+                    cwd=ap_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                    text=True, encoding="utf-8", errors="replace", **self.hidden(),
+                )
+                for line in proc.stdout:
+                    self.events.put(line)
+                code = proc.wait()
+                if code != 0:
+                    raise RuntimeError(f"pip terminó con código {code}.")
+                self.events.put(f"[Archipelago] Listo en {ap_dir}\n")
+                self.root.after(0, lambda: (
+                    self.variable("ap_root").set(str(ap_dir)),
+                    self.variable("python").set(str(venv_py)),
+                    self.update_path_health(),
+                    self.save(),
+                    self._set_status("Archipelago 0.6.8 listo", OK),
+                    messagebox.showinfo("Archipelago", f"Archipelago 0.6.8 instalado en:\n{ap_dir}"),
+                ))
+            except Exception as exc:
+                self.events.put(f"[Archipelago] Error: {exc}\n")
+                self.root.after(0, lambda e=exc: (
+                    self._set_status("Error Archipelago", ERR),
+                    messagebox.showerror("Archipelago", f"No se pudo preparar Archipelago 0.6.8:\n{e}"),
                 ))
 
         threading.Thread(target=worker, daemon=True).start()
