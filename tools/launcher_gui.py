@@ -126,16 +126,35 @@ def read_appikmin4_meta(path):
     }
 
 
+def open_path(path):
+    """Open a folder in the OS file manager (Windows, Linux, macOS)."""
+    target = str(path)
+    if os.name == "nt":
+        os.startfile(target)
+    elif sys.platform == "darwin":
+        subprocess.Popen(["open", target])
+    else:
+        subprocess.Popen(["xdg-open", target])
+
+
 def defaults():
-    install = Path(r"C:\Recomp Library\pluckomp")
-    roots = sorted(Path(tempfile.gettempdir()).glob("archipelago-pikmin4-*"),
-                   key=lambda p: p.stat().st_mtime, reverse=True)
-    ap = next((p for p in roots if (p / "CommonClient.py").is_file()), Path(""))
-    python = ap / ".venv313/Scripts/python.exe"
-    extract = install / "work/extract/0100B7C00933A800/v327680"
+    if os.name == "nt":
+        install = Path(r"C:\Recomp Library\pluckomp")
+        roots = sorted(Path(tempfile.gettempdir()).glob("archipelago-pikmin4-*"),
+                       key=lambda p: p.stat().st_mtime, reverse=True)
+        ap = next((p for p in roots if (p / "CommonClient.py").is_file()), Path(""))
+        python = ap / ".venv313/Scripts/python.exe"
+        extract = install / "work/extract/0100B7C00933A800/v327680"
+        game_name = "pluckomp-ap.exe"
+    else:
+        install = Path.home() / "pluckomp"
+        ap = Path("")
+        python = ap / ".venv/bin/python"
+        extract = install / "work/extract/0100B7C00933A800/v327680"
+        game_name = "pluckomp-ap"
     return {"ap_root": str(ap) if ap != Path("") else "",
-            "python": str(python) if python.is_file() else (shutil.which("python") or ""),
-            "game": str(ROOT / "build/pluckomp-ap-test/pluckomp-ap.exe"),
+            "python": str(python) if python.is_file() else (shutil.which("python3") or shutil.which("python") or ""),
+            "game": str(ROOT / "build/pluckomp-ap-test" / game_name),
             "exefs": str(extract / "exefs"), "romfs": str(extract / "romfs"),
             "name": "PikminTester", "server": "archipelago.gg:38281", "area_scope": "first_three",
             "goal": "treasure_hunt", "treasure_goal_percentage": 50, "creature_activity": "normal",
@@ -185,8 +204,15 @@ class Launcher:
         root.minsize(920, 620)
         root.configure(bg=BG_MAIN)
         icon = RESOURCES / "assets/launcher.ico"
-        if icon.is_file():
+        icon_png = RESOURCES / "assets/launcher-mark.png"
+        if os.name == "nt" and icon.is_file():
             root.iconbitmap(str(icon))
+        elif icon_png.is_file():
+            try:
+                self._win_icon = tk.PhotoImage(file=str(icon_png))
+                root.iconphoto(True, self._win_icon)
+            except tk.TclError:
+                pass
         root.protocol("WM_DELETE_WINDOW", self.close)
 
         self._configure_styles(root)
@@ -764,7 +790,7 @@ class Launcher:
         folder = ROOT / "build" / "patches"
         folder.mkdir(parents=True, exist_ok=True)
         try:
-            os.startfile(str(folder))
+            open_path(folder)
         except OSError as exc:
             messagebox.showerror("Parches", str(exc))
 
@@ -774,7 +800,7 @@ class Launcher:
             messagebox.showinfo("Diagnóstico", "Conecta una partida para abrir su carpeta de diagnóstico.")
             return
         try:
-            os.startfile(str(bridge))
+            open_path(bridge)
         except OSError as exc:
             messagebox.showerror("Diagnóstico", str(exc))
 

@@ -38,15 +38,16 @@ def background_flags() -> dict:
 
 
 def shader_translator(config: dict) -> Path:
+    names = ("pluckomp_xlate.exe", "pluckomp_xlate") if os.name == "nt" else ("pluckomp_xlate", "pluckomp_xlate.exe")
     game_dir = Path(config["game"]).resolve().parent
-    candidates = [game_dir / "pluckomp_xlate.exe"]
+    candidates = [game_dir / name for name in names]
     for parent in Path(config["exefs"]).resolve().parents:
         if (parent / "current.txt").is_file():
-            candidates.append(parent / "game" / "pluckomp_xlate.exe")
+            candidates.extend(parent / "game" / name for name in names)
     for path in candidates:
         if path.is_file():
             return path
-    raise SystemExit("Falta pluckomp_xlate.exe. Repara la instalación de Pluckomp 0.4.0 y vuelve a enlazar la copia de prueba.")
+    raise SystemExit("Falta pluckomp_xlate. Repara la instalación de Pluckomp 0.4.0 y vuelve a enlazar la copia de prueba.")
 
 
 def seed_signature(config: dict) -> str:
@@ -92,7 +93,8 @@ def setup() -> dict:
     area_unlocks = prompt("Acceso a áreas (individual, progressive)", "individual")
     if area_unlocks not in {"individual", "progressive"}:
         raise SystemExit("Acceso a áreas desconocido")
-    game = ROOT / "build" / "pluckomp-ap-test" / "pluckomp-ap.exe"
+    game_name = "pluckomp-ap.exe" if os.name == "nt" else "pluckomp-ap"
+    game = ROOT / "build" / "pluckomp-ap-test" / game_name
     extract = install / "work" / "extract" / "0100B7C00933A800" / "v327680"
     for path in (install / "current.txt", ap / "CommonClient.py", python, game,
                  extract / "exefs", extract / "romfs"):
@@ -187,8 +189,8 @@ def stop_server(process: subprocess.Popen | None) -> None:
 def launch(config: dict, new_seed: bool = False) -> None:
     # An older launcher window may still hold the previous default path.
     game_dir = ROOT / "build" / "pluckomp-ap-test"
-    current = game_dir / "pluckomp-ap.exe"
-    previous = { (game_dir / name).resolve() for name in ("pluckomp.exe", "pluckomp-floral.exe") }
+    current = game_dir / ("pluckomp-ap.exe" if os.name == "nt" else "pluckomp-ap")
+    previous = { (game_dir / name).resolve() for name in ("pluckomp.exe", "pluckomp-floral.exe", "pluckomp") }
     if Path(config["game"]).resolve() in previous and current.is_file():
         config = {**config, "game": str(current)}
     translator = shader_translator(config)
@@ -289,9 +291,13 @@ def launch(config: dict, new_seed: bool = False) -> None:
         use_maps = slot_preset.is_file() and bool(shutil.which("node"))
         maps_ready = False
         if use_maps or button_style != "nintendo":
-            map_python = build / "launcher-venv" / "Scripts" / "python.exe"
-            if not map_python.is_file():
-                map_python = Path(sys.executable)
+            map_python = next(
+                (p for p in (
+                    build / "launcher-venv" / "Scripts" / "python.exe",
+                    build / "launcher-venv" / "bin" / "python",
+                ) if p.is_file()),
+                Path(sys.executable),
+            )
             seed_name = str(session.get("seed", "")) or "buttons"
             cmd = [
                 str(map_python), str(ROOT / "tools" / "build_seed_maps.py"),

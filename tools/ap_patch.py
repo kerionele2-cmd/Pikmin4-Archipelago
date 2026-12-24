@@ -83,9 +83,13 @@ def build_from_appikmin4(
     maps_built = False
     preset = data.get("dandori_preset")
     if include_maps and isinstance(preset, dict) and shutil.which("node"):
-        map_python = ROOT / "build" / "launcher-venv" / "Scripts" / "python.exe"
-        if not map_python.is_file():
-            map_python = Path(sys.executable)
+        map_python = next(
+            (p for p in (
+                ROOT / "build" / "launcher-venv" / "Scripts" / "python.exe",
+                ROOT / "build" / "launcher-venv" / "bin" / "python",
+            ) if p.is_file()),
+            Path(sys.executable),
+        )
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".json", delete=False) as tmp:
             preset_path = Path(tmp.name)
             json.dump(preset, tmp)
