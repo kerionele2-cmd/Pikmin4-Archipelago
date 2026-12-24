@@ -1200,9 +1200,10 @@ class Launcher:
     def export_yaml(self):
         try:
             config = self.collect()
+            slot_slug = re.sub(r"[^A-Za-z0-9_-]", "", str(config.get("name", "")).strip())[:32] or "Pikmin4"
             path = filedialog.asksaveasfilename(defaultextension=".yaml",
                 filetypes=(("YAML", "*.yaml"), ("Todos los archivos", "*.*")),
-                initialfile="Pikmin4.yaml")
+                initialfile=f"{slot_slug}.yaml")
             if not path:
                 return
             keys = ("area_scope", "goal", "treasure_goal_percentage", "creature_activity", "randomizer", "area_unlocks",

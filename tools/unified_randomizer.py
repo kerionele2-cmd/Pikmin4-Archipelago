@@ -250,6 +250,10 @@ class RandomizerEditor(ttk.Frame):
             ttk.Button(actions, text=text, command=command).pack(side="left", padx=(0, 6))
         ttk.Button(actions, text="Exportar YAML", style="Primary.TButton",
                    command=self.launcher.export_yaml).pack(side="right", padx=(6, 0))
+        slot_box = ttk.Frame(actions)
+        slot_box.pack(side="right", padx=(10, 4))
+        ttk.Label(slot_box, text="Nombre del slot:", style="Muted.TLabel").pack(side="left", padx=(0, 6))
+        ttk.Entry(slot_box, textvariable=self.launcher.variable("name"), width=18).pack(side="left")
         for text, command in (("De sala AP", self.load_slot),
                               ("Exportar preset", self.export_preset),
                               ("Importar preset", self.import_preset)):
