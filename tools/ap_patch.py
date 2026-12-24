@@ -81,30 +81,45 @@ def build_from_appikmin4(
     pak_path = build_mission_pak(romfs, output_dir, goal_text)
 
     maps_built = False
+    maps_skipped_reason = None
     preset = data.get("dandori_preset")
-    if include_maps and isinstance(preset, dict) and shutil.which("node"):
-        map_python = next(
-            (p for p in (
-                ROOT / "build" / "launcher-venv" / "Scripts" / "python.exe",
-                ROOT / "build" / "launcher-venv" / "bin" / "python",
-            ) if p.is_file()),
-            Path(sys.executable),
-        )
-        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".json", delete=False) as tmp:
-            preset_path = Path(tmp.name)
-            json.dump(preset, tmp)
-        try:
-            subprocess.run(
-                [str(map_python), str(ROOT / "tools" / "build_seed_maps.py"),
-                 "--romfs", str(romfs),
-                 "--preset", str(preset_path),
-                 "--seed", str(data["seed"]),
-                 "--output", str(output_dir)],
-                cwd=ROOT, check=True,
+    editor_dir = ROOT / "build" / "p4asset-work" / "P4UassetEditor"
+    if include_maps and isinstance(preset, dict):
+        if not editor_dir.is_dir():
+            maps_skipped_reason = (
+                "Falta build/p4asset-work/P4UassetEditor (necesario para generar maps.utoc/maps.ucas). "
+                "Se generó mission.pak igualmente."
             )
-            maps_built = (output_dir / "maps.utoc").is_file() and (output_dir / "maps.ucas").is_file()
-        finally:
-            preset_path.unlink(missing_ok=True)
+            print(f"[.appikmin4] Aviso: {maps_skipped_reason}", flush=True)
+        elif not shutil.which("node"):
+            maps_skipped_reason = (
+                "No se encontró Node.js en PATH (necesario para generar maps.utoc/maps.ucas). "
+                "Se generó mission.pak igualmente."
+            )
+            print(f"[.appikmin4] Aviso: {maps_skipped_reason}", flush=True)
+        else:
+            map_python = next(
+                (p for p in (
+                    ROOT / "build" / "launcher-venv" / "Scripts" / "python.exe",
+                    ROOT / "build" / "launcher-venv" / "bin" / "python",
+                ) if p.is_file()),
+                Path(sys.executable),
+            )
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".json", delete=False) as tmp:
+                preset_path = Path(tmp.name)
+                json.dump(preset, tmp)
+            try:
+                subprocess.run(
+                    [str(map_python), str(ROOT / "tools" / "build_seed_maps.py"),
+                     "--romfs", str(romfs),
+                     "--preset", str(preset_path),
+                     "--seed", str(data["seed"]),
+                     "--output", str(output_dir)],
+                    cwd=ROOT, check=True,
+                )
+                maps_built = (output_dir / "maps.utoc").is_file() and (output_dir / "maps.ucas").is_file()
+            finally:
+                preset_path.unlink(missing_ok=True)
 
     summary = {
         "schema_version": SCHEMA_VERSION,
@@ -116,6 +131,7 @@ def build_from_appikmin4(
         "locations_count": len(data.get("locations", [])),
         "mission_pak": str(pak_path),
         "maps_built": maps_built,
+        **({"maps_skipped_reason": maps_skipped_reason} if maps_skipped_reason else {}),
     }
     (output_dir / "patch-manifest.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
