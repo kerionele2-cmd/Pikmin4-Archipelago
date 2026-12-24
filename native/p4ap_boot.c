@@ -1221,7 +1221,7 @@ static void p4ap_flow_update(Cpu *c) {
     uint64_t machine = c->x[0];
     if (machine && mem_guest_readable(machine, 0x100)) {
         uint32_t state = *(const uint32_t *)(uintptr_t)(machine + 0xd8);
-        __atomic_store_n(&p4_flow_title, state <= 4, __ATOMIC_RELAXED);
+        __atomic_store_n(&p4_flow_title, state < 30, __ATOMIC_RELAXED);
         if (state == 60 && mem_guest_readable(p4_main + 0x93d24d0u, 8)) {
             /* The choice at state 60 is the game's built-in first-day skip.
              * For AP starts, always accept it: 0 starts the Olimar/tutorial day. */
