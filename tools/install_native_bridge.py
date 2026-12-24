@@ -60,6 +60,7 @@ FLOW_TITLE_PREVIOUS = "98a8013b7f3baee7673d129f1469fec5c1eda603bec6a193f5a6f21f2
 FLOW_LOG_PREVIOUS = "ef2877914a6e0fb201cdc5ea51e47e04f0476607d4a03bf130fc0af87f1c1aec"
 COLLECT_LOG_PREVIOUS = "fefb3aa2d9302b78367256cc9cff1e20cddacb2493011996e7335fa4b440dadf"
 FFIELD_LAYOUT_PREVIOUS = "b297a63a355cf2affaa84728ba4c0d79c09c5f71cb24533dc6bdf12c27f1f49b"
+STORY_DUMP_PREVIOUS = "f8e6d35d89a1ed6c2a23f5c77c7899851a3cb6c4dde99d11980204f4392889d1"
 BOOT_H_ICON_PREVIOUS = "f3e203228709e04d6ae02c97daa69e5695640f53da3281d29ca273717261cbc0"
 TITLE_MENU_PREVIOUS = {
     "p4ap_boot.c": "5f42813fbe4263f3aaf11c2f299b1911b636d6451b75e1b5ab82f241976e0e72",
@@ -225,6 +226,8 @@ def main() -> None:
                 name == "p4ap_boot.c" and digest == COLLECT_LOG_PREVIOUS
             ) and not (
                 name == "p4ap_boot.c" and digest == FFIELD_LAYOUT_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == STORY_DUMP_PREVIOUS
             ) and not (
                 name == "p4ap_boot.h" and digest == BOOT_H_ICON_PREVIOUS
             ):

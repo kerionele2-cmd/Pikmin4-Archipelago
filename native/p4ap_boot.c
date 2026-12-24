@@ -748,6 +748,10 @@ static void p4ap_observe_collect_history(uint64_t controller) {
     memcpy(last_level, level, strlen(level) + 1);
 }
 
+#define P4_SAVE_TOTAL_KIRA 0x2ccu
+#define P4_SAVE_FLARLIC_CAP 0x368u
+#define P4_ITEM_FLARLIC 0x504B4207
+
 static void p4_apply_area_passes(void) {
     const char *directory = getenv("P4AP_BRIDGE_DIR");
     char session[sizeof p4_session] = {0};
@@ -760,23 +764,51 @@ static void p4_apply_area_passes(void) {
     if (p4_session[0] && strcmp(p4_session, session)) return;
     if (!p4_session[0]) memcpy(p4_session, session, strlen(session) + 1);
     unlocked = p4ap_area_mask(p4_items, count);
-    if (!unlocked) return;
     root = p4_read64(p4_main + P4_SAVE_ROOT);
     if (!root || !mem_guest_readable(root, P4_SAVE_AT + 8)) return;
     save = p4_read64(root + P4_SAVE_AT);
     if (!save || !mem_guest_readable(save, P4_CAMPS_AT + 16)) return;
-    camps = p4_read64(save + P4_CAMPS_AT);
-    camp_count = *(const int32_t *)(uintptr_t)(save + P4_CAMPS_AT + 8);
-    if (!camps || camp_count < 12 || camp_count > 64 ||
-        !mem_guest_readable(camps, (uint64_t)camp_count * P4_CAMP_SIZE)) return;
-    for (unsigned i = 0; i < 5; ++i) {
-        unsigned camp_id = p4ap_area_camp_id(i);
-        uint8_t *state;
-        if (!(unlocked & (1u << i)) || camp_id >= (unsigned)camp_count) continue;
-        state = (uint8_t *)(uintptr_t)(camps + camp_id * P4_CAMP_SIZE);
-        if (*state < 3) {
-            *state = 3;
-            rt_log("p4ap: activated base camp for area %u", camp_id);
+    if (unlocked) {
+        camps = p4_read64(save + P4_CAMPS_AT);
+        camp_count = *(const int32_t *)(uintptr_t)(save + P4_CAMPS_AT + 8);
+        if (camps && camp_count >= 12 && camp_count <= 64 &&
+            mem_guest_readable(camps, (uint64_t)camp_count * P4_CAMP_SIZE)) {
+            for (unsigned i = 0; i < 5; ++i) {
+                unsigned camp_id = p4ap_area_camp_id(i);
+                uint8_t *state;
+                if (!(unlocked & (1u << i)) || camp_id >= (unsigned)camp_count) continue;
+                state = (uint8_t *)(uintptr_t)(camps + camp_id * P4_CAMP_SIZE);
+                if (*state < 3) {
+                    *state = 3;
+                    rt_log("p4ap: activated base camp for area %u", camp_id);
+                }
+            }
+        }
+    }
+    /* Enforce progressive Flarlic field cap (20 + 10 * AP Flarlic items, max 100). */
+    int32_t flarlic_count = 0;
+    for (size_t i = 0; i < count; ++i) {
+        if (p4_items[i].item == P4_ITEM_FLARLIC) ++flarlic_count;
+    }
+    int32_t target_cap = 20 + 10 * flarlic_count;
+    if (target_cap > 100) target_cap = 100;
+    if (mem_guest_readable(save, P4_SAVE_FLARLIC_CAP + 4)) {
+        int32_t *cap_ptr = (int32_t *)(uintptr_t)(save + P4_SAVE_FLARLIC_CAP);
+        if (*cap_ptr != target_cap) {
+            rt_log("p4ap: enforced Flarlic field cap %d -> %d (ap_flarlic=%d)",
+                   *cap_ptr, target_cap, flarlic_count);
+            *cap_ptr = target_cap;
+        }
+    }
+    /* Prevent vanilla Sparklium from unlocking Blossoming Arcadia before its AP pass. */
+    if (!(unlocked & 1u) && mem_guest_readable(save, P4_SAVE_TOTAL_KIRA + 4)) {
+        const char *shuffle_env = getenv("P4AP_TREASURE_SHUFFLE");
+        if (shuffle_env && !strcmp(shuffle_env, "1")) {
+            int32_t *kira_ptr = (int32_t *)(uintptr_t)(save + P4_SAVE_TOTAL_KIRA);
+            if (*kira_ptr >= 1500) {
+                rt_log("p4ap: clamped Sparklium %d -> 1499 (awaiting Blossoming Arcadia Pass)", *kira_ptr);
+                *kira_ptr = 1499;
+            }
         }
     }
 }
@@ -1297,7 +1329,7 @@ static void p4ap_flow_update(Cpu *c) {
                 }
             }
         }
-        __atomic_store_n(&p4_flow_title, state <= 6, __ATOMIC_RELAXED);
+        __atomic_store_n(&p4_flow_title, state <= 5, __ATOMIC_RELAXED);
         if (state == 60 && mem_guest_readable(p4_main + 0x93d24d0u, 8)) {
             /* The choice at state 60 is the game's built-in first-day skip.
              * For AP starts, always accept it: 0 starts the Olimar/tutorial day. */
