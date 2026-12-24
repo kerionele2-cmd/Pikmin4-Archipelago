@@ -12,7 +12,18 @@
         "CAVE014_F04",
         "CAVE016_F15",
         "CAVE035_F09"
-      ]
+      ],
+      "actor": "GAmeBozu",
+      "scientific_name": "Amphibio sapiens",
+      "family": "???",
+      "weight": 0,
+      "sparklium": 0,
+      "pikmin_seeds": 0,
+      "max_life": 1800,
+      "player_damage": 20,
+      "other_damage": 10,
+      "starbit_amount": 40,
+      "tier": "heavy"
     },
     "AMEMBO": {
       "name_en": "Skeeterskate",
@@ -20,7 +31,18 @@
       "levels": [
         "CAVE021_F00",
         "AREA003"
-      ]
+      ],
+      "actor": "GAmembo",
+      "scientific_name": "Gerridus clavomacula",
+      "family": "Spitterspatter",
+      "weight": 2,
+      "sparklium": 2,
+      "pikmin_seeds": 3,
+      "max_life": 45,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "ARIKUI": {
       "name_en": "Whiptongue Bulborb",
@@ -30,7 +52,18 @@
         "CAVE023_F01",
         "CAVE035_F00",
         "AREA003"
-      ]
+      ],
+      "actor": "GArikui",
+      "scientific_name": "Oculus longolingua",
+      "family": "Grub-Dog",
+      "weight": 10,
+      "sparklium": 12,
+      "pikmin_seeds": 12,
+      "max_life": 1300,
+      "player_damage": 15,
+      "other_damage": 25,
+      "starbit_amount": 5,
+      "tier": "heavy"
     },
     "AWADAKO": {
       "name_en": "Waddlepus",
@@ -39,7 +72,18 @@
         "CAVE024_F02",
         "CAVE031_F00",
         "CAVE034_F00"
-      ]
+      ],
+      "actor": "GAwadako",
+      "scientific_name": "Opisteuthidae iaciobulla",
+      "family": "Flobbler",
+      "weight": 7,
+      "sparklium": 5,
+      "pikmin_seeds": 6,
+      "max_life": 900,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "BABY": {
       "name_en": "Bulborb Larva",
@@ -48,7 +92,18 @@
         "CAVE000_F00",
         "CAVE026_F02",
         "CAVE035_F06"
-      ]
+      ],
+      "actor": "GBaby",
+      "scientific_name": "Oculus kageyamii larva (premolt)",
+      "family": "Grub-Dog",
+      "weight": 0,
+      "sparklium": 0,
+      "pikmin_seeds": 0,
+      "max_life": 1,
+      "player_damage": 5,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "BABYCROW": {
       "name_en": "Downy Snagret",
@@ -58,7 +113,18 @@
         "CAVE023_F01",
         "CAVE034_F00",
         "AREA002"
-      ]
+      ],
+      "actor": "GBabyCrow",
+      "scientific_name": "Shiropedes anacondii (fledgling)",
+      "family": "Snavian",
+      "weight": 3,
+      "sparklium": 3,
+      "pikmin_seeds": 3,
+      "max_life": 300,
+      "player_damage": 5,
+      "other_damage": 10,
+      "starbit_amount": 3,
+      "tier": "normal"
     },
     "BIGCHAPPY": {
       "name_en": "BIGCHAPPY",
@@ -73,7 +139,18 @@
       "name_es": "Verraco titán",
       "levels": [
         "CAVE016_F06"
-      ]
+      ],
+      "actor": "GBigFireTank",
+      "scientific_name": "Sus draconus (hypertrophic)",
+      "family": "Blowhog",
+      "weight": 15,
+      "sparklium": 15,
+      "pikmin_seeds": 15,
+      "max_life": 2000,
+      "player_damage": 20,
+      "other_damage": 10,
+      "starbit_amount": 20,
+      "tier": "heavy"
     },
     "BIGFROG": {
       "name_en": "Masterhop",
@@ -82,7 +159,18 @@
         "CAVE011_F03",
         "CAVE020_F00",
         "AREA004"
-      ]
+      ],
+      "actor": "GBigFrog",
+      "scientific_name": "Amphicaris frondiferorum (advanced age)",
+      "family": "Amphituber",
+      "weight": 15,
+      "sparklium": 15,
+      "pikmin_seeds": 15,
+      "max_life": 3000,
+      "player_damage": 25,
+      "other_damage": 10,
+      "starbit_amount": 20,
+      "tier": "boss"
     },
     "BIGICETANK": {
       "name_en": "Blizzarding Blowhog",
@@ -90,7 +178,18 @@
       "levels": [
         "CAVE016_F06",
         "CAVE018_F01"
-      ]
+      ],
+      "actor": "GBigIceTank",
+      "scientific_name": "Sus nivisventis (hypertrophic)",
+      "family": "Blowhog",
+      "weight": 15,
+      "sparklium": 15,
+      "pikmin_seeds": 15,
+      "max_life": 2000,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 20,
+      "tier": "heavy"
     },
     "BIGKINGCHAPPY": {
       "name_en": "Sovereign Bulblax",
@@ -99,7 +198,18 @@
         "CAVE016_F17",
         "CAVE019_F04",
         "AREA004"
-      ]
+      ],
+      "actor": "GBigKingChappy",
+      "scientific_name": "Oculus supremus (advanced age)",
+      "family": "Grub-Dog",
+      "weight": 30,
+      "sparklium": 20,
+      "pikmin_seeds": 50,
+      "max_life": 8000,
+      "player_damage": 35,
+      "other_damage": 300,
+      "starbit_amount": 50,
+      "tier": "boss"
     },
     "BIGUJINKO": {
       "name_en": "Mama Sheargrub",
@@ -108,7 +218,18 @@
         "CAVE018_F00",
         "CAVE035_F08",
         "AREA004"
-      ]
+      ],
+      "actor": "GBigUjinko",
+      "scientific_name": "Himeagea mandibulosa (neotenic)",
+      "family": "Mandiblard",
+      "weight": 10,
+      "sparklium": 10,
+      "pikmin_seeds": 10,
+      "max_life": 1000,
+      "player_damage": 15,
+      "other_damage": 10,
+      "starbit_amount": 20,
+      "tier": "heavy"
     },
     "BIKKURIGIKU": {
       "name_en": "Creeping Chrysanthemum",
@@ -116,7 +237,18 @@
       "levels": [
         "CAVE035_F02",
         "AREA002"
-      ]
+      ],
+      "actor": "GBikkuriGiku",
+      "scientific_name": "Taraxacum rovinia",
+      "family": "Chrysanthemum",
+      "weight": 10,
+      "sparklium": 12,
+      "pikmin_seeds": 12,
+      "max_life": 2000,
+      "player_damage": 15,
+      "other_damage": 20,
+      "starbit_amount": 20,
+      "tier": "heavy"
     },
     "BIKKURIKINOKO": {
       "name_en": "Startle Spore",
@@ -125,7 +257,18 @@
         "CAVE014_F03",
         "CAVE035_F09",
         "AREA006"
-      ]
+      ],
+      "actor": "GBikkuriKinoko",
+      "scientific_name": "Taraxacum fungensus",
+      "family": "Chrysanthemum",
+      "weight": 10,
+      "sparklium": 12,
+      "pikmin_seeds": 12,
+      "max_life": 2000,
+      "player_damage": 15,
+      "other_damage": 20,
+      "starbit_amount": 20,
+      "tier": "heavy"
     },
     "BILLY": {
       "name_en": "Bearded Amprat",
@@ -135,14 +278,36 @@
         "CAVE023_F00",
         "AREA002",
         "AREA010"
-      ]
+      ],
+      "actor": "GBilly",
+      "scientific_name": "Porcellus barbavolta",
+      "family": "Numbouse",
+      "weight": 7,
+      "sparklium": 7,
+      "pikmin_seeds": 6,
+      "max_life": 750,
+      "player_damage": 15,
+      "other_damage": 10,
+      "starbit_amount": 7,
+      "tier": "normal"
     },
     "BOKENAMEKO": {
       "name_en": "Puffstool",
       "name_es": "Seta de esporas",
       "levels": [
         "AREA006"
-      ]
+      ],
+      "actor": "GBokeNameko",
+      "scientific_name": "Fungirussus elasticis",
+      "family": "Sporovid",
+      "weight": 12,
+      "sparklium": 20,
+      "pikmin_seeds": 20,
+      "max_life": 15000,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 20,
+      "tier": "boss"
     },
     "BOSSINU2": {
       "name_en": "BOSSINU2",
@@ -161,14 +326,36 @@
         "CAVE033_F00",
         "CAVE035_F00",
         "AREA001"
-      ]
+      ],
+      "actor": "GChappy",
+      "scientific_name": "Oculus kageyamii russus",
+      "family": "Grub-Dog",
+      "weight": 10,
+      "sparklium": 10,
+      "pikmin_seeds": 10,
+      "max_life": 1000,
+      "player_damage": 15,
+      "other_damage": 20,
+      "starbit_amount": 10,
+      "tier": "heavy"
     },
     "CHASER": {
       "name_en": "[Npc:EmphasisStart NpcName=\"Lucky\"/]Moss[Npc:EmphasisEnd/]",
       "name_es": "[Npc:EmphasisStart NpcName=\"Lucky\"/]Moss[Npc:EmphasisEnd/]",
       "levels": [
         "AREA010"
-      ]
+      ],
+      "actor": "GChaser",
+      "scientific_name": "Folicanis amicaris",
+      "family": "???",
+      "weight": 0,
+      "sparklium": 0,
+      "pikmin_seeds": 0,
+      "max_life": 7000,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "boss"
     },
     "DAMAGUMOCANNON": {
       "name_en": "Man-at-Legs",
@@ -176,7 +363,18 @@
       "levels": [
         "CAVE016_F08",
         "CAVE024_F04"
-      ]
+      ],
+      "actor": "GDamagumoCannon",
+      "scientific_name": "Pseudoarachnia navaronia",
+      "family": "Arachnorb",
+      "weight": 0,
+      "sparklium": 0,
+      "pikmin_seeds": 0,
+      "max_life": 5000,
+      "player_damage": 10,
+      "other_damage": 25,
+      "starbit_amount": 10,
+      "tier": "boss"
     },
     "DEMEJAKO": {
       "name_en": "Bug-Eyed Crawmad",
@@ -185,21 +383,54 @@
         "CAVE018_F02",
         "CAVE035_F03",
         "AREA004"
-      ]
+      ],
+      "actor": "GDemejako",
+      "scientific_name": "Camabarus subterranid",
+      "family": "Crawmad",
+      "weight": 15,
+      "sparklium": 20,
+      "pikmin_seeds": 20,
+      "max_life": 2000,
+      "player_damage": 20,
+      "other_damage": 10,
+      "starbit_amount": 30,
+      "tier": "heavy"
     },
     "DISCODAMAGUMO": {
       "name_en": "Groovy Long Legs",
       "name_es": "Pelota patas largas disco",
       "levels": [
         "CAVE013_F04"
-      ]
+      ],
+      "actor": "GDiscoDamagumo",
+      "scientific_name": "Pseudoarachnia discopedes",
+      "family": "Arachnorb",
+      "weight": 0,
+      "sparklium": 0,
+      "pikmin_seeds": 0,
+      "max_life": 11000,
+      "player_damage": 35,
+      "other_damage": 10,
+      "starbit_amount": 50,
+      "tier": "boss"
     },
     "DOKUNAMEKO": {
       "name_en": "Toxstool",
       "name_es": "Toxiseta",
       "levels": [
         "CAVE016_F00"
-      ]
+      ],
+      "actor": "GDokuNameko",
+      "scientific_name": "Parasitus pseudofungi elasticis",
+      "family": "Sporovid",
+      "weight": 12,
+      "sparklium": 20,
+      "pikmin_seeds": 20,
+      "max_life": 15000,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 20,
+      "tier": "boss"
     },
     "DOROMBO": {
       "name_en": "Muckerskate",
@@ -207,7 +438,18 @@
       "levels": [
         "CAVE018_F01",
         "AREA006"
-      ]
+      ],
+      "actor": "GDorombo",
+      "scientific_name": "Gerridus terraprojecta",
+      "family": "Spitterspatter",
+      "weight": 2,
+      "sparklium": 2,
+      "pikmin_seeds": 3,
+      "max_life": 45,
+      "player_damage": 5,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "ELECMUSHI": {
       "name_en": "Anode Beetle",
@@ -215,7 +457,18 @@
       "levels": [
         "CAVE008_F00",
         "CAVE009_F00"
-      ]
+      ],
+      "actor": "GElecMushi",
+      "scientific_name": "Scarabum electrodea",
+      "family": "Scarab Beetle",
+      "weight": 3,
+      "sparklium": 3,
+      "pikmin_seeds": 4,
+      "max_life": 350,
+      "player_damage": 15,
+      "other_damage": 10,
+      "starbit_amount": 3,
+      "tier": "normal"
     },
     "ELECOTAKARA": {
       "name_en": "Anode Dweevil",
@@ -223,14 +476,36 @@
       "levels": [
         "CAVE007_F01",
         "CAVE014_F02"
-      ]
+      ],
+      "actor": "GElecOtakara",
+      "scientific_name": "Mandarachnia volticula",
+      "family": "Dweevil",
+      "weight": 2,
+      "sparklium": 2,
+      "pikmin_seeds": 3,
+      "max_life": 300,
+      "player_damage": 15,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "ELECSENBEI": {
       "name_en": "Shockcake",
       "name_es": "Electritarta",
       "levels": [
         "CAVE009_F00"
-      ]
+      ],
+      "actor": "GElecSenbei",
+      "scientific_name": "Conchcrustus ampero",
+      "family": "Shellcake",
+      "weight": 7,
+      "sparklium": 7,
+      "pikmin_seeds": 10,
+      "max_life": 1000,
+      "player_damage": 15,
+      "other_damage": 10,
+      "starbit_amount": 7,
+      "tier": "heavy"
     },
     "FIRECHAPPY": {
       "name_en": "Fiery Bulblax",
@@ -241,7 +516,18 @@
         "CAVE026_F00",
         "CAVE035_F00",
         "AREA004"
-      ]
+      ],
+      "actor": "GFireChappy",
+      "scientific_name": "Oculus vulcanus",
+      "family": "Grub-Dog",
+      "weight": 12,
+      "sparklium": 12,
+      "pikmin_seeds": 15,
+      "max_life": 2000,
+      "player_damage": 20,
+      "other_damage": 20,
+      "starbit_amount": 15,
+      "tier": "heavy"
     },
     "FIREOTAKARA": {
       "name_en": "Fiery Dweevil",
@@ -251,7 +537,18 @@
         "CAVE014_F01",
         "CAVE024_F03",
         "AREA004"
-      ]
+      ],
+      "actor": "GFireOtakara",
+      "scientific_name": "Mandarachnia napalmens",
+      "family": "Dweevil",
+      "weight": 2,
+      "sparklium": 2,
+      "pikmin_seeds": 3,
+      "max_life": 300,
+      "player_damage": 15,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "FIRETANK": {
       "name_en": "Fiery Blowhog",
@@ -267,7 +564,18 @@
         "CAVE014_F00",
         "CAVE035_F09",
         "AREA001"
-      ]
+      ],
+      "actor": "GFireTank",
+      "scientific_name": "Sus draconus",
+      "family": "Blowhog",
+      "weight": 5,
+      "sparklium": 5,
+      "pikmin_seeds": 5,
+      "max_life": 1000,
+      "player_damage": 15,
+      "other_damage": 10,
+      "starbit_amount": 7,
+      "tier": "heavy"
     },
     "FROG": {
       "name_en": "Yellow Wollyhop",
@@ -275,7 +583,18 @@
       "levels": [
         "CAVE015_F00",
         "AREA002"
-      ]
+      ],
+      "actor": "GFrog",
+      "scientific_name": "Amphicaris frondiferorum",
+      "family": "Amphituber",
+      "weight": 5,
+      "sparklium": 5,
+      "pikmin_seeds": 6,
+      "max_life": 900,
+      "player_damage": 15,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "FUTAKUCHI": {
       "name_en": "Armored Cannon Larva",
@@ -288,7 +607,18 @@
         "CAVE026_F01",
         "CAVE035_F04",
         "AREA003"
-      ]
+      ],
+      "actor": "GFutakuchi",
+      "scientific_name": "Granitus chukkulinae (larva)",
+      "family": "Lithopod",
+      "weight": 7,
+      "sparklium": 7,
+      "pikmin_seeds": 8,
+      "max_life": 900,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "FUTAKUCHIADULT": {
       "name_en": "Horned Cannon Beetle",
@@ -297,7 +627,18 @@
         "CAVE016_F13",
         "CAVE019_F02",
         "AREA010"
-      ]
+      ],
+      "actor": "GFutakuchiAdult",
+      "scientific_name": "Granitus ferrous",
+      "family": "Lithopod",
+      "weight": 30,
+      "sparklium": 20,
+      "pikmin_seeds": 50,
+      "max_life": 5000,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 30,
+      "tier": "boss"
     },
     "GASKOGANE": {
       "name_en": "Doodlebug",
@@ -305,7 +646,18 @@
       "levels": [
         "CAVE019_F03",
         "AREA006"
-      ]
+      ],
+      "actor": "GGasKogane",
+      "scientific_name": "Pilli flatularum",
+      "family": "Flint Beetle",
+      "weight": 0,
+      "sparklium": 0,
+      "pikmin_seeds": 0,
+      "max_life": 400,
+      "player_damage": 0,
+      "other_damage": 0,
+      "starbit_amount": 5,
+      "tier": "normal"
     },
     "GASOTAKARA": {
       "name_en": "Venom Dweevil",
@@ -313,7 +665,18 @@
       "levels": [
         "CAVE014_F03",
         "CAVE024_F00"
-      ]
+      ],
+      "actor": "GGasOtakara",
+      "scientific_name": "Mandarachnia venenum",
+      "family": "Dweevil",
+      "weight": 2,
+      "sparklium": 2,
+      "pikmin_seeds": 3,
+      "max_life": 300,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "HAGEDAMAGUMO": {
       "name_en": "Baldy Long Legs",
@@ -321,7 +684,18 @@
       "levels": [
         "CAVE016_F14",
         "AREA006"
-      ]
+      ],
+      "actor": "GHageDamagumo",
+      "scientific_name": "Pseudoarachnia calvitium",
+      "family": "Arachnorb",
+      "weight": 0,
+      "sparklium": 0,
+      "pikmin_seeds": 0,
+      "max_life": 3700,
+      "player_damage": 20,
+      "other_damage": 75,
+      "starbit_amount": 25,
+      "tier": "boss"
     },
     "HAMBO": {
       "name_en": "Skitter Leaf",
@@ -330,7 +704,18 @@
         "CAVE007_F00",
         "CAVE008_F00",
         "AREA002"
-      ]
+      ],
+      "actor": "GHambo",
+      "scientific_name": "Rus pseudoarbicans",
+      "family": "Skitterling",
+      "weight": 1,
+      "sparklium": 1,
+      "pikmin_seeds": 1,
+      "max_life": 45,
+      "player_damage": 0,
+      "other_damage": 0,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "HANACHIRASHI": {
       "name_en": "Withering Blowhog",
@@ -339,7 +724,18 @@
         "CAVE014_F02",
         "CAVE024_F01",
         "CAVE035_F02"
-      ]
+      ],
+      "actor": "GHanachirashi",
+      "scientific_name": "Sus decrepitia",
+      "family": "Blowhog",
+      "weight": 1,
+      "sparklium": 5,
+      "pikmin_seeds": 4,
+      "max_life": 1800,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "heavy"
     },
     "HARI": {
       "name_en": "Porquillion",
@@ -350,7 +746,18 @@
         "CAVE035_F08",
         "AREA001",
         "AREA010"
-      ]
+      ],
+      "actor": "GHari",
+      "scientific_name": "Castanutum pricklirus",
+      "family": "Sharpshell",
+      "weight": 12,
+      "sparklium": 12,
+      "pikmin_seeds": 20,
+      "max_life": 5000,
+      "player_damage": 20,
+      "other_damage": 10,
+      "starbit_amount": 30,
+      "tier": "boss"
     },
     "HARIUO": {
       "name_en": "Pricklepuff",
@@ -361,7 +768,18 @@
         "CAVE021_F01",
         "CAVE030_F00",
         "AREA003"
-      ]
+      ],
+      "actor": "GHariuo",
+      "scientific_name": "Piscpineous pardos",
+      "family": "Pricklepuff",
+      "weight": 7,
+      "sparklium": 5,
+      "pikmin_seeds": 8,
+      "max_life": 300,
+      "player_damage": 10,
+      "other_damage": 10,
+      "starbit_amount": 20,
+      "tier": "normal"
     },
     "ICECHAPPY": {
       "name_en": "Frosty Bulborb",
@@ -371,7 +789,18 @@
         "CAVE028_F00",
         "CAVE035_F00",
         "AREA010"
-      ]
+      ],
+      "actor": "GIceChappy",
+      "scientific_name": "Oculus stomagelus",
+      "family": "Grub-Dog",
+      "weight": 10,
+      "sparklium": 10,
+      "pikmin_seeds": 12,
+      "max_life": 1000,
+      "player_damage": 15,
+      "other_damage": 20,
+      "starbit_amount": 5,
+      "tier": "heavy"
     },
     "ICEFROG": {
       "name_en": "Chillyhop",
@@ -379,7 +808,18 @@
       "levels": [
         "CAVE012_F00",
         "CAVE022_F01"
-      ]
+      ],
+      "actor": "GIceFrog",
+      "scientific_name": "Amphicaris frigadae",
+      "family": "Amphituber",
+      "weight": 5,
+      "sparklium": 7,
+      "pikmin_seeds": 8,
+      "max_life": 900,
+      "player_damage": 15,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "ICEKOCHAPPY": {
       "name_en": "Dwarf Frosty Bulborb",
@@ -390,7 +830,18 @@
         "CAVE031_F00",
         "CAVE035_F01",
         "AREA010"
-      ]
+      ],
+      "actor": "GIceKochappy",
+      "scientific_name": "Oculus stomagelus larva (2nd molt)",
+      "family": "Grub-Dog",
+      "weight": 3,
+      "sparklium": 3,
+      "pikmin_seeds": 3,
+      "max_life": 100,
+      "player_damage": 5,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "ICEMAR": {
       "name_en": "Icy Blowhog",
@@ -399,7 +850,18 @@
         "CAVE022_F01",
         "CAVE035_F01",
         "AREA010"
-      ]
+      ],
+      "actor": "GIceMar",
+      "scientific_name": "Sus aerfrigadae",
+      "family": "Blowhog",
+      "weight": 1,
+      "sparklium": 7,
+      "pikmin_seeds": 5,
+      "max_life": 3000,
+      "player_damage": 0,
+      "other_damage": 0,
+      "starbit_amount": 10,
+      "tier": "boss"
     },
     "ICEOTAKARA": {
       "name_en": "Iceblown Dweevil",
@@ -407,7 +869,18 @@
       "levels": [
         "CAVE030_F00",
         "AREA010"
-      ]
+      ],
+      "actor": "GIceOtakara",
+      "scientific_name": "Mandarachnia glacies",
+      "family": "Dweevil",
+      "weight": 2,
+      "sparklium": 2,
+      "pikmin_seeds": 3,
+      "max_life": 300,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "ICESENBEI": {
       "name_en": "Freezecake",
@@ -415,7 +888,18 @@
       "levels": [
         "CAVE022_F02",
         "CAVE028_F00"
-      ]
+      ],
+      "actor": "GIceSenbei",
+      "scientific_name": "Conchcrustus kryonae",
+      "family": "Shellcake",
+      "weight": 7,
+      "sparklium": 7,
+      "pikmin_seeds": 10,
+      "max_life": 1000,
+      "player_damage": 15,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "heavy"
     },
     "ICETANK": {
       "name_en": "Snowy Blowhog",
@@ -427,7 +911,18 @@
         "CAVE028_F00",
         "CAVE031_F00",
         "CAVE035_F09"
-      ]
+      ],
+      "actor": "GIceTank",
+      "scientific_name": "Sus nivisventis",
+      "family": "Blowhog",
+      "weight": 5,
+      "sparklium": 5,
+      "pikmin_seeds": 5,
+      "max_life": 1000,
+      "player_damage": 0,
+      "other_damage": 0,
+      "starbit_amount": 10,
+      "tier": "heavy"
     },
     "IWAKKO": {
       "name_en": "Skutterchuck",
@@ -437,7 +932,18 @@
         "CAVE023_F01",
         "CAVE026_F01",
         "AREA010"
-      ]
+      ],
+      "actor": "GIwakko",
+      "scientific_name": "Hierodeciderit crystallosum",
+      "family": "Heavil",
+      "weight": 3,
+      "sparklium": 3,
+      "pikmin_seeds": 3,
+      "max_life": 300,
+      "player_damage": 10,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "KABURI": {
       "name_en": "Joustmite",
@@ -447,7 +953,18 @@
         "CAVE017_F00",
         "CAVE029_F00",
         "AREA002"
-      ]
+      ],
+      "actor": "GKaburi",
+      "scientific_name": "Trilobitins reversa",
+      "family": "Burrow-nit",
+      "weight": 7,
+      "sparklium": 5,
+      "pikmin_seeds": 6,
+      "max_life": 450,
+      "player_damage": 10,
+      "other_damage": 10,
+      "starbit_amount": 0,
+      "tier": "normal"
     },
     "KAJIOKOSHI": {
       "name_en": "Pyroclasmic Slooch",
@@ -459,7 +976,18 @@
         "CAVE014_F00",
         "CAVE022_F00",
         "CAVE029_F00"
-      ]
+      ],
+      "actor": "GKajiokoshi",
+      "scientific_name": "Sulucina vulcanis",
+      "family": "Slooch",
+      "weight": 3,
+      "sparklium": 3,
+      "pikmin_seeds": 4,
+      "max_life": 300,
+      "player_damage": 5,
+      "other_damage": 10,
+      "starbit_amount": 0,
+      "tier": "normal"
     },
     "KANITAMA": {
       "name_en": "Peckish Aristocrab",
@@ -469,21 +997,54 @@
         "CAVE011_F02",
         "CAVE030_F00",
         "AREA003"
-      ]
+      ],
+      "actor": "GKanitama",
+      "scientific_name": "Brachyurices esurio",
+      "family": "Onionshell",
+      "weight": 7,
+      "sparklium": 12,
+      "pikmin_seeds": 12,
+      "max_life": 1500,
+      "player_damage": 10,
+      "other_damage": 10,
+      "starbit_amount": 30,
+      "tier": "heavy"
     },
     "KAREHAMBO": {
       "name_en": "Desiccated Skitter Leaf",
       "name_es": "Pisaátomos hoja otoñal",
       "levels": [
         "CAVE007_F02"
-      ]
+      ],
+      "actor": "GKareHambo",
+      "scientific_name": "Rus mortifeuillea",
+      "family": "Skitterling",
+      "weight": 1,
+      "sparklium": 1,
+      "pikmin_seeds": 3,
+      "max_life": 74,
+      "player_damage": 5,
+      "other_damage": 15,
+      "starbit_amount": 0,
+      "tier": "normal"
     },
     "KEMEKUJI": {
       "name_en": "Toady Bloyster",
       "name_es": "Berberéchido soplón",
       "levels": [
         "AREA003"
-      ]
+      ],
+      "actor": "GKemekuji",
+      "scientific_name": "Molluschid minionicus",
+      "family": "Mollusking",
+      "weight": 3,
+      "sparklium": 7,
+      "pikmin_seeds": 10,
+      "max_life": 1500,
+      "player_damage": 10,
+      "other_damage": 10,
+      "starbit_amount": 5,
+      "tier": "heavy"
     },
     "KINGCHAPPY": {
       "name_en": "Emperor Bulblax",
@@ -492,7 +1053,18 @@
         "CAVE010_F05",
         "CAVE016_F04",
         "CAVE035_F08"
-      ]
+      ],
+      "actor": "GKingChappy",
+      "scientific_name": "Oculus supremus",
+      "family": "Grub-Dog",
+      "weight": 15,
+      "sparklium": 15,
+      "pikmin_seeds": 20,
+      "max_life": 3000,
+      "player_damage": 25,
+      "other_damage": 75,
+      "starbit_amount": 25,
+      "tier": "boss"
     },
     "KINOKAJIOKOSHI": {
       "name_en": "Moldy Slooch",
@@ -503,7 +1075,18 @@
         "CAVE021_F02",
         "CAVE032_F00",
         "AREA006"
-      ]
+      ],
+      "actor": "GKinoKajiokoshi",
+      "scientific_name": "Parasitus pseudofungi elasticis hostus",
+      "family": "Sporovid",
+      "weight": 3,
+      "sparklium": 3,
+      "pikmin_seeds": 4,
+      "max_life": 300,
+      "player_damage": 5,
+      "other_damage": 20,
+      "starbit_amount": 0,
+      "tier": "normal"
     },
     "KINOKOCHAPPY": {
       "name_en": "Moldy Dwarf Bulborb",
@@ -516,7 +1099,18 @@
         "CAVE032_F00",
         "CAVE035_F04",
         "AREA006"
-      ]
+      ],
+      "actor": "GKinoKochappy",
+      "scientific_name": "Parasitus pseudofungi elasticis hostus",
+      "family": "Sporovid",
+      "weight": 3,
+      "sparklium": 3,
+      "pikmin_seeds": 3,
+      "max_life": 150,
+      "player_damage": 5,
+      "other_damage": 15,
+      "starbit_amount": 0,
+      "tier": "normal"
     },
     "KOCHAPPY": {
       "name_en": "Dwarf Bulborb",
@@ -529,7 +1123,18 @@
         "CAVE033_F00",
         "CAVE035_F00",
         "AREA001"
-      ]
+      ],
+      "actor": "GKochappy",
+      "scientific_name": "Pansarus pseudooculii russus",
+      "family": "Breadbug",
+      "weight": 3,
+      "sparklium": 3,
+      "pikmin_seeds": 3,
+      "max_life": 100,
+      "player_damage": 5,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "KOGANE": {
       "name_en": "Iridescent Flint Beetle",
@@ -542,7 +1147,18 @@
         "AREA001",
         "AREA002",
         "AREA004"
-      ]
+      ],
+      "actor": "GKogane",
+      "scientific_name": "Pilli envelopens",
+      "family": "Flint Beetle",
+      "weight": 0,
+      "sparklium": 0,
+      "pikmin_seeds": 0,
+      "max_life": 200,
+      "player_damage": 0,
+      "other_damage": 0,
+      "starbit_amount": 5,
+      "tier": "normal"
     },
     "KOGANI": {
       "name_en": "Aristocrab Offspring",
@@ -553,7 +1169,18 @@
         "CAVE018_F00",
         "CAVE030_F00",
         "AREA003"
-      ]
+      ],
+      "actor": "GKogani",
+      "scientific_name": "Brachyurices esurio (hatchling)",
+      "family": "Onionshell",
+      "weight": 3,
+      "sparklium": 3,
+      "pikmin_seeds": 4,
+      "max_life": 450,
+      "player_damage": 10,
+      "other_damage": 10,
+      "starbit_amount": 7,
+      "tier": "normal"
     },
     "KUMACHAPPY": {
       "name_en": "Spotty Bulbear",
@@ -563,7 +1190,18 @@
         "CAVE023_F04",
         "CAVE035_F00",
         "AREA004"
-      ]
+      ],
+      "actor": "GKumaChappy",
+      "scientific_name": "Oculus terribilis dotticum",
+      "family": "Grub-Dog",
+      "weight": 12,
+      "sparklium": 12,
+      "pikmin_seeds": 15,
+      "max_life": 1800,
+      "player_damage": 20,
+      "other_damage": 20,
+      "starbit_amount": 15,
+      "tier": "heavy"
     },
     "KUMAKOCHAPPY": {
       "name_en": "Dwarf Bulbear",
@@ -573,7 +1211,18 @@
         "CAVE023_F04",
         "CAVE035_F00",
         "AREA004"
-      ]
+      ],
+      "actor": "GKumaKochappy",
+      "scientific_name": "Oculus terribilis dotticum larva (2nd molt)",
+      "family": "Grub-Dog",
+      "weight": 3,
+      "sparklium": 3,
+      "pikmin_seeds": 4,
+      "max_life": 300,
+      "player_damage": 5,
+      "other_damage": 10,
+      "starbit_amount": 0,
+      "tier": "normal"
     },
     "KURAGE": {
       "name_en": "Lesser Spotted Jellyfloat",
@@ -585,7 +1234,18 @@
         "CAVE028_F00",
         "CAVE031_F00",
         "CAVE035_F09"
-      ]
+      ],
+      "actor": "GKurage",
+      "scientific_name": "Cephalus dottalium",
+      "family": "Jellyfloat",
+      "weight": 0,
+      "sparklium": 0,
+      "pikmin_seeds": 0,
+      "max_life": 1500,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 7,
+      "tier": "heavy"
     },
     "KURIONE": {
       "name_en": "Honeywisp",
@@ -600,7 +1260,18 @@
         "AREA003",
         "AREA006",
         "AREA010"
-      ]
+      ],
+      "actor": "GKurione",
+      "scientific_name": "Nektara fatuus",
+      "family": "Honeywisp",
+      "weight": 0,
+      "sparklium": 0,
+      "pikmin_seeds": 0,
+      "max_life": 1,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "MAR": {
       "name_en": "Puffy Blowhog",
@@ -610,7 +1281,18 @@
         "CAVE024_F02",
         "CAVE026_F00",
         "CAVE027_F00"
-      ]
+      ],
+      "actor": "GMar",
+      "scientific_name": "Sus inflata",
+      "family": "Blowhog",
+      "weight": 1,
+      "sparklium": 7,
+      "pikmin_seeds": 5,
+      "max_life": 3000,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 5,
+      "tier": "boss"
     },
     "MAROFROG": {
       "name_en": "Wollyhop",
@@ -620,7 +1302,18 @@
         "CAVE020_F00",
         "CAVE026_F01",
         "CAVE035_F03"
-      ]
+      ],
+      "actor": "GMaroFrog",
+      "scientific_name": "Amphicaris albino",
+      "family": "Amphituber",
+      "weight": 5,
+      "sparklium": 7,
+      "pikmin_seeds": 8,
+      "max_life": 1300,
+      "player_damage": 15,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "heavy"
     },
     "MINIMOCHI": {
       "name_en": "Sunsquish",
@@ -629,7 +1322,18 @@
         "CAVE007_F02",
         "CAVE025_F00",
         "CAVE034_F00"
-      ]
+      ],
+      "actor": "GMiniMochi",
+      "scientific_name": "Ovgoonium soleus",
+      "family": "Squishsquirt",
+      "weight": 1,
+      "sparklium": 3,
+      "pikmin_seeds": 4,
+      "max_life": 450,
+      "player_damage": 10,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "MITSUMOCHI": {
       "name_en": "Foolix",
@@ -637,7 +1341,18 @@
       "levels": [
         "CAVE007_F03",
         "CAVE035_F08"
-      ]
+      ],
+      "actor": "GMitsuMochi",
+      "scientific_name": "Mononuclei stellacodus",
+      "family": "Goolix",
+      "weight": 5,
+      "sparklium": 20,
+      "pikmin_seeds": 30,
+      "max_life": 12000,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "boss"
     },
     "MIULIN": {
       "name_en": "Mamuta",
@@ -645,7 +1360,18 @@
       "levels": [
         "CAVE018_F00",
         "AREA002"
-      ]
+      ],
+      "actor": "GMiulin",
+      "scientific_name": "Hortulanus asymmetria",
+      "family": "???",
+      "weight": 10,
+      "sparklium": 10,
+      "pikmin_seeds": 12,
+      "max_life": 1800,
+      "player_damage": 10,
+      "other_damage": 10,
+      "starbit_amount": 25,
+      "tier": "heavy"
     },
     "NAMAZU": {
       "name_en": "Water Dumple",
@@ -655,7 +1381,18 @@
         "CAVE015_F00",
         "CAVE018_F01",
         "AREA003"
-      ]
+      ],
+      "actor": "GNamazu",
+      "scientific_name": "Ichthyosa felinis",
+      "family": "Grub-Dog",
+      "weight": 3,
+      "sparklium": 3,
+      "pikmin_seeds": 4,
+      "max_life": 200,
+      "player_damage": 5,
+      "other_damage": 10,
+      "starbit_amount": 0,
+      "tier": "normal"
     },
     "NIGHTCHAPPY": {
       "name_en": "NIGHTCHAPPY",
@@ -720,7 +1457,18 @@
       "levels": [
         "CAVE016_F12",
         "CAVE021_F03"
-      ]
+      ],
+      "actor": "GNiseBoss",
+      "scientific_name": "Salamandra falsaurum",
+      "family": "Amphibiland",
+      "weight": 20,
+      "sparklium": 20,
+      "pikmin_seeds": 30,
+      "max_life": 6000,
+      "player_damage": 30,
+      "other_damage": 10,
+      "starbit_amount": 40,
+      "tier": "boss"
     },
     "NISEZAKO": {
       "name_en": "Gildemandwee",
@@ -730,7 +1478,18 @@
         "CAVE021_F01",
         "CAVE025_F00",
         "AREA010"
-      ]
+      ],
+      "actor": "GNiseZako",
+      "scientific_name": "Salamandra falsaurum (juvenile)",
+      "family": "Amphibiland",
+      "weight": 5,
+      "sparklium": 5,
+      "pikmin_seeds": 6,
+      "max_life": 500,
+      "player_damage": 10,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "NOMI": {
       "name_en": "Shearflea",
@@ -742,7 +1501,18 @@
         "CAVE035_F06",
         "AREA006",
         "AREA010"
-      ]
+      ],
+      "actor": "GNomi",
+      "scientific_name": "Suprictis rubro",
+      "family": "Springjab",
+      "weight": 1,
+      "sparklium": 1,
+      "pikmin_seeds": 2,
+      "max_life": 45,
+      "player_damage": 1,
+      "other_damage": 10,
+      "starbit_amount": 1,
+      "tier": "normal"
     },
     "NUMASUITORI": {
       "name_en": "Bogswallow",
@@ -750,7 +1520,18 @@
       "levels": [
         "CAVE018_F01",
         "AREA006"
-      ]
+      ],
+      "actor": "GNumaSuitori",
+      "scientific_name": "Gastropoidulus oculii",
+      "family": "Polyocular Slug",
+      "weight": 7,
+      "sparklium": 10,
+      "pikmin_seeds": 10,
+      "max_life": 1000,
+      "player_damage": 15,
+      "other_damage": 10,
+      "starbit_amount": 20,
+      "tier": "heavy"
     },
     "OOKOGANE": {
       "name_en": "Iridescent Glint Beetle",
@@ -760,7 +1541,18 @@
         "CAVE035_F02",
         "AREA004",
         "AREA006"
-      ]
+      ],
+      "actor": "GOoKogane",
+      "scientific_name": "Pilli auricus",
+      "family": "Glint Beetle",
+      "weight": 0,
+      "sparklium": 0,
+      "pikmin_seeds": 0,
+      "max_life": 600,
+      "player_damage": 0,
+      "other_damage": 0,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "OOKURAGE": {
       "name_en": "Greater Spotted Jellyfloat",
@@ -769,14 +1561,36 @@
         "CAVE011_F01",
         "CAVE011_F02",
         "CAVE024_F03"
-      ]
+      ],
+      "actor": "GOoKurage",
+      "scientific_name": "Cephalus vortexia",
+      "family": "Jellyfloat",
+      "weight": 0,
+      "sparklium": 0,
+      "pikmin_seeds": 0,
+      "max_life": 2500,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "boss"
     },
     "OOPANMODOKI": {
       "name_en": "Giant Breadbug",
       "name_es": "Chinche carroñera gigante",
       "levels": [
         "CAVE023_F04"
-      ]
+      ],
+      "actor": "GOoPanModoki",
+      "scientific_name": "Pansarus gigantus",
+      "family": "Breadbug",
+      "weight": 12,
+      "sparklium": 15,
+      "pikmin_seeds": 15,
+      "max_life": 2000,
+      "player_damage": 15,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "heavy"
     },
     "OTAMA": {
       "name_en": "Wolpole",
@@ -785,7 +1599,18 @@
         "CAVE007_F00",
         "AREA001",
         "AREA004"
-      ]
+      ],
+      "actor": "GOtama",
+      "scientific_name": "Amphicaris frondiferorum (larva)",
+      "family": "Amphituber",
+      "weight": 1,
+      "sparklium": 1,
+      "pikmin_seeds": 2,
+      "max_life": 74,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 5,
+      "tier": "normal"
     },
     "PANMODOKI": {
       "name_en": "Breadbug",
@@ -793,7 +1618,18 @@
       "levels": [
         "CAVE023_F00",
         "CAVE023_F03"
-      ]
+      ],
+      "actor": "GPanModoki",
+      "scientific_name": "Pansarus gluttonae",
+      "family": "Breadbug",
+      "weight": 3,
+      "sparklium": 3,
+      "pikmin_seeds": 5,
+      "max_life": 1000,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "heavy"
     },
     "PATROLLER": {
       "name_en": "Bloomcap Bloyster",
@@ -801,7 +1637,18 @@
       "levels": [
         "CAVE016_F10",
         "AREA004"
-      ]
+      ],
+      "actor": "GPatroller",
+      "scientific_name": "Molluschid florera",
+      "family": "Mollusking",
+      "weight": 7,
+      "sparklium": 5,
+      "pikmin_seeds": 15,
+      "max_life": 3000,
+      "player_damage": 10,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "boss"
     },
     "QUEEN": {
       "name_en": "Empress Bulblax",
@@ -810,7 +1657,18 @@
         "CAVE010_F02",
         "CAVE016_F16",
         "CAVE026_F02"
-      ]
+      ],
+      "actor": "GQueen",
+      "scientific_name": "Oculus kageyamii matriarchia (hypertrophic, gravid)",
+      "family": "Grub-Dog",
+      "weight": 20,
+      "sparklium": 20,
+      "pikmin_seeds": 50,
+      "max_life": 5000,
+      "player_damage": 30,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "boss"
     },
     "REDSHIJIMI": {
       "name_en": "Red Spectralids",
@@ -819,7 +1677,18 @@
         "CAVE016_F11",
         "CAVE018_F00",
         "AREA006"
-      ]
+      ],
+      "actor": "GRedShijimi",
+      "scientific_name": "Fenestari russoprismatus",
+      "family": "Flutterbie",
+      "weight": 1,
+      "sparklium": 1,
+      "pikmin_seeds": 1,
+      "max_life": 1,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "RUSHER": {
       "name_en": "Tusked Blowhog",
@@ -830,7 +1699,18 @@
         "CAVE013_F03",
         "CAVE033_F01",
         "AREA010"
-      ]
+      ],
+      "actor": "GRusher",
+      "scientific_name": "Sus magdentum",
+      "family": "Tusked Blowhog",
+      "weight": 7,
+      "sparklium": 7,
+      "pikmin_seeds": 6,
+      "max_life": 900,
+      "player_damage": 10,
+      "other_damage": 20,
+      "starbit_amount": 0,
+      "tier": "normal"
     },
     "SAKADACHI": {
       "name_en": "Crusted Rumpup",
@@ -838,7 +1718,18 @@
       "levels": [
         "CAVE016_F07",
         "AREA003"
-      ]
+      ],
+      "actor": "GSakadachi",
+      "scientific_name": "Derrierus capillium",
+      "family": "Armrakid",
+      "weight": 20,
+      "sparklium": 20,
+      "pikmin_seeds": 30,
+      "max_life": 5000,
+      "player_damage": 30,
+      "other_damage": 10,
+      "starbit_amount": 40,
+      "tier": "boss"
     },
     "SARAI": {
       "name_en": "Swooping Snitchbug",
@@ -847,7 +1738,18 @@
         "CAVE019_F03",
         "CAVE027_F00",
         "AREA002"
-      ]
+      ],
+      "actor": "GSarai",
+      "scientific_name": "Scarpanica kesperens",
+      "family": "Scarpanid",
+      "weight": 3,
+      "sparklium": 3,
+      "pikmin_seeds": 4,
+      "max_life": 1000,
+      "player_damage": 5,
+      "other_damage": 10,
+      "starbit_amount": 7,
+      "tier": "heavy"
     },
     "SHAKO": {
       "name_en": "Hermit Crawmad",
@@ -855,7 +1757,18 @@
       "levels": [
         "CAVE018_F02",
         "AREA003"
-      ]
+      ],
+      "actor": "GShako",
+      "scientific_name": "Camabarus rustica",
+      "family": "Crawmad",
+      "weight": 5,
+      "sparklium": 5,
+      "pikmin_seeds": 5,
+      "max_life": 750,
+      "player_damage": 10,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "SHIPPO": {
       "name_en": "Mammoth Snootwhacker",
@@ -863,7 +1776,18 @@
       "levels": [
         "CAVE025_F00",
         "CAVE035_F04"
-      ]
+      ],
+      "actor": "GShippo",
+      "scientific_name": "Naspiralum melona",
+      "family": "Snootwhack",
+      "weight": 20,
+      "sparklium": 20,
+      "pikmin_seeds": 20,
+      "max_life": 7000,
+      "player_damage": 25,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "boss"
     },
     "SHIPPOZAKO": {
       "name_en": "Miniature Snootwhacker",
@@ -874,7 +1798,18 @@
         "CAVE025_F00",
         "CAVE035_F04",
         "AREA010"
-      ]
+      ],
+      "actor": "GShippoZako",
+      "scientific_name": "Naspiralum melona (adolescent)",
+      "family": "Snootwhack",
+      "weight": 7,
+      "sparklium": 7,
+      "pikmin_seeds": 6,
+      "max_life": 500,
+      "player_damage": 10,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "SNAKECROW": {
       "name_en": "Burrowing Snagret",
@@ -883,7 +1818,18 @@
         "CAVE016_F02",
         "CAVE035_F08",
         "AREA002"
-      ]
+      ],
+      "actor": "GSnakeCrow",
+      "scientific_name": "Shiropedes anacondii",
+      "family": "Snavian",
+      "weight": 15,
+      "sparklium": 15,
+      "pikmin_seeds": 20,
+      "max_life": 2500,
+      "player_damage": 20,
+      "other_damage": 10,
+      "starbit_amount": 30,
+      "tier": "boss"
     },
     "SUITORI": {
       "name_en": "Waddlequaff",
@@ -892,7 +1838,18 @@
         "CAVE023_F03",
         "CAVE026_F00",
         "AREA002"
-      ]
+      ],
+      "actor": "GSuitori",
+      "scientific_name": "Sluppus gourdicus",
+      "family": "Gourdfeather",
+      "weight": 7,
+      "sparklium": 7,
+      "pikmin_seeds": 8,
+      "max_life": 1000,
+      "player_damage": 10,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "heavy"
     },
     "TAMAGOMUSHI": {
       "name_en": "Mitite",
@@ -906,7 +1863,18 @@
         "AREA002",
         "AREA004",
         "AREA006"
-      ]
+      ],
+      "actor": "GTamagoMushi",
+      "scientific_name": "Mitivius infiltratus",
+      "family": "Mitite",
+      "weight": 1,
+      "sparklium": 1,
+      "pikmin_seeds": 2,
+      "max_life": 1,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 3,
+      "tier": "normal"
     },
     "TENKOCHAPPY": {
       "name_en": "Dwarf Orange Bulborb",
@@ -917,7 +1885,18 @@
         "CAVE020_F00",
         "CAVE023_F00",
         "CAVE035_F00"
-      ]
+      ],
+      "actor": "GTenKochappy",
+      "scientific_name": "Pansarus pseudooculii orangium",
+      "family": "Breadbug",
+      "weight": 3,
+      "sparklium": 3,
+      "pikmin_seeds": 3,
+      "max_life": 200,
+      "player_damage": 5,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "TENTENCHAPPY": {
       "name_en": "Orange Bulborb",
@@ -926,7 +1905,18 @@
         "CAVE010_F01",
         "CAVE020_F00",
         "CAVE035_F00"
-      ]
+      ],
+      "actor": "GTentenChappy",
+      "scientific_name": "Oculus kageyamii orangium",
+      "family": "Grub-Dog",
+      "weight": 10,
+      "sparklium": 12,
+      "pikmin_seeds": 12,
+      "max_life": 1800,
+      "player_damage": 15,
+      "other_damage": 30,
+      "starbit_amount": 5,
+      "tier": "heavy"
     },
     "THROWEATER": {
       "name_en": "Grubchucker",
@@ -934,7 +1924,18 @@
       "levels": [
         "CAVE019_F00",
         "AREA006"
-      ]
+      ],
+      "actor": "GThrowEater",
+      "scientific_name": "Carabea vescora",
+      "family": "Crablipps",
+      "weight": 12,
+      "sparklium": 12,
+      "pikmin_seeds": 15,
+      "max_life": 5000,
+      "player_damage": 10,
+      "other_damage": 10,
+      "starbit_amount": 30,
+      "tier": "boss"
     },
     "TOBIKABURI": {
       "name_en": "Flighty Joustmite",
@@ -946,7 +1947,18 @@
         "CAVE027_F00",
         "CAVE035_F02",
         "AREA006"
-      ]
+      ],
+      "actor": "GTobiKaburi",
+      "scientific_name": "Trilobitins reversa volanti",
+      "family": "Burrow-nit",
+      "weight": 7,
+      "sparklium": 5,
+      "pikmin_seeds": 8,
+      "max_life": 600,
+      "player_damage": 10,
+      "other_damage": 25,
+      "starbit_amount": 0,
+      "tier": "normal"
     },
     "TOBINKO": {
       "name_en": "Shearwig",
@@ -956,7 +1968,18 @@
         "CAVE002_F01",
         "CAVE019_F03",
         "CAVE027_F00"
-      ]
+      ],
+      "actor": "GTobinko",
+      "scientific_name": "Himeagea volaris",
+      "family": "Mandiblard",
+      "weight": 1,
+      "sparklium": 1,
+      "pikmin_seeds": 3,
+      "max_life": 74,
+      "player_damage": 5,
+      "other_damage": 10,
+      "starbit_amount": 0,
+      "tier": "normal"
     },
     "TOBIUO": {
       "name_en": "Puckering Blinnow",
@@ -965,7 +1988,18 @@
         "CAVE012_F01",
         "CAVE015_F00",
         "AREA003"
-      ]
+      ],
+      "actor": "GTobiuo",
+      "scientific_name": "Narrolingus piscatum",
+      "family": "Elips",
+      "weight": 1,
+      "sparklium": 1,
+      "pikmin_seeds": 2,
+      "max_life": 74,
+      "player_damage": 5,
+      "other_damage": 10,
+      "starbit_amount": 3,
+      "tier": "normal"
     },
     "UJINKOA": {
       "name_en": "Female Sheargrub",
@@ -973,7 +2007,18 @@
       "levels": [
         "CAVE001_F00",
         "AREA001"
-      ]
+      ],
+      "actor": "GUjinkoA",
+      "scientific_name": "Himeagea mandibulosa (f)",
+      "family": "Mandiblard",
+      "weight": 1,
+      "sparklium": 1,
+      "pikmin_seeds": 1,
+      "max_life": 45,
+      "player_damage": 0,
+      "other_damage": 5,
+      "starbit_amount": 1,
+      "tier": "normal"
     },
     "UJINKOB": {
       "name_en": "Male Sheargrub",
@@ -981,7 +2026,18 @@
       "levels": [
         "CAVE001_F00",
         "AREA001"
-      ]
+      ],
+      "actor": "GUjinkoB",
+      "scientific_name": "Himeagea mandibulosa (m)",
+      "family": "Mandiblard",
+      "weight": 1,
+      "sparklium": 1,
+      "pikmin_seeds": 2,
+      "max_life": 45,
+      "player_damage": 5,
+      "other_damage": 10,
+      "starbit_amount": 0,
+      "tier": "normal"
     },
     "WATEROTAKARA": {
       "name_en": "Hydro Dweevil",
@@ -989,7 +2045,18 @@
       "levels": [
         "CAVE021_F02",
         "AREA003"
-      ]
+      ],
+      "actor": "GWaterOtakara",
+      "scientific_name": "Mandarachnia aquadis",
+      "family": "Dweevil",
+      "weight": 2,
+      "sparklium": 2,
+      "pikmin_seeds": 3,
+      "max_life": 300,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "WATERTANK": {
       "name_en": "Watery Blowhog",
@@ -997,7 +2064,18 @@
       "levels": [
         "CAVE024_F01",
         "CAVE035_F03"
-      ]
+      ],
+      "actor": "GWaterTank",
+      "scientific_name": "Sus loogiens",
+      "family": "Blowhog",
+      "weight": 5,
+      "sparklium": 5,
+      "pikmin_seeds": 5,
+      "max_life": 1000,
+      "player_damage": 0,
+      "other_damage": 0,
+      "starbit_amount": 7,
+      "tier": "heavy"
     },
     "WHITESHIJIMI": {
       "name_en": "White Spectralids",
@@ -1007,7 +2085,18 @@
         "CAVE018_F00",
         "AREA001",
         "AREA002"
-      ]
+      ],
+      "actor": "GWhiteShijimi",
+      "scientific_name": "Fenestari albaprismatus",
+      "family": "Flutterbie",
+      "weight": 1,
+      "sparklium": 1,
+      "pikmin_seeds": 1,
+      "max_life": 1,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "YAKISENBEI": {
       "name_en": "Scorchcake",
@@ -1016,7 +2105,18 @@
         "CAVE002_F01",
         "CAVE026_F00",
         "CAVE029_F00"
-      ]
+      ],
+      "actor": "GYakiSenbei",
+      "scientific_name": "Conchcrustus emberio",
+      "family": "Shellcake",
+      "weight": 7,
+      "sparklium": 7,
+      "pikmin_seeds": 10,
+      "max_life": 1000,
+      "player_damage": 15,
+      "other_damage": 10,
+      "starbit_amount": 7,
+      "tier": "heavy"
     },
     "YAMASHINJU": {
       "name_en": "Pearly Clamclamp",
@@ -1024,7 +2124,18 @@
       "levels": [
         "CAVE014_F01",
         "AREA003"
-      ]
+      ],
+      "actor": "GYamashinju",
+      "scientific_name": "Ostrum mandimuscae",
+      "family": "Snareshell",
+      "weight": 10,
+      "sparklium": 10,
+      "pikmin_seeds": 15,
+      "max_life": 1000,
+      "player_damage": 10,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "heavy"
     },
     "YELLOWSHIJIMI": {
       "name_en": "Yellow Spectralids",
@@ -1033,7 +2144,18 @@
         "CAVE016_F11",
         "CAVE018_F00",
         "AREA002"
-      ]
+      ],
+      "actor": "GYellowShijimi",
+      "scientific_name": "Fenestari jaunoprismatus",
+      "family": "Flutterbie",
+      "weight": 1,
+      "sparklium": 1,
+      "pikmin_seeds": 1,
+      "max_life": 1,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "YUKIFUTAKUCHI": {
       "name_en": "Arctic Cannon Larva",
@@ -1043,7 +2165,18 @@
         "CAVE022_F02",
         "CAVE035_F01",
         "CAVE035_F09"
-      ]
+      ],
+      "actor": "GYukiFutakuchi",
+      "scientific_name": "Granitus frostitum (larva)",
+      "family": "Lithopod",
+      "weight": 7,
+      "sparklium": 7,
+      "pikmin_seeds": 8,
+      "max_life": 900,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 10,
+      "tier": "normal"
     },
     "YUKIFUTAKUCHIADULT": {
       "name_en": "Arctic Cannon Beetle",
@@ -1051,16 +2184,40 @@
       "levels": [
         "CAVE012_F02",
         "CAVE016_F03"
-      ]
+      ],
+      "actor": "GYukiFutakuchiAdult",
+      "scientific_name": "Granitus frostitum",
+      "family": "Lithopod",
+      "weight": 30,
+      "sparklium": 20,
+      "pikmin_seeds": 50,
+      "max_life": 4500,
+      "player_damage": 0,
+      "other_damage": 10,
+      "starbit_amount": 40,
+      "tier": "boss"
     },
     "YUKIMUSHI": {
       "name_en": "Snowfake Fluttertail",
       "name_es": "Polilla copo de nieve",
       "levels": [
         "CAVE022_F03"
-      ]
+      ],
+      "actor": "GYukimushi",
+      "scientific_name": "Papilifictus nivedae",
+      "family": "Snowswallow",
+      "weight": 15,
+      "sparklium": 20,
+      "pikmin_seeds": 20,
+      "max_life": 6000,
+      "player_damage": 25,
+      "other_damage": 5,
+      "starbit_amount": 10,
+      "tier": "boss"
     }
   },
   "spawns_count": 909,
-  "unique_codes": 114
+  "unique_codes": 114,
+  "stats_source": "Echocolat Pikmin 4 Datamining Spreadsheet",
+  "stats_matched": 105
 }

@@ -6,14 +6,20 @@
       "name_es": "Convertidor dimensional",
       "levels": [
         "CAVE023_F01"
-      ]
+      ],
+      "actor": "GOta3DMegane",
+      "weight": 10,
+      "sparklium": 150
     },
     "OTAAMMOLITE": {
       "name_en": "Newtolite Shell",
       "name_es": "Caracola nacarada",
       "levels": [
         "AREA003"
-      ]
+      ],
+      "actor": "GOtaAmmolite",
+      "weight": 20,
+      "sparklium": 400
     },
     "OTAAPRICOT": {
       "name_en": "Searing Acidshock",
@@ -22,7 +28,10 @@
         "CAVE003_F00",
         "CAVE031_F00",
         "AREA002"
-      ]
+      ],
+      "actor": "GOtaApricot",
+      "weight": 3,
+      "sparklium": 50
     },
     "OTAAVOCADO": {
       "name_en": "Scaly Custard",
@@ -31,7 +40,10 @@
         "CAVE014_F02",
         "CAVE035_F03",
         "AREA006"
-      ]
+      ],
+      "actor": "GOtaAvocado",
+      "weight": 10,
+      "sparklium": 70
     },
     "OTABANANA": {
       "name_en": "Slapstick Crescent",
@@ -40,63 +52,90 @@
         "CAVE031_F00",
         "AREA003",
         "AREA004"
-      ]
+      ],
+      "actor": "GOtaBanana",
+      "weight": 15,
+      "sparklium": 120
     },
     "OTABANKCARDA": {
       "name_en": "Courage Emblem",
       "name_es": "Emblema del valor",
       "levels": [
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaBankCardA",
+      "weight": 1,
+      "sparklium": 20
     },
     "OTABANKCARDB": {
       "name_en": "Power Emblem",
       "name_es": "Emblema del poder",
       "levels": [
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaBankCardB",
+      "weight": 1,
+      "sparklium": 20
     },
     "OTABANKCARDBLANK": {
       "name_en": "Deity's Portrait",
       "name_es": "Retrato divino",
       "levels": [
         "CAVE025_F00"
-      ]
+      ],
+      "actor": "GOtaBankCardBlank",
+      "weight": 1,
+      "sparklium": 20
     },
     "OTABANKCARDBLANK2": {
       "name_en": "Devil's Portrait",
       "name_es": "Retrato diabólico",
       "levels": [
         "CAVE025_F00"
-      ]
+      ],
+      "actor": "GOtaBankCardBlank2",
+      "weight": 1,
+      "sparklium": 20
     },
     "OTABANKCARDC": {
       "name_en": "Wisdom Emblem",
       "name_es": "Emblema de la sabiduría",
       "levels": [
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaBankCardC",
+      "weight": 1,
+      "sparklium": 20
     },
     "OTABANKCARDD": {
       "name_en": "Love Emblem",
       "name_es": "Emblema del amor",
       "levels": [
         "CAVE025_F00"
-      ]
+      ],
+      "actor": "GOtaBankCardD",
+      "weight": 1,
+      "sparklium": 20
     },
     "OTABANKCARDE": {
       "name_en": "Money Emblem",
       "name_es": "Emblema del dinero",
       "levels": [
         "CAVE025_F00"
-      ]
+      ],
+      "actor": "GOtaBankCardE",
+      "weight": 1,
+      "sparklium": 20
     },
     "OTABANKCARDF": {
       "name_en": "Work Emblem",
       "name_es": "Emblema de la salud",
       "levels": [
         "CAVE025_F00"
-      ]
+      ],
+      "actor": "GOtaBankCardF",
+      "weight": 1,
+      "sparklium": 20
     },
     "OTABILLIARDBALL1": {
       "name_en": "Sphere of Desire",
@@ -104,7 +143,10 @@
       "levels": [
         "CAVE016_F10",
         "CAVE035_F04"
-      ]
+      ],
+      "actor": "GOtaBilliardBall1",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTABILLIARDBALL2": {
       "name_en": "Sphere of Family",
@@ -112,7 +154,10 @@
       "levels": [
         "CAVE006_F03",
         "CAVE035_F04"
-      ]
+      ],
+      "actor": "GOtaBilliardBall2",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTABILLIARDBALL3": {
       "name_en": "Sphere of Heart",
@@ -120,7 +165,10 @@
       "levels": [
         "CAVE024_F02",
         "CAVE035_F04"
-      ]
+      ],
+      "actor": "GOtaBilliardBall3",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTABILLIARDBALL4": {
       "name_en": "Sphere of Beginnings",
@@ -128,14 +176,20 @@
       "levels": [
         "CAVE013_F03",
         "CAVE035_F04"
-      ]
+      ],
+      "actor": "GOtaBilliardBall4",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTABILLIARDBALL5": {
       "name_en": "Sphere of Vitality",
       "name_es": "Esfera de la vitalidad",
       "levels": [
         "CAVE035_F04"
-      ]
+      ],
+      "actor": "GOtaBilliardBall5",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTABILLIARDBALL6": {
       "name_en": "Sphere of Calm",
@@ -143,7 +197,10 @@
       "levels": [
         "CAVE019_F00",
         "CAVE035_F04"
-      ]
+      ],
+      "actor": "GOtaBilliardBall6",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTABILLIARDBALL7": {
       "name_en": "Sphere of Good Fortune",
@@ -151,7 +208,10 @@
       "levels": [
         "CAVE018_F00",
         "CAVE035_F04"
-      ]
+      ],
+      "actor": "GOtaBilliardBall7",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTABILLIARDBALL8": {
       "name_en": "Sphere of Trust",
@@ -159,7 +219,10 @@
       "levels": [
         "CAVE024_F00",
         "CAVE035_F04"
-      ]
+      ],
+      "actor": "GOtaBilliardBall8",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTABILLIARDBALL9": {
       "name_en": "Sphere of Support",
@@ -167,14 +230,20 @@
       "levels": [
         "CAVE006_F01",
         "CAVE035_F04"
-      ]
+      ],
+      "actor": "GOtaBilliardBall9",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTABILLIARDBALLCUE": {
       "name_en": "Sphere of Truth",
       "name_es": "Esfera de la verdad",
       "levels": [
         "CAVE013_F00"
-      ]
+      ],
+      "actor": "GOtaBilliardBallCue",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTABIWA": {
       "name_en": "Velvety Dreamdrop",
@@ -183,14 +252,20 @@
         "CAVE014_F03",
         "CAVE035_F02",
         "AREA002"
-      ]
+      ],
+      "actor": "GOtaBiwa",
+      "weight": 5,
+      "sparklium": 40
     },
     "OTABOARDERASER": {
       "name_en": "Dusty Bed",
       "name_es": "Cama polvorienta",
       "levels": [
         "CAVE002_F00"
-      ]
+      ],
+      "actor": "GOtaBoardEraser",
+      "weight": 10,
+      "sparklium": 150
     },
     "OTABOAT": {
       "name_en": "Unfloatable Boat",
@@ -200,21 +275,30 @@
         "CAVE030_F00",
         "CAVE034_F00",
         "AREA002"
-      ]
+      ],
+      "actor": "GOtaBoat",
+      "weight": 12,
+      "sparklium": 180
     },
     "OTABOTTLE": {
       "name_en": "Maternal Sculpture",
       "name_es": "Escultura maternal",
       "levels": [
         "CAVE011_F00"
-      ]
+      ],
+      "actor": "GOtaBottle",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTABRUSHB": {
       "name_en": "Brush of Foolishness",
       "name_es": "Cepillo de la insensatez",
       "levels": [
         "CAVE011_F02"
-      ]
+      ],
+      "actor": "GOtaBrushB",
+      "weight": 5,
+      "sparklium": 80
     },
     "OTABUTTONMETAL": {
       "name_en": "Trap Lid",
@@ -222,28 +306,40 @@
       "levels": [
         "CAVE011_F01",
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaButtonMetal",
+      "weight": 1,
+      "sparklium": 20
     },
     "OTABUTTONPLASTIC": {
       "name_en": "Fastening Item",
       "name_es": "Dispositivo de cierre",
       "levels": [
         "AREA006"
-      ]
+      ],
+      "actor": "GOtaButtonPlastic",
+      "weight": 1,
+      "sparklium": 10
     },
     "OTABUTTONWOOD": {
       "name_en": "Perforated Raft",
       "name_es": "Canoa agujereada",
       "levels": [
         "CAVE023_F04"
-      ]
+      ],
+      "actor": "GOtaButtonWood",
+      "weight": 1,
+      "sparklium": 10
     },
     "OTACANDLE": {
       "name_en": "Olfactory Sculpture",
       "name_es": "Escultura olfativa",
       "levels": [
         "CAVE013_F01"
-      ]
+      ],
+      "actor": "GOtaCandle",
+      "weight": 10,
+      "sparklium": 150
     },
     "OTACANDYSTICK": {
       "name_en": "Sweet Stumble-Not",
@@ -252,14 +348,20 @@
         "CAVE019_F04",
         "CAVE023_F04",
         "CAVE035_F02"
-      ]
+      ],
+      "actor": "GOtaCandyStick",
+      "weight": 7,
+      "sparklium": 60
     },
     "OTACARDDENTAKU": {
       "name_en": "Solar-Powered Computing Machine",
       "name_es": "Computadora solar",
       "levels": [
         "CAVE023_F00"
-      ]
+      ],
+      "actor": "GOtaCardDentaku",
+      "weight": 5,
+      "sparklium": 170
     },
     "OTACASINOCHIP1": {
       "name_en": "Disk of Joyous Wisdom",
@@ -267,7 +369,10 @@
       "levels": [
         "CAVE010_F02",
         "CAVE023_F03"
-      ]
+      ],
+      "actor": "GOtaCasinoChip1",
+      "weight": 2,
+      "sparklium": 1
     },
     "OTACASINOCHIP100": {
       "name_en": "Disk of Surprising Wisdom",
@@ -276,7 +381,10 @@
         "CAVE023_F00",
         "CAVE023_F03",
         "CAVE024_F03"
-      ]
+      ],
+      "actor": "GOtaCasinoChip100",
+      "weight": 2,
+      "sparklium": 100
     },
     "OTACASINOCHIP25": {
       "name_en": "Disk of Sorrowful Wisdom",
@@ -284,7 +392,10 @@
       "levels": [
         "CAVE016_F10",
         "CAVE023_F00"
-      ]
+      ],
+      "actor": "GOtaCasinoChip25",
+      "weight": 2,
+      "sparklium": 25
     },
     "OTACASINOCHIP50": {
       "name_en": "Disk of Amusing Wisdom",
@@ -292,7 +403,10 @@
       "levels": [
         "CAVE016_F10",
         "CAVE023_F03"
-      ]
+      ],
+      "actor": "GOtaCasinoChip50",
+      "weight": 2,
+      "sparklium": 50
     },
     "OTACASTANETS": {
       "name_en": "Harmonic Synthesizer",
@@ -302,7 +416,10 @@
         "CAVE020_F00",
         "CAVE027_F00",
         "AREA002"
-      ]
+      ],
+      "actor": "GOtaCastanets",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTACHERRY": {
       "name_en": "Cupid's Grenade",
@@ -312,28 +429,40 @@
         "CAVE035_F02",
         "CAVE035_F03",
         "AREA002"
-      ]
+      ],
+      "actor": "GOtaCherry",
+      "weight": 1,
+      "sparklium": 20
     },
     "OTACOMPASS": {
       "name_en": "Director of Destiny",
       "name_es": "Regidor del destino",
       "levels": [
         "CAVE001_F00"
-      ]
+      ],
+      "actor": "GOtaCompass",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTACOUNTER": {
       "name_en": "Internal-Clock Measurer",
       "name_es": "Reloj subjetivo",
       "levels": [
         "CAVE006_F02"
-      ]
+      ],
+      "actor": "GOtaCounter",
+      "weight": 5,
+      "sparklium": 120
     },
     "OTACROISSANT": {
       "name_en": "Flaky Temptation",
       "name_es": "Tentación hojaldrada",
       "levels": [
         "CAVE010_F00"
-      ]
+      ],
+      "actor": "GOtaCroissant",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTADARTS": {
       "name_en": "Relentless Spear",
@@ -341,14 +470,20 @@
       "levels": [
         "CAVE024_F00",
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaDarts",
+      "weight": 7,
+      "sparklium": 60
     },
     "OTADARUMA": {
       "name_en": "Persistence Machine",
       "name_es": "Monumento a la persistencia",
       "levels": [
         "AREA004"
-      ]
+      ],
+      "actor": "GOtaDaruma",
+      "weight": 12,
+      "sparklium": 300
     },
     "OTADEKOPON": {
       "name_en": "Pocked Airhead",
@@ -356,14 +491,20 @@
       "levels": [
         "CAVE016_F18",
         "CAVE021_F02"
-      ]
+      ],
+      "actor": "GOtaDekopon",
+      "weight": 12,
+      "sparklium": 90
     },
     "OTADENTAKU": {
       "name_en": "Number Jumper",
       "name_es": "Trampolín numérico",
       "levels": [
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaDentaku",
+      "weight": 12,
+      "sparklium": 200
     },
     "OTADICE12": {
       "name_en": "Long-Shot Totem",
@@ -372,28 +513,40 @@
         "CAVE023_F00",
         "CAVE024_F00",
         "CAVE035_F02"
-      ]
+      ],
+      "actor": "GOtaDice12",
+      "weight": 2,
+      "sparklium": 40
     },
     "OTADICE20": {
       "name_en": "Go-with-the-Flow Totem",
       "name_es": "Tótem del abandono",
       "levels": [
         "CAVE023_F00"
-      ]
+      ],
+      "actor": "GOtaDice20",
+      "weight": 2,
+      "sparklium": 40
     },
     "OTADICE4SIDED": {
       "name_en": "Difficult-Choice Totem",
       "name_es": "Tótem de la indecisión",
       "levels": [
         "CAVE014_F03"
-      ]
+      ],
+      "actor": "GOtaDice4Sided",
+      "weight": 2,
+      "sparklium": 20
     },
     "OTADOGUHEAD": {
       "name_en": "Ancient Statue Head",
       "name_es": "Busto de estatua antigua",
       "levels": [
         "CAVE010_F05"
-      ]
+      ],
+      "actor": "GOtaDoguHead",
+      "weight": 12,
+      "sparklium": 200
     },
     "OTADRAGONFRUIT": {
       "name_en": "Fire-Breathing Feast",
@@ -403,7 +556,10 @@
         "CAVE035_F03",
         "CAVE035_F07",
         "AREA001"
-      ]
+      ],
+      "actor": "GOtaDragonFruit",
+      "weight": 20,
+      "sparklium": 170
     },
     "OTADUCKL": {
       "name_en": "Universal Rubber Cutie",
@@ -416,7 +572,10 @@
         "CAVE034_F00",
         "CAVE035_F02",
         "AREA004"
-      ]
+      ],
+      "actor": "GOtaDuckL",
+      "weight": 10,
+      "sparklium": 90
     },
     "OTADUCKM": {
       "name_en": "Planetary Rubber Cutie",
@@ -430,7 +589,10 @@
         "CAVE030_F00",
         "CAVE034_F00",
         "CAVE035_F02"
-      ]
+      ],
+      "actor": "GOtaDuckM",
+      "weight": 5,
+      "sparklium": 40
     },
     "OTADUCKS": {
       "name_en": "Stately Rubber Cutie",
@@ -439,7 +601,10 @@
         "CAVE015_F00",
         "AREA003",
         "AREA004"
-      ]
+      ],
+      "actor": "GOtaDuckS",
+      "weight": 3,
+      "sparklium": 20
     },
     "OTAECLAIR": {
       "name_en": "Sweet Torrent",
@@ -448,14 +613,20 @@
         "CAVE003_F00",
         "CAVE008_F00",
         "CAVE023_F04"
-      ]
+      ],
+      "actor": "GOtaEclair",
+      "weight": 10,
+      "sparklium": 150
     },
     "OTAEFFECTSUNIT": {
       "name_en": "Soul Reverberator",
       "name_es": "Distorsionador del alma",
       "levels": [
         "CAVE013_F01"
-      ]
+      ],
+      "actor": "GOtaEffectsUnit",
+      "weight": 15,
+      "sparklium": 230
     },
     "OTAEGGPLANT": {
       "name_en": "Foolish Fruit",
@@ -465,35 +636,50 @@
         "CAVE032_F00",
         "CAVE035_F07",
         "AREA003"
-      ]
+      ],
+      "actor": "GOtaEggplant",
+      "weight": 5,
+      "sparklium": 80
     },
     "OTAENGAGERING": {
       "name_en": "Unbreakable Promise",
       "name_es": "Promesa solidificada",
       "levels": [
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaEngageRing",
+      "weight": 10,
+      "sparklium": 150
     },
     "OTAFEEDDISH": {
       "name_en": "Bathing Pool",
       "name_es": "Piscina",
       "levels": [
         "AREA006"
-      ]
+      ],
+      "actor": "GOtaFeeddish",
+      "weight": 12,
+      "sparklium": 180
     },
     "OTAFIELDGLASS": {
       "name_en": "Double Dragon-Eyed Scope",
       "name_es": "Dragoscopio",
       "levels": [
         "AREA001"
-      ]
+      ],
+      "actor": "GOtaFieldGlass",
+      "weight": 12,
+      "sparklium": 180
     },
     "OTAFINGERBOARD": {
       "name_en": "Personal-Injury Plank",
       "name_es": "Tranvía personal",
       "levels": [
         "CAVE005_F00"
-      ]
+      ],
+      "actor": "GOtaFingerBoard",
+      "weight": 5,
+      "sparklium": 80
     },
     "OTAFISHCRUET": {
       "name_en": "Mystery Squish Fish",
@@ -503,7 +689,10 @@
         "CAVE030_F00",
         "CAVE034_F00",
         "AREA003"
-      ]
+      ],
+      "actor": "GOtaFishCruet",
+      "weight": 2,
+      "sparklium": 40
     },
     "OTAFRUITSPICKBLU": {
       "name_en": "Ice Sword",
@@ -511,35 +700,50 @@
       "levels": [
         "CAVE014_F00",
         "AREA004"
-      ]
+      ],
+      "actor": "GOtaFruitsPickBLU",
+      "weight": 1,
+      "sparklium": 5
     },
     "OTAFRUITSPICKGRN": {
       "name_en": "Spirit Sword",
       "name_es": "Espada del espíritu",
       "levels": [
         "CAVE011_F02"
-      ]
+      ],
+      "actor": "GOtaFruitsPickGRN",
+      "weight": 1,
+      "sparklium": 5
     },
     "OTAFRUITSPICKORN": {
       "name_en": "Heroic Sword",
       "name_es": "Espada heroica",
       "levels": [
         "CAVE022_F00"
-      ]
+      ],
+      "actor": "GOtaFruitsPickORN",
+      "weight": 1,
+      "sparklium": 5
     },
     "OTAFRUITSPICKPNK": {
       "name_en": "Heart Sword",
       "name_es": "Espada del corazón",
       "levels": [
         "CAVE024_F02"
-      ]
+      ],
+      "actor": "GOtaFruitsPickPNK",
+      "weight": 1,
+      "sparklium": 5
     },
     "OTAFRUITSPICKYEL": {
       "name_en": "Bright Sword",
       "name_es": "Espada de la luz",
       "levels": [
         "AREA003"
-      ]
+      ],
+      "actor": "GOtaFruitsPickYEL",
+      "weight": 1,
+      "sparklium": 5
     },
     "OTAGARAGARA": {
       "name_en": "Shake-a-Smile",
@@ -547,56 +751,80 @@
       "levels": [
         "CAVE020_F00",
         "CAVE027_F00"
-      ]
+      ],
+      "actor": "GOtaGaragara",
+      "weight": 12,
+      "sparklium": 180
     },
     "OTAGBAROMBLK": {
       "name_en": "Spinning Memories Plank",
       "name_es": "Tabla de los recuerdos",
       "levels": [
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaGBARomBLK",
+      "weight": 5,
+      "sparklium": 110
     },
     "OTAGBAROMYEL": {
       "name_en": "Masterpiece Plank",
       "name_es": "Pieza de arte",
       "levels": [
         "CAVE009_F00"
-      ]
+      ],
+      "actor": "GOtaGBARomYEL",
+      "weight": 5,
+      "sparklium": 110
     },
     "OTAGBASP": {
       "name_en": "Stone of Advancement",
       "name_es": "Monolito avanzado",
       "levels": [
         "AREA500"
-      ]
+      ],
+      "actor": "GOtaGBASP",
+      "weight": 10,
+      "sparklium": 150
     },
     "OTAGBMICROFC": {
       "name_en": "Micromanagement Station",
       "name_es": "Estación de microgestión",
       "levels": [
         "CAVE009_F00"
-      ]
+      ],
+      "actor": "GOtaGBMicroFC",
+      "weight": 10,
+      "sparklium": 150
     },
     "OTAGCCONWB": {
       "name_en": "Winged Freedom Sculpture",
       "name_es": "Ave de la libertad",
       "levels": [
         "CAVE024_F04"
-      ]
+      ],
+      "actor": "GOtaGCConWb",
+      "weight": 20,
+      "sparklium": 300
     },
     "OTAGODDESS": {
       "name_en": "Lamp of Inspiration",
       "name_es": "Farola de la inspiración",
       "levels": [
         "AREA003"
-      ]
+      ],
+      "actor": "GOtaGoddess",
+      "weight": 20,
+      "sparklium": 300
     },
     "OTAGOLDBAR": {
       "name_en": "Golden Vaulting Table",
       "name_es": "Potro de salto dorado",
       "levels": [
         "AREA006"
-      ]
+      ],
+      "actor": "GOtaGoldBar",
+      "weight": 1000,
+      "sparklium": 1000
     },
     "OTAGOLDFISH": {
       "name_en": "Faux Fishy",
@@ -604,7 +832,10 @@
       "levels": [
         "CAVE030_F00",
         "AREA006"
-      ]
+      ],
+      "actor": "GOtaGoldfish",
+      "weight": 20,
+      "sparklium": 300
     },
     "OTAGOLFBALL": {
       "name_en": "Orbital Communication Sphere",
@@ -612,7 +843,10 @@
       "levels": [
         "CAVE035_F05",
         "AREA003"
-      ]
+      ],
+      "actor": "GOtaGolfBall",
+      "weight": 5,
+      "sparklium": 40
     },
     "OTAGRAPE": {
       "name_en": "Dusk Pustules",
@@ -622,7 +856,10 @@
         "CAVE031_F00",
         "CAVE035_F03",
         "AREA006"
-      ]
+      ],
+      "actor": "GOtaGrape",
+      "weight": 15,
+      "sparklium": 120
     },
     "OTAGRAPEFRUIT": {
       "name_en": "Astringent Clump",
@@ -631,42 +868,60 @@
         "CAVE007_F02",
         "CAVE021_F00",
         "CAVE035_F02"
-      ]
+      ],
+      "actor": "GOtaGrapefruit",
+      "weight": 12,
+      "sparklium": 90
     },
     "OTAGRIPPER": {
       "name_en": "Tandem Trainer",
       "name_es": "Máquina de la eterna juventud",
       "levels": [
         "CAVE006_F01"
-      ]
+      ],
+      "actor": "GOtaGripper",
+      "weight": 10,
+      "sparklium": 150
     },
     "OTAHAIRPIN": {
       "name_en": "Floral Instigator",
       "name_es": "Varita floral",
       "levels": [
         "AREA002"
-      ]
+      ],
+      "actor": "GOtaHairPin",
+      "weight": 1,
+      "sparklium": 20
     },
     "OTAHANAFUDAA": {
       "name_en": "Talisman of Life (Crane)",
       "name_es": "Talismán de vida: La grulla",
       "levels": [
         "CAVE004_F00"
-      ]
+      ],
+      "actor": "GOtaHanafudaA",
+      "weight": 2,
+      "sparklium": 40
     },
     "OTAHANAFUDAB": {
       "name_en": "Talisman of Life (Cherry Blossom)",
       "name_es": "Talismán de vida: La flor de cerezo",
       "levels": [
         "CAVE007_F01"
-      ]
+      ],
+      "actor": "GOtaHanafudaB",
+      "weight": 2,
+      "sparklium": 40
     },
     "OTAHANAFUDAD": {
       "name_en": "Talisman of Life (Rain)",
       "name_es": "Talismán de vida: La lluvia",
       "levels": [
         "CAVE023_F03"
-      ]
+      ],
+      "actor": "GOtaHanafudaD",
+      "weight": 2,
+      "sparklium": 40
     },
     "OTAHANDBELL": {
       "name_en": "Time Marker",
@@ -676,21 +931,30 @@
         "CAVE017_F00",
         "CAVE020_F00",
         "CAVE027_F00"
-      ]
+      ],
+      "actor": "GOtaHandbell",
+      "weight": 12,
+      "sparklium": 180
     },
     "OTAHANDSPINNER": {
       "name_en": "Space Spinner",
       "name_es": "Trompo espacial",
       "levels": [
         "CAVE025_F00"
-      ]
+      ],
+      "actor": "GOtaHandSpinner",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTAHARDBALL": {
       "name_en": "Orb of Destruction",
       "name_es": "Orbe de destrucción",
       "levels": [
         "AREA001"
-      ]
+      ],
+      "actor": "GOtaHardBall",
+      "weight": 10,
+      "sparklium": 150
     },
     "OTAHARMONICA": {
       "name_en": "Wind Detector",
@@ -700,14 +964,20 @@
         "CAVE020_F00",
         "CAVE027_F00",
         "AREA002"
-      ]
+      ],
+      "actor": "GOtaHarmonica",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTAHIMEFORK": {
       "name_en": "Noble Bident",
       "name_es": "Lanza palaciega",
       "levels": [
         "AREA500"
-      ]
+      ],
+      "actor": "GOtaHimeFork",
+      "weight": 3,
+      "sparklium": 50
     },
     "OTAHORNBELL": {
       "name_en": "Path Creator",
@@ -716,7 +986,10 @@
         "CAVE017_F00",
         "CAVE020_F00",
         "AREA500"
-      ]
+      ],
+      "actor": "GOtaHornBell",
+      "weight": 5,
+      "sparklium": 100
     },
     "OTAICHIGO": {
       "name_en": "Sunseed Berry",
@@ -725,7 +998,10 @@
         "CAVE011_F00",
         "CAVE016_F18",
         "AREA001"
-      ]
+      ],
+      "actor": "GOtaIchigo",
+      "weight": 3,
+      "sparklium": 70
     },
     "OTAICHIJIKU": {
       "name_en": "Delectable Bouquet",
@@ -734,7 +1010,10 @@
         "CAVE031_F00",
         "CAVE035_F02",
         "AREA006"
-      ]
+      ],
+      "actor": "GOtaIchijiku",
+      "weight": 10,
+      "sparklium": 70
     },
     "OTAISOBEYAKI": {
       "name_en": "Deceptive Snack",
@@ -743,7 +1022,10 @@
         "CAVE002_F00",
         "CAVE008_F00",
         "CAVE022_F00"
-      ]
+      ],
+      "actor": "GOtaIsobeyaki",
+      "weight": 5,
+      "sparklium": 40
     },
     "OTAJAMICHIGO": {
       "name_en": "Condensed Sunshine",
@@ -751,35 +1033,50 @@
       "levels": [
         "CAVE003_F00",
         "CAVE008_F00"
-      ]
+      ],
+      "actor": "GOtaJamIchigo",
+      "weight": 12,
+      "sparklium": 180
     },
     "OTAJOYCONL": {
       "name_en": "Telekinesis Detector",
       "name_es": "Detector de telequinesis",
       "levels": [
         "CAVE024_F01"
-      ]
+      ],
+      "actor": "GOtaJoyConL",
+      "weight": 10,
+      "sparklium": 150
     },
     "OTAKAKI": {
       "name_en": "Portable Sunset",
       "name_es": "Ocaso concentrado",
       "levels": [
         "AREA006"
-      ]
+      ],
+      "actor": "GOtaKaki",
+      "weight": 10,
+      "sparklium": 70
     },
     "OTAKENDAMAA": {
       "name_en": "Aspiration-Ritual Ball",
       "name_es": "Esfera ritual",
       "levels": [
         "AREA001"
-      ]
+      ],
+      "actor": "GOtaKendamaA",
+      "weight": 5,
+      "sparklium": 80
     },
     "OTAKENDAMAB": {
       "name_en": "Aspiration-Ritual Pole",
       "name_es": "Bastón ritual",
       "levels": [
         "CAVE033_F01"
-      ]
+      ],
+      "actor": "GOtaKendamaB",
+      "weight": 10,
+      "sparklium": 150
     },
     "OTAKIWI": {
       "name_en": "Disguised Delicacy",
@@ -789,7 +1086,10 @@
         "CAVE012_F00",
         "CAVE023_F04",
         "CAVE035_F03"
-      ]
+      ],
+      "actor": "GOtaKiwi",
+      "weight": 5,
+      "sparklium": 40
     },
     "OTAKIWIGLD": {
       "name_en": "Blonde Impostor",
@@ -797,14 +1097,20 @@
       "levels": [
         "CAVE007_F02",
         "CAVE016_F18"
-      ]
+      ],
+      "actor": "GOtaKiwiGLD",
+      "weight": 5,
+      "sparklium": 40
     },
     "OTAKUSHIYAKI": {
       "name_en": "The Four Grill Brothers",
       "name_es": "Hermanos del asador",
       "levels": [
         "AREA004"
-      ]
+      ],
+      "actor": "GOtaKushiyaki",
+      "weight": 15,
+      "sparklium": 230
     },
     "OTALEMON": {
       "name_en": "Face Wrinkler",
@@ -813,7 +1119,10 @@
         "CAVE021_F00",
         "CAVE031_F00",
         "AREA004"
-      ]
+      ],
+      "actor": "GOtaLemon",
+      "weight": 7,
+      "sparklium": 60
     },
     "OTALIGHTUPRINGBLU": {
       "name_en": "Hoop of Healing",
@@ -821,7 +1130,10 @@
       "levels": [
         "CAVE009_F00",
         "CAVE019_F00"
-      ]
+      ],
+      "actor": "GOtaLightUpRingBLU",
+      "weight": 3,
+      "sparklium": 130
     },
     "OTALIGHTUPRINGRED": {
       "name_en": "Hoop of Passion",
@@ -829,7 +1141,10 @@
       "levels": [
         "CAVE014_F00",
         "CAVE018_F00"
-      ]
+      ],
+      "actor": "GOtaLightUpRingRED",
+      "weight": 3,
+      "sparklium": 130
     },
     "OTALIGHTUPRINGYEL": {
       "name_en": "Hoop of Fortune",
@@ -837,7 +1152,10 @@
       "levels": [
         "CAVE006_F00",
         "CAVE019_F00"
-      ]
+      ],
+      "actor": "GOtaLightUpRingYEL",
+      "weight": 3,
+      "sparklium": 130
     },
     "OTALIME": {
       "name_en": "Zest Bomb",
@@ -845,21 +1163,30 @@
       "levels": [
         "CAVE016_F18",
         "AREA003"
-      ]
+      ],
+      "actor": "GOtaLime",
+      "weight": 7,
+      "sparklium": 60
     },
     "OTALOUPE": {
       "name_en": "Detective's Truth Seeker",
       "name_es": "Buscador de la verdad",
       "levels": [
         "CAVE005_F01"
-      ]
+      ],
+      "actor": "GOtaLoupe",
+      "weight": 15,
+      "sparklium": 230
     },
     "OTAMACARONB": {
       "name_en": "S.S. Peppermint",
       "name_es": "Nave de menta",
       "levels": [
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaMacaronB",
+      "weight": 3,
+      "sparklium": 40
     },
     "OTAMACARONC": {
       "name_en": "S.S. Chocolate",
@@ -867,14 +1194,20 @@
       "levels": [
         "CAVE002_F01",
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaMacaronC",
+      "weight": 3,
+      "sparklium": 40
     },
     "OTAMANEKINEKO": {
       "name_en": "Beckoning Mannequin",
       "name_es": "Maniquí amistoso",
       "levels": [
         "AREA006"
-      ]
+      ],
+      "actor": "GOtaManekiNeko",
+      "weight": 20,
+      "sparklium": 250
     },
     "OTAMANGO": {
       "name_en": "Heroine's Tear",
@@ -883,56 +1216,80 @@
         "CAVE016_F18",
         "CAVE035_F03",
         "AREA003"
-      ]
+      ],
+      "actor": "GOtaMango",
+      "weight": 12,
+      "sparklium": 90
     },
     "OTAMANGOSTEEN": {
       "name_en": "Dapper Blob",
       "name_es": "Orbe de elegancia",
       "levels": [
         "CAVE011_F01"
-      ]
+      ],
+      "actor": "GOtaMangosteen",
+      "weight": 5,
+      "sparklium": 40
     },
     "OTAMASK": {
       "name_en": "Expression Hider",
       "name_es": "Camuflaje emocional",
       "levels": [
         "CAVE007_F03"
-      ]
+      ],
+      "actor": "GOtaMask",
+      "weight": 12,
+      "sparklium": 150
     },
     "OTAMATDOLLLA": {
       "name_en": "Mama Doll Head",
       "name_es": "Cara de la mamá",
       "levels": [
         "CAVE033_F00"
-      ]
+      ],
+      "actor": "GOtaMatDollLA",
+      "weight": 10,
+      "sparklium": 150
     },
     "OTAMATDOLLMA": {
       "name_en": "Daughter Doll Head",
       "name_es": "Cara de la hija",
       "levels": [
         "AREA002"
-      ]
+      ],
+      "actor": "GOtaMatDollMA",
+      "weight": 5,
+      "sparklium": 80
     },
     "OTAMATDOLLMB": {
       "name_en": "Mooching Vase",
       "name_es": "Vasija de la mantenida",
       "levels": [
         "AREA002"
-      ]
+      ],
+      "actor": "GOtaMatDollMB",
+      "weight": 5,
+      "sparklium": 80
     },
     "OTAMATDOLLSA": {
       "name_en": "Granddaughter Doll Head",
       "name_es": "Cara de la nieta",
       "levels": [
         "CAVE021_F01"
-      ]
+      ],
+      "actor": "GOtaMatDollSA",
+      "weight": 3,
+      "sparklium": 50
     },
     "OTAMATDOLLSB": {
       "name_en": "Gifting Vase",
       "name_es": "Vasija del regalo",
       "levels": [
         "CAVE021_F01"
-      ]
+      ],
+      "actor": "GOtaMatDollSB",
+      "weight": 3,
+      "sparklium": 50
     },
     "OTAMELON": {
       "name_en": "Wayward Moon",
@@ -940,7 +1297,10 @@
       "levels": [
         "CAVE035_F02",
         "AREA002"
-      ]
+      ],
+      "actor": "GOtaMelon",
+      "weight": 50,
+      "sparklium": 200
     },
     "OTAMIKAN": {
       "name_en": "Citrus Lump",
@@ -952,14 +1312,20 @@
         "CAVE026_F00",
         "CAVE031_F00",
         "CAVE035_F07"
-      ]
+      ],
+      "actor": "GOtaMikan",
+      "weight": 7,
+      "sparklium": 60
     },
     "OTAMOAI": {
       "name_en": "Giant's Fossil",
       "name_es": "Fósil de gigante",
       "levels": [
         "AREA003"
-      ]
+      ],
+      "actor": "GOtaMoai",
+      "weight": 20,
+      "sparklium": 450
     },
     "OTAMUSCAT": {
       "name_en": "Dawn Pustules",
@@ -967,28 +1333,40 @@
       "levels": [
         "CAVE031_F00",
         "AREA003"
-      ]
+      ],
+      "actor": "GOtaMuscat",
+      "weight": 15,
+      "sparklium": 110
     },
     "OTAMUSICBOXA": {
       "name_en": "Mechanical Harp (Memory Song)",
       "name_es": "Arpa mecánica del recuerdo",
       "levels": [
         "AREA002"
-      ]
+      ],
+      "actor": "GOtaMusicBoxA",
+      "weight": 7,
+      "sparklium": 150
     },
     "OTAMUSICBOXB": {
       "name_en": "Mechanical Harp (Lullabies)",
       "name_es": "Arpa mecánica del arrullo",
       "levels": [
         "CAVE016_F01"
-      ]
+      ],
+      "actor": "GOtaMusicBoxB",
+      "weight": 7,
+      "sparklium": 150
     },
     "OTAMUSICBOXC": {
       "name_en": "Mechanical Harp (Windmills)",
       "name_es": "Arpa mecánica de los molinos",
       "levels": [
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaMusicBoxC",
+      "weight": 7,
+      "sparklium": 150
     },
     "OTANASHI": {
       "name_en": "Crunchy Deluge",
@@ -996,14 +1374,20 @@
       "levels": [
         "CAVE031_F00",
         "AREA006"
-      ]
+      ],
+      "actor": "GOtaNashi",
+      "weight": 12,
+      "sparklium": 90
     },
     "OTANESCLASSICMINI": {
       "name_en": "Life Controller",
       "name_es": "Controlador de la vida",
       "levels": [
         "CAVE021_F01"
-      ]
+      ],
+      "actor": "GOtaNESClassicMini",
+      "weight": 10,
+      "sparklium": 150
     },
     "OTAOCARINABRN": {
       "name_en": "Ambiguous Hostel",
@@ -1013,91 +1397,130 @@
         "CAVE020_F00",
         "CAVE027_F00",
         "AREA003"
-      ]
+      ],
+      "actor": "GOtaOcarinaBRN",
+      "weight": 10,
+      "sparklium": 150
     },
     "OTAOSHABURIBLU": {
       "name_en": "False Lollipop",
       "name_es": "Sucedáneo de golosina",
       "levels": [
         "CAVE011_F00"
-      ]
+      ],
+      "actor": "GOtaOshaburiBLU",
+      "weight": 5,
+      "sparklium": 80
     },
     "OTAPADLOCK": {
       "name_en": "Secured Satchel",
       "name_es": "Bolso blindado",
       "levels": [
         "CAVE014_F00"
-      ]
+      ],
+      "actor": "GOtaPadlock",
+      "weight": 7,
+      "sparklium": 150
     },
     "OTAPAINTSAQU": {
       "name_en": "Refreshing Goo",
       "name_es": "Plasta refrescante",
       "levels": [
         "CAVE001_F00"
-      ]
+      ],
+      "actor": "GOtaPaintsAQU",
+      "weight": 5,
+      "sparklium": 80
     },
     "OTAPAINTSBLK": {
       "name_en": "Ambiguous Goo",
       "name_es": "Plasta ambigua",
       "levels": [
         "CAVE010_F01"
-      ]
+      ],
+      "actor": "GOtaPaintsBLK",
+      "weight": 5,
+      "sparklium": 80
     },
     "OTAPAINTSBLU": {
       "name_en": "Decorative Goo",
       "name_es": "Plasta decorativa",
       "levels": [
         "CAVE007_F00"
-      ]
+      ],
+      "actor": "GOtaPaintsBLU",
+      "weight": 3,
+      "sparklium": 80
     },
     "OTAPAINTSGRN": {
       "name_en": "Neon Goo",
       "name_es": "Plasta fosforescente",
       "levels": [
         "CAVE016_F10"
-      ]
+      ],
+      "actor": "GOtaPaintsGRN",
+      "weight": 5,
+      "sparklium": 80
     },
     "OTAPAINTSPNK": {
       "name_en": "Captivation Goo",
       "name_es": "Plasta cautivadora",
       "levels": [
         "CAVE025_F00"
-      ]
+      ],
+      "actor": "GOtaPaintsPNK",
+      "weight": 5,
+      "sparklium": 80
     },
     "OTAPAINTSPPL": {
       "name_en": "Noble Goo",
       "name_es": "Plasta noble",
       "levels": [
         "CAVE014_F04"
-      ]
+      ],
+      "actor": "GOtaPaintsPPL",
+      "weight": 3,
+      "sparklium": 80
     },
     "OTAPAINTSWHT": {
       "name_en": "True Goo",
       "name_es": "Plasta verdadera",
       "levels": [
         "CAVE012_F01"
-      ]
+      ],
+      "actor": "GOtaPaintsWHT",
+      "weight": 3,
+      "sparklium": 80
     },
     "OTAPAINTSYEL": {
       "name_en": "Illumination Goo",
       "name_es": "Plasta brillante",
       "levels": [
         "CAVE002_F00"
-      ]
+      ],
+      "actor": "GOtaPaintsYEL",
+      "weight": 3,
+      "sparklium": 80
     },
     "OTAPAPAYA": {
       "name_en": "Seed Hive",
       "name_es": "Enjambre de semillas",
       "levels": [
         "CAVE022_F02"
-      ]
+      ],
+      "actor": "GOtaPapaya",
+      "weight": 12,
+      "sparklium": 90
     },
     "OTAPAPERBALLOON": {
       "name_en": "Divine Balloon",
       "name_es": "Globo divino",
       "levels": [
         "CAVE025_F00"
-      ]
+      ],
+      "actor": "GOtaPaperballoon",
+      "weight": 3,
+      "sparklium": 40
     },
     "OTAPAPERCRANEBLU": {
       "name_en": "Sweat-Soaked Blue Bird",
@@ -1105,14 +1528,20 @@
       "levels": [
         "CAVE018_F01",
         "AREA002"
-      ]
+      ],
+      "actor": "GOtaPaperCraneBLU",
+      "weight": 3,
+      "sparklium": 40
     },
     "OTAPAPERCRANEGLD": {
       "name_en": "Priceless Bird",
       "name_es": "Ave inestimable",
       "levels": [
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaPaperCraneGLD",
+      "weight": 3,
+      "sparklium": 150
     },
     "OTAPAPERCRANERED": {
       "name_en": "Skin of the Phoenix",
@@ -1120,7 +1549,10 @@
       "levels": [
         "CAVE004_F01",
         "CAVE018_F01"
-      ]
+      ],
+      "actor": "GOtaPaperCraneRED",
+      "weight": 3,
+      "sparklium": 40
     },
     "OTAPEACH": {
       "name_en": "Mock Bottom",
@@ -1128,7 +1560,10 @@
       "levels": [
         "AREA003",
         "AREA006"
-      ]
+      ],
+      "actor": "GOtaPeach",
+      "weight": 12,
+      "sparklium": 90
     },
     "OTAPEANUT": {
       "name_en": "Snack Bean",
@@ -1136,56 +1571,80 @@
       "levels": [
         "AREA001",
         "AREA004"
-      ]
+      ],
+      "actor": "GOtaPeanut",
+      "weight": 2,
+      "sparklium": 30
     },
     "OTAPHOTOFRAME": {
       "name_en": "Buddy Display",
       "name_es": "Pantalla de visualización",
       "levels": [
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaPhotoframe",
+      "weight": 20,
+      "sparklium": 200
     },
     "OTAPINBADGEA": {
       "name_en": "Blast Shield",
       "name_es": "Escudo del despegue",
       "levels": [
         "CAVE025_F00"
-      ]
+      ],
+      "actor": "GOtaPinBadgeA",
+      "weight": 2,
+      "sparklium": 40
     },
     "OTAPINBADGEC": {
       "name_en": "Satellite Shield",
       "name_es": "Escudo del satélite",
       "levels": [
         "AREA001"
-      ]
+      ],
+      "actor": "GOtaPinBadgeC",
+      "weight": 2,
+      "sparklium": 40
     },
     "OTAPINBADGED": {
       "name_en": "Heroic Shield",
       "name_es": "Escudo del heroísmo",
       "levels": [
         "AREA006"
-      ]
+      ],
+      "actor": "GOtaPinBadgeD",
+      "weight": 2,
+      "sparklium": 40
     },
     "OTAPINBADGEE": {
       "name_en": "Shooting-Star Shield",
       "name_es": "Escudo de la estrella fugaz",
       "levels": [
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaPinBadgeE",
+      "weight": 2,
+      "sparklium": 40
     },
     "OTAPLUM": {
       "name_en": "Lesser Mock Bottom",
       "name_es": "Crepusculito",
       "levels": [
         "AREA003"
-      ]
+      ],
+      "actor": "GOtaPlum",
+      "weight": 3,
+      "sparklium": 40
     },
     "OTAPOCKETWATCH": {
       "name_en": "Temporal Mechanism",
       "name_es": "Mecanismo temporal",
       "levels": [
         "AREA001"
-      ]
+      ],
+      "actor": "GOtaPocketWatch",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTAPOTATO": {
       "name_en": "Child of the Earth",
@@ -1197,7 +1656,10 @@
         "CAVE031_F00",
         "CAVE032_F00",
         "AREA001"
-      ]
+      ],
+      "actor": "GOtaPotato",
+      "weight": 7,
+      "sparklium": 60
     },
     "OTAPRETZEL": {
       "name_en": "Puzzle Snack",
@@ -1205,14 +1667,20 @@
       "levels": [
         "CAVE008_F00",
         "CAVE022_F00"
-      ]
+      ],
+      "actor": "GOtaPretzel",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTAPUDDING": {
       "name_en": "Jiggle-Jiggle",
       "name_es": "Meneo irresistible",
       "levels": [
         "CAVE025_F00"
-      ]
+      ],
+      "actor": "GOtaPudding",
+      "weight": 10,
+      "sparklium": 150
     },
     "OTAPUMPKIN": {
       "name_en": "Mysterious Carriage",
@@ -1221,98 +1689,140 @@
         "CAVE032_F00",
         "CAVE035_F07",
         "AREA001"
-      ]
+      ],
+      "actor": "GOtaPumpkin",
+      "weight": 30,
+      "sparklium": 150
     },
     "OTAPUZZLEA": {
       "name_en": "Memory Fragment (Top Left)",
       "name_es": "Fragmento de recuerdo ↑←",
       "levels": [
         "CAVE004_F01"
-      ]
+      ],
+      "actor": "GOtaPuzzleA",
+      "weight": 2,
+      "sparklium": 50
     },
     "OTAPUZZLEB": {
       "name_en": "Memory Fragment (Top-ish)",
       "name_es": "Fragmento de recuerdo ↑",
       "levels": [
         "CAVE021_F02"
-      ]
+      ],
+      "actor": "GOtaPuzzleB",
+      "weight": 2,
+      "sparklium": 50
     },
     "OTAPUZZLEC": {
       "name_en": "Memory Fragment (Top...Probably?)",
       "name_es": "Fragmento de recuerdo ¿↑?",
       "levels": [
         "CAVE006_F00"
-      ]
+      ],
+      "actor": "GOtaPuzzleC",
+      "weight": 2,
+      "sparklium": 50
     },
     "OTAPUZZLED": {
       "name_en": "Memory Fragment (Top Right)",
       "name_es": "Fragmento de recuerdo ↑→",
       "levels": [
         "CAVE005_F00"
-      ]
+      ],
+      "actor": "GOtaPuzzleD",
+      "weight": 2,
+      "sparklium": 50
     },
     "OTAPUZZLEE": {
       "name_en": "Memory Fragment (Left Edge)",
       "name_es": "Fragmento de recuerdo ←",
       "levels": [
         "CAVE012_F01"
-      ]
+      ],
+      "actor": "GOtaPuzzleE",
+      "weight": 2,
+      "sparklium": 50
     },
     "OTAPUZZLEF": {
       "name_en": "Memory Fragment (Center Left)",
       "name_es": "Fragmento de recuerdo ¿casi ←?",
       "levels": [
         "CAVE019_F03"
-      ]
+      ],
+      "actor": "GOtaPuzzleF",
+      "weight": 2,
+      "sparklium": 50
     },
     "OTAPUZZLEH": {
       "name_en": "Memory Fragment (Right Edge)",
       "name_es": "Fragmento de recuerdo →",
       "levels": [
         "CAVE024_F03"
-      ]
+      ],
+      "actor": "GOtaPuzzleH",
+      "weight": 2,
+      "sparklium": 50
     },
     "OTAPUZZLEI": {
       "name_en": "Memory Fragment (Bottom Left)",
       "name_es": "Fragmento de recuerdo ↓←",
       "levels": [
         "CAVE023_F03"
-      ]
+      ],
+      "actor": "GOtaPuzzleI",
+      "weight": 2,
+      "sparklium": 50
     },
     "OTAPUZZLEJ": {
       "name_en": "Memory Fragment (Bottom-ish)",
       "name_es": "Fragmento de recuerdo ↓",
       "levels": [
         "CAVE026_F00"
-      ]
+      ],
+      "actor": "GOtaPuzzleJ",
+      "weight": 2,
+      "sparklium": 50
     },
     "OTAPUZZLEK": {
       "name_en": "Memory Fragment (Bottom...Probably?)",
       "name_es": "Fragmento de recuerdo ¿↓?",
       "levels": [
         "CAVE014_F02"
-      ]
+      ],
+      "actor": "GOtaPuzzleK",
+      "weight": 2,
+      "sparklium": 50
     },
     "OTAPUZZLEL": {
       "name_en": "Memory Fragment (Bottom Right)",
       "name_es": "Fragmento de recuerdo ↓→",
       "levels": [
         "CAVE010_F00"
-      ]
+      ],
+      "actor": "GOtaPuzzleL",
+      "weight": 2,
+      "sparklium": 50
     },
     "OTARAILWAYLINEA": {
       "name_en": "Life Station",
       "name_es": "Intercambiador de destinos",
       "levels": [
         "CAVE018_F02"
-      ]
+      ],
+      "actor": "GOtaRailwayLineA",
+      "weight": 10,
+      "sparklium": 150
     },
     "OTARAILWAYLINEB": {
       "name_en": "Straight-and-Narrow Track",
       "name_es": "Vía de la rectitud",
       "levels": [
         "CAVE024_F01"
-      ]
+      ],
+      "actor": "GOtaRailwayLineB",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTARAILWAYLINEC": {
       "name_en": "Turn-of-Events Track",
@@ -1320,7 +1830,10 @@
       "levels": [
         "CAVE013_F02",
         "CAVE014_F03"
-      ]
+      ],
+      "actor": "GOtaRailwayLineC",
+      "weight": 7,
+      "sparklium": 150
     },
     "OTARAILWAYLINED": {
       "name_en": "Back-at-the-Beginning Track",
@@ -1328,14 +1841,20 @@
       "levels": [
         "CAVE006_F01",
         "CAVE019_F02"
-      ]
+      ],
+      "actor": "GOtaRailwayLineD",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTARAILWAYLINEE": {
       "name_en": "Thrill-Ride Track",
       "name_es": "Vía de la curva cerrada",
       "levels": [
         "CAVE013_F00"
-      ]
+      ],
+      "actor": "GOtaRailwayLineE",
+      "weight": 7,
+      "sparklium": 150
     },
     "OTARAPPA": {
       "name_en": "Mega Horn",
@@ -1343,7 +1862,10 @@
       "levels": [
         "CAVE019_F03",
         "CAVE027_F00"
-      ]
+      ],
+      "actor": "GOtaRappa",
+      "weight": 15,
+      "sparklium": 250
     },
     "OTARASPBERRY": {
       "name_en": "Juicy Gaggle",
@@ -1352,7 +1874,10 @@
         "CAVE014_F00",
         "CAVE016_F18",
         "AREA003"
-      ]
+      ],
+      "actor": "GOtaRaspberry",
+      "weight": 1,
+      "sparklium": 20
     },
     "OTARINGO": {
       "name_en": "Insect Condo",
@@ -1360,7 +1885,10 @@
       "levels": [
         "CAVE022_F01",
         "CAVE035_F07"
-      ]
+      ],
+      "actor": "GOtaRingo",
+      "weight": 12,
+      "sparklium": 90
     },
     "OTARINGPOP": {
       "name_en": "Sticky Jewel",
@@ -1369,56 +1897,80 @@
         "CAVE008_F00",
         "CAVE035_F02",
         "AREA002"
-      ]
+      ],
+      "actor": "GOtaRingPop",
+      "weight": 3,
+      "sparklium": 20
     },
     "OTAROBOBODY": {
       "name_en": "Nexus Combobot",
       "name_es": "Pieza de robot: Motor central",
       "levels": [
         "CAVE023_F01"
-      ]
+      ],
+      "actor": "GOtaRoboBody",
+      "weight": 12,
+      "sparklium": 80
     },
     "OTAROBOHANDL": {
       "name_en": "Peacemaker Combobot",
       "name_es": "Pieza de robot: Brazo de la paz",
       "levels": [
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaRoboHandL",
+      "weight": 7,
+      "sparklium": 80
     },
     "OTAROBOHEAD": {
       "name_en": "Think-Tank Combobot",
       "name_es": "Pieza de robot: Centro de control",
       "levels": [
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaRoboHead",
+      "weight": 5,
+      "sparklium": 50
     },
     "OTAROBOLEGL": {
       "name_en": "Sure-Footed Combobot",
       "name_es": "Pieza de robot: Pierna del aplomo",
       "levels": [
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaRoboLegL",
+      "weight": 10,
+      "sparklium": 80
     },
     "OTAROBOLEGR": {
       "name_en": "Kick-Start Combobot",
       "name_es": "Pieza de robot: Pierna de la firmeza",
       "levels": [
         "CAVE023_F01"
-      ]
+      ],
+      "actor": "GOtaRoboLegR",
+      "weight": 10,
+      "sparklium": 80
     },
     "OTARODAN": {
       "name_en": "Contemplation Station",
       "name_es": "Estación de reflexión",
       "levels": [
         "CAVE012_F02"
-      ]
+      ],
+      "actor": "GOtaRodan",
+      "weight": 50,
+      "sparklium": 300
     },
     "OTASHINJITSU": {
       "name_en": "Mouth of Lies",
       "name_es": "Cuentachistes automático",
       "levels": [
         "CAVE026_F01"
-      ]
+      ],
+      "actor": "GOtaShinjitsu",
+      "weight": 15,
+      "sparklium": 350
     },
     "OTASMALLBELL": {
       "name_en": "Spouse Alert",
@@ -1427,7 +1979,10 @@
         "CAVE006_F00",
         "CAVE017_F00",
         "CAVE019_F01"
-      ]
+      ],
+      "actor": "GOtaSmallBell",
+      "weight": 2,
+      "sparklium": 70
     },
     "OTASPONGEA": {
       "name_en": "Doggy Bed",
@@ -1436,7 +1991,10 @@
         "CAVE015_F00",
         "CAVE034_F00",
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaSpongeA",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTASPONGEB": {
       "name_en": "Birdy Bed",
@@ -1445,7 +2003,10 @@
         "CAVE030_F00",
         "CAVE034_F00",
         "AREA004"
-      ]
+      ],
+      "actor": "GOtaSpongeB",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTASPONGEC": {
       "name_en": "Fishy Bed",
@@ -1455,14 +2016,20 @@
         "CAVE030_F00",
         "CAVE034_F00",
         "AREA003"
-      ]
+      ],
+      "actor": "GOtaSpongeC",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTASQUEEZER": {
       "name_en": "Merciless Extractor",
       "name_es": "Extractor despiadado",
       "levels": [
         "CAVE021_F00"
-      ]
+      ],
+      "actor": "GOtaSqueezer",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTASTARFRUIT": {
       "name_en": "Stellar Extrusion",
@@ -1470,14 +2037,20 @@
       "levels": [
         "CAVE035_F03",
         "AREA003"
-      ]
+      ],
+      "actor": "GOtaStarFruit",
+      "weight": 5,
+      "sparklium": 40
     },
     "OTASUSHIEBI": {
       "name_en": "Fish-Bed Snack",
       "name_es": "Alimento marino",
       "levels": [
         "CAVE035_F03"
-      ]
+      ],
+      "actor": "GOtaSushiEbi",
+      "weight": 5,
+      "sparklium": 80
     },
     "OTASUSHIMAGURO": {
       "name_en": "Maestro of Flavor",
@@ -1485,7 +2058,10 @@
       "levels": [
         "CAVE011_F00",
         "CAVE035_F03"
-      ]
+      ],
+      "actor": "GOtaSushiMaguro",
+      "weight": 5,
+      "sparklium": 80
     },
     "OTASUSHITAMAGO": {
       "name_en": "Belted Delicacy",
@@ -1493,7 +2069,10 @@
       "levels": [
         "CAVE019_F01",
         "CAVE035_F03"
-      ]
+      ],
+      "actor": "GOtaSushiTamago",
+      "weight": 5,
+      "sparklium": 80
     },
     "OTASWEETPOTATO": {
       "name_en": "Daughter of the Earth",
@@ -1505,7 +2084,10 @@
         "CAVE031_F00",
         "CAVE032_F00",
         "CAVE035_F07"
-      ]
+      ],
+      "actor": "GOtaSweetPotato",
+      "weight": 12,
+      "sparklium": 110
     },
     "OTATAKENOKO": {
       "name_en": "Anxious Sprout",
@@ -1517,7 +2099,10 @@
         "CAVE032_F00",
         "CAVE035_F07",
         "AREA004"
-      ]
+      ],
+      "actor": "GOtaTakenoko",
+      "weight": 10,
+      "sparklium": 90
     },
     "OTATAKOWIENER": {
       "name_en": "Octoplus",
@@ -1527,21 +2112,30 @@
         "CAVE022_F00",
         "CAVE034_F00",
         "AREA002"
-      ]
+      ],
+      "actor": "GOtaTakoWiener",
+      "weight": 2,
+      "sparklium": 40
     },
     "OTATENNISBALL": {
       "name_en": "Sphere of Fuzzy Feelings",
       "name_es": "Balón de las sensaciones",
       "levels": [
         "AREA002"
-      ]
+      ],
+      "actor": "GOtaTennisBall",
+      "weight": 7,
+      "sparklium": 100
     },
     "OTATHERMOMETER": {
       "name_en": "Heat Sensor",
       "name_es": "Medidor de calorcito",
       "levels": [
         "CAVE009_F00"
-      ]
+      ],
+      "actor": "GOtaThermometer",
+      "weight": 5,
+      "sparklium": 120
     },
     "OTATOMATOM": {
       "name_en": "Love Nugget",
@@ -1553,7 +2147,10 @@
         "CAVE035_F07",
         "AREA004",
         "AREA010"
-      ]
+      ],
+      "actor": "GOtaTomatoM",
+      "weight": 10,
+      "sparklium": 90
     },
     "OTATOMATOS": {
       "name_en": "Crush Nugget",
@@ -1562,49 +2159,70 @@
         "CAVE022_F01",
         "CAVE029_F00",
         "CAVE031_F00"
-      ]
+      ],
+      "actor": "GOtaTomatoS",
+      "weight": 2,
+      "sparklium": 20
     },
     "OTATOOTHMODEL": {
       "name_en": "Monster Teeth",
       "name_es": "Dentadura monstruosa",
       "levels": [
         "CAVE011_F02"
-      ]
+      ],
+      "actor": "GOtaToothModel",
+      "weight": 20,
+      "sparklium": 300
     },
     "OTATRAINA": {
       "name_en": "Unlimited Locomotive",
       "name_es": "Locomotora eterna",
       "levels": [
         "CAVE005_F01"
-      ]
+      ],
+      "actor": "GOtaTrainA",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTATRAINB": {
       "name_en": "Middle-Management Tank Car",
       "name_es": "Vagón cisterna intermedio",
       "levels": [
         "CAVE006_F02"
-      ]
+      ],
+      "actor": "GOtaTrainB",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTATRAINC": {
       "name_en": "Leisure Car",
       "name_es": "Vagón de cercanías",
       "levels": [
         "CAVE025_F00"
-      ]
+      ],
+      "actor": "GOtaTrainC",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTATRILOBITE": {
       "name_en": "Slipper-Bug Fossil",
       "name_es": "Pantufósil",
       "levels": [
         "AREA004"
-      ]
+      ],
+      "actor": "GOtaTrilobite",
+      "weight": 15,
+      "sparklium": 300
     },
     "OTAVENUS": {
       "name_en": "Unfinished Statue",
       "name_es": "Escultura inacabada",
       "levels": [
         "CAVE016_F11"
-      ]
+      ],
+      "actor": "GOtaVenus",
+      "weight": 30,
+      "sparklium": 300
     },
     "OTAWAFFLE": {
       "name_en": "Cushion Cake",
@@ -1613,7 +2231,10 @@
         "CAVE003_F00",
         "CAVE008_F00",
         "CAVE022_F00"
-      ]
+      ],
+      "actor": "GOtaWaffle",
+      "weight": 7,
+      "sparklium": 110
     },
     "OTAWATERMELON": {
       "name_en": "Crimson Banquet",
@@ -1621,7 +2242,10 @@
       "levels": [
         "CAVE031_F00",
         "AREA003"
-      ]
+      ],
+      "actor": "GOtaWaterMelon",
+      "weight": 100,
+      "sparklium": 200
     },
     "OTAWHISTLE": {
       "name_en": "Emperor Whistle",
@@ -1631,42 +2255,60 @@
         "CAVE020_F00",
         "CAVE027_F00",
         "AREA003"
-      ]
+      ],
+      "actor": "GOtaWhistle",
+      "weight": 5,
+      "sparklium": 80
     },
     "OTAYOSHICOOKIEA": {
       "name_en": "Cookie of Nibbled Circles",
       "name_es": "Galleta anular",
       "levels": [
         "CAVE002_F01"
-      ]
+      ],
+      "actor": "GOtaYoshiCookieA",
+      "weight": 3,
+      "sparklium": 50
     },
     "OTAYOSHICOOKIEB": {
       "name_en": "Cookie of Prosperity",
       "name_es": "Galleta del contraste",
       "levels": [
         "CAVE010_F04"
-      ]
+      ],
+      "actor": "GOtaYoshiCookieB",
+      "weight": 3,
+      "sparklium": 50
     },
     "OTAYOSHICOOKIEC": {
       "name_en": "Vanishing Cookie",
       "name_es": "Galleta evanescente",
       "levels": [
         "CAVE003_F00"
-      ]
+      ],
+      "actor": "GOtaYoshiCookieC",
+      "weight": 3,
+      "sparklium": 50
     },
     "OTAYOSHICOOKIED": {
       "name_en": "Love's Fortune Cookie",
       "name_es": "Galleta de la fortuna en el amor",
       "levels": [
         "CAVE023_F04"
-      ]
+      ],
+      "actor": "GOtaYoshiCookieD",
+      "weight": 3,
+      "sparklium": 50
     },
     "OTAYOSHICOOKIEE": {
       "name_en": "Hearty Container",
       "name_es": "Galleta recipiente de corazón",
       "levels": [
         "CAVE023_F04"
-      ]
+      ],
+      "actor": "GOtaYoshiCookieE",
+      "weight": 3,
+      "sparklium": 50
     },
     "OTAZUCCHINI": {
       "name_en": "Crew-Cut Gourd",
@@ -1677,9 +2319,14 @@
         "CAVE032_F00",
         "CAVE035_F07",
         "AREA004"
-      ]
+      ],
+      "actor": "GOtaZucchini",
+      "weight": 10,
+      "sparklium": 90
     }
   },
   "spawns_count": 445,
-  "unique_codes": 215
+  "unique_codes": 215,
+  "stats_source": "Echocolat Pikmin 4 Datamining Spreadsheet",
+  "stats_matched": 215
 }
