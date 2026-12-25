@@ -734,6 +734,62 @@ static void p4ap_observe_save_layout(void) {
                     ecls = p4_read64(ecls + 0x40);
                 }
             }
+            /* Dump GameState (GameMode+0x288) reflection fields. */
+            uint64_t gm = p4_read64(mgr + 0x0e0u);
+            uint64_t gs = (gm && mem_guest_readable(gm, 0x290u)) ? p4_read64(gm + 0x288u) : 0;
+            if (gs && mem_guest_readable(gs, 0x20)) {
+                uint64_t gcls = p4_read64(gs + 0x10);
+                char gcname[128] = "?";
+                if (gcls && mem_guest_readable(gcls, 0x58) &&
+                    p4_name(*(const uint32_t *)(uintptr_t)(gcls + 0x18), gcname, sizeof gcname)) {
+                    fprintf(file, "\n=== GameState class=%s ptr=0x%llx ===\n", gcname, (unsigned long long)gs);
+                    for (unsigned d = 0; gcls && d < 6; ++d) {
+                        if (!mem_guest_readable(gcls, 0x58)) break;
+                        if (!p4_name(*(const uint32_t *)(uintptr_t)(gcls + 0x18), gcname, sizeof gcname)) break;
+                        fprintf(file, "[%s]\n", gcname);
+                        uint64_t sf = p4_read64(gcls + 0x50);
+                        for (unsigned j = 0; sf && j < 256; ++j) {
+                            if (!mem_guest_readable(sf, 0x58)) break;
+                            char sfn[128] = "";
+                            if (!p4_name(*(const uint32_t *)(uintptr_t)(sf + 0x28), sfn, sizeof sfn)) break;
+                            uint64_t snext = p4_read64(sf + 0x20);
+                            int32_t soff = *(const int32_t *)(uintptr_t)(sf + 0x4c);
+                            int32_t ssz = *(const int32_t *)(uintptr_t)(sf + 0x38);
+                            fprintf(file, "  %s +0x%x(%d) sz=%d\n", sfn, soff, soff, ssz);
+                            sf = snext;
+                        }
+                        gcls = p4_read64(gcls + 0x40);
+                    }
+                }
+            }
+            /* One-shot scan of GUObjectArray for live Kira/Onyon/Spark/PikminMgr objects. */
+            if (mem_guest_readable(p4_main + 0x98d75f0u, 8) && mem_guest_readable(p4_main + 0x98d7604u, 4)) {
+                uint64_t chunks = p4_read64(p4_main + 0x98d75f0u);
+                uint32_t gcount = *(const uint32_t *)(uintptr_t)(p4_main + 0x98d7604u);
+                fprintf(file, "\n=== Live_GUObjectArray_Matches (total=%u) ===\n", gcount);
+                unsigned hits = 0;
+                for (uint32_t i = 0; chunks && i < gcount && hits < 120; ++i) {
+                    if (!mem_guest_readable(chunks + (uint64_t)(i >> 16) * 8, 8)) break;
+                    uint64_t chunk = p4_read64(chunks + (uint64_t)(i >> 16) * 8);
+                    if (!chunk) continue;
+                    uint64_t slot = chunk + (uint64_t)(i & 0xffff) * 0x18;
+                    if (!mem_guest_readable(slot, 8)) continue;
+                    uint64_t obj = p4_read64(slot);
+                    if (!obj || !mem_guest_readable(obj, 0x20)) continue;
+                    uint64_t ocls = p4_read64(obj + 0x10);
+                    char oc[96] = "", on[96] = "";
+                    if (!ocls || !mem_guest_readable(ocls, 0x20)) continue;
+                    if (!p4_name(*(const uint32_t *)(uintptr_t)(ocls + 0x18), oc, sizeof oc)) continue;
+                    if (!(strstr(oc, "Kira") || strstr(oc, "Spark") || strstr(oc, "OnyonMgr") ||
+                          strstr(oc, "PikminMgr") || strstr(oc, "OnyonSave") || strstr(oc, "PikminNum") ||
+                          strstr(oc, "OtakaraMgr") || strstr(oc, "CarrotGameState") ||
+                          strstr(oc, "UIHudKira") || strstr(oc, "HudKira") || strstr(oc, "Onyon"))) continue;
+                    if (strstr(oc, "CDO") || strstr(oc, "Default__")) continue;
+                    p4_name(*(const uint32_t *)(uintptr_t)(obj + 0x18), on, sizeof on);
+                    fprintf(file, "  %s name=%s ptr=0x%llx\n", oc, on, (unsigned long long)obj);
+                    ++hits;
+                }
+            }
         }
     }
     fclose(file);
