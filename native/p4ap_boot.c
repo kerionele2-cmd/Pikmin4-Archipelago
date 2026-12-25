@@ -967,18 +967,20 @@ static void p4_apply_area_passes(void) {
     /* Wait until a real save is loaded before applying sandbox overrides (prevents crashing LoadSaveData). */
     int32_t saved_num = mem_guest_readable(save, 0x8cu) ? *(const int32_t *)(uintptr_t)(save + 0x88u) : 0;
     int save_ready = !__atomic_load_n(&p4ap_title_visible, __ATOMIC_RELAXED) && saved_num > 0;
-    /* Sandbox-only helper: keep Sparklium at least P4AP_TEST_KIRA after the game initializes the save. */
-    if (save_ready && mem_guest_readable(save, 0x330)) {
+    /* Sandbox-only helper: keep Sparklium (FamePoint save+0xac8 + Summary save+0x2cc/0x328) at least P4AP_TEST_KIRA. */
+    if (save_ready && mem_guest_readable(save, 0xad0)) {
         const char *env = getenv("P4AP_TEST_KIRA");
         if (env && *env) {
             int32_t val = (int32_t)strtol(env, NULL, 10);
             if (val >= 0 && val <= 999999) {
+                int32_t *fame_ptr = (int32_t *)(uintptr_t)(save + 0xac8u);
                 int32_t *kira_ptr = (int32_t *)(uintptr_t)(save + P4_SAVE_TOTAL_KIRA);
                 int32_t *otakara_ptr = (int32_t *)(uintptr_t)(save + 0x328u);
                 int32_t gensei = *(const int32_t *)(uintptr_t)(save + 0x324u);
-                if (*kira_ptr < val) {
-                    rt_log("p4ap-sandbox: set Sparklium %d -> %d (otakara %d -> %d, saved=%d)",
-                           *kira_ptr, val, *otakara_ptr, val > gensei ? val - gensei : val, saved_num);
+                if (*fame_ptr < val || *kira_ptr < val) {
+                    rt_log("p4ap-sandbox: set Sparklium fame %d->%d summary %d->%d (saved=%d)",
+                           *fame_ptr, val, *kira_ptr, val, saved_num);
+                    *fame_ptr = val;
                     *kira_ptr = val;
                     *otakara_ptr = val > gensei ? val - gensei : val;
                 }

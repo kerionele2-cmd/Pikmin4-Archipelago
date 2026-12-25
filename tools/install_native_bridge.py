@@ -75,6 +75,7 @@ MGR_DUMP_PREVIOUS = "3be934cfdde87141339c33a54ba2afb0cf96a4e9d5eb95d3d93b316a92a
 HUD_DUMP_PREVIOUS = "11d5b097dcff1f13583f60354c6cae4462d9f905b5ca2556484a3f3f77838e6d"
 GI_GM_DUMP_PREVIOUS = "0662e9ca2648ae840dae88a018df9bd02aed6f0acf43dfd907cdde79c042033e"
 GS_SLOW_PREVIOUS = "c0a7f57a690909f0b6937227713c59aeb9673716ce975fdc4dfcfd1b9b1f039f"
+NO_GOBJ_PREVIOUS = "dd856ebed20d60fa82d3516ceb745f2334f7fda91578601961214dcb4be4612e"
 BOOT_H_ICON_PREVIOUS = "f3e203228709e04d6ae02c97daa69e5695640f53da3281d29ca273717261cbc0"
 TITLE_MENU_PREVIOUS = {
     "p4ap_boot.c": "5f42813fbe4263f3aaf11c2f299b1911b636d6451b75e1b5ab82f241976e0e72",
@@ -270,6 +271,8 @@ def main() -> None:
                 name == "p4ap_boot.c" and digest == GI_GM_DUMP_PREVIOUS
             ) and not (
                 name == "p4ap_boot.c" and digest == GS_SLOW_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == NO_GOBJ_PREVIOUS
             ) and not (
                 name == "p4ap_boot.h" and digest == BOOT_H_ICON_PREVIOUS
             ):
