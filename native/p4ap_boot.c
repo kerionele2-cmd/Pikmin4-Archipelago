@@ -847,7 +847,7 @@ static void p4_apply_area_passes(void) {
             }
         }
     }
-    /* Sandbox-only helper: zero all Pikmin counts & Onion flags when P4AP_TEST_CLEAR_PIKMIN=1. */
+    /* Sandbox-only helper: clear UnionPikmin (save+0x658) & UniteOnyon (save+0x668) uint8_t flags. */
     static int test_clear_pikmin_done;
     if (save_ready && !test_clear_pikmin_done && mem_guest_readable(save, 0x678)) {
         const char *env = getenv("P4AP_TEST_CLEAR_PIKMIN");
@@ -856,17 +856,10 @@ static void p4_apply_area_passes(void) {
             int32_t up_count = *(const int32_t *)(uintptr_t)(save + 0x660u);
             int cleared = 0;
             if (up_data && up_count > 0 && up_count <= 32 &&
-                mem_guest_readable(up_data, (uint64_t)up_count * 16u)) {
+                mem_guest_readable(up_data, (uint64_t)up_count)) {
                 for (int32_t i = 0; i < up_count; ++i) {
-                    uint64_t entry = up_data + (uint64_t)i * 16u;
-                    uint64_t arr = p4_read64(entry);
-                    int32_t n = *(const int32_t *)(uintptr_t)(entry + 8u);
-                    if (arr && n > 0 && n <= 16 && mem_guest_readable(arr, (uint64_t)n * 4u)) {
-                        for (int32_t k = 0; k < n; ++k) {
-                            int32_t *c = (int32_t *)(uintptr_t)(arr + (uint64_t)k * 4u);
-                            if (*c != 0) { *c = 0; ++cleared; }
-                        }
-                    }
+                    uint8_t *flag = (uint8_t *)(uintptr_t)(up_data + (uint64_t)i);
+                    if (*flag != 0) { *flag = 0; ++cleared; }
                 }
             }
             uint64_t uo_data = p4_read64(save + 0x668u);
@@ -879,7 +872,7 @@ static void p4_apply_area_passes(void) {
                     if (*flag != 0) { *flag = 0; ++unflagged; }
                 }
             }
-            rt_log("p4ap-sandbox: cleared %d Pikmin counters and %d Onion flags", cleared, unflagged);
+            rt_log("p4ap-sandbox: cleared %d UnionPikmin flags and %d UniteOnyon flags", cleared, unflagged);
             test_clear_pikmin_done = 1;
         }
     }
