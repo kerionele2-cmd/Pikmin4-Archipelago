@@ -71,6 +71,7 @@ PERSIST_KIRA_PREVIOUS = "517c74a4eb669909542d7117985f7cc104a141f4f2219a9ec3253a4
 DISABLE_GT_PREVIOUS = "84ab0d79acc517ef5d4f75e23a491f814e558794627004e21c036b52b172c432"
 UP_UINT8_PREVIOUS = "a996b54b8c746277710297dfc5fe3bc39b48c7d5d6ec67c4c4309d19c1587c90"
 SAVEROOT_DUMP_PREVIOUS = "a5226f582759c32425aeefcd2ba27ab88bafb62e5e45c0b0e343fdca800c96b0"
+MGR_DUMP_PREVIOUS = "3be934cfdde87141339c33a54ba2afb0cf96a4e9d5eb95d3d93b316a92a684e7"
 BOOT_H_ICON_PREVIOUS = "f3e203228709e04d6ae02c97daa69e5695640f53da3281d29ca273717261cbc0"
 TITLE_MENU_PREVIOUS = {
     "p4ap_boot.c": "5f42813fbe4263f3aaf11c2f299b1911b636d6451b75e1b5ab82f241976e0e72",
@@ -258,6 +259,8 @@ def main() -> None:
                 name == "p4ap_boot.c" and digest == UP_UINT8_PREVIOUS
             ) and not (
                 name == "p4ap_boot.c" and digest == SAVEROOT_DUMP_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == MGR_DUMP_PREVIOUS
             ) and not (
                 name == "p4ap_boot.h" and digest == BOOT_H_ICON_PREVIOUS
             ):

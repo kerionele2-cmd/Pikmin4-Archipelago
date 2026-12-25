@@ -653,11 +653,11 @@ static void p4ap_observe_save_layout(void) {
                 scls = p4_read64(scls + 0x40);
             }
         }
-        /* Also inspect main+0x93d1bc8 (gameplay manager root) and its immediate UObject children. */
+        /* Also inspect main+0x93d1bc8 (gameplay manager root) and UIHudMgr. */
         uint64_t mgr = mem_guest_readable(p4_main + 0x93d1bc8u, 8) ? p4_read64(p4_main + 0x93d1bc8u) : 0;
-        if (mgr && mem_guest_readable(mgr, 0x600)) {
+        if (mgr && mem_guest_readable(mgr, 0x800)) {
             fprintf(file, "\n=== GameplayRoot 0x93d1bc8 ptr=0x%llx ===\n", (unsigned long long)mgr);
-            for (uint32_t moff = 0x400u; moff < 0x600u; moff += 8u) {
+            for (uint32_t moff = 0x0u; moff < 0x800u; moff += 8u) {
                 uint64_t child = p4_read64(mgr + moff);
                 if (!child || !mem_guest_readable(child, 0x20)) continue;
                 uint64_t ccls = p4_read64(child + 0x10);
@@ -666,8 +666,9 @@ static void p4ap_observe_save_layout(void) {
                     !p4_name(*(const uint32_t *)(uintptr_t)(ccls + 0x18), ccname, sizeof ccname)) continue;
                 fprintf(file, "  mgr+0x%x -> %s (0x%llx)\n", moff, ccname, (unsigned long long)child);
                 if (strstr(ccname, "Kira") || strstr(ccname, "Onyon") || strstr(ccname, "Pikmin") ||
-                    strstr(ccname, "Story") || strstr(ccname, "Game") || strstr(ccname, "Save") ||
-                    strstr(ccname, "Score") || strstr(ccname, "Otakara") || strstr(ccname, "UI")) {
+                    strstr(ccname, "Story") || strstr(ccname, "Result") || strstr(ccname, "Score") ||
+                    strstr(ccname, "Otakara") || strstr(ccname, "Carry") || strstr(ccname, "Squad") ||
+                    strstr(ccname, "Spark") || strstr(ccname, "Day") || strstr(ccname, "Player")) {
                     uint64_t sf = p4_read64(ccls + 0x50);
                     for (unsigned j = 0; sf && j < 128; ++j) {
                         if (!mem_guest_readable(sf, 0x58)) break;
@@ -677,6 +678,27 @@ static void p4ap_observe_save_layout(void) {
                         int32_t soff = *(const int32_t *)(uintptr_t)(sf + 0x4c);
                         int32_t ssz = *(const int32_t *)(uintptr_t)(sf + 0x38);
                         fprintf(file, "    %s +0x%x(%d) sz=%d\n", sfn, soff, soff, ssz);
+                        sf = snext;
+                    }
+                }
+            }
+            uint64_t uimgr = p4_read64(mgr + 0x510u);
+            uint64_t hudmgr = (uimgr && mem_guest_readable(uimgr, 0x288u)) ? p4_read64(uimgr + 0x280u) : 0;
+            if (hudmgr && mem_guest_readable(hudmgr, 0x20)) {
+                uint64_t hcls = p4_read64(hudmgr + 0x10);
+                char hcname[128] = "?";
+                if (hcls && mem_guest_readable(hcls, 0x58) &&
+                    p4_name(*(const uint32_t *)(uintptr_t)(hcls + 0x18), hcname, sizeof hcname)) {
+                    fprintf(file, "\n=== UIHudMgr class=%s ptr=0x%llx ===\n", hcname, (unsigned long long)hudmgr);
+                    uint64_t sf = p4_read64(hcls + 0x50);
+                    for (unsigned j = 0; sf && j < 256; ++j) {
+                        if (!mem_guest_readable(sf, 0x58)) break;
+                        char sfn[128] = "";
+                        if (!p4_name(*(const uint32_t *)(uintptr_t)(sf + 0x28), sfn, sizeof sfn)) break;
+                        uint64_t snext = p4_read64(sf + 0x20);
+                        int32_t soff = *(const int32_t *)(uintptr_t)(sf + 0x4c);
+                        int32_t ssz = *(const int32_t *)(uintptr_t)(sf + 0x38);
+                        fprintf(file, "  %s +0x%x(%d) sz=%d\n", sfn, soff, soff, ssz);
                         sf = snext;
                     }
                 }
