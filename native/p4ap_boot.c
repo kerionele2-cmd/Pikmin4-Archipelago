@@ -1273,6 +1273,10 @@ static void p4ap_save_granted_cursor(const char *journal, const char *session, i
 }
 
 static void p4ap_grant_received_treasures(Cpu *c) {
+    /* Disabled by default: calling f_7001f03570 directly from p4_controller_tick
+     * froze the game and only touched OtakaraZukan rather than live Sparklium. */
+    const char *exp = getenv("P4AP_EXPERIMENTAL_GIVE_TREASURE");
+    if (!exp || strcmp(exp, "1") != 0) return;
     const char *dir = getenv("P4AP_BRIDGE_DIR");
     const char *journal = getenv("P4AP_JOURNAL_DIR");
     char session[4096] = {0};
