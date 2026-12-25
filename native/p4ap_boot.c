@@ -625,6 +625,34 @@ static void p4ap_observe_save_layout(void) {
         fprintf(file, "UniteOnyon data=0x%llx count=%d\n",
                 (unsigned long long)p4_read64(save + 0x668),
                 *(const int32_t *)(uintptr_t)(save + 0x670));
+        static const uint32_t sub_offs[] = {0x1f0u, 0x200u, 0x208u, 0x210u};
+        for (size_t s = 0; s < sizeof sub_offs / sizeof sub_offs[0]; ++s) {
+            uint64_t sub = mem_guest_readable(root, sub_offs[s] + 8) ? p4_read64(root + sub_offs[s]) : 0;
+            if (!sub || !mem_guest_readable(sub, 0x20)) continue;
+            uint64_t scls = p4_read64(sub + 0x10);
+            char scname[128] = "?";
+            if (!scls || !mem_guest_readable(scls, 0x58) ||
+                !p4_name(*(const uint32_t *)(uintptr_t)(scls + 0x18), scname, sizeof scname)) continue;
+            fprintf(file, "\n=== SaveRoot+0x%x class=%s ptr=0x%llx ===\n",
+                    sub_offs[s], scname, (unsigned long long)sub);
+            for (unsigned d = 0; scls && d < 6; ++d) {
+                if (!mem_guest_readable(scls, 0x58)) break;
+                if (!p4_name(*(const uint32_t *)(uintptr_t)(scls + 0x18), scname, sizeof scname)) break;
+                fprintf(file, "[%s]\n", scname);
+                uint64_t sf = p4_read64(scls + 0x50);
+                for (unsigned j = 0; sf && j < 256; ++j) {
+                    if (!mem_guest_readable(sf, 0x58)) break;
+                    char sfn[128] = "";
+                    if (!p4_name(*(const uint32_t *)(uintptr_t)(sf + 0x28), sfn, sizeof sfn)) break;
+                    uint64_t snext = p4_read64(sf + 0x20);
+                    int32_t soff = *(const int32_t *)(uintptr_t)(sf + 0x4c);
+                    int32_t ssz = *(const int32_t *)(uintptr_t)(sf + 0x38);
+                    fprintf(file, "%s offset=0x%x(%d) size=%d\n", sfn, soff, soff, ssz);
+                    sf = snext;
+                }
+                scls = p4_read64(scls + 0x40);
+            }
+        }
     }
     fclose(file);
     if (!recorded && save && cls) {
