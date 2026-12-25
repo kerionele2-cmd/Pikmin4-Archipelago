@@ -828,16 +828,56 @@ static void p4_apply_area_passes(void) {
     }
     /* Sandbox-only helper: set Sparklium once when P4AP_TEST_KIRA is provided. */
     static int test_kira_done;
-    if (!test_kira_done && mem_guest_readable(save, P4_SAVE_TOTAL_KIRA + 4)) {
+    if (!test_kira_done && mem_guest_readable(save, 0x330)) {
         const char *env = getenv("P4AP_TEST_KIRA");
         if (env && *env) {
             int32_t val = (int32_t)strtol(env, NULL, 10);
             if (val >= 0 && val <= 999999) {
                 int32_t *kira_ptr = (int32_t *)(uintptr_t)(save + P4_SAVE_TOTAL_KIRA);
-                rt_log("p4ap-sandbox: set Sparklium %d -> %d", *kira_ptr, val);
+                int32_t *otakara_ptr = (int32_t *)(uintptr_t)(save + 0x328u);
+                int32_t gensei = *(const int32_t *)(uintptr_t)(save + 0x324u);
+                rt_log("p4ap-sandbox: set Sparklium %d -> %d (otakara %d -> %d)",
+                       *kira_ptr, val, *otakara_ptr, val > gensei ? val - gensei : val);
                 *kira_ptr = val;
+                *otakara_ptr = val > gensei ? val - gensei : val;
                 test_kira_done = 1;
             }
+        }
+    }
+    /* Sandbox-only helper: zero all Pikmin counts & Onion flags when P4AP_TEST_CLEAR_PIKMIN=1. */
+    static int test_clear_pikmin_done;
+    if (!test_clear_pikmin_done && mem_guest_readable(save, 0x678)) {
+        const char *env = getenv("P4AP_TEST_CLEAR_PIKMIN");
+        if (env && !strcmp(env, "1")) {
+            uint64_t up_data = p4_read64(save + 0x658u);
+            int32_t up_count = *(const int32_t *)(uintptr_t)(save + 0x660u);
+            int cleared = 0;
+            if (up_data && up_count > 0 && up_count <= 32 &&
+                mem_guest_readable(up_data, (uint64_t)up_count * 16u)) {
+                for (int32_t i = 0; i < up_count; ++i) {
+                    uint64_t entry = up_data + (uint64_t)i * 16u;
+                    uint64_t arr = p4_read64(entry);
+                    int32_t n = *(const int32_t *)(uintptr_t)(entry + 8u);
+                    if (arr && n > 0 && n <= 16 && mem_guest_readable(arr, (uint64_t)n * 4u)) {
+                        for (int32_t k = 0; k < n; ++k) {
+                            int32_t *c = (int32_t *)(uintptr_t)(arr + (uint64_t)k * 4u);
+                            if (*c != 0) { *c = 0; ++cleared; }
+                        }
+                    }
+                }
+            }
+            uint64_t uo_data = p4_read64(save + 0x668u);
+            int32_t uo_count = *(const int32_t *)(uintptr_t)(save + 0x670u);
+            int unflagged = 0;
+            if (uo_data && uo_count > 0 && uo_count <= 32 &&
+                mem_guest_readable(uo_data, (uint64_t)uo_count)) {
+                for (int32_t i = 0; i < uo_count; ++i) {
+                    uint8_t *flag = (uint8_t *)(uintptr_t)(uo_data + (uint64_t)i);
+                    if (*flag != 0) { *flag = 0; ++unflagged; }
+                }
+            }
+            rt_log("p4ap-sandbox: cleared %d Pikmin counters and %d Onion flags", cleared, unflagged);
+            test_clear_pikmin_done = 1;
         }
     }
 }
