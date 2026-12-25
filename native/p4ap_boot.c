@@ -703,6 +703,37 @@ static void p4ap_observe_save_layout(void) {
                     }
                 }
             }
+            /* Also dump BP_CarrotGameInstance_C (mgr+0x3f0) and BP_GameModeWithGameFramework_C (mgr+0xe0). */
+            static const struct { uint32_t off; const char *label; } extras[] = {
+                {0x3f0u, "GameInstance"},
+                {0x0e0u, "GameMode"},
+            };
+            for (size_t e = 0; e < 2; ++e) {
+                uint64_t eo = p4_read64(mgr + extras[e].off);
+                if (!eo || !mem_guest_readable(eo, 0x20)) continue;
+                uint64_t ecls = p4_read64(eo + 0x10);
+                char ecname[128] = "?";
+                if (!ecls || !mem_guest_readable(ecls, 0x58) ||
+                    !p4_name(*(const uint32_t *)(uintptr_t)(ecls + 0x18), ecname, sizeof ecname)) continue;
+                fprintf(file, "\n=== %s class=%s ptr=0x%llx ===\n", extras[e].label, ecname, (unsigned long long)eo);
+                for (unsigned d = 0; ecls && d < 6; ++d) {
+                    if (!mem_guest_readable(ecls, 0x58)) break;
+                    if (!p4_name(*(const uint32_t *)(uintptr_t)(ecls + 0x18), ecname, sizeof ecname)) break;
+                    fprintf(file, "[%s]\n", ecname);
+                    uint64_t sf = p4_read64(ecls + 0x50);
+                    for (unsigned j = 0; sf && j < 256; ++j) {
+                        if (!mem_guest_readable(sf, 0x58)) break;
+                        char sfn[128] = "";
+                        if (!p4_name(*(const uint32_t *)(uintptr_t)(sf + 0x28), sfn, sizeof sfn)) break;
+                        uint64_t snext = p4_read64(sf + 0x20);
+                        int32_t soff = *(const int32_t *)(uintptr_t)(sf + 0x4c);
+                        int32_t ssz = *(const int32_t *)(uintptr_t)(sf + 0x38);
+                        fprintf(file, "  %s +0x%x(%d) sz=%d\n", sfn, soff, soff, ssz);
+                        sf = snext;
+                    }
+                    ecls = p4_read64(ecls + 0x40);
+                }
+            }
         }
     }
     fclose(file);
