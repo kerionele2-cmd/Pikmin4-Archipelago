@@ -65,6 +65,7 @@ FLARLIC_KIRA_PREVIOUS = "6668344c0a10964a53ade4d66576dcc927b044426dcfdb8eb0b9e44
 AREA_LOCK_PREVIOUS = "65fa2a191a49c0676109aff289ccf24623bc0ed938de31a59126f52416cfaac3"
 LOGO_FADE_PREVIOUS = "18ca6fd10a810a9b2ba30ba4f3f90d67dfbe852d0b1953596aaebe093c0ec11d"
 TEST_KIRA_PREVIOUS = "a49be67cbd8afd6288ed93ec8bb064c91ecde17842594f7f0172cc0bc2d1e3dd"
+TEST_CLEAR_PREVIOUS = "f785cc955555938d052f723e540e47b0c7065f53a12ef704108d735401ee94a0"
 BOOT_H_ICON_PREVIOUS = "f3e203228709e04d6ae02c97daa69e5695640f53da3281d29ca273717261cbc0"
 TITLE_MENU_PREVIOUS = {
     "p4ap_boot.c": "5f42813fbe4263f3aaf11c2f299b1911b636d6451b75e1b5ab82f241976e0e72",
@@ -240,6 +241,8 @@ def main() -> None:
                 name == "p4ap_boot.c" and digest == LOGO_FADE_PREVIOUS
             ) and not (
                 name == "p4ap_boot.c" and digest == TEST_KIRA_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == TEST_CLEAR_PREVIOUS
             ) and not (
                 name == "p4ap_boot.h" and digest == BOOT_H_ICON_PREVIOUS
             ):
