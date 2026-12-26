@@ -223,7 +223,7 @@ static float p4ap_toast_scale = 1.0f;
 static uint64_t p4ap_toast_frame;
 
 static void p4ap_toast_poll(uint64_t present) {
-    if (present < p4ap_toast_last_poll + 45u) return;
+    if (present < p4ap_toast_last_poll + 15u) return;
     p4ap_toast_last_poll = present;
     const char *dir = getenv("P4AP_BRIDGE_DIR");
     if (!dir || !*dir) return;
@@ -1657,7 +1657,7 @@ static void p4_controller_tick(Cpu *c) {
     if (!pak_baked && (frames % 4) == 0) {
         p4ap_fast_scan_mission_text(c, 1);
     }
-    if ((frames % 120) == 0) {
+    if ((frames % 30) == 0) {
         p4ap_observe_save_layout();
         p4ap_observe_collect_history(c->x[0]);
         p4_apply_area_passes(c);
@@ -1917,6 +1917,51 @@ static void p4ap_install_give_creature(const RtLoaded *module) {
     rt_log("p4ap: GiveCreature hook installed (0x%x)", P4_GIVE_CREATURE);
 }
 
+#define P4_GIVE_RESCUE 0x1f03bb0u
+static GuestFn p4_give_rescue_original;
+
+static void p4ap_give_rescue_hook(Cpu *c) {
+    if (!p4_give_rescue_original) return;
+    static int64_t sent_rescue_ids[128];
+    static size_t sent_rescue_count;
+    const char *dir = getenv("P4AP_BRIDGE_DIR");
+    const char *journal = getenv("P4AP_JOURNAL_DIR");
+    char name[64] = {0};
+    int got_name = p4_name((uint32_t)c->x[0], name, sizeof name);
+    rt_log("p4ap: GiveRescue %s in %s", got_name ? name : "?", p4_current_level[0] ? p4_current_level : "?");
+    if (dir && journal && p4_location_session[0] && p4_current_level[0]) {
+        for (size_t j = 0; j < p4_location_count; ++j) {
+            P4Location *row = &p4_locations[j];
+            if (row->type != 'R') continue;
+            if (strcmp(row->level, "*") && strcmp(row->level, p4_current_level)) continue;
+            if (strcmp(row->name, "*") && (!got_name || strcmp(row->name, name))) continue;
+            int already = 0;
+            for (size_t s = 0; s < sent_rescue_count; ++s) {
+                if (sent_rescue_ids[s] == row->id) { already = 1; break; }
+            }
+            if (already) continue;
+            if (sent_rescue_count < sizeof sent_rescue_ids / sizeof sent_rescue_ids[0])
+                sent_rescue_ids[sent_rescue_count++] = row->id;
+            p4ap_record_check(dir, journal, p4_location_session, row->id, 0);
+            rt_log("p4ap: GiveRescue check %s in %s -> loc=%lld",
+                   got_name ? name : "?", p4_current_level, (long long)row->id);
+            break;
+        }
+    }
+    p4_give_rescue_original(c);
+}
+
+static void p4ap_install_give_rescue(const RtLoaded *module) {
+    if (!module || strcmp(module->name, "main") || P4_GIVE_RESCUE >= module->size) return;
+    uint64_t address = module->base + P4_GIVE_RESCUE;
+    p4_give_rescue_original = rt_dispatch_lookup(address);
+    if (!p4_give_rescue_original || !rt_dispatch_reroute(address, p4ap_give_rescue_hook)) {
+        rt_log("p4ap: GiveRescue hook unavailable");
+        return;
+    }
+    rt_log("p4ap: GiveRescue hook installed (0x%x)", P4_GIVE_RESCUE);
+}
+
 static void p4ap_install_give_treasure(const RtLoaded *module) {
     if (!module || strcmp(module->name, "main") || P4_GIVE_TREASURE >= module->size) return;
     uint64_t address = module->base + P4_GIVE_TREASURE;
@@ -1947,6 +1992,7 @@ void p4ap_install_game_adapter(void) {
     p4_main = module->base;
     p4ap_install_give_treasure(module);
     p4ap_install_give_creature(module);
+    p4ap_install_give_rescue(module);
     address = p4_main + P4_PC_TICK;
     p4_tick_original = rt_dispatch_lookup(address);
     if (!p4_tick_original || !rt_dispatch_reroute(address, p4_controller_tick)) {
