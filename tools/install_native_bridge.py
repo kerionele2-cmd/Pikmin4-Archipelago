@@ -82,6 +82,7 @@ TOAST_V1_PREVIOUS = "a430529bfcf28850e2bcedeff51b1aae6258a12a46744a5074c27f0b43d
 TOAST_POS_PREVIOUS = "43bc29364a41259223d812c668c69c8b8691b78b05442af8014789ee6c798b31"
 SPARK_DELIVERY_PREVIOUS = "0b5aef658688dbcb841e80bfaa79769687680ec5c455119686b4f207032d8971"
 CREATURE_LIVE_PREVIOUS = "452fbf5053e7d9ebdf905cd2b557e61edea4a54b6d781eb93a39bec70a7d02c5"
+RESCUE_HOOK_PREVIOUS = "ffff8a97f9df8de9c957a2f180b84f201faae5232f35800ca4f745819926e7bd"
 BOOT_H_ICON_PREVIOUS = "f3e203228709e04d6ae02c97daa69e5695640f53da3281d29ca273717261cbc0"
 BOOT_H_TOAST_PREVIOUS = "e09baf1fbbec98d9195d794367df397b537ffb003f9714fd2197f90331755273"
 TITLE_MENU_PREVIOUS = {
@@ -295,6 +296,8 @@ def main() -> None:
                 name == "p4ap_boot.c" and digest == SPARK_DELIVERY_PREVIOUS
             ) and not (
                 name == "p4ap_boot.c" and digest == CREATURE_LIVE_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == RESCUE_HOOK_PREVIOUS
             ) and not (
                 name == "p4ap_boot.h" and digest == BOOT_H_ICON_PREVIOUS
             ) and not (

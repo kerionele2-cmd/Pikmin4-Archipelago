@@ -1089,9 +1089,42 @@ static void p4ap_observe_collect_history(uint64_t controller) {
 #define P4_SAVE_TOTAL_KIRA 0x2ccu
 #define P4_SAVE_FAME_POINT 0xac8u
 #define P4_SAVE_FLARLIC_CAP 0x368u
+#define P4_SAVE_UNION_PIKMIN 0x658u
+#define P4_SAVE_UNITE_ONYON 0x668u
+#define P4_SAVE_POST_ENDING 0x1268u
+#define P4_SAVE_POST_ENDING_HERO 0x1269u
 #define P4_ADD_SPARKLIUM 0x1ca96e0u
 #define P4_SPARK_MGR_ROOT 0x93c1090u
 #define P4_ITEM_FLARLIC 0x504B4207
+#define P4_GOAL_LOCATION 0x504B4100
+
+static char p4ap_goal_type[32];
+static int p4ap_goal_type_loaded;
+static int p4ap_goal_sent;
+
+static const char *p4ap_read_goal_type(const char *dir) {
+    if (p4ap_goal_type_loaded) return p4ap_goal_type;
+    p4ap_goal_type_loaded = 1;
+    p4ap_goal_type[0] = 0;
+    if (!dir || !*dir) return p4ap_goal_type;
+    char path[4096];
+    int n = snprintf(path, sizeof path, "%s/goal-type.native", dir);
+    if (n <= 0 || (size_t)n >= sizeof path) return p4ap_goal_type;
+    FILE *f = fopen(path, "rb");
+    if (!f) return p4ap_goal_type;
+    if (fgets(p4ap_goal_type, sizeof p4ap_goal_type, f))
+        p4ap_goal_type[strcspn(p4ap_goal_type, "\r\n")] = 0;
+    fclose(f);
+    return p4ap_goal_type;
+}
+
+static int p4ap_onion_color_for_item(int64_t item_id) {
+    /* Follows ONION_TYPES in worlds/pikmin4/data.py: Yellow, Blue, Ice, Rock, Wing, White, Purple. */
+    static const int colors[7] = {2, 1, 7, 6, 5, 3, 4};
+    if (item_id >= 0x504B4200 && item_id <= 0x504B4206)
+        return colors[item_id - 0x504B4200];
+    return -1;
+}
 
 static void p4_apply_area_passes(Cpu *c) {
     const char *directory = getenv("P4AP_BRIDGE_DIR");
@@ -1147,6 +1180,41 @@ static void p4_apply_area_passes(Cpu *c) {
     /* Wait until a real save is loaded before applying sandbox overrides (prevents crashing LoadSaveData). */
     int32_t saved_num = mem_guest_readable(save, 0x8cu) ? *(const int32_t *)(uintptr_t)(save + 0x88u) : 0;
     int save_ready = !__atomic_load_n(&p4ap_title_visible, __ATOMIC_RELAXED) && saved_num > 0;
+    /* Apply received individual AP Onions to UniteOnyon (save+0x668) & UnionPikmin (save+0x658). */
+    if (save_ready && mem_guest_readable(save, 0x678)) {
+        uint64_t up_data = p4_read64(save + P4_SAVE_UNION_PIKMIN);
+        int32_t up_count = *(const int32_t *)(uintptr_t)(save + P4_SAVE_UNION_PIKMIN + 8u);
+        uint64_t uo_data = p4_read64(save + P4_SAVE_UNITE_ONYON);
+        int32_t uo_count = *(const int32_t *)(uintptr_t)(save + P4_SAVE_UNITE_ONYON + 8u);
+        if (up_data && up_count > 0 && up_count <= 32 && mem_guest_readable(up_data, (uint64_t)up_count) &&
+            uo_data && uo_count > 0 && uo_count <= 32 && mem_guest_readable(uo_data, (uint64_t)uo_count)) {
+            for (size_t i = 0; i < count; ++i) {
+                int color = p4ap_onion_color_for_item(p4_items[i].item);
+                if (color < 0 || color >= up_count || color >= uo_count) continue;
+                uint8_t *up = (uint8_t *)(uintptr_t)(up_data + (uint64_t)color);
+                uint8_t *uo = (uint8_t *)(uintptr_t)(uo_data + (uint64_t)color);
+                if (*uo == 0 || *up == 0) {
+                    *uo = 1;
+                    *up = 1;
+                    rt_log("p4ap: unlocked AP Onion color %d (item=0x%llx)", color, (unsigned long long)p4_items[i].item);
+                }
+            }
+        }
+    }
+    /* Automatic story goal triggers: rescue_olimar (0x1268) and olimar_shipwreck (0x1269). */
+    if (save_ready && !p4ap_goal_sent && mem_guest_readable(save, 0x126cu)) {
+        const char *gtype = p4ap_read_goal_type(directory);
+        const char *journal = getenv("P4AP_JOURNAL_DIR");
+        int hit = 0;
+        if (gtype[0] && !strcmp(gtype, "rescue_olimar") && *(const uint8_t *)(uintptr_t)(save + P4_SAVE_POST_ENDING))
+            hit = 1;
+        else if (gtype[0] && !strcmp(gtype, "olimar_shipwreck") && *(const uint8_t *)(uintptr_t)(save + P4_SAVE_POST_ENDING_HERO))
+            hit = 1;
+        if (hit && journal && *journal && p4ap_record_check(directory, journal, session, P4_GOAL_LOCATION, 1)) {
+            p4ap_goal_sent = 1;
+            rt_log("p4ap: story goal '%s' triggered automatically!", gtype);
+        }
+    }
     /* Sandbox-only helper: add live Sparklium via AddSparklium (0x1ca96e0) so the HUD refreshes. */
     if (save_ready && mem_guest_readable(save, 0xad0)) {
         const char *env = getenv("P4AP_TEST_KIRA");
@@ -1868,6 +1936,15 @@ static void p4ap_give_creature_hook(Cpu *c) {
     const char *journal = getenv("P4AP_JOURNAL_DIR");
     char name[64] = {0};
     int got_name = p4_name((uint32_t)c->x[0], name, sizeof name);
+    /* Story goal trigger: defeat_louie (Ancient Sirehound = BOSSINU2 in Cavern for a King). */
+    if (!p4ap_goal_sent && got_name && !strcmp(name, "BOSSINU2") && dir && journal && p4_location_session[0]) {
+        const char *gtype = p4ap_read_goal_type(dir);
+        if (gtype[0] && !strcmp(gtype, "defeat_louie") &&
+            p4ap_record_check(dir, journal, p4_location_session, P4_GOAL_LOCATION, 1)) {
+            p4ap_goal_sent = 1;
+            rt_log("p4ap: story goal 'defeat_louie' triggered on BOSSINU2 defeat!");
+        }
+    }
     /* Creaturesanity live: award one matching encounter check for the active level. */
     if (dir && journal && p4_location_session[0] && p4_current_level[0]) {
         for (size_t j = 0; j < p4_location_count; ++j) {

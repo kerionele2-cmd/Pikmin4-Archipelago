@@ -104,6 +104,8 @@ async def watch_game(ctx: Pikmin4Context) -> None:
                     catalog = {"session": session, **ctx.catalog}
                     write_text_atomic(ctx.bridge_dir / "mission-goal.native",
                                       goal_message(catalog.get("goal")) + "\n")
+                    gtype = catalog.get("goal", {}).get("type", "") if isinstance(catalog.get("goal"), dict) else ""
+                    write_text_atomic(ctx.bridge_dir / "goal-type.native", f"{gtype}\n")
                     if "world_check_ids" in catalog:
                         catalog["world_checks"] = [WORLD_CHECKS_BY_ID[i] for i in catalog["world_check_ids"]
                                                    if i in WORLD_CHECKS_BY_ID]
