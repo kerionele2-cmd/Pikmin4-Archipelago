@@ -112,12 +112,14 @@ class IncludeCommandPost(Toggle):
 
 
 class Goal(Choice):
-    """Choose the prototype completion condition."""
+    """Choose the completion condition."""
 
     option_treasure_hunt = 0
     option_unlock_areas = 1
     option_expand_field = 2
     option_rescue_olimar = 3
+    option_olimar_shipwreck = 4
+    option_defeat_louie = 5
     default = option_treasure_hunt
 
 

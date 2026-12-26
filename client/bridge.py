@@ -9,6 +9,7 @@ from tempfile import NamedTemporaryFile
 import textwrap
 
 SCHEMA_VERSION = 1
+EVENT_GOALS = ("rescue_olimar", "olimar_shipwreck", "defeat_louie")
 
 
 def goal_reached(goal: dict, received) -> bool:
@@ -22,8 +23,8 @@ def goal_reached(goal: dict, received) -> bool:
     if goal.get("type") in ("progressive_areas", "expand_field"):
         item_id, required = goal.get("item_id"), goal.get("required")
         return type(item_id) is int and type(required) is int and required > 0 and counts[item_id] >= required
-    # rescue_olimar is an in-game goal event reported by the native game bridge, never an AP item.
-    if goal.get("type") == "rescue_olimar":
+    # Story goals are in-game events reported by the native game bridge, never AP items.
+    if goal.get("type") in EVENT_GOALS:
         return False
     return False
 
@@ -55,7 +56,11 @@ def goal_message(goal: dict) -> str:
     if kind == "expand_field":
         return _wrap_mission_text("Objetivo AP: consigue 8 Flarlic para ampliar tu escuadrón a 100 y completar la partida.")
     if kind == "rescue_olimar":
-        return _wrap_mission_text("Objetivo AP: rescata al Capitán Olimar en el juego para completar la partida.")
+        return _wrap_mission_text("Objetivo AP: rescata al Capitán Olimar en Refugio del héroe para ganar.")
+    if kind == "olimar_shipwreck":
+        return _wrap_mission_text("Objetivo AP: completa La odisea de Olimar (15 días) para ganar.")
+    if kind == "defeat_louie":
+        return _wrap_mission_text("Objetivo AP: derrota a Louie en Caverna del Rey para ganar.")
     return _wrap_mission_text("Completa el objetivo configurado para esta partida de Archipelago.")
 
 

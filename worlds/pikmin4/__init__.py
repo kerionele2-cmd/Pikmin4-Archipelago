@@ -327,13 +327,19 @@ class Pikmin4World(World):
             goal.access_rule = lambda state: state.has(TREASURE_TOKEN, self.player, required)
         elif self.options.goal.value == 2:
             goal.access_rule = lambda state: state.has("Flarlic", self.player, 8)
-        elif self.options.goal.value == 3:
-            # Olimar is rescued in-game (Hero's Hideaway / end of area progression), not received as an item.
+        elif self.options.goal.value in (3, 4):
+            # Olimar's rescue & Shipwreck Tale are in-game story events tied to Hero's Hideaway.
             if self.options.area_unlocks.value == 1:
                 req = min(3, len(passes))
                 goal.access_rule = lambda state, r=req: state.has(PROGRESSIVE_AREA, self.player, r)
             elif "Hero's Hideaway Pass" in passes:
                 goal.access_rule = lambda state: state.has("Hero's Hideaway Pass", self.player)
+            else:
+                goal.access_rule = lambda state: state.has_all(passes, self.player)
+        elif self.options.goal.value == 5:
+            # True ending: defeat Louie & Ancient Sirehound in Cavern for a King (Primordial Thicket).
+            if self.options.area_unlocks.value == 1:
+                goal.access_rule = lambda state: state.has(PROGRESSIVE_AREA, self.player, len(passes))
             else:
                 goal.access_rule = lambda state: state.has_all(passes, self.player)
         else:
@@ -374,7 +380,11 @@ class Pikmin4World(World):
         elif self.options.goal.value == 2:
             goal = {"type": "expand_field", "item_id": ITEM_IDS["Flarlic"], "required": 8}
         elif self.options.goal.value == 3:
-            goal = {"type": "rescue_olimar", "item_id": ITEM_IDS[OLIMAR_RESCUED], "required": 1}
+            goal = {"type": "rescue_olimar"}
+        elif self.options.goal.value == 4:
+            goal = {"type": "olimar_shipwreck"}
+        elif self.options.goal.value == 5:
+            goal = {"type": "defeat_louie"}
         elif self.options.area_unlocks.value == 1:
             goal = {"type": "progressive_areas", "item_id": ITEM_IDS[PROGRESSIVE_AREA],
                     "required": len(self.area_items())}
