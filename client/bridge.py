@@ -112,7 +112,8 @@ def _load_real_treasures_by_name() -> dict[str, tuple[str, list[str]]]:
     return out
 
 
-def write_native_catalog(path: Path, session: dict, slot: dict, all_treasures, all_story) -> None:
+def write_native_catalog(path: Path, session: dict, slot: dict, all_treasures, all_story,
+                         world_checks_by_id: dict | None = None) -> None:
     """Export unambiguous matches to locations.native (enriching missing OTA codes from real_treasures.json)."""
     real_by_name = _load_real_treasures_by_name()
     treasures = []
@@ -144,6 +145,14 @@ def write_native_catalog(path: Path, session: dict, slot: dict, all_treasures, a
     for level, location in rescues:
         if level and location in active_story and rescue_counts[level] == 1:
             rows.append(f"R {level} * {location}")
+    if world_checks_by_id:
+        for wc_id in slot.get("world_check_ids", []):
+            marker = world_checks_by_id.get(wc_id)
+            if not marker or marker.get("category") != "encounters":
+                continue
+            level = native_map_name(marker.get("map", ""))
+            if level:
+                rows.append(f"C {level} * {wc_id}")
     write_text_atomic(path, "\n".join(rows) + "\n")
 
 

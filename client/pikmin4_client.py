@@ -93,7 +93,8 @@ async def watch_game(ctx: Pikmin4Context) -> None:
                     logger.debug("Could not write notifications.native", exc_info=True)
                 if isinstance(ctx.catalog, dict) and ctx.catalog.get("schema_version") == SCHEMA_VERSION:
                     write_native_catalog(ctx.bridge_dir / "locations.native", session, ctx.catalog,
-                                         TREASURES + CANDIDATES + STORY_EXTRA, STORY_MARKERS + SST_STORY)
+                                         TREASURES + CANDIDATES + STORY_EXTRA, STORY_MARKERS + SST_STORY,
+                                         world_checks_by_id=WORLD_CHECKS_BY_ID)
                     write_native_treasure_items(ctx.bridge_dir / "treasure-items.native")
                     activity = ctx.catalog.get("creature_activity", 1)
                     if type(activity) is not int or activity not in (0, 1, 2):

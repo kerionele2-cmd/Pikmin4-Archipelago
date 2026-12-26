@@ -972,7 +972,7 @@ static int p4ap_load_locations(const char *dir, const char *session) {
         long long id;
         if (count == sizeof p4_locations / sizeof p4_locations[0] ||
             sscanf(line, " %c %31s %63s %lld", &row.type, row.level, row.name, &id) != 4 ||
-            (row.type != 'T' && row.type != 'R') || id <= 0) goto fail;
+            (row.type != 'T' && row.type != 'R' && row.type != 'C') || id <= 0) goto fail;
         row.id = id;
         p4_locations[count++] = row;
     }
@@ -1014,6 +1014,8 @@ static int p4ap_level_name(uint64_t controller, char *out, size_t cap) {
  * per entry. Historic entries have no level, so only globally unique
  * treasures can be reconciled on load. Level-specific matches require a
  * newly appended entry while the same world is active. */
+static char p4_current_level[32];
+
 static void p4ap_observe_collect_history(uint64_t controller) {
     static uint64_t last_save;
     static int last_count = -1;
@@ -1035,6 +1037,7 @@ static void p4ap_observe_collect_history(uint64_t controller) {
     if (count < 0 || count > 16384 || (count && (!entries ||
         !mem_guest_readable(entries, (uint64_t)count * 12)))) return;
     p4ap_level_name(controller, level, sizeof level);
+    if (level[0]) memcpy(p4_current_level, level, strlen(level) + 1);
     int same_save = save == last_save && !strcmp(session, last_session) && count >= last_count;
     int same_level = same_save && level[0] && !strcmp(level, last_level);
     int prev_level_ok = same_save && last_level[0];
@@ -1854,25 +1857,48 @@ static void p4ap_give_treasure_hook(Cpu *c) {
 
 static void p4ap_give_creature_hook(Cpu *c) {
     if (!p4_give_creature_original) return;
+    static int64_t sent_ids[1024];
+    static size_t sent_count;
     static int log_enabled = -1;
     if (log_enabled < 0) {
         const char *env = getenv("P4AP_LOG_CREATURES");
         log_enabled = env && strcmp(env, "1") == 0;
     }
-    if (log_enabled) {
-        const char *journal = getenv("P4AP_JOURNAL_DIR");
-        char name[64] = {0};
-        if (p4_name((uint32_t)c->x[0], name, sizeof name)) {
-            rt_log("p4ap: GiveCreature %s (arg1=%u arg2=%u)", name, (unsigned)c->x[1], (unsigned)c->x[2]);
-            if (journal && *journal) {
-                char path[4096];
-                int n = snprintf(path, sizeof path, "%s/p4ap-creatures.log", journal);
-                if (n > 0 && (size_t)n < sizeof path) {
-                    FILE *f = fopen(path, "ab");
-                    if (f) {
-                        fprintf(f, "defeat %s arg1=%u arg2=%u\n", name, (unsigned)c->x[1], (unsigned)c->x[2]);
-                        fclose(f);
-                    }
+    const char *dir = getenv("P4AP_BRIDGE_DIR");
+    const char *journal = getenv("P4AP_JOURNAL_DIR");
+    char name[64] = {0};
+    int got_name = p4_name((uint32_t)c->x[0], name, sizeof name);
+    /* Creaturesanity live: award one matching encounter check for the active level. */
+    if (dir && journal && p4_location_session[0] && p4_current_level[0]) {
+        for (size_t j = 0; j < p4_location_count; ++j) {
+            P4Location *row = &p4_locations[j];
+            if (row->type != 'C') continue;
+            if (strcmp(row->level, "*") && strcmp(row->level, p4_current_level)) continue;
+            if (strcmp(row->name, "*") && (!got_name || strcmp(row->name, name))) continue;
+            int already = 0;
+            for (size_t s = 0; s < sent_count; ++s) {
+                if (sent_ids[s] == row->id) { already = 1; break; }
+            }
+            if (already) continue;
+            if (sent_count < sizeof sent_ids / sizeof sent_ids[0])
+                sent_ids[sent_count++] = row->id;
+            p4ap_record_check(dir, journal, p4_location_session, row->id, 0);
+            rt_log("p4ap: Creaturesanity %s in %s -> loc=%lld",
+                   got_name ? name : "?", p4_current_level, (long long)row->id);
+            break;
+        }
+    }
+    if (log_enabled && got_name) {
+        rt_log("p4ap: GiveCreature %s (arg1=%u arg2=%u)", name, (unsigned)c->x[1], (unsigned)c->x[2]);
+        if (journal && *journal) {
+            char path[4096];
+            int n = snprintf(path, sizeof path, "%s/p4ap-creatures.log", journal);
+            if (n > 0 && (size_t)n < sizeof path) {
+                FILE *f = fopen(path, "ab");
+                if (f) {
+                    fprintf(f, "defeat %s level=%s arg1=%u arg2=%u\n",
+                            name, p4_current_level, (unsigned)c->x[1], (unsigned)c->x[2]);
+                    fclose(f);
                 }
             }
         }

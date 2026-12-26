@@ -80,6 +80,7 @@ FAME_RAW_PREVIOUS = "4b29b732b5f5eae5ad7eff8118b3e8db499109844a704ffdf73d8196c42
 ADD_SPARK_PREVIOUS = "d829f9c6dd37f4cf3f21ffcfea7145c17ebccaa44a71fd4d6a6398fd16380601"
 TOAST_V1_PREVIOUS = "a430529bfcf28850e2bcedeff51b1aae6258a12a46744a5074c27f0b43d25ded"
 TOAST_POS_PREVIOUS = "43bc29364a41259223d812c668c69c8b8691b78b05442af8014789ee6c798b31"
+SPARK_DELIVERY_PREVIOUS = "0b5aef658688dbcb841e80bfaa79769687680ec5c455119686b4f207032d8971"
 BOOT_H_ICON_PREVIOUS = "f3e203228709e04d6ae02c97daa69e5695640f53da3281d29ca273717261cbc0"
 BOOT_H_TOAST_PREVIOUS = "e09baf1fbbec98d9195d794367df397b537ffb003f9714fd2197f90331755273"
 TITLE_MENU_PREVIOUS = {
@@ -289,6 +290,8 @@ def main() -> None:
                 name == "p4ap_boot.c" and digest == TOAST_V1_PREVIOUS
             ) and not (
                 name == "p4ap_boot.c" and digest == TOAST_POS_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.c" and digest == SPARK_DELIVERY_PREVIOUS
             ) and not (
                 name == "p4ap_boot.h" and digest == BOOT_H_ICON_PREVIOUS
             ) and not (
