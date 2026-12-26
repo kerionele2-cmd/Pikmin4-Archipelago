@@ -1308,7 +1308,8 @@ static void p4_apply_area_passes(Cpu *c) {
             rt_log("p4ap: story goal '%s' triggered automatically!", gtype);
         }
     }
-    /* Sandbox-only helper: add live Sparklium via AddSparklium (0x1ca96e0) so the HUD refreshes. */
+    /* Sandbox-only helper: add live Sparklium via AddSparklium (0x1ca96e0) + AddOtakaraSparklium (0x1cabf10). */
+    static int test_kira_hud_dumped;
     if (save_ready && mem_guest_readable(save, 0xad0)) {
         const char *env = getenv("P4AP_TEST_KIRA");
         if (env && *env) {
@@ -1318,10 +1319,10 @@ static void p4_apply_area_passes(Cpu *c) {
                 int32_t *kira_ptr = (int32_t *)(uintptr_t)(save + P4_SAVE_TOTAL_KIRA);
                 int32_t *otakara_ptr = (int32_t *)(uintptr_t)(save + 0x328u);
                 int32_t gensei = *(const int32_t *)(uintptr_t)(save + 0x324u);
+                uint64_t spark_mgr = mem_guest_readable(p4_main + P4_SPARK_MGR_ROOT, 8)
+                    ? p4_read64(p4_main + P4_SPARK_MGR_ROOT) : 0;
                 if (*fame_ptr < val || *kira_ptr < val) {
                     int32_t delta = val - *fame_ptr;
-                    uint64_t spark_mgr = mem_guest_readable(p4_main + P4_SPARK_MGR_ROOT, 8)
-                        ? p4_read64(p4_main + P4_SPARK_MGR_ROOT) : 0;
                     if (delta > 0 && spark_mgr && c) {
                         uint64_t saved_x[9];
                         __uint128_t saved_v[8];
@@ -1338,6 +1339,33 @@ static void p4_apply_area_passes(Cpu *c) {
                     }
                     *kira_ptr = val;
                     *otakara_ptr = val > gensei ? val - gensei : val;
+                }
+                if (!test_kira_hud_dumped) {
+                    test_kira_hud_dumped = 1;
+                    /* Log any cached 300/val int32 offsets in save & spark_mgr so we can sync the top-right HUD widget. */
+                    char logpath[4096];
+                    if (directory && snprintf(logpath, sizeof logpath, "%s/spark-hud-probe.txt", directory) < (int)sizeof logpath) {
+                        FILE *sf = fopen(logpath, "wb");
+                        if (sf) {
+                            fprintf(sf, "target=%d fame=%d kira=%d otakara=%d gensei=%d spark_mgr=0x%llx\n",
+                                    val, *fame_ptr, *kira_ptr, *otakara_ptr, gensei, (unsigned long long)spark_mgr);
+                            if (mem_guest_readable(save, 0x1330u)) {
+                                fprintf(sf, "[save hits for 300 or %d]\n", val);
+                                for (uint32_t off = 0; off < 0x1330u; off += 4) {
+                                    int32_t v = *(const int32_t *)(uintptr_t)(save + off);
+                                    if (v == 300 || v == val) fprintf(sf, "save+0x%x=%d\n", off, v);
+                                }
+                            }
+                            if (spark_mgr && mem_guest_readable(spark_mgr, 0x200u)) {
+                                fprintf(sf, "[spark_mgr int32s]\n");
+                                for (uint32_t off = 0; off < 0x200u; off += 4) {
+                                    int32_t v = *(const int32_t *)(uintptr_t)(spark_mgr + off);
+                                    if (v != 0) fprintf(sf, "spark_mgr+0x%x=%d(0x%x)\n", off, v, (unsigned)v);
+                                }
+                            }
+                            fclose(sf);
+                        }
+                    }
                 }
             }
         }
