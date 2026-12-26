@@ -1,0 +1,98 @@
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from tools.tracker_logic import evaluate_location, inventory_counts  # noqa: E402
+
+
+class TestTrackerLogic(unittest.TestCase):
+    def test_area_passes_individual_and_progressive(self):
+        comps = {"onion_logic": False, "flarlic_logic": False, "oatchi_logic": False, "rescue_logic": False}
+        self.assertEqual(
+            evaluate_location("Sun-Speckled Terrace - Foo", "Tesoros", False, {}, story_components=comps),
+            ("accessible", []),
+        )
+        state, missing = evaluate_location("Serene Shores - Foo", "Tesoros", False, {}, story_components=comps)
+        self.assertEqual(state, "blocked")
+        self.assertIn("Serene Shores Pass", missing)
+        self.assertEqual(
+            evaluate_location(
+                "Serene Shores - Foo", "Tesoros", False, {"Serene Shores Pass": 1}, story_components=comps
+            ),
+            ("accessible", []),
+        )
+        state, missing = evaluate_location(
+            "Serene Shores - Foo", "Tesoros", False, {"Progressive Area Pass": 1},
+            goal={"type": "progressive_areas"}, story_components=comps,
+        )
+        self.assertEqual(state, "blocked")
+        self.assertTrue(any("Progressive Area Pass" in m for m in missing))
+        self.assertEqual(
+            evaluate_location(
+                "Serene Shores - Foo", "Tesoros", False, {"Progressive Area Pass": 2},
+                goal={"type": "progressive_areas"}, story_components=comps,
+            ),
+            ("accessible", []),
+        )
+
+    def test_night_expedition_requires_rescues_and_glow(self):
+        state, missing = evaluate_location("Night Expedition - Ancient Arches", "Historia", False, {})
+        self.assertEqual(state, "blocked")
+        self.assertIn("Glow Pikmin", missing)
+        self.assertIn("Russ Rescued", missing)
+        inv = {
+            "Russ Rescued": 1,
+            "Dingo Rescued": 1,
+            "Yonny Rescued": 1,
+            "Leafling Rescued": 1,
+            "Glow Pikmin": 1,
+        }
+        self.assertEqual(
+            evaluate_location("Night Expedition - Ancient Arches", "Historia", False, inv),
+            ("accessible", []),
+        )
+
+    def test_creaturesanity_combat_requirements(self):
+        comps = {"oatchi_logic": True, "flarlic_logic": True, "onion_logic": True}
+        state, missing = evaluate_location(
+            "Serene Shores - Defeat encounter · Creature [Area003/day.json #1]",
+            "Criaturas",
+            False,
+            {"Serene Shores Pass": 1},
+            story_components=comps,
+        )
+        self.assertEqual(state, "blocked")
+        self.assertIn("Oatchi Rush", missing)
+        self.assertIn("Flarlic ×3", missing)
+        self.assertIn("Yellow Onion", missing)
+        self.assertIn("Blue Onion", missing)
+        counts = inventory_counts([
+            {"name": "Serene Shores Pass", "count": 1},
+            {"name": "Oatchi Rush", "count": 1},
+            {"name": "Flarlic", "count": 3},
+            {"name": "Yellow Onion", "count": 1},
+            {"name": "Blue Onion", "count": 1},
+        ])
+        self.assertEqual(
+            evaluate_location(
+                "Serene Shores - Defeat encounter · Creature [Area003/day.json #1]",
+                "Criaturas",
+                False,
+                counts,
+                story_components=comps,
+            ),
+            ("accessible", []),
+        )
+
+    def test_checked_is_always_done(self):
+        self.assertEqual(
+            evaluate_location("Primordial Thicket - Foo", "Tesoros", True, {}),
+            ("done", []),
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -153,6 +153,7 @@ async def watch_game(ctx: Pikmin4Context) -> None:
             "inventory": [{"id": item_id, "name": item_names.get(item_id, str(item_id)), "count": count}
                           for item_id, count in sorted(inventory.items())],
             "goal": goal_config, "goal_reached": bool(reached),
+            "story_components": ctx.catalog.get("story_components", {}) if isinstance(ctx.catalog, dict) else {},
         }
         if tracker != last_tracker:
             try:

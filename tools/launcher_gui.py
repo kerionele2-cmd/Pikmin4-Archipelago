@@ -15,6 +15,7 @@ import zipfile
 
 from tools.dandori_preset import yaml_options
 from tools.launch import seed_signature
+from tools.tracker_logic import evaluate_location, inventory_counts
 from tools.unified_randomizer import RandomizerEditor
 
 ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[1]
@@ -602,7 +603,7 @@ class Launcher:
         self.area_box = ttk.Combobox(bar, textvariable=self.area, values=("Todas las zonas",),
                                      state="readonly", width=22)
         self.area_box.pack(side="left", padx=(0, 8))
-        ttk.Combobox(bar, textvariable=self.filter, values=("Todas", "Pendientes", "Completadas"),
+        ttk.Combobox(bar, textvariable=self.filter, values=("Todas", "Pendientes", "Accesibles", "Bloqueadas", "Completadas"),
                      state="readonly", width=13).pack(side="left")
         self.category.trace_add("write", lambda *_: self.render_tracker())
         self.search.trace_add("write", lambda *_: self.render_tracker())
@@ -632,7 +633,9 @@ class Launcher:
         self.locations.column("status", width=92, stretch=False)
         self.locations.column("category", width=120, stretch=False)
         self.locations.column("name", width=400)
-        self.locations.tag_configure("done", foreground=OK)
+        self.locations.tag_configure("done", foreground="#7a8b99")
+        self.locations.tag_configure("accessible", foreground="#51cf66")
+        self.locations.tag_configure("blocked", foreground="#ff6b6b")
         self.locations.pack(side="left", fill="both", expand=True)
         scroll = ttk.Scrollbar(table_outer, orient="vertical", command=self.locations.yview)
         scroll.pack(side="right", fill="y")
@@ -648,7 +651,7 @@ class Launcher:
         ttk.Button(map_bar, text="Ajustar", command=self._reset_map_view).pack(side="left", padx=(0, 10))
         self.map_legend = tk.Label(
             map_bar,
-            text="● Tesoros  ● Criaturas  ● Historia  ● Hecha (verde)",
+            text="● Accesible (verde)  ● Bloqueada (rojo)  ● Hecha (gris)",
             bg=BG_CARD,
             fg=FG_MUTED,
             font=("Segoe UI", 8),
@@ -1168,20 +1171,46 @@ class Launcher:
         query, mode = self.search.get().casefold(), self.filter.get()
         area = self.area.get()
         category = self.category.get()
-        visible = [(r["id"], r["name"], bool(r.get("checked")), r.get("category", "General")) for r in rows
-                   if query in r["name"].casefold() and
-                   (category == "Todas las categorías" or r.get("category", "General") == category) and
-                   (area == "Todas las zonas" or r["name"].split(" - ", 1)[0] == area) and
-                   (mode == "Todas" or (mode == "Completadas") == bool(r.get("checked")))]
+        inv_counts = inventory_counts(self.tracker_data.get("inventory", []))
+        story_comps = self.tracker_data.get("story_components")
+        goal_cfg = self.tracker_data.get("goal")
+        visible = []
+        for r in rows:
+            loc_id = r["id"]
+            name = r["name"]
+            checked = bool(r.get("checked"))
+            cat = r.get("category", "General")
+            if query not in name.casefold():
+                continue
+            if category != "Todas las categorías" and cat != category:
+                continue
+            if area != "Todas las zonas" and name.split(" - ", 1)[0] != area:
+                continue
+            coord_info = self.marker_coords.get(loc_id)
+            state, missing = evaluate_location(
+                name, cat, checked, inv_counts,
+                goal=goal_cfg, story_components=story_comps,
+                coord_map=coord_info[3] if coord_info else "",
+            )
+            if mode == "Completadas" and state != "done":
+                continue
+            if mode == "Pendientes" and state == "done":
+                continue
+            if mode == "Accesibles" and state != "accessible":
+                continue
+            if mode == "Bloqueadas" and state != "blocked":
+                continue
+            visible.append((loc_id, name, checked, cat, state, missing))
         signature = (visible, self.tracker_data.get("inventory", []))
         if signature == self.last_rows:
             return
         self.last_rows = signature
+        state_labels = {"done": "Hecha", "accessible": "Accesible", "blocked": "Bloqueada"}
         self.locations.delete(*self.locations.get_children())
-        for location_id, name, checked, category in visible:
+        for location_id, name, checked, cat, state, _missing in visible:
             self.locations.insert("", "end", iid=str(location_id),
-                                  values=("Hecha" if checked else "Pendiente", category, name),
-                                  tags=("done",) if checked else ())
+                                  values=(state_labels[state], cat, name),
+                                  tags=(state,))
         self.inventory.delete(0, "end")
         for item in self.tracker_data.get("inventory", []):
             self.inventory.insert("end", f'{item["count"]} × {item["name"]}')
@@ -1228,8 +1257,8 @@ class Launcher:
         if not hasattr(self, "map_box"):
             return
         counts = {}
-        for loc_id, _name, _checked, _cat in self._map_visible:
-            info = self.marker_coords.get(loc_id)
+        for row in self._map_visible:
+            info = self.marker_coords.get(row[0])
             if not info:
                 continue
             counts[info[3]] = counts.get(info[3], 0) + 1
@@ -1252,11 +1281,12 @@ class Launcher:
         if not chosen:
             return []
         pts = []
-        for loc_id, name, checked, category in self._map_visible:
+        for row in self._map_visible:
+            loc_id, name, checked, category, state, missing = row
             info = self.marker_coords.get(loc_id)
             if not info or info[3] != chosen:
                 continue
-            pts.append((loc_id, name, checked, category, info[0], info[1]))
+            pts.append((loc_id, name, checked, category, state, missing, info[0], info[1]))
         return pts
 
     def render_map(self):
@@ -1279,8 +1309,8 @@ class Launcher:
             msg = "Sin coordenadas para el filtro actual." if self.tracker_data.get("locations") else "Conecta una partida para ver el mapa."
             canvas.create_text(w / 2, h / 2, text=msg, fill=FG_MUTED, font=("Segoe UI", 10))
             return
-        xs = [p[4] for p in pts]
-        ys = [p[5] for p in pts]
+        xs = [p[6] for p in pts]
+        ys = [p[7] for p in pts]
         min_x, max_x = min(xs), max(xs)
         min_y, max_y = min(ys), max(ys)
         cx = (min_x + max_x) / 2
@@ -1296,23 +1326,21 @@ class Launcher:
         scale = self.map_view["scale"]
         ox = self.map_view["offset_x"]
         oy = self.map_view["offset_y"]
-        colors = {
-            "Tesoros": "#ffd43b",
-            "Criaturas": "#ff6b6b",
-            "Objetos": "#ffa94d",
-            "Rutas y entorno": "#5ec4b6",
-            "Historia": "#74c0fc",
-            "General": "#ced4da",
+        state_colors = {
+            "accessible": "#51cf66",
+            "blocked": "#ff6b6b",
+            "done": "#495057",
         }
-        # Draw pending first, then completed/selected on top for readability
-        for loc_id, name, checked, category, x, y in pts:
+        # Draw done first, then blocked, then accessible/selected on top for clarity
+        order = {"done": 0, "blocked": 1, "accessible": 2}
+        for loc_id, name, checked, category, state, missing, x, y in sorted(pts, key=lambda p: order.get(p[4], 1)):
             sx = x * scale + ox
             sy = -y * scale + oy
-            self._map_points.append((sx, sy, loc_id, name, checked, category))
+            self._map_points.append((sx, sy, loc_id, name, checked, category, state, missing))
             if sx < -20 or sx > w + 20 or sy < -20 or sy > h + 20:
                 continue
             r = 6 if loc_id == self._map_selected_id else (5 if loc_id == self._map_hover_id else 4)
-            fill = OK if checked else colors.get(category, "#ced4da")
+            fill = state_colors.get(state, "#ced4da")
             outline = "#ffffff" if loc_id in (self._map_selected_id, self._map_hover_id) else "#0d141c"
             width = 2 if loc_id == self._map_selected_id else 1
             canvas.create_oval(sx - r, sy - r, sx + r, sy + r, fill=fill, outline=outline, width=width)
@@ -1320,19 +1348,23 @@ class Launcher:
     def _hit_test_map(self, event):
         best = None
         best_d2 = 12 * 12
-        for sx, sy, loc_id, name, checked, category in self._map_points:
+        for sx, sy, loc_id, name, checked, category, state, missing in self._map_points:
             d2 = (sx - event.x) ** 2 + (sy - event.y) ** 2
             if d2 <= best_d2:
                 best_d2 = d2
-                best = (loc_id, name, checked, category)
+                best = (loc_id, name, checked, category, state, missing)
         return best
+
+    def _format_map_point(self, hit, prefix=""):
+        state_label = {"done": "Hecha", "accessible": "Accesible", "blocked": "Bloqueada"}.get(hit[4], "")
+        extra = f" · Falta: {', '.join(hit[5])}" if hit[5] else ""
+        return f"{prefix}[{hit[3]} · {state_label}] {hit[1]}{extra}"
 
     def _on_map_motion(self, event):
         hit = self._hit_test_map(event)
         new_hover = hit[0] if hit else None
         if hit:
-            status = "Hecha" if hit[2] else "Pendiente"
-            self.map_status.set(f"[{hit[3]} · {status}] {hit[1]}")
+            self.map_status.set(self._format_map_point(hit))
         if new_hover != self._map_hover_id:
             self._map_hover_id = new_hover
             self.render_map()
@@ -1364,8 +1396,7 @@ class Launcher:
             if self.locations.exists(iid):
                 self.locations.selection_set(iid)
                 self.locations.see(iid)
-            status = "Hecha" if hit[2] else "Pendiente"
-            self.map_status.set(f"Seleccionada ({status}): {hit[1]}")
+            self.map_status.set(self._format_map_point(hit, prefix="Seleccionada: "))
             self.render_map()
 
     def _on_map_zoom(self, event):
