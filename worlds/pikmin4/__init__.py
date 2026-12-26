@@ -108,8 +108,6 @@ class Pikmin4World(World):
 
     def active_passes(self):
         passes = self.area_items()
-        if self.options.goal.value == 3:
-            passes += (OLIMAR_RESCUED,)
         if self.options.onion_logic.value:
             passes += tuple(name for name in STORY_ITEMS if name.endswith(" Onion"))
         if self.options.flarlic_logic.value:
@@ -330,7 +328,14 @@ class Pikmin4World(World):
         elif self.options.goal.value == 2:
             goal.access_rule = lambda state: state.has("Flarlic", self.player, 8)
         elif self.options.goal.value == 3:
-            goal.access_rule = lambda state: state.has(OLIMAR_RESCUED, self.player)
+            # Olimar is rescued in-game (Hero's Hideaway / end of area progression), not received as an item.
+            if self.options.area_unlocks.value == 1:
+                req = min(3, len(passes))
+                goal.access_rule = lambda state, r=req: state.has(PROGRESSIVE_AREA, self.player, r)
+            elif "Hero's Hideaway Pass" in passes:
+                goal.access_rule = lambda state: state.has("Hero's Hideaway Pass", self.player)
+            else:
+                goal.access_rule = lambda state: state.has_all(passes, self.player)
         else:
             if self.options.area_unlocks.value == 1:
                 goal.access_rule = lambda state: state.has(PROGRESSIVE_AREA, self.player, len(passes))

@@ -41,7 +41,7 @@ class TestBridge(unittest.TestCase):
         self.assertTrue(goal_reached({"type": "progressive_areas", "item_id": 10, "required": 2}, received))
         self.assertFalse(goal_reached({"type": "progressive_areas", "item_id": 10, "required": 3}, received))
         self.assertTrue(goal_reached({"type": "expand_field", "item_id": 10, "required": 2}, received))
-        self.assertTrue(goal_reached({"type": "rescue_olimar", "item_id": 20, "required": 1}, received))
+        self.assertFalse(goal_reached({"type": "rescue_olimar", "item_id": 20, "required": 1}, received))
         self.assertFalse(goal_reached({"type": "rescue_olimar", "item_id": 30, "required": 1}, received))
 
     def test_native_snapshot(self):

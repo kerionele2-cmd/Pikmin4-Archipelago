@@ -19,9 +19,12 @@ def goal_reached(goal: dict, received) -> bool:
     if goal.get("type") == "unlock_areas":
         ids = goal.get("item_ids")
         return isinstance(ids, list) and bool(ids) and all(counts[item_id] for item_id in ids)
-    if goal.get("type") in ("progressive_areas", "expand_field", "rescue_olimar"):
+    if goal.get("type") in ("progressive_areas", "expand_field"):
         item_id, required = goal.get("item_id"), goal.get("required")
         return type(item_id) is int and type(required) is int and required > 0 and counts[item_id] >= required
+    # rescue_olimar is an in-game goal event reported by the native game bridge, never an AP item.
+    if goal.get("type") == "rescue_olimar":
+        return False
     return False
 
 
@@ -52,7 +55,7 @@ def goal_message(goal: dict) -> str:
     if kind == "expand_field":
         return _wrap_mission_text("Objetivo AP: consigue 8 Flarlic para ampliar tu escuadrón a 100 y completar la partida.")
     if kind == "rescue_olimar":
-        return _wrap_mission_text("Objetivo AP: rescata al Capitán Olimar (Olimar Rescued) para completar la partida.")
+        return _wrap_mission_text("Objetivo AP: rescata al Capitán Olimar en el juego para completar la partida.")
     return _wrap_mission_text("Completa el objetivo configurado para esta partida de Archipelago.")
 
 

@@ -131,8 +131,11 @@ async def watch_game(ctx: Pikmin4Context) -> None:
                 await ctx.send_msgs([{"cmd": "LocationChecks", "locations": sorted(checks)}])
                 last_checks = checks.copy()
         goal_config = ctx.catalog.get("goal") if isinstance(ctx.catalog, dict) else None
-        reached = goal_reached(goal_config, ctx.items_received) if isinstance(goal_config, dict) else (
-            result is not None and result[1])
+        if isinstance(goal_config, dict) and goal_config.get("type") == "rescue_olimar":
+            reached = bool(result is not None and result[1])
+        else:
+            reached = goal_reached(goal_config, ctx.items_received) if isinstance(goal_config, dict) else (
+                result is not None and result[1])
         if reached and not ctx.finished_game:
             await ctx.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}])
             ctx.finished_game = True
