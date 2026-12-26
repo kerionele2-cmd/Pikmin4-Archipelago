@@ -811,11 +811,26 @@ static void p4ap_observe_save_layout(void) {
             uint32_t off = ss_arrs[a];
             uint64_t ptr = p4_read64(save + off);
             int32_t cnt = *(const int32_t *)(uintptr_t)(save + off + 8u);
-            fprintf(file, "save+0x%x ptr=0x%llx count=%d i32:", off, (unsigned long long)ptr, cnt);
-            if (ptr && cnt > 0 && cnt <= 32 && mem_guest_readable(ptr, (uint64_t)cnt * 4u)) {
-                for (int32_t k = 0; k < cnt; ++k) fprintf(file, " %d", ((const int32_t *)(uintptr_t)ptr)[k]);
+            fprintf(file, "save+0x%x ptr=0x%llx count=%d\n", off, (unsigned long long)ptr, cnt);
+            if (ptr && cnt > 0 && cnt <= 32 && mem_guest_readable(ptr, (uint64_t)cnt * 16u)) {
+                /* Each entry is a nested TArray (ptr, count, max = 16 bytes). Dump index 0 (Red) and any non-zero entries. */
+                for (int32_t k = 0; k < cnt; ++k) {
+                    uint64_t eptr = p4_read64(ptr + (uint64_t)k * 16u);
+                    int32_t ecnt = *(const int32_t *)(uintptr_t)(ptr + (uint64_t)k * 16u + 8u);
+                    if (eptr && ecnt > 0 && ecnt <= 32 && mem_guest_readable(eptr, (uint64_t)ecnt * 4u)) {
+                        int any_nz = (k == 0);
+                        for (int32_t m = 0; m < ecnt; ++m) {
+                            if (((const int32_t *)(uintptr_t)eptr)[m] != 0) any_nz = 1;
+                        }
+                        if (any_nz) {
+                            fprintf(file, "  [%d] ecnt=%d:", k, ecnt);
+                            for (int32_t m = 0; m < ecnt; ++m)
+                                fprintf(file, " %d", ((const int32_t *)(uintptr_t)eptr)[m]);
+                            fprintf(file, "\n");
+                        }
+                    }
+                }
             }
-            fprintf(file, "\n");
         }
         static const uint32_t sub_offs[] = {0x1f0u, 0x200u, 0x208u, 0x210u};
         for (size_t s = 0; s < sizeof sub_offs / sizeof sub_offs[0]; ++s) {
@@ -1284,9 +1299,10 @@ static void p4_apply_area_passes(Cpu *c) {
                         __uint128_t saved_v[8];
                         memcpy(saved_x, c->x, sizeof saved_x);
                         memcpy(saved_v, c->v, sizeof saved_v);
-                        rt_log("p4ap-sandbox: calling AddSparklium(mgr=0x%llx, delta=%d) [%d -> %d]",
+                        rt_log("p4ap-sandbox: calling AddSparklium+AddOtakaraSparklium(mgr=0x%llx, delta=%d) [%d -> %d]",
                                (unsigned long long)spark_mgr, delta, *fame_ptr, val);
                         rt_call(c, p4_main + P4_ADD_SPARKLIUM, 3, spark_mgr, (uint64_t)(uint32_t)delta, 0ull);
+                        rt_call(c, p4_main + 0x1cabf10u, 2, spark_mgr, (uint64_t)(uint32_t)delta);
                         memcpy(c->x, saved_x, sizeof saved_x);
                         memcpy(c->v, saved_v, sizeof saved_v);
                     } else {
