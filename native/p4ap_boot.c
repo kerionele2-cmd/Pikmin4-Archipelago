@@ -1122,6 +1122,8 @@ static void p4ap_observe_collect_history(uint64_t controller) {
 #define P4_SAVE_TOTAL_KIRA 0x2ccu
 #define P4_SAVE_FAME_POINT 0xac8u
 #define P4_SAVE_FLARLIC_CAP 0x368u
+#define P4_SAVE_PREV_TOTAL_KIRA 0x594u
+#define P4_SAVE_PREV_OTAKARA_KIRA 0x5f0u
 #define P4_SAVE_ONYON_PIKMIN_NUM 0x290u
 #define P4_SAVE_UNION_PIKMIN 0x658u
 #define P4_SAVE_UNITE_ONYON 0x668u
@@ -1342,33 +1344,18 @@ static void p4_apply_area_passes(Cpu *c) {
                 }
                 if (!test_kira_hud_dumped) {
                     test_kira_hud_dumped = 1;
-                    /* Log any cached 300/val int32 offsets in save & spark_mgr so we can sync the top-right HUD widget. */
-                    char logpath[4096];
-                    if (directory && snprintf(logpath, sizeof logpath, "%s/spark-hud-probe.txt", directory) < (int)sizeof logpath) {
-                        FILE *sf = fopen(logpath, "wb");
-                        if (sf) {
-                            fprintf(sf, "target=%d fame=%d kira=%d otakara=%d gensei=%d spark_mgr=0x%llx\n",
-                                    val, *fame_ptr, *kira_ptr, *otakara_ptr, gensei, (unsigned long long)spark_mgr);
-                            if (mem_guest_readable(save, 0x1330u)) {
-                                fprintf(sf, "[save hits for 300 or %d]\n", val);
-                                for (uint32_t off = 0; off < 0x1330u; off += 4) {
-                                    int32_t v = *(const int32_t *)(uintptr_t)(save + off);
-                                    if (v == 300 || v == val) fprintf(sf, "save+0x%x=%d\n", off, v);
-                                }
-                            }
-                            if (spark_mgr && mem_guest_readable(spark_mgr, 0x200u)) {
-                                fprintf(sf, "[spark_mgr int32s]\n");
-                                for (uint32_t off = 0; off < 0x200u; off += 4) {
-                                    int32_t v = *(const int32_t *)(uintptr_t)(spark_mgr + off);
-                                    if (v != 0) fprintf(sf, "spark_mgr+0x%x=%d(0x%x)\n", off, v, (unsigned)v);
-                                }
-                            }
-                            fclose(sf);
-                        }
-                    }
                 }
             }
         }
+    }
+    /* Keep PreviousStorySummary.TotalKira (save+0x594) synced with FamePoint (save+0xac8) everywhere
+       so the top-right Sparklium HUD counter never lags behind real AP Sparklium deliveries. */
+    if (save_ready && mem_guest_readable(save, 0xad0)) {
+        int32_t fame = *(const int32_t *)(uintptr_t)(save + P4_SAVE_FAME_POINT);
+        int32_t *prev_kira = (int32_t *)(uintptr_t)(save + P4_SAVE_PREV_TOTAL_KIRA);
+        int32_t *cur_kira = (int32_t *)(uintptr_t)(save + P4_SAVE_TOTAL_KIRA);
+        if (*prev_kira < fame) *prev_kira = fame;
+        if (*cur_kira < fame) *cur_kira = fame;
     }
     /* Sandbox-only helper: clear UnionPikmin (save+0x658) & UniteOnyon (save+0x668) uint8_t flags. */
     static int test_clear_pikmin_done;
@@ -1831,6 +1818,13 @@ static void p4ap_grant_received_treasures(Cpu *c) {
             rt_call(c, p4_main + P4_ADD_OTAKARA_SPARKLIUM, 2, spark_mgr, (uint64_t)(uint32_t)hit->sparklium);
             memcpy(c->x, saved_x, sizeof saved_x);
             memcpy(c->v, saved_v, sizeof saved_v);
+            {
+                int32_t fame = *(const int32_t *)(uintptr_t)(save + P4_SAVE_FAME_POINT);
+                int32_t *prev_kira = (int32_t *)(uintptr_t)(save + P4_SAVE_PREV_TOTAL_KIRA);
+                int32_t *cur_kira = (int32_t *)(uintptr_t)(save + P4_SAVE_TOTAL_KIRA);
+                if (*prev_kira < fame) *prev_kira = fame;
+                if (*cur_kira < fame) *cur_kira = fame;
+            }
             rt_log("p4ap: granted AP treasure %s +%d Sparklium (idx=%lld item=%lld)",
                    hit->code, hit->sparklium, (long long)items[i].index, (long long)items[i].item);
         }
