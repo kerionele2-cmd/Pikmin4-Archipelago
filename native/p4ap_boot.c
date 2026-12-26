@@ -201,6 +201,179 @@ int p4ap_icon_layout(int sw, int sh, int *x, int *y, int *w, int *h) {
     return 0;
 }
 
+/* Native Pikmin 4-style ("¡Diario actualizado!") toast banner for received AP items.
+ * Rendered purely via gfx_present.c's safe overlay panel — zero Unreal calls. */
+#define P4AP_TOAST_MAX 4
+#define P4AP_TOAST_LIFE 115u /* ~3.8s at 30fps */
+#define P4AP_TOAST_PW 118
+#define P4AP_TOAST_PH 24
+
+typedef struct {
+    int flags;
+    char item[52];
+    char sender[36];
+    uint64_t born;
+} P4APToast;
+
+static P4APToast p4ap_toasts[P4AP_TOAST_MAX];
+static int p4ap_toast_count;
+static int64_t p4ap_toast_cursor = -1;
+static uint64_t p4ap_toast_last_poll;
+static float p4ap_toast_scale = 1.0f;
+static uint64_t p4ap_toast_frame;
+
+static void p4ap_toast_poll(uint64_t present) {
+    if (present < p4ap_toast_last_poll + 45u) return;
+    p4ap_toast_last_poll = present;
+    const char *dir = getenv("P4AP_BRIDGE_DIR");
+    if (!dir || !*dir) return;
+    char path[4096], line[256];
+    int n = snprintf(path, sizeof path, "%s/notifications.native", dir);
+    if (n <= 0 || (size_t)n >= sizeof path) return;
+    FILE *f = fopen(path, "rb");
+    if (!f) return;
+    if (!fgets(line, sizeof line, f) || strcmp(line, "P4NT1\n")) {
+        fclose(f);
+        return;
+    }
+    int initial_sync = (p4ap_toast_cursor < 0);
+    int64_t max_seen = p4ap_toast_cursor;
+    while (fgets(line, sizeof line, f)) {
+        line[strcspn(line, "\r\n")] = 0;
+        char *p1 = strchr(line, '|');
+        if (!p1) continue;
+        *p1++ = 0;
+        char *p2 = strchr(p1, '|');
+        if (!p2) continue;
+        *p2++ = 0;
+        char *p3 = strchr(p2, '|');
+        if (!p3) continue;
+        *p3++ = 0;
+        int64_t idx = strtoll(line, NULL, 10);
+        int flags = (int)strtol(p1, NULL, 10);
+        if (idx > max_seen) max_seen = idx;
+        if (initial_sync || idx <= p4ap_toast_cursor) continue;
+        if (p4ap_toast_count >= P4AP_TOAST_MAX) {
+            memmove(&p4ap_toasts[0], &p4ap_toasts[1], (P4AP_TOAST_MAX - 1) * sizeof(P4APToast));
+            p4ap_toast_count = P4AP_TOAST_MAX - 1;
+        }
+        P4APToast *t = &p4ap_toasts[p4ap_toast_count++];
+        t->flags = flags;
+        strncpy(t->item, p2, sizeof t->item - 1);
+        t->item[sizeof t->item - 1] = 0;
+        strncpy(t->sender, p3, sizeof t->sender - 1);
+        t->sender[sizeof t->sender - 1] = 0;
+        t->born = present;
+    }
+    fclose(f);
+    p4ap_toast_cursor = max_seen;
+}
+
+int p4ap_toast_layout(int sw, int sh, int *x, int *y, int *w, int *h) {
+    if (sw <= 0 || sh <= 0) return 0;
+    uint64_t present = rt_presents();
+    p4ap_toast_frame = present;
+    p4ap_toast_poll(present);
+    /* Drop expired banners. */
+    int keep = 0;
+    for (int i = 0; i < p4ap_toast_count; ++i) {
+        if (present - p4ap_toasts[i].born < P4AP_TOAST_LIFE) {
+            if (keep != i) p4ap_toasts[keep] = p4ap_toasts[i];
+            ++keep;
+        }
+    }
+    p4ap_toast_count = keep;
+    if (!p4ap_toast_count) return 0;
+    int pw = P4AP_TOAST_PW;
+    int ph = P4AP_TOAST_PH * p4ap_toast_count;
+    float sc = ui_panel_size(pw, ph, sw, sh, w, h);
+    if (sc <= 0.0f) return 0;
+    p4ap_toast_scale = sc;
+    *x = sw - *w;
+    *y = (int)(sh * 0.145f);
+    if (*x < 0 || *y + *h > sh) return 0;
+    return 1;
+}
+
+void p4ap_toast_paint(uint8_t *pixels, int w, int h, int bgra) {
+    if (w <= 0 || h <= 0 || !p4ap_toast_count) return;
+    uint64_t present = p4ap_toast_frame;
+    Canvas cv = {pixels, w, h, p4ap_toast_scale, bgra, P4AP_TOAST_PW};
+    if (!pixels) {
+        /* Signature includes active toast count, text, and coarse anim step. */
+        ui_text_ex(&cv, (float)(present / 2u), 0, p4ap_toasts[p4ap_toast_count - 1].item, UI_WHITE, UI_FONT_SMALL);
+        ui_text_ex(&cv, (float)p4ap_toast_count, 0, p4ap_toasts[0].item, UI_WHITE, UI_FONT_SMALL);
+        return;
+    }
+    memset(pixels, 0, (size_t)w * (size_t)h * 4u);
+    int row_h = h / p4ap_toast_count;
+    if (row_h <= 0) return;
+    for (int i = 0; i < p4ap_toast_count; ++i) {
+        const P4APToast *t = &p4ap_toasts[i];
+        uint64_t age = present >= t->born ? (present - t->born) : 0u;
+        float alpha = 1.0f;
+        if (age < 9u) {
+            float u = (float)age / 9.0f;
+            alpha = u * u * (3.0f - 2.0f * u);
+        } else if (age > P4AP_TOAST_LIFE - 16u) {
+            float u = (float)(P4AP_TOAST_LIFE - age) / 16.0f;
+            alpha = u > 0.0f ? u * u * (3.0f - 2.0f * u) : 0.0f;
+        }
+        if (alpha <= 0.01f) continue;
+        int slide = (age < 9u) ? (int)((1.0f - alpha) * (float)(w / 5)) : 0;
+        int y0 = i * row_h + 2;
+        int y1 = (i + 1) * row_h - 3;
+        if (y1 <= y0) continue;
+        /* Accent color: progression = lime/gold, useful = cyan, filler = slate. */
+        uint8_t br = 148, bg = 163, bb = 184;
+        Rgb title_col = {226, 232, 240};
+        if (t->flags & 1) {
+            br = 167; bg = 224; bb = 90;
+            title_col = (Rgb){255, 224, 130};
+        } else if (t->flags & 2) {
+            br = 53; bg = 208; bb = 255;
+            title_col = (Rgb){139, 233, 253};
+        }
+        int bar_w = (int)(p4ap_toast_scale * 1.4f);
+        if (bar_w < 3) bar_w = 3;
+        for (int yy = y0; yy < y1; ++yy) {
+            uint8_t *row = pixels + (size_t)yy * (size_t)w * 4u;
+            for (int xx = slide; xx < w; ++xx) {
+                float grad = (float)(xx - slide) / (float)(w - slide > 0 ? w - slide : 1);
+                /* Smooth Pikmin 4 translucent blue gradient fading out to the left. */
+                float a = grad < 0.08f ? 0.0f : ((grad - 0.08f) / 0.92f);
+                if (a > 1.0f) a = 1.0f;
+                float px_a = a * 0.86f * alpha;
+                uint8_t r = 14, g = 74, b = 104;
+                if (xx >= w - bar_w) {
+                    px_a = 0.95f * alpha;
+                    r = br; g = bg; b = bb;
+                }
+                uint8_t *out = row + (size_t)xx * 4u;
+                out[bgra ? 2 : 0] = (uint8_t)((float)r * px_a);
+                out[1] = (uint8_t)((float)g * px_a);
+                out[bgra ? 0 : 2] = (uint8_t)((float)b * px_a);
+                out[3] = (uint8_t)(255.0f * px_a);
+            }
+        }
+        char line1[80], line2[64];
+        snprintf(line1, sizeof line1, "%s", t->item);
+        if (t->sender[0])
+            snprintf(line2, sizeof line2, "Enviado por %s", t->sender);
+        else
+            snprintf(line2, sizeof line2, "Encontrado en tu partida");
+        float base_y = (float)(i * P4AP_TOAST_PH) + 4.5f;
+        float x_shift = (float)slide / p4ap_toast_scale;
+        float w1 = ui_text_wf(line1, UI_FONT_SMALL_BOLD);
+        float w2 = ui_text_wf(line2, UI_FONT_SMALL);
+        float right = (float)P4AP_TOAST_PW - 5.0f + x_shift;
+        if (alpha > 0.25f) {
+            ui_text_ex(&cv, right - w1, base_y, line1, title_col, UI_FONT_SMALL_BOLD);
+            ui_text_ex(&cv, right - w2, base_y + 8.5f, line2, (Rgb){226, 245, 255}, UI_FONT_SMALL);
+        }
+    }
+}
+
 void p4ap_icon_paint(uint8_t *pixels, int w, int h, int bgra) {
     if (!pixels || w <= 0 || h <= 0) return;
     memset(pixels, 0, (size_t)w * h * 4);

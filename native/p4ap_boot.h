@@ -14,6 +14,9 @@ void p4ap_title_paint(uint8_t *pixels, int w, int h, int bgra);
 int p4ap_icon_layout(int sw, int sh, int *x, int *y, int *w, int *h);
 void p4ap_icon_paint(uint8_t *pixels, int w, int h, int bgra);
 
+int p4ap_toast_layout(int sw, int sh, int *x, int *y, int *w, int *h);
+void p4ap_toast_paint(uint8_t *pixels, int w, int h, int bgra);
+
 /* Install the optional area-pass adapter on the player controller update. */
 void p4ap_install_game_adapter(void);
 

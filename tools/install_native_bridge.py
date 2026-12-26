@@ -77,7 +77,9 @@ GI_GM_DUMP_PREVIOUS = "0662e9ca2648ae840dae88a018df9bd02aed6f0acf43dfd907cdde79c
 GS_SLOW_PREVIOUS = "c0a7f57a690909f0b6937227713c59aeb9673716ce975fdc4dfcfd1b9b1f039f"
 NO_GOBJ_PREVIOUS = "dd856ebed20d60fa82d3516ceb745f2334f7fda91578601961214dcb4be4612e"
 FAME_RAW_PREVIOUS = "4b29b732b5f5eae5ad7eff8118b3e8db499109844a704ffdf73d8196c42f6be6"
+ADD_SPARK_PREVIOUS = "d829f9c6dd37f4cf3f21ffcfea7145c17ebccaa44a71fd4d6a6398fd16380601"
 BOOT_H_ICON_PREVIOUS = "f3e203228709e04d6ae02c97daa69e5695640f53da3281d29ca273717261cbc0"
+BOOT_H_TOAST_PREVIOUS = "e09baf1fbbec98d9195d794367df397b537ffb003f9714fd2197f90331755273"
 TITLE_MENU_PREVIOUS = {
     "p4ap_boot.c": "5f42813fbe4263f3aaf11c2f299b1911b636d6451b75e1b5ab82f241976e0e72",
     "p4ap_boot.h": "a5c6bdb7cb1d9d649bb2969ee7e77685713c400e556cf35e6085fa032092b0fb",
@@ -92,7 +94,7 @@ def install_title_panel() -> None:
     )
     replacements = (
         ('#include "fps_overlay.h"', '#include "fps_overlay.h"\n#include "p4ap_boot.h"'),
-        ('PANEL_MENU, PANEL_FPS, PANEL_OSK, PANELS', 'PANEL_MENU, PANEL_FPS, PANEL_OSK, PANEL_P4AP, PANEL_P4AP_ICON, PANELS'),
+        ('PANEL_MENU, PANEL_FPS, PANEL_OSK, PANELS', 'PANEL_MENU, PANEL_FPS, PANEL_OSK, PANEL_P4AP, PANEL_P4AP_ICON, PANEL_P4AP_TOAST, PANELS'),
         ('    if (fps_overlay_layout(sw, sh, &x, &y, &mw, &mh)',
          '    if (p4ap_title_layout(sw, sh, &x, &y, &mw, &mh) &&\n'
          '        stage_panel(PANEL_P4AP, slot, p4ap_title_paint, mw, mh, bgra))\n'
@@ -100,6 +102,9 @@ def install_title_panel() -> None:
          '    if (p4ap_icon_layout(sw, sh, &x, &y, &mw, &mh) &&\n'
          '        stage_panel(PANEL_P4AP_ICON, slot, p4ap_icon_paint, mw, mh, bgra))\n'
          '        blend_panel(cb, dst, PANEL_P4AP_ICON, slot, x, y, mw, mh, 1);\n'
+         '    if (p4ap_toast_layout(sw, sh, &x, &y, &mw, &mh) &&\n'
+         '        stage_panel(PANEL_P4AP_TOAST, slot, p4ap_toast_paint, mw, mh, bgra))\n'
+         '        blend_panel(cb, dst, PANEL_P4AP_TOAST, slot, x, y, mw, mh, 1);\n'
          '    if (fps_overlay_layout(sw, sh, &x, &y, &mw, &mh)'),
     )
     patched = original
@@ -277,7 +282,11 @@ def main() -> None:
             ) and not (
                 name == "p4ap_boot.c" and digest == FAME_RAW_PREVIOUS
             ) and not (
+                name == "p4ap_boot.c" and digest == ADD_SPARK_PREVIOUS
+            ) and not (
                 name == "p4ap_boot.h" and digest == BOOT_H_ICON_PREVIOUS
+            ) and not (
+                name == "p4ap_boot.h" and digest == BOOT_H_TOAST_PREVIOUS
             ):
                 raise SystemExit(f"Refusing to overwrite modified file: {destination}")
         shutil.copyfile(source, destination)

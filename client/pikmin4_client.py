@@ -74,6 +74,23 @@ async def watch_game(ctx: Pikmin4Context) -> None:
             try:
                 write_snapshot(ctx.bridge_dir / "items.json", snapshot)
                 write_native_snapshot(ctx.bridge_dir / "items.native", snapshot)
+                try:
+                    notif_lines = ["P4NT1"]
+                    for idx, it in enumerate(ctx.items_received):
+                        try:
+                            iname = ctx.item_names.lookup_in_slot(it.item, ctx.slot)
+                        except Exception:
+                            iname = f"Item {it.item}"
+                        if it.player == ctx.slot:
+                            sname = ""
+                        else:
+                            sname = ctx.player_names.get(it.player, f"P{it.player}")
+                        iname = str(iname).replace("|", " ").replace("\n", " ").strip()[:48]
+                        sname = str(sname).replace("|", " ").replace("\n", " ").strip()[:32]
+                        notif_lines.append(f"{idx}|{int(it.flags)}|{iname}|{sname}")
+                    write_text_atomic(ctx.bridge_dir / "notifications.native", "\n".join(notif_lines) + "\n")
+                except Exception:
+                    logger.debug("Could not write notifications.native", exc_info=True)
                 if isinstance(ctx.catalog, dict) and ctx.catalog.get("schema_version") == SCHEMA_VERSION:
                     write_native_catalog(ctx.bridge_dir / "locations.native", session, ctx.catalog,
                                          TREASURES + CANDIDATES + STORY_EXTRA, STORY_MARKERS + SST_STORY)
