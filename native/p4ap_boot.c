@@ -449,6 +449,7 @@ void p4ap_observe_boot(unsigned state) {
 typedef struct {
     int64_t item_id;
     char code[48];
+    int32_t sparklium;
     uint32_t fname_index;
     int fname_resolved;
 } P4TreasureMap;
@@ -1514,11 +1515,14 @@ static int p4ap_load_treasure_items(const char *dir) {
     while (fgets(line, sizeof line, file) && p4_treasure_map_count < P4_MAX_TREASURE_ITEMS) {
         long long id = 0;
         char code[48] = {0};
-        if (sscanf(line, "%lld %47s", &id, code) == 2 && id > 0 && code[0]) {
+        int spark = 0;
+        int parsed = sscanf(line, "%lld %47s %d", &id, code, &spark);
+        if (parsed >= 2 && id > 0 && code[0]) {
             P4TreasureMap *m = &p4_treasure_map[p4_treasure_map_count++];
             m->item_id = (int64_t)id;
             memcpy(m->code, code, sizeof m->code);
             m->code[sizeof m->code - 1] = 0;
+            m->sparklium = spark > 0 && spark <= 10000 ? spark : 0;
             m->fname_index = 0;
             m->fname_resolved = 0;
         }
@@ -1594,26 +1598,25 @@ static void p4ap_save_granted_cursor(const char *journal, const char *session, i
     fclose(file);
 }
 
+#define P4_ADD_OTAKARA_SPARKLIUM 0x1cabf10u
+
 static void p4ap_grant_received_treasures(Cpu *c) {
-    /* Disabled by default: calling f_7001f03570 directly from p4_controller_tick
-     * froze the game and only touched OtakaraZukan rather than live Sparklium. */
-    const char *exp = getenv("P4AP_EXPERIMENTAL_GIVE_TREASURE");
-    if (!exp || strcmp(exp, "1") != 0) return;
     const char *dir = getenv("P4AP_BRIDGE_DIR");
     const char *journal = getenv("P4AP_JOURNAL_DIR");
     char session[4096] = {0};
     P4APItem items[256];
     size_t count = 0;
     uint64_t root, save;
-    if (!dir || !p4_give_treasure_original) return;
+    if (!dir || __atomic_load_n(&p4ap_title_visible, __ATOMIC_RELAXED)) return;
     if (!p4ap_load_treasure_items(dir)) return;
     root = p4_read64(p4_main + P4_SAVE_ROOT);
     if (!root || !mem_guest_readable(root, P4_SAVE_AT + 8)) return;
     save = p4_read64(root + P4_SAVE_AT);
     if (!save || !mem_guest_readable(save, 0xf98)) return;
+    if (*(const int32_t *)(uintptr_t)(save + 0x88u) <= 0) return;
     if (!p4ap_read_items(dir, session, sizeof session, items, 256, &count) || !session[0]) return;
     p4ap_load_granted_cursor(journal, session);
-    /* Deliver at most one treasure per tick to keep frames smooth and safe. */
+    /* Deliver at most one AP treasure's Sparklium per tick via AddSparklium (safe, no freeze). */
     for (size_t i = 0; i < count; ++i) {
         if (items[i].index <= p4_last_granted_idx) continue;
         P4TreasureMap *hit = NULL;
@@ -1624,26 +1627,21 @@ static void p4ap_grant_received_treasures(Cpu *c) {
             }
         }
         if (!hit) continue;
-        if (!hit->fname_resolved) {
-            if (p4ap_find_fname(hit->code, &hit->fname_index)) {
-                hit->fname_resolved = 1;
-            } else {
-                rt_log("p4ap: could not resolve FName for AP treasure %s (idx=%lld)",
-                       hit->code, (long long)items[i].index);
-                p4ap_save_granted_cursor(journal, session, items[i].index);
-                break;
-            }
+        uint64_t spark_mgr = mem_guest_readable(p4_main + P4_SPARK_MGR_ROOT, 8)
+            ? p4_read64(p4_main + P4_SPARK_MGR_ROOT) : 0;
+        if (hit->sparklium > 0 && spark_mgr && c) {
+            uint64_t saved_x[9];
+            __uint128_t saved_v[8];
+            memcpy(saved_x, c->x, sizeof saved_x);
+            memcpy(saved_v, c->v, sizeof saved_v);
+            rt_call(c, p4_main + P4_ADD_SPARKLIUM, 3, spark_mgr, (uint64_t)(uint32_t)hit->sparklium, 0ull);
+            rt_call(c, p4_main + P4_ADD_OTAKARA_SPARKLIUM, 2, spark_mgr, (uint64_t)(uint32_t)hit->sparklium);
+            memcpy(c->x, saved_x, sizeof saved_x);
+            memcpy(c->v, saved_v, sizeof saved_v);
+            rt_log("p4ap: granted AP treasure %s +%d Sparklium (idx=%lld item=%lld)",
+                   hit->code, hit->sparklium, (long long)items[i].index, (long long)items[i].item);
         }
-        Cpu call = *c;
-        call.x[0] = (uint64_t)hit->fname_index;
-        call.x[1] = 1ull;
-        call.x[2] = 0ull;
-        p4ap_give_treasure_active = 1;
-        p4_give_treasure_original(&call);
-        p4ap_give_treasure_active = 0;
         p4ap_save_granted_cursor(journal, session, items[i].index);
-        rt_log("p4ap: delivered AP treasure %s (idx=%lld item=%lld fname=0x%x)",
-               hit->code, (long long)items[i].index, (long long)items[i].item, hit->fname_index);
         break;
     }
 }

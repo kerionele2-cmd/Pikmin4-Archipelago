@@ -156,13 +156,16 @@ def write_native_treasure_items(path: Path) -> None:
         catalog = json.loads(data_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return
-    codes = sorted((catalog.get("codes") or {}).keys())
+    codes_map = catalog.get("codes") or {}
+    codes = sorted(codes_map.keys())
     item_base = 0x504B4000 + 0x300
     rows = ["P4TR1"]
     for idx, code in enumerate(codes):
         clean = str(code).upper()
         if re.fullmatch(r"[A-Z0-9_]+", clean):
-            rows.append(f"{item_base + idx} {clean}")
+            info = codes_map.get(code)
+            spark = int(info.get("sparklium", 0)) if isinstance(info, dict) and str(info.get("sparklium", "")).isdigit() else 0
+            rows.append(f"{item_base + idx} {clean} {spark}")
     write_text_atomic(path, "\n".join(rows) + "\n")
 
 
