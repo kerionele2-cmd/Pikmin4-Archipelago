@@ -87,6 +87,28 @@ class TestTrackerLogic(unittest.TestCase):
             ("accessible", []),
         )
 
+    def test_randomize_red_onion_blocks_encounters_without_red(self):
+        comps = {"onion_logic": True, "randomize_red_onion": True, "oatchi_logic": False, "flarlic_logic": False}
+        state, missing = evaluate_location(
+            "Sun-Speckled Terrace - Defeat encounter · Creature [Area001/day.json #1]",
+            "Criaturas",
+            False,
+            {},
+            story_components=comps,
+        )
+        self.assertEqual(state, "blocked")
+        self.assertIn("Red Onion", missing)
+        self.assertEqual(
+            evaluate_location(
+                "Sun-Speckled Terrace - Defeat encounter · Creature [Area001/day.json #1]",
+                "Criaturas",
+                False,
+                {"Red Onion": 1},
+                story_components=comps,
+            ),
+            ("accessible", []),
+        )
+
     def test_checked_is_always_done(self):
         self.assertEqual(
             evaluate_location("Primordial Thicket - Foo", "Tesoros", True, {}),

@@ -101,6 +101,9 @@ async def watch_game(ctx: Pikmin4Context) -> None:
                         logger.warning("Invalid creature activity %r; using normal", activity)
                         activity = 1
                     write_text_atomic(ctx.bridge_dir / "game-settings.native", f"P4GS1\n{activity}\n")
+                    comps = ctx.catalog.get("story_components") or {}
+                    rand_red = 1 if isinstance(comps, dict) and comps.get("randomize_red_onion") else 0
+                    write_text_atomic(ctx.bridge_dir / "onion-mode.native", f"P4OM1\n{rand_red}\n")
                     catalog = {"session": session, **ctx.catalog}
                     write_text_atomic(ctx.bridge_dir / "mission-goal.native",
                                       goal_message(catalog.get("goal")) + "\n")

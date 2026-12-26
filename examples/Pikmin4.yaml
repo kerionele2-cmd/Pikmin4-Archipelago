@@ -13,6 +13,7 @@ Pikmin 4:
   story_logic: true
   story_components: true
   onion_logic: true # 7 individual Onions (Yellow, Blue, Ice, Rock, Wing, White, Purple)
+  randomize_red_onion: false # Set true to also randomize Red Onion & disable wild Pikmin in Dandori presets
   flarlic_logic: true # 8 progressive Flarlic (20 -> 100 field cap)
   rescue_logic: true # Russ, Dingo, Yonny, Leafling
   oatchi_logic: true # Oatchi Rush

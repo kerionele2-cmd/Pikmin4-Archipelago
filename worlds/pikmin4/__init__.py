@@ -109,7 +109,9 @@ class Pikmin4World(World):
     def active_passes(self):
         passes = self.area_items()
         if self.options.onion_logic.value:
-            passes += tuple(name for name in STORY_ITEMS if name.endswith(" Onion"))
+            passes += tuple(name for name in STORY_ITEMS if name.endswith(" Onion") and name != "Red Onion")
+            if self.options.randomize_red_onion.value:
+                passes += ("Red Onion",)
         if self.options.flarlic_logic.value:
             passes += ("Flarlic",) * 8
         if self.options.rescue_logic.value:
@@ -323,6 +325,8 @@ class Pikmin4World(World):
                 if self.options.flarlic_logic.value:
                     req_flarlic = min(6, tier + (1 if mode in ("cave", "night") else 0))
                 if self.options.onion_logic.value:
+                    if self.options.randomize_red_onion.value:
+                        req_items.add("Red Onion")
                     if tier >= 3:
                         req_items.update(("Yellow Onion", "Blue Onion"))
                     if tier >= 5:
@@ -429,9 +433,11 @@ class Pikmin4World(World):
                 **({"world_check_ids": [m["id"] for m in self.active_world_checks()]} if self.active_world_checks() else {}),
                 "story_logic": self.story_enabled(),
                 "story_components": {key: bool(getattr(self.options, key).value) for key in
-                                     ("onion_logic", "flarlic_logic", "rescue_logic", "oatchi_logic",
-                                      "include_night", "surface_treasures")},
-                **({"dandori_preset": dandori_values(self.options)} if self.options.dandori_preset.value else {}),
+                                     ("onion_logic", "randomize_red_onion", "flarlic_logic", "rescue_logic",
+                                      "oatchi_logic", "include_night", "surface_treasures")},
+                **({"dandori_preset": {**dandori_values(self.options),
+                                      **({"retainWildPikmin": False} if self.options.randomize_red_onion.value else {})}}
+                   if self.options.dandori_preset.value else {}),
                 "field_capacity": {"initial": 20, "per_flarlic": 10, "maximum": 100}}
 
     def generate_output(self, output_directory: str) -> None:

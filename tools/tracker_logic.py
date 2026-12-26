@@ -118,6 +118,8 @@ def evaluate_location(
             if counts.get("Flarlic", 0) < req_fl:
                 missing.append(f"Flarlic ×{req_fl}")
         if comps.get("onion_logic"):
+            if comps.get("randomize_red_onion") and counts.get("Red Onion", 0) < 1:
+                missing.append("Red Onion")
             if tier >= 3:
                 for onion in ("Yellow Onion", "Blue Onion"):
                     if counts.get(onion, 0) < 1:

@@ -50,6 +50,11 @@ class OnionLogic(Toggle):
     """Include onion unlocks and onion-based access rules."""
 
 
+class RandomizeRedOnion(Toggle):
+    """Include Red Onion in the AP item pool. Disables wild Pikmin in Dandori presets and requires receiving Onions."""
+    display_name = "Randomize Red Onion"
+
+
 class FlarlicLogic(Toggle):
     """Include eight Flarlic progression items and Flarlic checks."""
 
@@ -182,6 +187,7 @@ class BasePikmin4Options(PerGameCommonOptions):
     story_logic: StoryLogic
     story_components: StoryComponents
     onion_logic: OnionLogic
+    randomize_red_onion: RandomizeRedOnion
     flarlic_logic: FlarlicLogic
     rescue_logic: RescueLogic
     oatchi_logic: OatchiLogic

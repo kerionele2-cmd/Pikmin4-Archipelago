@@ -13,6 +13,7 @@ Pikmin 4:
   story_logic: true
   story_components: true
   onion_logic: true
+  randomize_red_onion: false # true = incluye Red Onion en el pool AP y desactiva Pikmin salvajes en Dandori
   flarlic_logic: true
   rescue_logic: true
   oatchi_logic: true

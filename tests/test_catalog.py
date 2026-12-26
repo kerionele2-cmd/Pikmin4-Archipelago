@@ -37,6 +37,15 @@ class TestCatalogAndExamples(unittest.TestCase):
         self.assertIn('"Yellow Onion", "Blue Onion"', init_src)
         self.assertIn('"Ice Onion", "Rock Onion"', init_src)
 
+    def test_randomize_red_onion_option_and_item(self):
+        data_src = (WORLD / "data.py").read_text(encoding="utf-8")
+        opt_src = (WORLD / "options.py").read_text(encoding="utf-8")
+        init_src = (WORLD / "__init__.py").read_text(encoding="utf-8")
+        self.assertIn('"Red Onion"', data_src)
+        self.assertIn("randomize_red_onion", opt_src)
+        self.assertIn("randomize_red_onion", init_src)
+        self.assertIn("retainWildPikmin", init_src)
+
     def test_all_six_goals_defined_in_options(self):
         src = (WORLD / "options.py").read_text(encoding="utf-8")
         tree = ast.parse(src)
