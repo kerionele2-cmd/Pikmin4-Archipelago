@@ -290,7 +290,7 @@ int p4ap_toast_layout(int sw, int sh, int *x, int *y, int *w, int *h) {
     if (sc <= 0.0f) return 0;
     p4ap_toast_scale = sc;
     *x = sw - *w;
-    *y = (int)(sh * 0.145f);
+    *y = (int)(sh * 0.245f);
     if (*x < 0 || *y + *h > sh) return 0;
     return 1;
 }
