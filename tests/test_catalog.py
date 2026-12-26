@@ -29,6 +29,14 @@ class TestCatalogAndExamples(unittest.TestCase):
         self.assertIn('"Glow Pikmin"', init_src)
         self.assertIn('mode == "night"', init_src)
 
+    def test_creaturesanity_combat_logic_present(self):
+        init_src = (WORLD / "__init__.py").read_text(encoding="utf-8")
+        self.assertIn('marker["category"] == "encounters"', init_src)
+        self.assertIn('"Oatchi Rush"', init_src)
+        self.assertIn('"Flarlic"', init_src)
+        self.assertIn('"Yellow Onion", "Blue Onion"', init_src)
+        self.assertIn('"Ice Onion", "Rock Onion"', init_src)
+
     def test_all_six_goals_defined_in_options(self):
         src = (WORLD / "options.py").read_text(encoding="utf-8")
         tree = ast.parse(src)

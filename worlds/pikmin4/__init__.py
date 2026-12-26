@@ -292,6 +292,15 @@ class Pikmin4World(World):
         for marker in self.active_exploration():
             region = cave_region(marker["group"]) if marker["group"].startswith("Cave") else regions[marker["area"]]
             region.locations.append(Pikmin4Location(self.player, exploration_location_name(marker), marker["id"], region))
+        night_reqs = ("Russ Rescued", "Dingo Rescued", "Yonny Rescued", "Leafling Rescued", "Glow Pikmin")
+        area_tiers = {
+            "Sun-Speckled Terrace": 1,
+            "Blossoming Arcadia": 2,
+            "Serene Shores": 3,
+            "Hero's Hideaway": 4,
+            "Giant's Hearth": 5,
+            "Primordial Thicket": 6,
+        }
         for marker in self.active_world_checks():
             mode = marker["mode"]
             if mode == "cave":
@@ -301,17 +310,38 @@ class Pikmin4World(World):
             else:
                 region = regions[marker["area"]]
             location = Pikmin4Location(self.player, world_check_name(marker), marker["id"], region)
-            night_reqs = ("Russ Rescued", "Dingo Rescued", "Yonny Rescued", "Leafling Rescued", "Glow Pikmin")
+            req_items: set[str] = set()
+            req_flarlic = 0
             if mode == "night":
-                location.access_rule = lambda state, reqs=night_reqs: state.has_all(reqs, self.player)
+                req_items.update(night_reqs)
+            if marker["category"] == "encounters":
+                # Conservative combat logic for randomized enemy slots (never requires items absent from pool).
+                eff_area = marker["area"] or CAVE_PARENT.get(marker["group"])
+                tier = area_tiers.get(eff_area, 2)
+                if self.options.oatchi_logic.value:
+                    req_items.add("Oatchi Rush")
+                if self.options.flarlic_logic.value:
+                    req_flarlic = min(6, tier + (1 if mode in ("cave", "night") else 0))
+                if self.options.onion_logic.value:
+                    if tier >= 3:
+                        req_items.update(("Yellow Onion", "Blue Onion"))
+                    if tier >= 5:
+                        req_items.update(("Ice Onion", "Rock Onion"))
             gates_preserved = (not self.options.dandori_preset.value
                                or not self.options.dandori_rand_objects.value
                                or self.options.dandori_exclude_gates.value)
             if self.options.onion_logic.value and gates_preserved:
                 required = {"gate-electric": "Yellow Onion", "gate-ice": "Ice Onion"}.get(marker["type"])
                 if required:
-                    location.access_rule = lambda state, item=required, night=(mode == "night"), reqs=night_reqs: (
-                        state.has(item, self.player) and (not night or state.has_all(reqs, self.player)))
+                    req_items.add(required)
+            if req_items or req_flarlic:
+                reqs_tuple = tuple(sorted(req_items))
+                location.access_rule = (
+                    lambda state, reqs=reqs_tuple, fl=req_flarlic: (
+                        (not reqs or state.has_all(reqs, self.player))
+                        and (not fl or state.has("Flarlic", self.player, fl))
+                    )
+                )
             region.locations.append(location)
         if self.options.include_night.value:
             night_reqs = ("Russ Rescued", "Dingo Rescued", "Yonny Rescued", "Leafling Rescued", "Glow Pikmin")
