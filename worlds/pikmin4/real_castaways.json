@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "codes": {
+    "SV000": {
+      "name_en": "Collin",
+      "name_es": "Collin"
+    },
+    "SV001": {
+      "name_en": "Shepherd",
+      "name_es": "Shepherd"
+    },
+    "SV002": {
+      "name_en": "Russ",
+      "name_es": "Russell"
+    },
+    "SV003": {
+      "name_en": "Schnauz",
+      "name_es": "Schnauz"
+    },
+    "SV004": {
+      "name_en": "François",
+      "name_es": "François"
+    },
+    "SV005": {
+      "name_en": "Yonny",
+      "name_es": "Jon",
+      "nickname_en": "Yon",
+      "nickname_es": "Jonni"
+    },
+    "SV006": {
+      "name_en": "Dalmo",
+      "name_es": "Dalmo"
+    },
+    "SV007": {
+      "name_en": "Kingsly",
+      "name_es": "Kiness"
+    },
+    "SV008": {
+      "name_en": "Dingo",
+      "name_es": "Dingo"
+    },
+    "SV009": {
+      "name_en": "Pitunia",
+      "name_es": "Pitbi"
+    },
+    "SV010": {
+      "name_en": "Puddle",
+      "name_es": "Aniche"
+    },
+    "SV011": {
+      "name_en": "Sy",
+      "name_es": "Husk"
+    },
+    "SV012": {
+      "name_en": "Mika",
+      "name_es": "Mika",
+      "nickname_en": "Meeki",
+      "nickname_es": "profe Mik"
+    },
+    "SV013": {
+      "name_en": "Osa",
+      "name_es": "Toss"
+    },
+    "SV014": {
+      "name_en": "Sheeba",
+      "name_es": "Shyba"
+    },
+    "SV015": {
+      "name_en": "Kaia",
+      "name_es": "Kaia"
+    },
+    "SV016": {
+      "name_en": "Muggs",
+      "name_es": "Carli"
+    },
+    "SV017": {
+      "name_en": "Frisé",
+      "name_es": "Frisé"
+    },
+    "SV018": {
+      "name_en": "Keesh",
+      "name_es": "Inu"
+    },
+    "SV019": {
+      "name_en": "Vonda",
+      "name_es": "Vonda"
+    },
+    "SV020": {
+      "name_en": "Twyla",
+      "name_es": "Twaila"
+    },
+    "SV021": {
+      "name_en": "Bernise",
+      "name_es": "Bouvier"
+    },
+    "SV022": {
+      "name_en": "Horatio",
+      "name_es": "Horacio"
+    },
+    "SV023": {
+      "name_en": "Sammy",
+      "name_es": "Sammy"
+    },
+    "SV024": {
+      "name_en": "Wolfgang",
+      "name_es": "Lebry"
+    },
+    "SV025": {
+      "name_en": "Don Bergman",
+      "name_es": "Oberman",
+      "nickname_en": "Dobbs",
+      "nickname_es": "Obi"
+    },
+    "SV026": {
+      "name_en": "Yorke",
+      "name_es": "Terri"
+    },
+    "SV027": {
+      "name_en": "Nelle",
+      "name_es": "Nelle"
+    },
+    "SVLeaf": {
+      "name_en": "???",
+      "name_es": "(?)"
+    }
+  }
+}

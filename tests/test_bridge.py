@@ -6,8 +6,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "client"))
-from bridge import (goal_reached, native_map_name, read_checks, write_native_catalog,
-                    write_native_snapshot, write_snapshot)
+from bridge import (goal_message, goal_reached, native_map_name, read_checks, write_native_catalog,
+                    write_native_snapshot, write_native_treasure_items, write_snapshot)
 
 
 class TestBridge(unittest.TestCase):
@@ -44,6 +44,47 @@ class TestBridge(unittest.TestCase):
         self.assertFalse(goal_reached({"type": "rescue_olimar"}, received))
         self.assertFalse(goal_reached({"type": "olimar_shipwreck"}, received))
         self.assertFalse(goal_reached({"type": "defeat_louie"}, received))
+
+    def test_goal_messages_all_six_goals(self):
+        self.assertIn("5 tesoros", goal_message({"type": "treasure_hunt", "required": 5}))
+        self.assertIn("3 áreas", goal_message({"type": "unlock_areas", "item_ids": [1, 2, 3]}))
+        self.assertIn("8 Flarlic", goal_message({"type": "expand_field"}))
+        self.assertIn("Olimar", goal_message({"type": "rescue_olimar"}))
+        self.assertIn("odisea", goal_message({"type": "olimar_shipwreck"}))
+        self.assertIn("Louie", goal_message({"type": "defeat_louie"}))
+
+    def test_native_catalog_exports_creaturesanity(self):
+        world_checks = {
+            9001: {"category": "encounters", "map": "Cave001/Cave001_F01.json"},
+            9002: {"category": "encounters", "map": "Area002/day.json"},
+            9003: {"category": "discovery", "map": "Area002/day.json"},
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "locations.native"
+            write_native_catalog(
+                path,
+                {"seed": "test", "team": 0, "slot": 1},
+                {"treasures": [], "story_markers": [], "world_check_ids": [9001, 9002, 9003]},
+                [],
+                [],
+                world_checks_by_id=world_checks,
+            )
+            rows = path.read_text(encoding="utf-8").splitlines()[2:]
+            self.assertEqual(set(rows), {"C CAVE001_F01 * 9001", "C AREA002 * 9002"})
+
+    def test_native_treasure_items_three_columns(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "treasure-items.native"
+            write_native_treasure_items(path)
+            lines = path.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(lines[0], "P4TR1")
+            self.assertGreater(len(lines), 100)
+            for row in lines[1:20]:
+                parts = row.split(" ")
+                self.assertEqual(len(parts), 3)
+                self.assertTrue(parts[0].isdigit())
+                self.assertTrue(parts[1].isupper() or "_" in parts[1])
+                self.assertTrue(parts[2].isdigit())
 
     def test_native_snapshot(self):
         with tempfile.TemporaryDirectory() as folder:

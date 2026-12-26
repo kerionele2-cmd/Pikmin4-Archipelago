@@ -25,7 +25,15 @@
 - **Iconos de mando en el juego**: selector integrado en **Ajustes → Botones del mando** para **Nintendo (Original)**, **PS5 (DualSense)**, **PS4 (DualShock 4)** y **Xbox**.
 - **215 tesoros reales** (`OTA...`) con nombres oficiales en inglés y español (`worlds/pikmin4/real_treasures.json`), respetando las áreas elegidas en el YAML (`first_two`, `first_three`, `all_areas`), cuevas (`CAVE_PARENT`) y puesto de rescate.
 - **Skip de tutoriales/diálogos repetitivos**: omite avisos de relleno manteniendo los controles en pantalla y los desbloqueos de historia intactos.
-- **Hook nativo `GiveTreasure` (`main + 0x1f03570`)**: detecta al instante los tesoros recogidos (y prepara la base para *treasure shuffle* completo).
+- **6 objetivos disponibles** (`goal`):
+  - *Ítems / tokens AP:* `treasure_hunt`, `unlock_areas`, `expand_field` (8 *Flarlic*).
+  - *Eventos de historia en el juego:* `rescue_olimar` (`bPostEndingSave` en `save+0x1268`), `olimar_shipwreck` (`bPostEndingSaveHeroStory` en `save+0x1269`) y `defeat_louie` (`BOSSINU2` en `CAVE016_F19`).
+- **7 cebollas individuales + Glow Pikmin**: cada tipo se desbloquea en vivo (`UniteOnyon` / `UnionPikmin`) y `Glow Pikmin` se requiere junto a los rescates para las expediciones nocturnas (`include_night`).
+- **Flarlic progresivo en vivo**: amplía el límite del escuadrón (`20 → 30 → … → 100`) directamente en `save+0x368` al recibir el ítem.
+- **Lustronio desbloqueado + Pases de área (`Requiere Pase AP`)**: entrega segura mediante `AddSparklium` (`main+0x1ca96e0`) y `AddOtakaraSparklium` (`main+0x1cabf10`), mientras las zonas permanecen bloqueadas hasta recibir su Pase AP.
+- **Banners de notificación estilo Pikmin 4 (`P4NT1`)**: cola flotante translúcida en el lado derecho coloreada por tipo de ítem de Archipelago.
+- **Creaturesanity y rescates en vivo**: hooks en `GiveCreature` (`main+0x1f04600`) y `GiveRescue` (`main+0x1f03bb0`) para enviar checks sin esperar al final del día.
+- **YAMLs de ejemplo**: `examples/Pikmin4.yaml` y `examples/keiron-test.yaml` (perfil rápido y fácil para probar todas las funciones nuevas).
 
 ---
 
@@ -78,10 +86,13 @@ py -3 -m unittest discover -s tests -v
 - [x] Parche estático `mission.pak` (objetivo dinámico sin lag)
 - [x] Iconos de mando PS5 / PS4 / Xbox / Nintendo en el juego
 - [x] Skip de tutoriales y diálogos repetitivos
-- [x] Catálogo de 215 tesoros reales e ítems `Treasure: ...` en `.apworld`
-- [x] Hook `GiveTreasure` (`main + 0x1f03570`) y cola inversa de entrega en `pluckomp-ap.exe`
-- [x] Nuevo objetivo `rescue_olimar` (`Olimar Rescued`) y título `Misión : Ganar Archipelago`
-- [x] Base de **Creaturesanity** (`creaturesanity`, 114 especies reales + hook `GiveCreature` en `main + 0x1f04600`)
-- [ ] Enlazar derrotas de `p4ap-creatures.log` al envío automático de checks
-- [ ] Flarlic progresivo en vivo dentro del juego (`20 → 30 → … → 100` Pikmin)
-- [ ] Detección de múltiples rescates por mapa (`GiveRescue`)
+- [x] Catálogo de 215 tesoros reales (`real_treasures.json`) y 29 náufragos (`real_castaways.json`)
+- [x] Hook `GiveTreasure` (`main + 0x1f03570`) y entrega segura de Lustronio (`AddSparklium` / `AddOtakaraSparklium`)
+- [x] 6 objetivos (`treasure_hunt`, `unlock_areas`, `expand_field` + eventos `rescue_olimar`, `olimar_shipwreck`, `defeat_louie`)
+- [x] 7 cebollas individuales en vivo + `Glow Pikmin` requerido para expediciones nocturnas
+- [x] **Flarlic progresivo en vivo** (`20 → 30 → … → 100` Pikmin, `save+0x368`)
+- [x] Bloqueo de zonas por Pase AP con texto `Requiere Pase AP` en `mission.pak`
+- [x] Banners de notificación nativos estilo Pikmin 4 (`P4NT1`)
+- [x] **Creaturesanity** en vivo (`GiveCreature`, `main + 0x1f04600`) y **rescates en vivo** (`GiveRescue`, `main + 0x1f03bb0`)
+- [ ] Localizar dirección en vivo de `OnyonPikminNum` (cantidad de Pikmin guardados en la cebolla)
+- [ ] Publicar release `v0.1.0-beta.6` (pendiente de pruebas finales)

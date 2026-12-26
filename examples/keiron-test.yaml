@@ -1,0 +1,41 @@
+name: keiron
+game: Pikmin 4
+Pikmin 4:
+  # Facil y rapido para probar todo lo nuevo
+  area_scope: first_two
+  area_unlocks: progressive
+  include_caves: true
+  individual_cave_keys: false
+  include_olimar: false
+  include_command_post: false
+
+  # Historia y progresion completa (7 cebollas individuales + Glow + Flarlic + rescates)
+  story_logic: true
+  story_components: true
+  onion_logic: true
+  flarlic_logic: true
+  rescue_logic: true
+  oatchi_logic: true
+  include_night: true
+  surface_treasures: true
+
+  # Checks en vivo
+  creaturesanity: true
+  encounter_checks: false
+  exploration_checks: false
+  wild_pikmin_checks: false
+  breakable_checks: false
+  mechanism_checks: false
+  discovery_checks: false
+
+  # Dificultad facil y objetivo rapido
+  creature_activity: easy
+  goal: expand_field # facil: junta 8 Flarlic (o cambia a treasure_hunt / rescue_olimar / olimar_shipwreck / defeat_louie)
+  treasure_goal_percentage: 25
+
+  # Colocacion local/multiworld
+  randomizer: multiworld
+  pass_placement: inherit
+  key_placement: inherit
+  story_placement: inherit
+  token_placement: inherit
