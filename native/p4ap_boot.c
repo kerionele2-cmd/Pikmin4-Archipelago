@@ -1122,6 +1122,7 @@ static void p4ap_observe_collect_history(uint64_t controller) {
 #define P4_SAVE_TOTAL_KIRA 0x2ccu
 #define P4_SAVE_FAME_POINT 0xac8u
 #define P4_SAVE_FLARLIC_CAP 0x368u
+#define P4_SAVE_ONYON_PIKMIN_NUM 0x290u
 #define P4_SAVE_UNION_PIKMIN 0x658u
 #define P4_SAVE_UNITE_ONYON 0x668u
 #define P4_SAVE_POST_ENDING 0x1268u
@@ -1229,8 +1230,9 @@ static void p4_apply_area_passes(Cpu *c) {
     /* Wait until a real save is loaded before applying sandbox overrides (prevents crashing LoadSaveData). */
     int32_t saved_num = mem_guest_readable(save, 0x8cu) ? *(const int32_t *)(uintptr_t)(save + 0x88u) : 0;
     int save_ready = !__atomic_load_n(&p4ap_title_visible, __ATOMIC_RELAXED) && saved_num > 0;
-    /* Apply received individual AP Onions to UniteOnyon (save+0x668) & UnionPikmin (save+0x658).
-       When onion-mode.native is 1 (randomize_red_onion), also lock Red (color 0) until received from AP. */
+    /* Apply received individual AP Onions to UniteOnyon (save+0x668), UnionPikmin (save+0x658),
+       and OnyonPikminNum (save+0x290: TArray<TArray<int32_t>> indexed by EPikminColor, [leaf, bud, flower, ?]).
+       When onion-mode.native is 1 (randomize_red_onion), also lock Red (color 0) and zero its Onion count. */
     if (save_ready && mem_guest_readable(save, 0x678)) {
         int rand_red = p4ap_read_onion_mode(directory);
         unsigned onion_mask = 0u;
@@ -1243,6 +1245,8 @@ static void p4_apply_area_passes(Cpu *c) {
         int32_t up_count = *(const int32_t *)(uintptr_t)(save + P4_SAVE_UNION_PIKMIN + 8u);
         uint64_t uo_data = p4_read64(save + P4_SAVE_UNITE_ONYON);
         int32_t uo_count = *(const int32_t *)(uintptr_t)(save + P4_SAVE_UNITE_ONYON + 8u);
+        uint64_t op_data = p4_read64(save + P4_SAVE_ONYON_PIKMIN_NUM);
+        int32_t op_count = *(const int32_t *)(uintptr_t)(save + P4_SAVE_ONYON_PIKMIN_NUM + 8u);
         if (up_data && up_count > 0 && up_count <= 32 && mem_guest_readable(up_data, (uint64_t)up_count) &&
             uo_data && uo_count > 0 && uo_count <= 32 && mem_guest_readable(uo_data, (uint64_t)uo_count)) {
             static const int managed_colors[8] = {0, 1, 2, 3, 4, 5, 6, 7};
@@ -1252,16 +1256,40 @@ static void p4_apply_area_passes(Cpu *c) {
                 if (color >= up_count || color >= uo_count) continue;
                 uint8_t *up = (uint8_t *)(uintptr_t)(up_data + (uint64_t)color);
                 uint8_t *uo = (uint8_t *)(uintptr_t)(uo_data + (uint64_t)color);
+                int32_t *op_leaf = NULL;
+                int32_t op_ecnt = 0;
+                if (op_data && color < op_count && mem_guest_readable(op_data, (uint64_t)op_count * 16u)) {
+                    uint64_t eptr = p4_read64(op_data + (uint64_t)color * 16u);
+                    op_ecnt = *(const int32_t *)(uintptr_t)(op_data + (uint64_t)color * 16u + 8u);
+                    if (eptr && op_ecnt > 0 && op_ecnt <= 8 && mem_guest_readable(eptr, (uint64_t)op_ecnt * 4u))
+                        op_leaf = (int32_t *)(uintptr_t)eptr;
+                }
                 if (onion_mask & (1u << (unsigned)color)) {
-                    if (*uo == 0 || *up == 0) {
+                    int was_locked = (*uo == 0 || *up == 0);
+                    if (was_locked) {
                         *uo = 1;
                         *up = 1;
-                        rt_log("p4ap: unlocked AP Onion color %d", color);
+                        if (op_leaf) {
+                            int32_t total = 0;
+                            for (int32_t m = 0; m < op_ecnt; ++m) total += op_leaf[m];
+                            if (total < 5) op_leaf[0] += (5 - total);
+                        }
+                        rt_log("p4ap: unlocked AP Onion color %d (+5 Pikmin ensured)", color);
                     }
-                } else if (rand_red && color == 0 && (*uo != 0 || *up != 0)) {
-                    *uo = 0;
-                    *up = 0;
-                    rt_log("p4ap: locked Red Onion (color 0, awaiting AP Red Onion)");
+                } else if (rand_red && color == 0) {
+                    if (*uo != 0 || *up != 0) {
+                        *uo = 0;
+                        *up = 0;
+                        rt_log("p4ap: locked Red Onion (color 0, awaiting AP Red Onion)");
+                    }
+                    if (op_leaf) {
+                        for (int32_t m = 0; m < op_ecnt; ++m) {
+                            if (op_leaf[m] != 0) {
+                                op_leaf[m] = 0;
+                                rt_log("p4ap: zeroed Red Onion Pikmin slot %d (awaiting AP Red Onion)", m);
+                            }
+                        }
+                    }
                 }
             }
         }
