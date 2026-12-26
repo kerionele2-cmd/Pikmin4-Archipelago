@@ -221,6 +221,10 @@ def build_mission_pak(
             f"Carrot4/Content/Localization/NpcName/{lang}/NpcName.locres"
             for lang in ("es-419", "es", "en-US", "en-GB")
         }
+        area_targets = {
+            f"Carrot4/Content/Localization/AreaSelectDay/{lang}/AreaSelectDay.locres"
+            for lang in ("es-419", "es", "en-US", "en-GB")
+        }
         target_entries: dict[str, int] = {}
         doff = 0
         num_dirs, = struct.unpack_from("<i", fd, doff)
@@ -234,7 +238,7 @@ def build_mission_pak(
                 eoff, = struct.unpack_from("<i", fd, doff)
                 doff += 4
                 full = dname + fname
-                if full in mission_targets or full in npc_targets:
+                if full in mission_targets or full in npc_targets or full in area_targets:
                     target_entries[full] = eoff
 
         tail = bytearray()
@@ -254,6 +258,12 @@ def build_mission_pak(
                     ("MainMission", "Main_05_Olimar_Parent"): title_text,
                     ("MainMission", "Main_05_Olimar_Child_01_Info"): goal_text,
                     ("MainMission", "Main_05_Olimar_Child_01_Purpose"): title_text,
+                }
+            elif rel in area_targets:
+                is_en = "/en-" in rel
+                hint = "Requires AP Area Pass" if is_en else "Requiere Pase AP"
+                repl = {
+                    ("AreaSelectDay", "AreaUnlockHint"): hint,
                 }
             else:
                 repl = {
