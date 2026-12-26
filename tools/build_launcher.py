@@ -15,14 +15,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage-only", action="store_true")
     args = parser.parse_args()
-    subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
-                    "--onefile", "--windowed", "--name", Path(NAME).stem,
-                    "--icon", str(ROOT / "assets/launcher.ico"),
-                    "--add-data", f"{ROOT / 'assets'};assets",
-                    "--paths", str(ROOT), "--distpath", str(STAGING),
-                    "--workpath", str(ROOT / "build/pyinstaller/work"),
-                    "--specpath", str(ROOT / "build/pyinstaller"),
-                    str(ROOT / "Start Pikmin AP.pyw")], cwd=ROOT, check=True)
+    cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
+           "--onefile", "--windowed", "--name", Path(NAME).stem,
+           "--icon", str(ROOT / "assets/launcher.ico"),
+           "--add-data", f"{ROOT / 'assets'};assets"]
+    for name in ("treasures.json", "treasure_candidates.json", "story_catalog.json",
+                 "exploration_catalog.json", "world_checks.json"):
+        cmd.extend(["--add-data", f"{ROOT / 'worlds/pikmin4' / name};worlds/pikmin4"])
+    cmd.extend(["--paths", str(ROOT), "--distpath", str(STAGING),
+                "--workpath", str(ROOT / "build/pyinstaller/work"),
+                "--specpath", str(ROOT / "build/pyinstaller"),
+                str(ROOT / "Start Pikmin AP.pyw")])
+    subprocess.run(cmd, cwd=ROOT, check=True)
     if not args.stage_only:
         try:
             os.replace(STAGING / NAME, ROOT / NAME)

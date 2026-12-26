@@ -192,6 +192,12 @@ class Launcher:
         self.runtime = None
         self.events = queue.Queue()
         self.tracker_data = {}
+        self.marker_coords = self._load_marker_coords()
+        self.map_view = {"scale": 1.0, "offset_x": 0.0, "offset_y": 0.0, "drag": None, "auto": True}
+        self._map_points = []
+        self._map_selected_id = None
+        self._map_hover_id = None
+        self._map_visible = []
         self.password = tk.StringVar()
         self.last_rows = None
         self.last_patch_info = tk.StringVar(
@@ -609,7 +615,15 @@ class Launcher:
         pane.add(left, weight=3)
         pane.add(right, weight=1)
 
-        table_outer = tk.Frame(left, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1)
+        self.tracker_views = ttk.Notebook(left)
+        self.tracker_views.pack(fill="both", expand=True)
+        list_tab = tk.Frame(self.tracker_views, bg=BG_MAIN)
+        map_tab = tk.Frame(self.tracker_views, bg=BG_MAIN)
+        self.tracker_views.add(list_tab, text="Lista")
+        self.tracker_views.add(map_tab, text="Mapa")
+        self.tracker_views.bind("<<NotebookTabChanged>>", lambda _: self.render_map())
+
+        table_outer = tk.Frame(list_tab, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1)
         table_outer.pack(fill="both", expand=True)
         self.locations = ttk.Treeview(table_outer, columns=("status", "category", "name"), show="headings")
         self.locations.heading("status", text="Estado")
@@ -623,6 +637,39 @@ class Launcher:
         scroll = ttk.Scrollbar(table_outer, orient="vertical", command=self.locations.yview)
         scroll.pack(side="right", fill="y")
         self.locations.configure(yscrollcommand=scroll.set)
+
+        map_bar = tk.Frame(map_tab, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1, padx=8, pady=6)
+        map_bar.pack(fill="x", pady=(0, 6))
+        tk.Label(map_bar, text="Mapa:", bg=BG_CARD, fg=FG_MUTED, font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0, 6))
+        self.map_choice = tk.StringVar(value="")
+        self.map_box = ttk.Combobox(map_bar, textvariable=self.map_choice, state="readonly", width=30)
+        self.map_box.pack(side="left", padx=(0, 10))
+        self.map_choice.trace_add("write", lambda *_: self._reset_map_view())
+        ttk.Button(map_bar, text="Ajustar", command=self._reset_map_view).pack(side="left", padx=(0, 10))
+        self.map_legend = tk.Label(
+            map_bar,
+            text="● Tesoros  ● Criaturas  ● Historia  ● Hecha (verde)",
+            bg=BG_CARD,
+            fg=FG_MUTED,
+            font=("Segoe UI", 8),
+        )
+        self.map_legend.pack(side="left")
+        self.map_count = tk.StringVar(value="0 puntos")
+        tk.Label(map_bar, textvariable=self.map_count, bg=BG_CARD, fg=TEAL, font=("Segoe UI", 8, "bold")).pack(side="right")
+
+        map_outer = tk.Frame(map_tab, bg=BG_INPUT, highlightbackground=BG_BORDER, highlightthickness=1)
+        map_outer.pack(fill="both", expand=True)
+        self.map_canvas = tk.Canvas(map_outer, bg="#0d141c", highlightthickness=0, cursor="crosshair")
+        self.map_canvas.pack(fill="both", expand=True)
+        self.map_status = tk.StringVar(value="Pasa el cursor por un punto o haz clic para seleccionarlo.")
+        tk.Label(map_tab, textvariable=self.map_status, bg=BG_MAIN, fg=FG_MUTED,
+                 font=("Segoe UI", 8), anchor="w").pack(fill="x", pady=(4, 0))
+        self.map_canvas.bind("<Configure>", lambda _: self.render_map())
+        self.map_canvas.bind("<Motion>", self._on_map_motion)
+        self.map_canvas.bind("<ButtonPress-1>", self._on_map_press)
+        self.map_canvas.bind("<B1-Motion>", self._on_map_drag)
+        self.map_canvas.bind("<ButtonRelease-1>", self._on_map_release)
+        self.map_canvas.bind("<MouseWheel>", self._on_map_zoom)
 
         inv_outer, inv_inner = self._card(right, padding=(12, 10))
         inv_outer.pack(fill="both", expand=True, padx=(10, 0))
@@ -1138,6 +1185,199 @@ class Launcher:
         self.inventory.delete(0, "end")
         for item in self.tracker_data.get("inventory", []):
             self.inventory.insert("end", f'{item["count"]} × {item["name"]}')
+        self._map_visible = visible
+        self._refresh_map_choices()
+        self.render_map()
+
+    @staticmethod
+    def _load_marker_coords():
+        base = next((p for p in (ROOT / "worlds/pikmin4", RESOURCES / "worlds/pikmin4") if p.is_dir()), None)
+        if base is None:
+            return {}
+        coords = {}
+        sources = (
+            ("treasures.json", "treasures"),
+            ("treasure_candidates.json", "treasures"),
+            ("story_catalog.json", "markers"),
+            ("exploration_catalog.json", "markers"),
+            ("world_checks.json", "markers"),
+        )
+        for filename, key in sources:
+            path = base / filename
+            if not path.is_file():
+                continue
+            try:
+                items = json.loads(path.read_text(encoding="utf-8")).get(key, [])
+            except (OSError, ValueError):
+                continue
+            for item in items:
+                pos = item.get("position")
+                loc_id = item.get("id")
+                if not isinstance(loc_id, int) or not isinstance(pos, dict):
+                    continue
+                x, y = pos.get("x"), pos.get("y")
+                if not isinstance(x, (int, float)) or not isinstance(y, (int, float)):
+                    continue
+                raw_map = str(item.get("map") or item.get("group") or item.get("area") or "Desconocido")
+                map_label = raw_map.replace(".json", "")
+                area_label = str(item.get("area") or item.get("group") or "")
+                coords[loc_id] = (float(x), float(y), float(pos.get("z", 0.0)), map_label, area_label)
+        return coords
+
+    def _refresh_map_choices(self):
+        if not hasattr(self, "map_box"):
+            return
+        counts = {}
+        for loc_id, _name, _checked, _cat in self._map_visible:
+            info = self.marker_coords.get(loc_id)
+            if not info:
+                continue
+            counts[info[3]] = counts.get(info[3], 0) + 1
+        choices = sorted(counts.keys(), key=lambda m: (-counts[m], m))
+        self.map_box["values"] = choices
+        current = self.map_choice.get()
+        if choices and current not in counts:
+            self.map_view["auto"] = True
+            self.map_choice.set(choices[0])
+        elif not choices:
+            self.map_choice.set("")
+
+    def _reset_map_view(self):
+        self.map_view["auto"] = True
+        self.map_view["drag"] = None
+        self.render_map()
+
+    def _current_map_points(self):
+        chosen = self.map_choice.get()
+        if not chosen:
+            return []
+        pts = []
+        for loc_id, name, checked, category in self._map_visible:
+            info = self.marker_coords.get(loc_id)
+            if not info or info[3] != chosen:
+                continue
+            pts.append((loc_id, name, checked, category, info[0], info[1]))
+        return pts
+
+    def render_map(self):
+        if not hasattr(self, "map_canvas"):
+            return
+        canvas = self.map_canvas
+        canvas.delete("all")
+        self._map_points = []
+        w = max(canvas.winfo_width(), 100)
+        h = max(canvas.winfo_height(), 100)
+        # Subtle grid background
+        step = 48
+        for gx in range(0, w, step):
+            canvas.create_line(gx, 0, gx, h, fill="#16212e")
+        for gy in range(0, h, step):
+            canvas.create_line(0, gy, w, gy, fill="#16212e")
+        pts = self._current_map_points()
+        self.map_count.set(f"{len(pts)} puntos")
+        if not pts:
+            msg = "Sin coordenadas para el filtro actual." if self.tracker_data.get("locations") else "Conecta una partida para ver el mapa."
+            canvas.create_text(w / 2, h / 2, text=msg, fill=FG_MUTED, font=("Segoe UI", 10))
+            return
+        xs = [p[4] for p in pts]
+        ys = [p[5] for p in pts]
+        min_x, max_x = min(xs), max(xs)
+        min_y, max_y = min(ys), max(ys)
+        cx = (min_x + max_x) / 2
+        cy = (min_y + max_y) / 2
+        if self.map_view["auto"]:
+            span_x = max(max_x - min_x, 100.0)
+            span_y = max(max_y - min_y, 100.0)
+            scale = min((w - 56) / span_x, (h - 56) / span_y)
+            self.map_view["scale"] = scale
+            self.map_view["offset_x"] = w / 2 - cx * scale
+            self.map_view["offset_y"] = h / 2 + cy * scale
+            self.map_view["auto"] = False
+        scale = self.map_view["scale"]
+        ox = self.map_view["offset_x"]
+        oy = self.map_view["offset_y"]
+        colors = {
+            "Tesoros": "#ffd43b",
+            "Criaturas": "#ff6b6b",
+            "Objetos": "#ffa94d",
+            "Rutas y entorno": "#5ec4b6",
+            "Historia": "#74c0fc",
+            "General": "#ced4da",
+        }
+        # Draw pending first, then completed/selected on top for readability
+        for loc_id, name, checked, category, x, y in pts:
+            sx = x * scale + ox
+            sy = -y * scale + oy
+            self._map_points.append((sx, sy, loc_id, name, checked, category))
+            if sx < -20 or sx > w + 20 or sy < -20 or sy > h + 20:
+                continue
+            r = 6 if loc_id == self._map_selected_id else (5 if loc_id == self._map_hover_id else 4)
+            fill = OK if checked else colors.get(category, "#ced4da")
+            outline = "#ffffff" if loc_id in (self._map_selected_id, self._map_hover_id) else "#0d141c"
+            width = 2 if loc_id == self._map_selected_id else 1
+            canvas.create_oval(sx - r, sy - r, sx + r, sy + r, fill=fill, outline=outline, width=width)
+
+    def _hit_test_map(self, event):
+        best = None
+        best_d2 = 12 * 12
+        for sx, sy, loc_id, name, checked, category in self._map_points:
+            d2 = (sx - event.x) ** 2 + (sy - event.y) ** 2
+            if d2 <= best_d2:
+                best_d2 = d2
+                best = (loc_id, name, checked, category)
+        return best
+
+    def _on_map_motion(self, event):
+        hit = self._hit_test_map(event)
+        new_hover = hit[0] if hit else None
+        if hit:
+            status = "Hecha" if hit[2] else "Pendiente"
+            self.map_status.set(f"[{hit[3]} · {status}] {hit[1]}")
+        if new_hover != self._map_hover_id:
+            self._map_hover_id = new_hover
+            self.render_map()
+
+    def _on_map_press(self, event):
+        self.map_view["drag"] = (event.x, event.y, False)
+
+    def _on_map_drag(self, event):
+        drag = self.map_view.get("drag")
+        if not drag:
+            return
+        dx = event.x - drag[0]
+        dy = event.y - drag[1]
+        moved = drag[2] or abs(dx) > 3 or abs(dy) > 3
+        self.map_view["offset_x"] += dx
+        self.map_view["offset_y"] += dy
+        self.map_view["drag"] = (event.x, event.y, moved)
+        self.render_map()
+
+    def _on_map_release(self, event):
+        drag = self.map_view.get("drag")
+        self.map_view["drag"] = None
+        if drag and drag[2]:
+            return
+        hit = self._hit_test_map(event)
+        if hit:
+            self._map_selected_id = hit[0]
+            iid = str(hit[0])
+            if self.locations.exists(iid):
+                self.locations.selection_set(iid)
+                self.locations.see(iid)
+            status = "Hecha" if hit[2] else "Pendiente"
+            self.map_status.set(f"Seleccionada ({status}): {hit[1]}")
+            self.render_map()
+
+    def _on_map_zoom(self, event):
+        factor = 1.2 if event.delta > 0 else 1 / 1.2
+        old_scale = self.map_view["scale"]
+        new_scale = max(0.005, min(20.0, old_scale * factor))
+        ratio = new_scale / old_scale if old_scale else 1.0
+        self.map_view["offset_x"] = event.x - (event.x - self.map_view["offset_x"]) * ratio
+        self.map_view["offset_y"] = event.y - (event.y - self.map_view["offset_y"]) * ratio
+        self.map_view["scale"] = new_scale
+        self.map_view["auto"] = False
+        self.render_map()
 
     def send_selected_location(self):
         bridge = getattr(self, "active_bridge", None)
@@ -1423,6 +1663,12 @@ class Launcher:
             return
         threading.Thread(target=self.read_logs, args=(self.process,), daemon=True).start()
         self.tracker_data = {}
+        self.marker_coords = self._load_marker_coords()
+        self.map_view = {"scale": 1.0, "offset_x": 0.0, "offset_y": 0.0, "drag": None, "auto": True}
+        self._map_points = []
+        self._map_selected_id = None
+        self._map_hover_id = None
+        self._map_visible = []
         self.last_rows = None
         self.render_tracker()
         self._set_status("Preparando", WARN)
@@ -1532,6 +1778,17 @@ def main():
             app.locations.selection_set("1")
             app.send_selected_location()
             assert read_json(Path(folder) / "manual-checks.json")["checked_locations"] == [1]
+        assert len(app.marker_coords) > 1000
+        sample_id = next(iter(app.marker_coords))
+        app.tracker_data = {"session": {"seed": "test", "team": 0, "slot": 1},
+                            "locations": [{"id": sample_id, "name": "Area001 - Test Marker", "category": "Tesoros", "checked": False}],
+                            "inventory": [],
+                            "goal": {"type": "expand_field", "item_id": 1, "required": 8}}
+        app.render_tracker()
+        app.tracker_views.select(1)
+        root.update_idletasks()
+        assert app.map_choice.get() != ""
+        assert len(app._map_points) == 1
         assert app.randomizer_editor.tabs.index("end") == 5
         from tools.dandori_preset import DEFAULTS
         assert len(app.randomizer_editor.collect()) == len(DEFAULTS)
