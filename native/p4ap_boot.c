@@ -793,12 +793,30 @@ static void p4ap_observe_save_layout(void) {
             if (val != 0) fprintf(file, "save+0x%x=%d(0x%x)\n", off, val, (unsigned)val);
         }
         fprintf(file, "[UnionPikmin_UniteOnyon]\n");
-        fprintf(file, "UnionPikmin data=0x%llx count=%d\n",
-                (unsigned long long)p4_read64(save + 0x658),
-                *(const int32_t *)(uintptr_t)(save + 0x660));
-        fprintf(file, "UniteOnyon data=0x%llx count=%d\n",
-                (unsigned long long)p4_read64(save + 0x668),
-                *(const int32_t *)(uintptr_t)(save + 0x670));
+        uint64_t up_d = p4_read64(save + 0x658);
+        int32_t up_c = *(const int32_t *)(uintptr_t)(save + 0x660);
+        uint64_t uo_d = p4_read64(save + 0x668);
+        int32_t uo_c = *(const int32_t *)(uintptr_t)(save + 0x670);
+        fprintf(file, "UnionPikmin data=0x%llx count=%d:", (unsigned long long)up_d, up_c);
+        if (up_d && up_c > 0 && up_c <= 32 && mem_guest_readable(up_d, (uint64_t)up_c)) {
+            for (int32_t k = 0; k < up_c; ++k) fprintf(file, " %u", ((const uint8_t *)(uintptr_t)up_d)[k]);
+        }
+        fprintf(file, "\nUniteOnyon data=0x%llx count=%d:", (unsigned long long)uo_d, uo_c);
+        if (uo_d && uo_c > 0 && uo_c <= 32 && mem_guest_readable(uo_d, (uint64_t)uo_c)) {
+            for (int32_t k = 0; k < uo_c; ++k) fprintf(file, " %u", ((const uint8_t *)(uintptr_t)uo_d)[k]);
+        }
+        fprintf(file, "\n[StorySummary_PikminArrays]\n");
+        static const uint32_t ss_arrs[] = {0x270u, 0x280u, 0x290u, 0x2a0u, 0x2b0u, 0x338u, 0x348u};
+        for (size_t a = 0; a < sizeof ss_arrs / sizeof ss_arrs[0]; ++a) {
+            uint32_t off = ss_arrs[a];
+            uint64_t ptr = p4_read64(save + off);
+            int32_t cnt = *(const int32_t *)(uintptr_t)(save + off + 8u);
+            fprintf(file, "save+0x%x ptr=0x%llx count=%d i32:", off, (unsigned long long)ptr, cnt);
+            if (ptr && cnt > 0 && cnt <= 32 && mem_guest_readable(ptr, (uint64_t)cnt * 4u)) {
+                for (int32_t k = 0; k < cnt; ++k) fprintf(file, " %d", ((const int32_t *)(uintptr_t)ptr)[k]);
+            }
+            fprintf(file, "\n");
+        }
         static const uint32_t sub_offs[] = {0x1f0u, 0x200u, 0x208u, 0x210u};
         for (size_t s = 0; s < sizeof sub_offs / sizeof sub_offs[0]; ++s) {
             uint64_t sub = mem_guest_readable(root, sub_offs[s] + 8) ? p4_read64(root + sub_offs[s]) : 0;
