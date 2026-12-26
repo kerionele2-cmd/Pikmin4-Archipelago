@@ -910,10 +910,13 @@ static void p4ap_observe_collect_history(uint64_t controller) {
 }
 
 #define P4_SAVE_TOTAL_KIRA 0x2ccu
+#define P4_SAVE_FAME_POINT 0xac8u
 #define P4_SAVE_FLARLIC_CAP 0x368u
+#define P4_ADD_SPARKLIUM 0x1ca96e0u
+#define P4_SPARK_MGR_ROOT 0x93c1090u
 #define P4_ITEM_FLARLIC 0x504B4207
 
-static void p4_apply_area_passes(void) {
+static void p4_apply_area_passes(Cpu *c) {
     const char *directory = getenv("P4AP_BRIDGE_DIR");
     char session[sizeof p4_session] = {0};
     size_t count = 0;
@@ -967,20 +970,33 @@ static void p4_apply_area_passes(void) {
     /* Wait until a real save is loaded before applying sandbox overrides (prevents crashing LoadSaveData). */
     int32_t saved_num = mem_guest_readable(save, 0x8cu) ? *(const int32_t *)(uintptr_t)(save + 0x88u) : 0;
     int save_ready = !__atomic_load_n(&p4ap_title_visible, __ATOMIC_RELAXED) && saved_num > 0;
-    /* Sandbox-only helper: keep Sparklium (FamePoint save+0xac8 + Summary save+0x2cc/0x328) at least P4AP_TEST_KIRA. */
+    /* Sandbox-only helper: add live Sparklium via AddSparklium (0x1ca96e0) so the HUD refreshes. */
     if (save_ready && mem_guest_readable(save, 0xad0)) {
         const char *env = getenv("P4AP_TEST_KIRA");
         if (env && *env) {
             int32_t val = (int32_t)strtol(env, NULL, 10);
             if (val >= 0 && val <= 999999) {
-                int32_t *fame_ptr = (int32_t *)(uintptr_t)(save + 0xac8u);
+                int32_t *fame_ptr = (int32_t *)(uintptr_t)(save + P4_SAVE_FAME_POINT);
                 int32_t *kira_ptr = (int32_t *)(uintptr_t)(save + P4_SAVE_TOTAL_KIRA);
                 int32_t *otakara_ptr = (int32_t *)(uintptr_t)(save + 0x328u);
                 int32_t gensei = *(const int32_t *)(uintptr_t)(save + 0x324u);
                 if (*fame_ptr < val || *kira_ptr < val) {
-                    rt_log("p4ap-sandbox: set Sparklium fame %d->%d summary %d->%d (saved=%d)",
-                           *fame_ptr, val, *kira_ptr, val, saved_num);
-                    *fame_ptr = val;
+                    int32_t delta = val - *fame_ptr;
+                    uint64_t spark_mgr = mem_guest_readable(p4_main + P4_SPARK_MGR_ROOT, 8)
+                        ? p4_read64(p4_main + P4_SPARK_MGR_ROOT) : 0;
+                    if (delta > 0 && spark_mgr && c) {
+                        uint64_t saved_x[9];
+                        __uint128_t saved_v[8];
+                        memcpy(saved_x, c->x, sizeof saved_x);
+                        memcpy(saved_v, c->v, sizeof saved_v);
+                        rt_log("p4ap-sandbox: calling AddSparklium(mgr=0x%llx, delta=%d) [%d -> %d]",
+                               (unsigned long long)spark_mgr, delta, *fame_ptr, val);
+                        rt_call(c, p4_main + P4_ADD_SPARKLIUM, 3, spark_mgr, (uint64_t)(uint32_t)delta, 0ull);
+                        memcpy(c->x, saved_x, sizeof saved_x);
+                        memcpy(c->v, saved_v, sizeof saved_v);
+                    } else {
+                        *fame_ptr = val;
+                    }
                     *kira_ptr = val;
                     *otakara_ptr = val > gensei ? val - gensei : val;
                 }
@@ -1470,7 +1486,7 @@ static void p4_controller_tick(Cpu *c) {
     if ((frames % 120) == 0) {
         p4ap_observe_save_layout();
         p4ap_observe_collect_history(c->x[0]);
-        p4_apply_area_passes();
+        p4_apply_area_passes(c);
         p4ap_grant_received_treasures(c);
     }
     __attribute__((musttail)) return p4_tick_original(c);
