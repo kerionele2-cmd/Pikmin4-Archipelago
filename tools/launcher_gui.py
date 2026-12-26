@@ -56,7 +56,9 @@ OPTION_HELP = {
         {"treasure_hunt": "Consigue los Treasure Token indicados en el tracker. Recíbelos al completar ubicaciones propias o al recibir objetos de otros jugadores. La cantidad depende del porcentaje de tesoros y de la partida.",
          "unlock_areas": "Consigue los pases de todas las áreas seleccionadas. Con acceso progresivo, recibe una copia de Progressive Area Access por cada área después de la primera. Consulta el progreso en el tracker.",
          "expand_field": "Consigue 8 Flarlic de AP para subir la capacidad de tu escuadrón de 20 a 100. Cada Flarlic añade 10. El tracker muestra cuántos llevas.",
-         "rescue_olimar": "Rescata al Capitán Olimar recibiendo el objeto Olimar Rescued desde Archipelago (encontrado en tu mundo o enviado por otro jugador)."}),
+         "rescue_olimar": "Rescata al Capitán Olimar en Refugio del héroe (evento del juego, no es un objeto de AP).",
+         "olimar_shipwreck": "Completa La odisea de Olimar (campaña de 15 días) para ganar la partida.",
+         "defeat_louie": "Derrota a Louie (Ancient Sirehound) en Caverna del Rey para completar el final verdadero."}),
     **{key: (label, "Elige dónde pueden aparecer estos objetos.",
              {"inherit": "Usa la opción randomizer de YAML antiguos. Sin ella permite cualquier mundo.",
               "anywhere": "Puede aparecer en tu mundo o en el de otro jugador, salvo restricciones de Archipelago.",
@@ -1100,10 +1102,17 @@ class Launcher:
                                   ("En curso" if rows else "—"))
         goal = " · Objetivo completado" if self.tracker_data.get("goal_reached") else ""
         config = self.tracker_data.get("goal") or {}
-        if config.get("type") in ("treasure_hunt", "progressive_areas", "expand_field", "rescue_olimar"):
+        if config.get("type") in ("treasure_hunt", "progressive_areas", "expand_field"):
             target = config.get("token_id", config.get("item_id"))
             count = sum(i["count"] for i in self.tracker_data.get("inventory", []) if i.get("id") == target)
             goal += f' · Objetivo {count}/{config.get("required", "?")}'
+        elif config.get("type") in ("rescue_olimar", "olimar_shipwreck", "defeat_louie"):
+            labels = {
+                "rescue_olimar": "Rescatar a Olimar",
+                "olimar_shipwreck": "La odisea de Olimar",
+                "defeat_louie": "Derrotar a Louie",
+            }
+            goal += f' · Meta: {labels[config["type"]]}'
         elif config.get("type") == "unlock_areas":
             ids = set(config.get("item_ids", []))
             owned = {i.get("id") for i in self.tracker_data.get("inventory", [])}
