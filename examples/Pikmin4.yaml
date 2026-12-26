@@ -1,14 +1,41 @@
 name: PikminTester
 game: Pikmin 4
 Pikmin 4:
-  area_scope: first_three
-  include_olimar: false
-  include_caves: false
+  # Areas & scopes
+  area_scope: first_three # first_two, first_three, all_areas
+  area_unlocks: individual # individual, progressive
+  include_caves: true
   individual_cave_keys: false
-  story_logic: true
-  area_unlocks: individual
+  include_olimar: false
   include_command_post: false
+
+  # Story & progression checks
+  story_logic: true
+  story_components: true
+  onion_logic: true # 7 individual Onions (Yellow, Blue, Ice, Rock, Wing, White, Purple)
+  flarlic_logic: true # 8 progressive Flarlic (20 -> 100 field cap)
+  rescue_logic: true # Russ, Dingo, Yonny, Leafling
+  oatchi_logic: true # Oatchi Rush
+  include_night: false # Night expeditions (requires rescues + Glow Pikmin)
+  surface_treasures: true # Supplemental Sun-Speckled Terrace treasures
+
+  # Optional sanity checks
+  creaturesanity: false # Every hostile creature encounter is a check (live GiveCreature hook)
+  encounter_checks: false
+  exploration_checks: false
+  wild_pikmin_checks: false
+  breakable_checks: false
+  mechanism_checks: false
+  discovery_checks: false
+
+  # Difficulty & goal
   creature_activity: normal # easy, normal, hard
-  goal: treasure_hunt
+  goal: treasure_hunt # treasure_hunt, unlock_areas, expand_field, rescue_olimar
   treasure_goal_percentage: 50
-  randomizer: multiworld
+
+  # Placement
+  randomizer: multiworld # multiworld, local_progression
+  pass_placement: inherit # inherit, anywhere, local, other
+  key_placement: inherit
+  story_placement: inherit
+  token_placement: inherit
