@@ -1484,9 +1484,12 @@ static void p4_apply_area_passes(Cpu *c) {
                         if (op_leaf) {
                             int32_t total = 0;
                             for (int32_t m = 0; m < op_ecnt; ++m) total += op_leaf[m];
-                            if (total < 5) op_leaf[0] += (5 - total);
+                            if (total < 5 || (rand_red && color == 0 && total != 5)) {
+                                for (int32_t m = 0; m < op_ecnt; ++m) op_leaf[m] = 0;
+                                op_leaf[0] = 5;
+                            }
                         }
-                        rt_log("p4ap: unlocked AP Onion color %d (+5 Pikmin ensured)", color);
+                        rt_log("p4ap: unlocked AP Onion color %d (5 Pikmin)", color);
                     }
                 } else if (rand_red && color == 0) {
                     if (*uo != 0 || *up != 0) {
