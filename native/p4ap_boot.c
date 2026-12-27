@@ -1477,18 +1477,22 @@ static void p4_apply_area_passes(Cpu *c) {
                         op_leaf = (int32_t *)(uintptr_t)eptr;
                 }
                 if (onion_mask & (1u << (unsigned)color)) {
+                    static unsigned onion_clamped_mask;
                     int was_locked = (*uo == 0 || *up == 0);
-                    if (was_locked) {
+                    int needs_clamp = (rand_red && color == 0 && !(onion_clamped_mask & (1u << (unsigned)color)));
+                    if (was_locked || needs_clamp) {
                         *uo = 1;
                         *up = 1;
                         if (op_leaf) {
                             int32_t total = 0;
                             for (int32_t m = 0; m < op_ecnt; ++m) total += op_leaf[m];
                             if (total < 5 || (rand_red && color == 0 && total != 5)) {
+                                rt_log("p4ap: clamping Onion color %d Pikmin %d -> 5", color, total);
                                 for (int32_t m = 0; m < op_ecnt; ++m) op_leaf[m] = 0;
                                 op_leaf[0] = 5;
                             }
                         }
+                        onion_clamped_mask |= (1u << (unsigned)color);
                         rt_log("p4ap: unlocked AP Onion color %d (5 Pikmin)", color);
                     }
                 } else if (rand_red && color == 0) {
