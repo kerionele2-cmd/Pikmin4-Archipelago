@@ -1486,14 +1486,26 @@ static void p4_apply_area_passes(Cpu *c) {
                         if (op_leaf) {
                             int32_t total = 0;
                             for (int32_t m = 0; m < op_ecnt; ++m) total += op_leaf[m];
+                            int32_t before = total;
                             if (total < 5 || (rand_red && color == 0 && total != 5)) {
-                                rt_log("p4ap: clamping Onion color %d Pikmin %d -> 5", color, total);
                                 for (int32_t m = 0; m < op_ecnt; ++m) op_leaf[m] = 0;
                                 op_leaf[0] = 5;
+                                total = 5;
                             }
+                            onion_clamped_mask |= (1u << (unsigned)color);
+                            {
+                                char opath[4096];
+                                if (snprintf(opath, sizeof opath, "%s/onion-debug.txt", directory) < (int)sizeof opath) {
+                                    FILE *of = fopen(opath, "ab");
+                                    if (of) {
+                                        fprintf(of, "color=%d was_locked=%d rand_red=%d before=%d after=%d eptr=0x%llx\n",
+                                                color, was_locked, rand_red, before, total, (unsigned long long)(uintptr_t)op_leaf);
+                                        fclose(of);
+                                    }
+                                }
+                            }
+                            rt_log("p4ap: Onion color %d Pikmin %d -> %d", color, before, total);
                         }
-                        onion_clamped_mask |= (1u << (unsigned)color);
-                        rt_log("p4ap: unlocked AP Onion color %d (5 Pikmin)", color);
                     }
                 } else if (rand_red && color == 0) {
                     if (*uo != 0 || *up != 0) {
