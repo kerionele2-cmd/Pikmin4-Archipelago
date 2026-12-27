@@ -268,7 +268,11 @@ static void p4ap_play_toast_chime(int flags) {
     static int init_done;
     static unsigned rng = 0x504B4D4Eu;
     static int last_pick = -1;
+    static ULONGLONG last_play_ms = 0;
     (void)flags;
+    ULONGLONG now_ms = GetTickCount64();
+    if (last_play_ms != 0 && (now_ms - last_play_ms) < 1200u) return;
+    last_play_ms = now_ms;
     if (!init_done) {
         init_done = 1;
         /* 0: Warm wooden marimba (F4 -> A4 -> C5) */
