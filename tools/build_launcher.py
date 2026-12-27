@@ -20,9 +20,16 @@ def main():
            "--icon", str(ROOT / "assets/launcher.ico"),
            "--add-data", f"{ROOT / 'assets'};assets"]
     for name in ("treasures.json", "treasure_candidates.json", "story_catalog.json",
-                 "exploration_catalog.json", "world_checks.json"):
+                 "exploration_catalog.json", "world_checks.json",
+                 "real_treasures.json", "real_castaways.json", "data.py"):
         cmd.extend(["--add-data", f"{ROOT / 'worlds/pikmin4' / name};worlds/pikmin4"])
-    cmd.extend(["--paths", str(ROOT), "--distpath", str(STAGING),
+    for name in ("bridge.py", "standalone_client.py"):
+        cmd.extend(["--add-data", f"{ROOT / 'client' / name};client"])
+    cmd.extend(["--hidden-import", "standalone_client",
+                "--hidden-import", "bridge",
+                "--collect-submodules", "websockets",
+                "--paths", str(ROOT), "--paths", str(ROOT / "client"),
+                "--distpath", str(STAGING),
                 "--workpath", str(ROOT / "build/pyinstaller/work"),
                 "--specpath", str(ROOT / "build/pyinstaller"),
                 str(ROOT / "Start Pikmin AP.pyw")])

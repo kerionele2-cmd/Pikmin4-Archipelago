@@ -227,25 +227,59 @@ def launch(config: dict, new_seed: bool = False) -> None:
             except OSError:
                 time.sleep(0.25)
     env = os.environ.copy()
-    env["PYTHONPATH"] = config["ap_root"]
+    env["PYTHONPATH"] = config.get("ap_root", "")
     env["SKIP_REQUIREMENTS_UPDATE"] = "1"
     env["P4AP_BRIDGE_DIR"] = str(bridge)
     if os.environ.get("P4AP_LAUNCHER_STATE"):
         env["P4AP_HEADLESS_CLIENT"] = "1"
-    try:
-        client = subprocess.Popen([config["python"], str(ROOT / "client" / "pikmin4_client.py"),
-                                   "--connect", server_address, "--name", config["name"],
-                                   "--bridge-dir", str(bridge)], cwd=config["ap_root"], env=env, **background_flags())
-    except OSError:
-        stop_server(server_process)
-        raise
+    use_standalone = (
+        server_address != "127.0.0.1:38281"
+        or not config.get("ap_root")
+        or not Path(config["ap_root"]).joinpath("CommonClient.py").is_file()
+        or not config.get("python")
+        or not Path(config["python"]).is_file()
+    )
+    client = None
+    client_thread = None
+    client_error: list[str] = []
+    if use_standalone:
+        import threading
+        if str(ROOT / "client") not in sys.path:
+            sys.path.insert(0, str(ROOT / "client"))
+        from standalone_client import run_standalone_client
+
+        def _run_ws() -> None:
+            try:
+                run_standalone_client(
+                    server_address,
+                    config["name"],
+                    bridge,
+                    password=os.environ.get("P4AP_SERVER_PASSWORD", ""),
+                )
+            except Exception as exc:
+                client_error.append(str(exc))
+                print(f"[Standalone AP Client] Error: {exc}", flush=True)
+
+        client_thread = threading.Thread(target=_run_ws, daemon=True)
+        client_thread.start()
+    else:
+        try:
+            client = subprocess.Popen([config["python"], str(ROOT / "client" / "pikmin4_client.py"),
+                                       "--connect", server_address, "--name", config["name"],
+                                       "--bridge-dir", str(bridge)], cwd=config["ap_root"], env=env, **background_flags())
+        except OSError:
+            stop_server(server_process)
+            raise
     try:
         launcher_state("connecting", bridge)
         deadline = time.monotonic() + 90
         while not (bridge / "items.native").exists():
             if stop_requested():
                 return
-            if client.poll() is not None:
+            if client_thread is not None and not client_thread.is_alive():
+                detail = client_error[0] if client_error else "connection closed"
+                raise SystemExit(f"Standalone AP client stopped: {detail}")
+            if client is not None and client.poll() is not None:
                 raise SystemExit(f"El cliente terminó con código {client.returncode}. Consulta Registro para ver el error de Python o del servidor.")
             if time.monotonic() > deadline:
                 raise SystemExit("Se agotó el tiempo de conexión. Consulta Registro y comprueba el servidor y el puerto de la sala.")
@@ -338,7 +372,7 @@ def launch(config: dict, new_seed: bool = False) -> None:
                 game.terminate()
                 game.wait(timeout=15)
     finally:
-        if client.poll() is None:
+        if client is not None and client.poll() is None:
             client.terminate()
             client.wait(timeout=10)
         stop_server(server_process)

@@ -415,12 +415,12 @@ class Launcher:
         tk.Frame(sidebar, bg=BG_BORDER, height=1).pack(fill="x", padx=16, pady=(0, 12))
 
         nav_items = (
-            ("▶", "Jugar"),
-            ("◈", "Opciones"),
-            ("◎", "Tracker"),
-            ("▤", "Partidas"),
-            ("⚙", "Ajustes"),
-            ("≡", "Registro"),
+            ("▶", tr("nav_play", self.lang)),
+            ("◈", tr("nav_options", self.lang)),
+            ("◎", tr("nav_tracker", self.lang)),
+            ("▤", tr("nav_games", self.lang)),
+            ("⚙", tr("nav_settings", self.lang)),
+            ("≡", tr("nav_log", self.lang)),
         )
         self.nav_rows = []
         for index, (glyph, title) in enumerate(nav_items):
@@ -669,9 +669,9 @@ class Launcher:
         table_outer = tk.Frame(list_tab, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1)
         table_outer.pack(fill="both", expand=True)
         self.locations = ttk.Treeview(table_outer, columns=("status", "category", "name"), show="headings")
-        self.locations.heading("status", text="Estado")
-        self.locations.heading("category", text="Categoría")
-        self.locations.heading("name", text="Ubicación")
+        self.locations.heading("status", text=tr("col_status", self.lang))
+        self.locations.heading("category", text=tr("col_category", self.lang))
+        self.locations.heading("name", text=tr("col_location", self.lang))
         self.locations.column("status", width=92, stretch=False)
         self.locations.column("category", width=120, stretch=False)
         self.locations.column("name", width=400)
@@ -732,26 +732,28 @@ class Launcher:
     def build_games(self):
         bar = tk.Frame(self.games, bg=BG_MAIN)
         bar.pack(fill="x", pady=(0, 12))
-        ttk.Button(bar, text="▶  Jugar seleccionada", style="Primary.TButton",
+        ttk.Button(bar, text=tr("play_selected", self.lang), style="Primary.TButton",
                    command=self.play_game).pack(side="left")
-        ttk.Button(bar, text="Abrir .appikmin4", style="Secondary.TButton",
+        ttk.Button(bar, text=tr("open_appikmin4", self.lang), style="Secondary.TButton",
                    command=self.open_appikmin4).pack(side="left", padx=(8, 0))
-        ttk.Button(bar, text="Actualizar", command=self.refresh_games).pack(side="left", padx=(8, 0))
-        ttk.Button(bar, text="Eliminar perfil", style="Danger.TButton",
+        ttk.Button(bar, text=tr("refresh", self.lang), command=self.refresh_games).pack(side="left", padx=(8, 0))
+        ttk.Button(bar, text=tr("delete_profile", self.lang), style="Danger.TButton",
                    command=self.delete_game).pack(side="right")
 
         table_outer = tk.Frame(self.games, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1)
         table_outer.pack(fill="both", expand=True)
         self.game_list = ttk.Treeview(table_outer, columns=("seed", "slot", "server"),
                                       show="headings", selectmode="browse")
-        for key, label, width in (("seed", "Seed", 240), ("slot", "Slot", 180), ("server", "Servidor", 280)):
+        for key, label, width in (("seed", tr("col_seed", self.lang), 240),
+                                  ("slot", tr("col_slot", self.lang), 180),
+                                  ("server", tr("col_server", self.lang), 280)):
             self.game_list.heading(key, text=label)
             self.game_list.column(key, width=width)
         self.game_list.bind("<Double-1>", lambda _: self.play_game())
         self.game_list.pack(fill="both", expand=True)
         self.game_metadata = {}
 
-        tk.Label(self.games, text="Consejo: haz doble clic en un perfil para reconectar directamente a su sala.",
+        tk.Label(self.games, text=tr("games_tip", self.lang),
                  bg=BG_MAIN, fg=FG_MUTED, font=("Segoe UI", 9)).pack(anchor="w", pady=(8, 0))
         self.refresh_games()
 
@@ -761,9 +763,9 @@ class Launcher:
         outer.pack(fill="x", pady=(0, 14))
         head_row = tk.Frame(inner, bg=BG_CARD)
         head_row.pack(fill="x", pady=(0, 10))
-        tk.Label(head_row, text="Rutas de instalación", bg=BG_CARD, fg=FG,
+        tk.Label(head_row, text=tr("paths_title", self.lang), bg=BG_CARD, fg=FG,
                  font=("Segoe UI", 12, "bold")).pack(side="left")
-        ttk.Button(head_row, text="Detectar desde carpeta de Pluckomp…", style="Secondary.TButton",
+        ttk.Button(head_row, text=tr("autodetect_pluckomp", self.lang), style="Secondary.TButton",
                    command=self.autodetect_pluckomp).pack(side="right")
 
         grid = tk.Frame(inner, bg=BG_CARD)
@@ -771,17 +773,17 @@ class Launcher:
         grid.columnconfigure(2, weight=1)
 
         fields = (
-            ("Archipelago", "ap_root", "dir", "CommonClient.py"),
-            ("Python de AP", "python", "file", None),
-            ("Pluckomp AP", "game", "file", None),
-            ("exefs", "exefs", "dir", None),
-            ("romfs (solo lectura)", "romfs", "dir", None),
+            (tr("field_game", self.lang), "game", "file", None),
+            (tr("field_exefs", self.lang), "exefs", "dir", None),
+            (tr("field_romfs", self.lang), "romfs", "dir", None),
+            (tr("field_ap_root", self.lang), "ap_root", "dir", "CommonClient.py"),
+            (tr("field_python", self.lang), "python", "file", None),
         )
         for row, (label, key, kind, marker) in enumerate(fields):
             badge = tk.Label(grid, text="●", bg=BG_CARD, fg=FG_DIM, font=("Segoe UI", 10), width=2)
             badge.grid(row=row, column=0, sticky="w", pady=6)
             self.path_badges[key] = (badge, marker)
-            tk.Label(grid, text=label, bg=BG_CARD, fg=FG_MUTED, width=18, anchor="w",
+            tk.Label(grid, text=label, bg=BG_CARD, fg=FG_MUTED, width=22, anchor="w",
                      font=("Segoe UI", 9)).grid(row=row, column=1, sticky="w", pady=6)
             var = self.variable(key)
             var.trace_add("write", lambda *_: self.update_path_health())
@@ -792,7 +794,9 @@ class Launcher:
                 if value:
                     v.set(value)
 
-            ttk.Button(grid, text="Examinar", command=browse).grid(row=row, column=3, pady=6)
+            ttk.Button(grid, text=tr("browse", self.lang), command=browse).grid(row=row, column=3, pady=6)
+        tk.Label(inner, text=tr("standalone_note", self.lang), bg=BG_CARD, fg=TEAL,
+                 font=("Segoe UI", 8)).pack(anchor="w", pady=(6, 0))
 
         ctrl_outer, ctrl_inner = self._card(self.settings)
         ctrl_outer.pack(fill="x", pady=(0, 14))
@@ -800,9 +804,9 @@ class Launcher:
         ctrl_row.pack(fill="x")
         ctrl_text = tk.Frame(ctrl_row, bg=BG_CARD)
         ctrl_text.pack(side="left", fill="x", expand=True)
-        tk.Label(ctrl_text, text="Botones del mando en el juego", bg=BG_CARD, fg=FG,
+        tk.Label(ctrl_text, text=tr("controller_title", self.lang), bg=BG_CARD, fg=FG,
                  font=("Segoe UI", 12, "bold")).pack(anchor="w")
-        tk.Label(ctrl_text, text="Cambia los iconos de botones dentro de Pikmin 4 (se aplica al iniciar sesión).",
+        tk.Label(ctrl_text, text=tr("controller_desc", self.lang),
                  bg=BG_CARD, fg=FG_MUTED, font=("Segoe UI", 9)).pack(anchor="w", pady=(2, 0))
         button_labels = {
             "nintendo": "Nintendo (Original)",
@@ -841,21 +845,21 @@ class Launcher:
 
         tools_outer, tools_inner = self._card(self.settings)
         tools_outer.pack(fill="x")
-        tk.Label(tools_inner, text="Herramientas", bg=BG_CARD, fg=FG,
+        tk.Label(tools_inner, text=tr("tools_title", self.lang), bg=BG_CARD, fg=FG,
                  font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(0, 10))
         btn_row = tk.Frame(tools_inner, bg=BG_CARD)
         btn_row.pack(fill="x")
-        ttk.Button(btn_row, text="Guardar ajustes", style="Primary.TButton",
+        ttk.Button(btn_row, text=tr("save_settings", self.lang), style="Primary.TButton",
                    command=self.save).pack(side="left")
-        ttk.Button(btn_row, text="Preparar Pluckomp AP", style="Secondary.TButton",
+        ttk.Button(btn_row, text=tr("prep_pluckomp", self.lang), style="Secondary.TButton",
                    command=self.prepare_pluckomp_ap).pack(side="left", padx=(8, 0))
-        ttk.Button(btn_row, text="Preparar Archipelago (0.6.8)", style="Secondary.TButton",
+        ttk.Button(btn_row, text=tr("prep_ap", self.lang), style="Secondary.TButton",
                    command=self.prepare_archipelago).pack(side="left", padx=(8, 0))
-        ttk.Button(btn_row, text="Instalar / actualizar APWorld",
+        ttk.Button(btn_row, text=tr("install_apworld", self.lang),
                    command=self.install).pack(side="left", padx=(8, 0))
-        ttk.Button(btn_row, text="Abrir carpeta de diagnóstico",
+        ttk.Button(btn_row, text=tr("open_diag", self.lang),
                    command=self.open_diagnostics).pack(side="left", padx=(8, 0))
-        ttk.Button(btn_row, text="Abrir carpeta de parches",
+        ttk.Button(btn_row, text=tr("open_patches", self.lang),
                    command=self.open_patches_dir).pack(side="left", padx=(8, 0))
 
     # ───────────────────────── Page 5: Registro ─────────────────────────
@@ -882,24 +886,27 @@ class Launcher:
 
     # ───────────────────────── Helpers & actions ─────────────────────────
     def update_path_health(self):
+        required_keys = ("game", "exefs", "romfs")
         ok_count = 0
-        total = len(self.path_badges)
+        total = len(required_keys)
         for key, (badge, marker) in self.path_badges.items():
             raw = self.variable(key).get().strip()
             path = Path(raw) if raw else None
             valid = bool(path and ((path / marker).is_file() if marker else path.exists()))
-            badge.configure(fg=OK if valid else ERR, text="✓" if valid else "✗")
-            if valid:
-                ok_count += 1
-        if total:
-            if ok_count == total:
-                self.paths_health.set(f"✓ Rutas listas ({ok_count}/{total})")
-                if hasattr(self, "health_label"):
-                    self.health_label.configure(fg=OK)
+            if key in required_keys:
+                badge.configure(fg=OK if valid else ERR, text="✓" if valid else "✗")
+                if valid:
+                    ok_count += 1
             else:
-                self.paths_health.set(f"⚠ Revisar rutas en Ajustes ({ok_count}/{total})")
-                if hasattr(self, "health_label"):
-                    self.health_label.configure(fg=WARN)
+                badge.configure(fg=OK if valid else FG_DIM, text="✓" if valid else "○")
+        if ok_count == total:
+            self.paths_health.set(tr("paths_ready", self.lang, ok=ok_count, total=total))
+            if hasattr(self, "health_label"):
+                self.health_label.configure(fg=OK)
+        else:
+            self.paths_health.set(tr("paths_check", self.lang, ok=ok_count, total=total))
+            if hasattr(self, "health_label"):
+                self.health_label.configure(fg=WARN)
 
     def autodetect_pluckomp(self):
         chosen = filedialog.askdirectory(title="Selecciona tu carpeta raíz de Pluckomp 0.4.0")
@@ -1769,15 +1776,15 @@ class Launcher:
             return
         if not self.save():
             return
-        for key, required in (("ap_root", "CommonClient.py"), ("python", None), ("game", None),
-                              ("exefs", None), ("romfs", None)):
-            path = Path(self.config[key])
-            if not (path / required if required else path).exists():
-                messagebox.showerror("Ajustes", f"Ruta no encontrada: {key}. Revísala en Ajustes.")
+        for key in ("game", "exefs", "romfs"):
+            raw = str(self.config.get(key, "")).strip()
+            if not raw or not Path(raw).exists():
+                messagebox.showerror(tr("nav_settings", self.lang), f"Path not found: {key}. Check Settings.")
                 self.tabs.select(4)
                 return
-        if not self.install(silent=True):
-            return
+        ap_root = str(self.config.get("ap_root", "")).strip()
+        if ap_root and (Path(ap_root) / "CommonClient.py").is_file():
+            self.install(silent=True)
         if (not new_seed and self.config["server"] == "local" and self.config.get("local_multidata")
                 and Path(self.config["local_multidata"]).is_file()
                 and self.config.get("seed_signature") != seed_signature(self.config)):
@@ -1793,18 +1800,53 @@ class Launcher:
             env["P4AP_SELECTED_PROFILE"] = self.selected_profile
         if self.password.get():
             env["P4AP_SERVER_PASSWORD"] = self.password.get()
-        python = Path(self.config["python"])
-        command = [str(python), "-u", str(ROOT / "tools/launch.py")]
-        if new_seed:
-            command.append("--new-seed")
-        try:
-            self.process = subprocess.Popen(command, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
-                                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                            text=True, encoding="utf-8", errors="replace", **self.hidden())
-        except OSError as exc:
-            messagebox.showerror("Inicio", str(exc))
-            return
-        threading.Thread(target=self.read_logs, args=(self.process,), daemon=True).start()
+        python_cfg = str(self.config.get("python", "")).strip()
+        python = Path(python_cfg) if (python_cfg and Path(python_cfg).is_file()) else Path(sys.executable)
+        if getattr(sys, "frozen", False):
+            def _run_frozen():
+                from tools.launch import launch as run_launch
+                old_env = os.environ.copy()
+                try:
+                    os.environ.update(env)
+                    run_launch(dict(self.config), new_seed)
+                except SystemExit as exc:
+                    self.logs.put(f"[Session] {exc}\n")
+                except Exception as exc:
+                    self.logs.put(f"[Session Error] {exc}\n")
+                finally:
+                    for k in ("P4AP_LAUNCHER_STATE", "P4AP_LAUNCHER_STOP", "P4AP_SELECTED_PROFILE", "P4AP_SERVER_PASSWORD"):
+                        if k in old_env:
+                            os.environ[k] = old_env[k]
+                        else:
+                            os.environ.pop(k, None)
+                    try:
+                        (self.runtime / "state.json").write_text(json.dumps({"phase": "stopped", "bridge": None}), encoding="utf-8")
+                    except OSError:
+                        pass
+
+            class _ThreadProc:
+                def __init__(self, thread):
+                    self._t = thread
+                def poll(self):
+                    return None if self._t.is_alive() else 0
+                def terminate(self):
+                    pass
+
+            th = threading.Thread(target=_run_frozen, daemon=True)
+            th.start()
+            self.process = _ThreadProc(th)
+        else:
+            command = [str(python), "-u", str(ROOT / "tools/launch.py")]
+            if new_seed:
+                command.append("--new-seed")
+            try:
+                self.process = subprocess.Popen(command, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
+                                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                                text=True, encoding="utf-8", errors="replace", **self.hidden())
+            except OSError as exc:
+                messagebox.showerror("Start", str(exc))
+                return
+            threading.Thread(target=self.read_logs, args=(self.process,), daemon=True).start()
         self.tracker_data = {}
         self.marker_coords = self._load_marker_coords(self.lang)
         self.map_view = {"scale": 1.0, "offset_x": 0.0, "offset_y": 0.0, "drag": None, "auto": True}
