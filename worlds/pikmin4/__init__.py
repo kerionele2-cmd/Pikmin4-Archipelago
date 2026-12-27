@@ -7,7 +7,7 @@ from pkgutil import get_data
 import zipfile
 
 from BaseClasses import Item, ItemClassification, Location, Region
-from worlds.AutoWorld import World
+from worlds.AutoWorld import WebWorld, World
 from worlds.Files import APPatch
 
 from .data import (AREAS, CANDIDATES, CAVES, CAVE_ACCESS, CAVE_PARENT, EXPLORATION, FILLER, GOAL_LOCATION,
@@ -15,7 +15,7 @@ from .data import (AREAS, CANDIDATES, CAVES, CAVE_ACCESS, CAVE_PARENT, EXPLORATI
                    SST_STORY, STORY_EXTRA, STORY_ITEMS, STORY_MARKERS, TITLE_LOCATION, TREASURES,
                    TREASURE_ITEM_BY_CODE, TREASURE_ITEM_NAMES, TREASURE_TOKEN, VICTORY, WORLD_CHECKS, PASS_NAMES,
                    cave_key, exploration_location_name, story_location_name, treasure_location_name, world_check_name)
-from .options import Pikmin4Options, dandori_values
+from .options import PIKMIN4_OPTION_GROUPS, Pikmin4Options, dandori_values
 from .check_policy import automatic_checks
 
 
@@ -40,10 +40,16 @@ class Pikmin4Patch(APPatch):
         opened_zipfile.writestr("patch.json", json.dumps(self.payload, ensure_ascii=False, indent=2))
 
 
+class Pikmin4Web(WebWorld):
+    theme = "grassFlowers"
+    option_groups = PIKMIN4_OPTION_GROUPS
+
+
 class Pikmin4World(World):
     """Experimental overworld treasure checks with provisional area passes."""
 
     game = "Pikmin 4"
+    web = Pikmin4Web()
     item_name_to_id = ITEM_IDS
     location_name_to_id = LOCATION_IDS
     topology_present = True

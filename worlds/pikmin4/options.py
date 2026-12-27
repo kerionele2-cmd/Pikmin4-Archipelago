@@ -2,7 +2,7 @@ from dataclasses import dataclass, make_dataclass
 import json
 from pkgutil import get_data
 
-from Options import Choice, OptionDict, PerGameCommonOptions, Range, Toggle
+from Options import Choice, OptionDict, OptionGroup, PerGameCommonOptions, Range, Toggle
 
 from .settings_rules import prepare_settings
 
@@ -188,39 +188,63 @@ class DandoriPreset(Toggle):
 
 @dataclass
 class BasePikmin4Options(PerGameCommonOptions):
+    # 1. Goal & Difficulty
+    goal: Goal
+    treasure_goal_percentage: TreasureGoalPercentage
+    area_goal_percentage: AreaGoalPercentage
     creature_activity: CreatureActivity
+
+    # 2. Areas & Access
     area_scope: AreaScope
-    include_olimar: IncludeOlimar
+    area_unlocks: AreaUnlocks
     include_caves: IncludeCaves
     individual_cave_keys: IndividualCaveKeys
-    story_logic: StoryLogic
-    story_components: StoryComponents
+    include_olimar: IncludeOlimar
+    include_command_post: IncludeCommandPost
+    include_night: NightChecks
+
+    # 3. Pikmin & Story
     onion_logic: OnionLogic
     randomize_red_onion: RandomizeRedOnion
     flarlic_logic: FlarlicLogic
     rescue_logic: RescueLogic
     oatchi_logic: OatchiLogic
-    include_night: NightChecks
     surface_treasures: SurfaceTreasures
+    story_components: StoryComponents
+    story_logic: StoryLogic
+
+    # 4. Extra Checks
+    creaturesanity: Creaturesanity
+    encounter_checks: EncounterChecks
     exploration_checks: ExplorationChecks
     wild_pikmin_checks: WildPikminChecks
-    encounter_checks: EncounterChecks
-    creaturesanity: Creaturesanity
     breakable_checks: BreakableChecks
     mechanism_checks: MechanismChecks
     discovery_checks: DiscoveryChecks
-    dandori_preset: DandoriPreset
-    auto_checks: AutoChecks
-    area_unlocks: AreaUnlocks
-    include_command_post: IncludeCommandPost
-    goal: Goal
-    treasure_goal_percentage: TreasureGoalPercentage
-    area_goal_percentage: AreaGoalPercentage
+
+    # 5. Item Placement
     randomizer: Randomizer
     pass_placement: PassPlacement
     key_placement: KeyPlacement
     story_placement: StoryPlacement
     token_placement: TokenPlacement
+
+    # 6. Map Randomizer (Dandori)
+    dandori_preset: DandoriPreset
+    auto_checks: AutoChecks
+
+
+PIKMIN4_OPTION_GROUPS = [
+    OptionGroup("Goal & Difficulty", [Goal, TreasureGoalPercentage, AreaGoalPercentage, CreatureActivity]),
+    OptionGroup("Areas & Access", [AreaScope, AreaUnlocks, IncludeCaves, IndividualCaveKeys,
+                                   IncludeOlimar, IncludeCommandPost, NightChecks]),
+    OptionGroup("Pikmin & Story", [OnionLogic, RandomizeRedOnion, FlarlicLogic, RescueLogic,
+                                   OatchiLogic, SurfaceTreasures, StoryComponents, StoryLogic]),
+    OptionGroup("Extra Checks", [Creaturesanity, EncounterChecks, ExplorationChecks, WildPikminChecks,
+                                 BreakableChecks, MechanismChecks, DiscoveryChecks]),
+    OptionGroup("Item Placement", [Randomizer, PassPlacement, KeyPlacement, StoryPlacement, TokenPlacement]),
+    OptionGroup("Map Randomizer (Dandori)", [DandoriPreset, AutoChecks], start_collapsed=True),
+]
 
 
 DANDORI_SCHEMA = json.loads(get_data(__package__, "dandori_options.json").decode("utf-8"))
@@ -252,6 +276,10 @@ def dandori_option(row):
 Pikmin4Options = make_dataclass("Pikmin4Options",
     [(row["option"], dandori_option(row)) for row in DANDORI_SCHEMA],
     bases=(BasePikmin4Options,), namespace={"__module__": __name__})
+
+PIKMIN4_OPTION_GROUPS[-1].options.extend(
+    Pikmin4Options.__annotations__[row["option"]] for row in DANDORI_SCHEMA
+)
 
 
 def dandori_values(options):
