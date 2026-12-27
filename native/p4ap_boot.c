@@ -1346,6 +1346,38 @@ static void p4_apply_area_passes(Cpu *c) {
                 }
                 if (!test_kira_hud_dumped) {
                     test_kira_hud_dumped = 1;
+                    char wpath[4096];
+                    if (directory && snprintf(wpath, sizeof wpath, "%s/spark-widget-probe.txt", directory) < (int)sizeof wpath) {
+                        FILE *wf = fopen(wpath, "wb");
+                        if (wf) {
+                            uint64_t gmgr = mem_guest_readable(p4_main + 0x93d1bc8u, 8) ? p4_read64(p4_main + 0x93d1bc8u) : 0;
+                            uint64_t uimgr = (gmgr && mem_guest_readable(gmgr, 0x520u)) ? p4_read64(gmgr + 0x510u) : 0;
+                            fprintf(wf, "gmgr=0x%llx uimgr=0x%llx fame=%d prev_kira=%d cur_kira=%d\n",
+                                    (unsigned long long)gmgr, (unsigned long long)uimgr, *fame_ptr,
+                                    *(const int32_t *)(uintptr_t)(save + P4_SAVE_PREV_TOTAL_KIRA), *kira_ptr);
+                            if (uimgr && mem_guest_readable(uimgr, 0x400u)) {
+                                for (uint32_t off = 0; off < 0x400u; off += 8) {
+                                    uint64_t obj = p4_read64(uimgr + off);
+                                    if (!obj || obj < 0x100000000ull || !mem_guest_readable(obj, 0x20u)) continue;
+                                    uint64_t cls = p4_read64(obj + 0x10u);
+                                    char cname[128] = "";
+                                    if (!cls || !mem_guest_readable(cls, 0x20u) ||
+                                        !p4_name(*(const uint32_t *)(uintptr_t)(cls + 0x18u), cname, sizeof cname)) continue;
+                                    if (strstr(cname, "Hud") || strstr(cname, "Kira") || strstr(cname, "Spark") ||
+                                        strstr(cname, "Fame") || strstr(cname, "Day") || strstr(cname, "UI")) {
+                                        fprintf(wf, "uimgr+0x%x -> %s (0x%llx)\n", off, cname, (unsigned long long)obj);
+                                        if (mem_guest_readable(obj, 0x500u)) {
+                                            for (uint32_t k = 0; k < 0x500u; k += 4) {
+                                                int32_t v = *(const int32_t *)(uintptr_t)(obj + k);
+                                                if (v == 300 || v == val) fprintf(wf, "  +0x%x=%d\n", k, v);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            fclose(wf);
+                        }
+                    }
                 }
             }
         }
