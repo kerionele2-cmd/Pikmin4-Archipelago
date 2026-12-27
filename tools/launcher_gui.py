@@ -776,8 +776,6 @@ class Launcher:
             (tr("field_game", self.lang), "game", "file", None),
             (tr("field_exefs", self.lang), "exefs", "dir", None),
             (tr("field_romfs", self.lang), "romfs", "dir", None),
-            (tr("field_ap_root", self.lang), "ap_root", "dir", "CommonClient.py"),
-            (tr("field_python", self.lang), "python", "file", None),
         )
         for row, (label, key, kind, marker) in enumerate(fields):
             badge = tk.Label(grid, text="●", bg=BG_CARD, fg=FG_DIM, font=("Segoe UI", 10), width=2)
@@ -853,10 +851,6 @@ class Launcher:
                    command=self.save).pack(side="left")
         ttk.Button(btn_row, text=tr("prep_pluckomp", self.lang), style="Secondary.TButton",
                    command=self.prepare_pluckomp_ap).pack(side="left", padx=(8, 0))
-        ttk.Button(btn_row, text=tr("prep_ap", self.lang), style="Secondary.TButton",
-                   command=self.prepare_archipelago).pack(side="left", padx=(8, 0))
-        ttk.Button(btn_row, text=tr("install_apworld", self.lang),
-                   command=self.install).pack(side="left", padx=(8, 0))
         ttk.Button(btn_row, text=tr("open_diag", self.lang),
                    command=self.open_diagnostics).pack(side="left", padx=(8, 0))
         ttk.Button(btn_row, text=tr("open_patches", self.lang),
