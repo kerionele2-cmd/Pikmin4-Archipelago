@@ -793,8 +793,6 @@ class Launcher:
                     v.set(value)
 
             ttk.Button(grid, text=tr("browse", self.lang), command=browse).grid(row=row, column=3, pady=6)
-        tk.Label(inner, text=tr("standalone_note", self.lang), bg=BG_CARD, fg=TEAL,
-                 font=("Segoe UI", 8)).pack(anchor="w", pady=(6, 0))
 
         ctrl_outer, ctrl_inner = self._card(self.settings)
         ctrl_outer.pack(fill="x", pady=(0, 14))
