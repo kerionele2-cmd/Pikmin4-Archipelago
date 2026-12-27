@@ -31,8 +31,9 @@ Pikmin 4:
 
   # Dificultad facil y objetivo rapido
   creature_activity: easy
-  goal: expand_field # facil: junta 8 Flarlic (o cambia a treasure_hunt / rescue_olimar / olimar_shipwreck / defeat_louie)
+  goal: expand_field # facil: junta 8 Flarlic (o cambia a treasure_hunt / unlock_areas / rescue_olimar / olimar_shipwreck / defeat_louie)
   treasure_goal_percentage: 25
+  area_goal_percentage: 75 # porcentaje de Pases de area necesarios para unlock_areas (ej. 50, 75, 100)
 
   # Colocacion local/multiworld
   randomizer: multiworld

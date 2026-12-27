@@ -19,7 +19,11 @@ def goal_reached(goal: dict, received) -> bool:
         return type(token) is int and type(required) is int and required > 0 and counts[token] >= required
     if goal.get("type") == "unlock_areas":
         ids = goal.get("item_ids")
-        return isinstance(ids, list) and bool(ids) and all(counts[item_id] for item_id in ids)
+        if not isinstance(ids, list) or not ids:
+            return False
+        required = goal.get("required")
+        need = required if (type(required) is int and required > 0) else len(ids)
+        return sum(1 for item_id in ids if counts[item_id] > 0) >= need
     if goal.get("type") in ("progressive_areas", "expand_field"):
         item_id, required = goal.get("item_id"), goal.get("required")
         return type(item_id) is int and type(required) is int and required > 0 and counts[item_id] >= required
@@ -44,7 +48,11 @@ def goal_message(goal: dict) -> str:
         if type(count) is int and count > 0:
             return _wrap_mission_text(f"Objetivo AP: reúne {count} tesoros (Treasure Token) para completar la partida.")
     if kind == "unlock_areas":
-        count = len(goal.get("item_ids", [])) if isinstance(goal.get("item_ids"), list) else 0
+        ids = goal.get("item_ids", []) if isinstance(goal.get("item_ids"), list) else []
+        req = goal.get("required")
+        count = req if (type(req) is int and req > 0) else len(ids)
+        if count and len(ids) and count < len(ids):
+            return _wrap_mission_text(f"Objetivo AP: desbloquea {count} de las {len(ids)} áreas de la partida para ganar.")
         if count:
             return _wrap_mission_text(f"Objetivo AP: desbloquea las {count} áreas de la partida para completar el objetivo.")
         return _wrap_mission_text("Objetivo AP: desbloquea todas las áreas de la partida para completar el objetivo.")

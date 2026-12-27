@@ -33,6 +33,7 @@ Pikmin 4:
   creature_activity: normal # easy, normal, hard
   goal: treasure_hunt # treasure_hunt, unlock_areas, expand_field, rescue_olimar, olimar_shipwreck, defeat_louie
   treasure_goal_percentage: 50
+  area_goal_percentage: 100 # Percentage of Area Passes required for unlock_areas (e.g. 50, 75, 100)
 
   # Placement
   randomizer: multiworld # multiworld, local_progression

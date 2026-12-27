@@ -136,6 +136,15 @@ class TreasureGoalPercentage(Range):
     default = 50
 
 
+class AreaGoalPercentage(Range):
+    """Percentage of active Area Passes required to complete the unlock_areas goal (e.g. 50, 75, 100)."""
+
+    display_name = "Area Goal Percentage"
+    range_start = 10
+    range_end = 100
+    default = 100
+
+
 class Randomizer(Choice):
     """Choose whether area access items may be placed in other worlds."""
 
@@ -206,6 +215,7 @@ class BasePikmin4Options(PerGameCommonOptions):
     include_command_post: IncludeCommandPost
     goal: Goal
     treasure_goal_percentage: TreasureGoalPercentage
+    area_goal_percentage: AreaGoalPercentage
     randomizer: Randomizer
     pass_placement: PassPlacement
     key_placement: KeyPlacement

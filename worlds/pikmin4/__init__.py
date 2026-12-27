@@ -98,6 +98,12 @@ class Pikmin4World(World):
         available = self.location_count() - len(self.active_world_checks()) - len(self.active_passes())
         return max(1, ceil(available * self.options.treasure_goal_percentage.value / 100))
 
+    def goal_area_count(self) -> int:
+        passes = self.area_items()
+        if not passes:
+            return 0
+        return max(1, min(len(passes), ceil(len(passes) * self.options.area_goal_percentage.value / 100)))
+
     def active_areas(self):
         return AREAS[:(2, 3, len(AREAS))[self.options.area_scope.value]]
 
@@ -377,10 +383,13 @@ class Pikmin4World(World):
             else:
                 goal.access_rule = lambda state: state.has_all(passes, self.player)
         else:
+            req = self.goal_area_count()
             if self.options.area_unlocks.value == 1:
-                goal.access_rule = lambda state: state.has(PROGRESSIVE_AREA, self.player, len(passes))
+                goal.access_rule = lambda state, r=req: state.has(PROGRESSIVE_AREA, self.player, r)
             else:
-                goal.access_rule = lambda state: state.has_all(passes, self.player)
+                goal.access_rule = lambda state, ps=passes, r=req: (
+                    sum(1 for p in ps if state.has(p, self.player)) >= r
+                )
         goal.place_locked_item(Pikmin4Item(VICTORY, ItemClassification.progression, None, self.player))
         menu.locations.append(goal)
 
@@ -421,9 +430,10 @@ class Pikmin4World(World):
             goal = {"type": "defeat_louie"}
         elif self.options.area_unlocks.value == 1:
             goal = {"type": "progressive_areas", "item_id": ITEM_IDS[PROGRESSIVE_AREA],
-                    "required": len(self.area_items())}
+                    "required": self.goal_area_count()}
         else:
-            goal = {"type": "unlock_areas", "item_ids": [ITEM_IDS[p] for p in self.area_items()]}
+            ids = [ITEM_IDS[p] for p in self.area_items()]
+            goal = {"type": "unlock_areas", "item_ids": ids, "required": self.goal_area_count()}
         return {"schema_version": 1, "prototype": True, "goal": goal,
                 "creature_activity": self.options.creature_activity.value,
                 "areas": [area.name for area in self.active_areas()],

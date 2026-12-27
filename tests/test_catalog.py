@@ -46,6 +46,12 @@ class TestCatalogAndExamples(unittest.TestCase):
         self.assertIn("randomize_red_onion", init_src)
         self.assertIn("retainWildPikmin", init_src)
 
+    def test_area_goal_percentage_option(self):
+        opt_src = (WORLD / "options.py").read_text(encoding="utf-8")
+        init_src = (WORLD / "__init__.py").read_text(encoding="utf-8")
+        self.assertIn("area_goal_percentage", opt_src)
+        self.assertIn("goal_area_count", init_src)
+
     def test_all_six_goals_defined_in_options(self):
         src = (WORLD / "options.py").read_text(encoding="utf-8")
         tree = ast.parse(src)

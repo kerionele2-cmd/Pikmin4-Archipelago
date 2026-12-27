@@ -37,6 +37,8 @@ class TestBridge(unittest.TestCase):
         self.assertTrue(goal_reached({"type": "treasure_hunt", "token_id": 10, "required": 2}, received))
         self.assertFalse(goal_reached({"type": "treasure_hunt", "token_id": 10, "required": 3}, received))
         self.assertTrue(goal_reached({"type": "unlock_areas", "item_ids": [10, 20]}, received))
+        self.assertTrue(goal_reached({"type": "unlock_areas", "item_ids": [10, 20, 30], "required": 2}, received))
+        self.assertFalse(goal_reached({"type": "unlock_areas", "item_ids": [10, 20, 30], "required": 3}, received))
         self.assertFalse(goal_reached({"type": "unlock_areas", "item_ids": [30]}, received))
         self.assertTrue(goal_reached({"type": "progressive_areas", "item_id": 10, "required": 2}, received))
         self.assertFalse(goal_reached({"type": "progressive_areas", "item_id": 10, "required": 3}, received))
@@ -48,6 +50,7 @@ class TestBridge(unittest.TestCase):
     def test_goal_messages_all_six_goals(self):
         self.assertIn("5 tesoros", goal_message({"type": "treasure_hunt", "required": 5}))
         self.assertIn("3 áreas", goal_message({"type": "unlock_areas", "item_ids": [1, 2, 3]}))
+        self.assertIn("2 de las 4 áreas", goal_message({"type": "unlock_areas", "item_ids": [1, 2, 3, 4], "required": 2}).replace("\r\n", " "))
         self.assertIn("8 Flarlic", goal_message({"type": "expand_field"}))
         self.assertIn("Olimar", goal_message({"type": "rescue_olimar"}))
         self.assertIn("odisea", goal_message({"type": "olimar_shipwreck"}))

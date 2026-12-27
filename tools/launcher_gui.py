@@ -1166,7 +1166,9 @@ class Launcher:
         elif config.get("type") == "unlock_areas":
             ids = set(config.get("item_ids", []))
             owned = {i.get("id") for i in self.tracker_data.get("inventory", [])}
-            goal += f" · Áreas {len(ids & owned)}/{len(ids)}"
+            req = config.get("required")
+            need = req if (type(req) is int and req > 0) else len(ids)
+            goal += f" · Áreas {len(ids & owned)}/{need}"
         self.summary.set(f"{done} / {len(rows)} ubicaciones{goal}" if rows else "Conecta una partida para ver el progreso.")
         query, mode = self.search.get().casefold(), self.filter.get()
         area = self.area.get()
