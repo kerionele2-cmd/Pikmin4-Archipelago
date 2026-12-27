@@ -254,10 +254,17 @@ static void p4ap_write_wav_header(uint8_t *w, uint32_t sr, uint32_t samples) {
     memcpy(w + 40, &data_sz, 4);
 }
 
+static double p4ap_drop_tone(double dt, double f0) {
+    if (dt < 0.0) return 0.0;
+    double f = f0 * (1.0 + 0.25 * exp(-dt * 42.0));
+    double env = (dt < 0.006) ? (dt / 0.006) : exp(-(dt - 0.006) * 13.0);
+    return env * sin(2.0 * 3.14159265358979 * f * dt);
+}
+
 static void p4ap_play_toast_chime(int flags) {
 #ifdef _WIN32
-    enum { SR = 22050, MAX_SAMPLES = 12127 };
-    static uint8_t wavs[5][44 + MAX_SAMPLES * 2];
+    enum { SR = 22050, MAX_SAMPLES = 12127, NUM_SOUNDS = 10 };
+    static uint8_t wavs[NUM_SOUNDS][44 + MAX_SAMPLES * 2];
     static int init_done;
     static unsigned rng = 0x504B4D4Eu;
     static int last_pick = -1;
@@ -333,12 +340,81 @@ static void p4ap_play_toast_chime(int flags) {
                 memcpy(wavs[4] + 44 + i * 2, &v, 2);
             }
         }
+        /* 5: Soft flute/whistle chirp (A4 -> E5) */
+        {
+            uint32_t n = (uint32_t)(SR * 0.42);
+            double ph = 0.0;
+            p4ap_write_wav_header(wavs[5], SR, n);
+            for (uint32_t i = 0; i < n; ++i) {
+                double t = (double)i / SR;
+                double u = t / 0.16;
+                if (u > 1.0) u = 1.0;
+                double f = 440.0 + 219.0 * sin(u * 3.14159265358979 * 0.5);
+                ph += 2.0 * 3.14159265358979 * f / SR;
+                double env = (t < 0.025) ? (t / 0.025) : exp(-(t - 0.025) * 7.8);
+                double s = 4800.0 * env * (sin(ph) + 0.08 * sin(2.0 * ph));
+                int16_t v = (int16_t)(s > 32767 ? 32767 : (s < -32768 ? -32768 : s));
+                memcpy(wavs[5] + 44 + i * 2, &v, 2);
+            }
+        }
+        /* 6: Cute double wooden block/mallet (E5 -> A5) */
+        {
+            uint32_t n = (uint32_t)(SR * 0.36);
+            p4ap_write_wav_header(wavs[6], SR, n);
+            for (uint32_t i = 0; i < n; ++i) {
+                double t = (double)i / SR;
+                double s = 5800.0 * (0.60 * p4ap_note_tone(t, 659.25, 18.0, 0.004, 0.14, 0.04)
+                                     + 0.65 * p4ap_note_tone(t - 0.075, 880.00, 14.0, 0.004, 0.12, 0.03));
+                int16_t v = (int16_t)(s > 32767 ? 32767 : (s < -32768 ? -32768 : s));
+                memcpy(wavs[6] + 44 + i * 2, &v, 2);
+            }
+        }
+        /* 7: Delicate bellflower chord (A4 + E5 + C#6) */
+        {
+            uint32_t n = MAX_SAMPLES;
+            p4ap_write_wav_header(wavs[7], SR, n);
+            for (uint32_t i = 0; i < n; ++i) {
+                double t = (double)i / SR;
+                double s = 4600.0 * (0.45 * p4ap_note_tone(t, 440.00, 5.2, 0.015, 0.10, 0.03)
+                                     + 0.42 * p4ap_note_tone(t - 0.045, 659.25, 4.9, 0.015, 0.09, 0.02)
+                                     + 0.35 * p4ap_note_tone(t - 0.095, 1108.73, 4.5, 0.018, 0.06, 0.0));
+                int16_t v = (int16_t)(s > 32767 ? 32767 : (s < -32768 ? -32768 : s));
+                memcpy(wavs[7] + 44 + i * 2, &v, 2);
+            }
+        }
+        /* 8: Tumbling raindrop plinks (B4 -> F#5 -> E5) */
+        {
+            uint32_t n = (uint32_t)(SR * 0.46);
+            p4ap_write_wav_header(wavs[8], SR, n);
+            for (uint32_t i = 0; i < n; ++i) {
+                double t = (double)i / SR;
+                double s = 5500.0 * (0.50 * p4ap_drop_tone(t, 493.88)
+                                     + 0.52 * p4ap_drop_tone(t - 0.085, 739.99)
+                                     + 0.44 * p4ap_drop_tone(t - 0.170, 659.25));
+                int16_t v = (int16_t)(s > 32767 ? 32767 : (s < -32768 ? -32768 : s));
+                memcpy(wavs[8] + 44 + i * 2, &v, 2);
+            }
+        }
+        /* 9: Dreamy celesta music box (G5 -> B5 -> D6 -> A5) */
+        {
+            uint32_t n = (uint32_t)(SR * 0.54);
+            p4ap_write_wav_header(wavs[9], SR, n);
+            for (uint32_t i = 0; i < n; ++i) {
+                double t = (double)i / SR;
+                double s = 4800.0 * (0.38 * p4ap_note_tone(t, 783.99, 7.5, 0.006, 0.18, 0.04)
+                                     + 0.38 * p4ap_note_tone(t - 0.060, 987.77, 7.0, 0.006, 0.15, 0.03)
+                                     + 0.34 * p4ap_note_tone(t - 0.120, 1174.66, 6.2, 0.006, 0.12, 0.02)
+                                     + 0.40 * p4ap_note_tone(t - 0.190, 880.00, 5.4, 0.008, 0.10, 0.0));
+                int16_t v = (int16_t)(s > 32767 ? 32767 : (s < -32768 ? -32768 : s));
+                memcpy(wavs[9] + 44 + i * 2, &v, 2);
+            }
+        }
         rng ^= (unsigned)GetTickCount();
     }
     /* Pick a random sound, avoiding repeating the previous one back-to-back. */
     rng = rng * 1664525u + 1013904223u;
-    int pick = (int)((rng >> 16) % 5u);
-    if (pick == last_pick) pick = (pick + 1 + (int)((rng >> 24) % 4u)) % 5;
+    int pick = (int)((rng >> 16) % (unsigned)NUM_SOUNDS);
+    if (pick == last_pick) pick = (pick + 1 + (int)((rng >> 24) % (unsigned)(NUM_SOUNDS - 1))) % NUM_SOUNDS;
     last_pick = pick;
     PlaySoundA((LPCSTR)wavs[pick], NULL, SND_MEMORY | SND_ASYNC | SND_NODEFAULT);
 #else
