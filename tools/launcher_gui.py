@@ -14,6 +14,7 @@ from tkinter import filedialog, messagebox, ttk
 import zipfile
 
 from tools.dandori_preset import yaml_options
+from tools.i18n import resolve_lang, tr
 from tools.launch import seed_signature
 from tools.tracker_logic import (
     KEY_ITEM_BADGES,
@@ -179,7 +180,7 @@ def defaults():
             "include_olimar": False, "include_command_post": False, "creaturesanity": False,
             "exploration_checks": False, "wild_pikmin_checks": False, "encounter_checks": False, "breakable_checks": False,
             "mechanism_checks": False, "discovery_checks": False, "dandori_preset": True,
-            "button_style": "nintendo"}
+            "button_style": "nintendo", "language": "auto"}
 
 
 class Launcher:
@@ -187,6 +188,7 @@ class Launcher:
         self.root = root
         saved = read_json(CONFIG)
         self.config = defaults() | saved
+        self.lang = resolve_lang(self.config.get("language", "auto"))
         if not saved.get("story_components", False) and "story_logic" in saved:
             for key in ("onion_logic", "flarlic_logic", "rescue_logic", "oatchi_logic", "include_night", "surface_treasures"):
                 self.config[key] = saved["story_logic"]
@@ -202,7 +204,7 @@ class Launcher:
         self.runtime = None
         self.events = queue.Queue()
         self.tracker_data = {}
-        self.marker_coords = self._load_marker_coords()
+        self.marker_coords = self._load_marker_coords(self.lang)
         self.map_view = {"scale": 1.0, "offset_x": 0.0, "offset_y": 0.0, "drag": None, "auto": True}
         self._map_points = []
         self._map_selected_id = None
@@ -581,7 +583,9 @@ class Launcher:
         metrics = tk.Frame(self.tracker, bg=BG_MAIN)
         metrics.pack(fill="x", pady=(0, 10))
         self.metric_values = [tk.StringVar(value="—") for _ in range(3)]
-        for index, title in enumerate(("UBICACIONES", "PROGRESO", "OBJETIVO")):
+        for index, title in enumerate((tr("metric_locations", self.lang),
+                                         tr("metric_progress", self.lang),
+                                         tr("metric_goal", self.lang))):
             outer, inner = self._card(metrics, padding=(16, 12))
             outer.pack(side="left", fill="x", expand=True, padx=(0, 10 if index < 2 else 0))
             tk.Label(inner, text=title, bg=BG_CARD, fg=FG_MUTED,
@@ -658,8 +662,8 @@ class Launcher:
         self.tracker_views.pack(fill="both", expand=True)
         list_tab = tk.Frame(self.tracker_views, bg=BG_MAIN)
         map_tab = tk.Frame(self.tracker_views, bg=BG_MAIN)
-        self.tracker_views.add(list_tab, text="Lista")
-        self.tracker_views.add(map_tab, text="Mapa")
+        self.tracker_views.add(list_tab, text=tr("tab_list", self.lang))
+        self.tracker_views.add(map_tab, text=tr("tab_map", self.lang))
         self.tracker_views.bind("<<NotebookTabChanged>>", lambda _: self.render_map())
 
         table_outer = tk.Frame(list_tab, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1)
@@ -682,30 +686,30 @@ class Launcher:
 
         map_bar = tk.Frame(map_tab, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1, padx=8, pady=6)
         map_bar.pack(fill="x", pady=(0, 6))
-        tk.Label(map_bar, text="Mapa:", bg=BG_CARD, fg=FG_MUTED, font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0, 6))
+        tk.Label(map_bar, text=tr("map_label", self.lang), bg=BG_CARD, fg=FG_MUTED, font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0, 6))
         self.map_choice = tk.StringVar(value="")
         self.map_box = ttk.Combobox(map_bar, textvariable=self.map_choice, state="readonly", width=30)
         self.map_box.pack(side="left", padx=(0, 10))
         self.map_choice.trace_add("write", lambda *_: self._reset_map_view())
-        ttk.Button(map_bar, text="Ajustar", command=self._reset_map_view).pack(side="left", padx=(0, 8))
+        ttk.Button(map_bar, text=tr("map_fit", self.lang), command=self._reset_map_view).pack(side="left", padx=(0, 8))
         self.map_autofollow = tk.BooleanVar(value=True)
-        ttk.Checkbutton(map_bar, text="Seguir zona", variable=self.map_autofollow).pack(side="left", padx=(0, 10))
+        ttk.Checkbutton(map_bar, text=tr("map_follow", self.lang), variable=self.map_autofollow).pack(side="left", padx=(0, 10))
         self.map_legend = tk.Label(
             map_bar,
-            text="● Accesible  ● Bloqueada  ● Hecha",
+            text=tr("map_legend", self.lang),
             bg=BG_CARD,
             fg=FG_MUTED,
             font=("Segoe UI", 8),
         )
         self.map_legend.pack(side="left")
-        self.map_count = tk.StringVar(value="0 puntos")
+        self.map_count = tk.StringVar(value="0")
         tk.Label(map_bar, textvariable=self.map_count, bg=BG_CARD, fg=TEAL, font=("Segoe UI", 8, "bold")).pack(side="right")
 
         map_outer = tk.Frame(map_tab, bg=BG_INPUT, highlightbackground=BG_BORDER, highlightthickness=1)
         map_outer.pack(fill="both", expand=True)
         self.map_canvas = tk.Canvas(map_outer, bg="#0d141c", highlightthickness=0, cursor="crosshair")
         self.map_canvas.pack(fill="both", expand=True)
-        self.map_status = tk.StringVar(value="Pasa el cursor por un punto o haz clic para seleccionarlo.")
+        self.map_status = tk.StringVar(value=tr("map_hint", self.lang))
         tk.Label(map_tab, textvariable=self.map_status, bg=BG_MAIN, fg=FG_MUTED,
                  font=("Segoe UI", 8), anchor="w").pack(fill="x", pady=(4, 0))
         self.map_canvas.bind("<Configure>", lambda _: self.render_map())
@@ -717,7 +721,7 @@ class Launcher:
 
         inv_outer, inv_inner = self._card(right, padding=(12, 10))
         inv_outer.pack(fill="both", expand=True, padx=(10, 0))
-        tk.Label(inv_inner, text="OBJETOS RECIBIDOS", bg=BG_CARD, fg=FG_MUTED,
+        tk.Label(inv_inner, text=tr("inv_title", self.lang), bg=BG_CARD, fg=FG_MUTED,
                  font=("Segoe UI", 8, "bold")).pack(anchor="w", pady=(0, 8))
         self.inventory = tk.Listbox(inv_inner, bg=BG_INPUT, fg=FG, selectbackground="#27443d",
                                     selectforeground="#ffffff", borderwidth=0, highlightthickness=0,
@@ -813,6 +817,27 @@ class Launcher:
                              values=tuple(button_labels.values()), state="readonly", width=22)
         combo.pack(side="right", padx=(12, 0))
         combo.bind("<<ComboboxSelected>>", lambda _: btn_var.set(button_keys.get(btn_display.get(), "nintendo")))
+
+        lang_row = tk.Frame(ctrl_row.master, bg=BG_CARD)
+        lang_row.pack(fill="x", pady=(10, 0))
+        lang_info = tk.Frame(lang_row, bg=BG_CARD)
+        lang_info.pack(side="left", fill="x", expand=True)
+        tk.Label(lang_info, text=tr("lang_label", self.lang), bg=BG_CARD, fg=FG,
+                 font=("Segoe UI", 10, "bold")).pack(anchor="w")
+        tk.Label(lang_info, text=tr("lang_restart_note", self.lang), bg=BG_CARD, fg=FG_MUTED,
+                 font=("Segoe UI", 8)).pack(anchor="w")
+        lang_labels = {
+            "auto": tr("lang_auto", self.lang),
+            "en": tr("lang_en", self.lang),
+            "es": tr("lang_es", self.lang),
+        }
+        lang_keys = {label: key for key, label in lang_labels.items()}
+        lang_var = self.variable("language")
+        lang_display = tk.StringVar(value=lang_labels.get(lang_var.get(), lang_labels["auto"]))
+        lang_combo = ttk.Combobox(lang_row, textvariable=lang_display,
+                                  values=tuple(lang_labels.values()), state="readonly", width=22)
+        lang_combo.pack(side="right", padx=(12, 0))
+        lang_combo.bind("<<ComboboxSelected>>", lambda _: lang_var.set(lang_keys.get(lang_display.get(), "auto")))
 
         tools_outer, tools_inner = self._card(self.settings)
         tools_outer.pack(fill="x")
@@ -1263,7 +1288,7 @@ class Launcher:
         self.render_map()
 
     @staticmethod
-    def _load_marker_coords():
+    def _load_marker_coords(lang="en"):
         base = next((p for p in (ROOT / "worlds/pikmin4", RESOURCES / "worlds/pikmin4") if p.is_dir()), None)
         if base is None:
             return {}
@@ -1291,8 +1316,8 @@ class Launcher:
                 x, y = pos.get("x"), pos.get("y")
                 if not isinstance(x, (int, float)) or not isinstance(y, (int, float)):
                     continue
-                raw_map = str(item.get("map") or item.get("group") or item.get("area") or "Desconocido")
-                map_label = format_map_label(raw_map.replace(".json", ""))
+                raw_map = str(item.get("map") or item.get("group") or item.get("area") or "Unknown")
+                map_label = format_map_label(raw_map.replace(".json", ""), lang=lang)
                 area_label = str(item.get("area") or item.get("group") or "")
                 coords[loc_id] = (float(x), float(y), float(pos.get("z", 0.0)), map_label, area_label)
         return coords
@@ -1387,9 +1412,9 @@ class Launcher:
             canvas.create_line(0, gy, w, gy, fill="#16212e")
         pts = self._current_map_points()
         st = tracker_stats(pts)
-        self.map_count.set(f"{st['accessible']} acc · {st['blocked']} bloq · {st['done']} hechas")
+        self.map_count.set(tr("map_stats", self.lang, acc=st["accessible"], blk=st["blocked"], done=st["done"]))
         if not pts:
-            msg = "Sin coordenadas para el filtro actual." if self.tracker_data.get("locations") else "Conecta una partida para ver el mapa."
+            msg = tr("map_no_coords", self.lang) if self.tracker_data.get("locations") else tr("map_empty", self.lang)
             canvas.create_text(w / 2, h / 2, text=msg, fill=FG_MUTED, font=("Segoe UI", 10))
             return
         xs = [p[6] for p in pts]
@@ -1439,8 +1464,12 @@ class Launcher:
         return best
 
     def _format_map_point(self, hit, prefix=""):
-        state_label = {"done": "Hecha", "accessible": "Accesible", "blocked": "Bloqueada"}.get(hit[4], "")
-        extra = f" · Falta: {', '.join(hit[5])}" if hit[5] else ""
+        state_label = {
+            "done": tr("state_done", self.lang),
+            "accessible": tr("state_accessible", self.lang),
+            "blocked": tr("state_blocked", self.lang),
+        }.get(hit[4], "")
+        extra = f" · {tr('missing_prefix', self.lang)}: {', '.join(hit[5])}" if hit[5] else ""
         return f"{prefix}[{hit[3]} · {state_label}] {hit[1]}{extra}"
 
     def _on_map_motion(self, event):
@@ -1777,7 +1806,7 @@ class Launcher:
             return
         threading.Thread(target=self.read_logs, args=(self.process,), daemon=True).start()
         self.tracker_data = {}
-        self.marker_coords = self._load_marker_coords()
+        self.marker_coords = self._load_marker_coords(self.lang)
         self.map_view = {"scale": 1.0, "offset_x": 0.0, "offset_y": 0.0, "drag": None, "auto": True}
         self._map_points = []
         self._map_selected_id = None

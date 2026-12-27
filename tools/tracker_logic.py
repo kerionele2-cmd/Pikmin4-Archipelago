@@ -175,17 +175,20 @@ def field_cap_from_counts(counts: dict[str, int]) -> int:
     return min(100, 20 + 10 * max(0, int(counts.get("Flarlic", 0))))
 
 
-def format_map_label(raw_map: str) -> str:
-    """Format an internal map key like 'Area001/day' or 'Cave003/Cave003_F01' into a friendly Spanish label."""
+def format_map_label(raw_map: str, lang: str = "es") -> str:
+    """Format an internal map key like 'Area001/day' or 'Cave003/Cave003_F01' into a friendly label."""
     text = (raw_map or "").strip()
     if not text:
-        return "Desconocido"
+        return "Unknown" if lang == "en" else "Desconocido"
+    from tools.i18n import AREA_NAMES, tr
     head = text.split("/", 1)[0].upper()
-    if head in AREA_NAMES_ES:
-        return f"{AREA_NAMES_ES[head]} ({text})"
+    names = AREA_NAMES.get(lang, AREA_NAMES["en"])
+    if head in names:
+        return f"{names[head]} ({text})"
     cave = re.match(r"^Cave(\d{3})/Cave\d{3}_F(\d{2})$", text, re.IGNORECASE)
     if cave:
-        return f"Cueva {int(cave.group(1))} · Piso {int(cave.group(2)) + 1} ({text})"
+        prefix = tr("cave_floor", lang, num=int(cave.group(1)), floor=int(cave.group(2)) + 1)
+        return f"{prefix} ({text})"
     return text
 
 
