@@ -142,20 +142,75 @@ def parse_current_level(raw: str) -> str | None:
     return None
 
 
+AREA_NAMES_ES = {
+    "AREA001": "Patio soleado",
+    "AREA002": "Jardín de recreo",
+    "AREA003": "Orillas serenas",
+    "AREA004": "Refugio del héroe",
+    "AREA006": "Hogar del gigante",
+    "AREA010": "Matorral primordial",
+}
+
+# Compact OoT/PopTracker-style key item badges: (item_name, short_label, active_color)
+KEY_ITEM_BADGES = (
+    ("Red Onion", "Rojo", "#ff6b6b"),
+    ("Yellow Onion", "Amar.", "#ffd43b"),
+    ("Blue Onion", "Azul", "#4dabf7"),
+    ("Ice Onion", "Hielo", "#74c0fc"),
+    ("Rock Onion", "Roca", "#adb5bd"),
+    ("Wing Onion", "Alado", "#f783ac"),
+    ("White Onion", "Blanco", "#f8f9fa"),
+    ("Purple Onion", "Morado", "#b197fc"),
+    ("Glow Pikmin", "Glow", "#a9e34b"),
+    ("Oatchi Rush", "Oatchi", "#ffa94d"),
+    ("Russ Rescued", "Russ", "#63e6be"),
+    ("Dingo Rescued", "Dingo", "#63e6be"),
+    ("Yonny Rescued", "Yonny", "#63e6be"),
+    ("Leafling Rescued", "Leaf.", "#63e6be"),
+)
+
+
+def field_cap_from_counts(counts: dict[str, int]) -> int:
+    """Compute current Pikmin field cap from received Flarlic items (20 -> 100)."""
+    return min(100, 20 + 10 * max(0, int(counts.get("Flarlic", 0))))
+
+
+def format_map_label(raw_map: str) -> str:
+    """Format an internal map key like 'Area001/day' or 'Cave003/Cave003_F01' into a friendly Spanish label."""
+    text = (raw_map or "").strip()
+    if not text:
+        return "Desconocido"
+    head = text.split("/", 1)[0].upper()
+    if head in AREA_NAMES_ES:
+        return f"{AREA_NAMES_ES[head]} ({text})"
+    cave = re.match(r"^Cave(\d{3})/Cave\d{3}_F(\d{2})$", text, re.IGNORECASE)
+    if cave:
+        return f"Cueva {int(cave.group(1))} · Piso {int(cave.group(2)) + 1} ({text})"
+    return text
+
+
+def tracker_stats(rows: list[tuple]) -> dict[str, int]:
+    """Summarize (id, name, checked, category, state, missing) tuples."""
+    acc = sum(1 for r in rows if r[4] == "accessible")
+    blk = sum(1 for r in rows if r[4] == "blocked")
+    dn = sum(1 for r in rows if r[4] == "done")
+    return {"accessible": acc, "blocked": blk, "done": dn, "total": len(rows)}
+
+
 def match_map_for_level(level: str, choices: list[str]) -> str | None:
     """Match an Unreal level code (e.g. AREA001, CAVE003_F01) to the best Tracker map choice."""
     target = (level or "").strip().upper()
     if not target or not choices:
         return None
-    # Prefer exact match on floor/map token first (e.g. CAVE003_F01 -> Cave003/Cave003_F01)
+    # Prefer exact match on floor/map token first (supports both raw keys and friendly 'Name (Key)' labels)
     for choice in choices:
         cu = choice.upper()
-        if cu.endswith("/" + target) or cu == target:
+        if cu == target or cu.endswith("/" + target) or cu.endswith("/" + target + ")") or f"({target})" in cu:
             return choice
-    # Fallback: match Area prefix (e.g. AREA001 -> Area001/day)
+    # Fallback: match Area prefix (e.g. AREA001 -> Area001/day or Patio soleado (Area001/day))
     for choice in choices:
         cu = choice.upper()
-        if cu.startswith(target + "/"):
+        if cu.startswith(target + "/") or f"({target}/" in cu:
             return choice
     for choice in choices:
         if target in choice.upper():

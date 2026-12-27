@@ -15,7 +15,16 @@ import zipfile
 
 from tools.dandori_preset import yaml_options
 from tools.launch import seed_signature
-from tools.tracker_logic import evaluate_location, inventory_counts, match_map_for_level, parse_current_level
+from tools.tracker_logic import (
+    KEY_ITEM_BADGES,
+    evaluate_location,
+    field_cap_from_counts,
+    format_map_label,
+    inventory_counts,
+    match_map_for_level,
+    parse_current_level,
+    tracker_stats,
+)
 from tools.unified_randomizer import RandomizerEditor
 
 ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[1]
@@ -589,7 +598,34 @@ class Launcher:
                    command=self.send_selected_location).pack(side="right")
 
         self.progress = ttk.Progressbar(self.tracker, maximum=100)
-        self.progress.pack(fill="x", pady=(0, 12))
+        self.progress.pack(fill="x", pady=(0, 8))
+
+        badges_row = tk.Frame(self.tracker, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1, padx=8, pady=5)
+        badges_row.pack(fill="x", pady=(0, 10))
+        self.item_badges = {}
+        for item_name, short_label, active_color in KEY_ITEM_BADGES:
+            lbl = tk.Label(
+                badges_row,
+                text=short_label,
+                bg="#1e2a38",
+                fg="#506275",
+                font=("Segoe UI", 8, "bold"),
+                padx=6,
+                pady=2,
+            )
+            lbl.pack(side="left", padx=(0, 4))
+            self.item_badges[item_name] = (lbl, active_color)
+        self.flarlic_badge_var = tk.StringVar(value="Flarlic 0/8 · Cap 20")
+        self.flarlic_badge = tk.Label(
+            badges_row,
+            textvariable=self.flarlic_badge_var,
+            bg="#1e2a38",
+            fg=TEAL,
+            font=("Segoe UI", 8, "bold"),
+            padx=8,
+            pady=2,
+        )
+        self.flarlic_badge.pack(side="right")
 
         bar = tk.Frame(self.tracker, bg=BG_MAIN)
         bar.pack(fill="x", pady=(0, 10))
@@ -638,6 +674,7 @@ class Launcher:
         self.locations.tag_configure("done", foreground="#7a8b99")
         self.locations.tag_configure("accessible", foreground="#51cf66")
         self.locations.tag_configure("blocked", foreground="#ff6b6b")
+        self.locations.bind("<Double-1>", lambda _: self.jump_to_selected_on_map())
         self.locations.pack(side="left", fill="both", expand=True)
         scroll = ttk.Scrollbar(table_outer, orient="vertical", command=self.locations.yview)
         scroll.pack(side="right", fill="y")
@@ -1178,6 +1215,7 @@ class Launcher:
         area = self.area.get()
         category = self.category.get()
         inv_counts = inventory_counts(self.tracker_data.get("inventory", []))
+        self._update_item_badges(inv_counts)
         story_comps = self.tracker_data.get("story_components")
         goal_cfg = self.tracker_data.get("goal")
         visible = []
@@ -1254,10 +1292,48 @@ class Launcher:
                 if not isinstance(x, (int, float)) or not isinstance(y, (int, float)):
                     continue
                 raw_map = str(item.get("map") or item.get("group") or item.get("area") or "Desconocido")
-                map_label = raw_map.replace(".json", "")
+                map_label = format_map_label(raw_map.replace(".json", ""))
                 area_label = str(item.get("area") or item.get("group") or "")
                 coords[loc_id] = (float(x), float(y), float(pos.get("z", 0.0)), map_label, area_label)
         return coords
+
+    def _update_item_badges(self, counts: dict[str, int]):
+        if not hasattr(self, "item_badges"):
+            return
+        for item_name, (lbl, active_color) in self.item_badges.items():
+            owned = counts.get(item_name, 0) > 0
+            if owned:
+                lbl.configure(bg=active_color, fg="#0e141b")
+            else:
+                lbl.configure(bg="#1e2a38", fg="#506275")
+        fl = min(8, counts.get("Flarlic", 0))
+        cap = field_cap_from_counts(counts)
+        self.flarlic_badge_var.set(f"Flarlic {fl}/8 · Cap {cap}")
+        self.flarlic_badge.configure(bg="#27443d" if fl > 0 else "#1e2a38", fg=ACCENT if fl >= 8 else TEAL)
+
+    def jump_to_selected_on_map(self):
+        selected = self.locations.selection()
+        if not selected:
+            return
+        loc_id = int(selected[0])
+        info = self.marker_coords.get(loc_id)
+        if not info:
+            self._set_status("Esta ubicación no tiene coordenadas de mapa.", WARN)
+            return
+        self._map_selected_id = loc_id
+        self.map_choice.set(info[3])
+        self.tracker_views.select(1)
+        self.root.update_idletasks()
+        # Center on the selected marker
+        w = max(self.map_canvas.winfo_width(), 100)
+        h = max(self.map_canvas.winfo_height(), 100)
+        self.map_view["auto"] = True
+        self.render_map()
+        scale = self.map_view["scale"]
+        self.map_view["offset_x"] = w / 2 - info[0] * scale
+        self.map_view["offset_y"] = h / 2 + info[1] * scale
+        self.map_view["auto"] = False
+        self.render_map()
 
     def _refresh_map_choices(self):
         if not hasattr(self, "map_box"):
@@ -1310,10 +1386,8 @@ class Launcher:
         for gy in range(0, h, step):
             canvas.create_line(0, gy, w, gy, fill="#16212e")
         pts = self._current_map_points()
-        acc = sum(1 for p in pts if p[4] == "accessible")
-        blk = sum(1 for p in pts if p[4] == "blocked")
-        dn = sum(1 for p in pts if p[4] == "done")
-        self.map_count.set(f"{acc} acc · {blk} bloq · {dn} hechas")
+        st = tracker_stats(pts)
+        self.map_count.set(f"{st['accessible']} acc · {st['blocked']} bloq · {st['done']} hechas")
         if not pts:
             msg = "Sin coordenadas para el filtro actual." if self.tracker_data.get("locations") else "Conecta una partida para ver el mapa."
             canvas.create_text(w / 2, h / 2, text=msg, fill=FG_MUTED, font=("Segoe UI", 10))

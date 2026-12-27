@@ -5,7 +5,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tools.tracker_logic import evaluate_location, inventory_counts, match_map_for_level, parse_current_level  # noqa: E402
+from tools.tracker_logic import (  # noqa: E402
+    KEY_ITEM_BADGES,
+    evaluate_location,
+    field_cap_from_counts,
+    format_map_label,
+    inventory_counts,
+    match_map_for_level,
+    parse_current_level,
+    tracker_stats,
+)
 
 
 class TestTrackerLogic(unittest.TestCase):
@@ -112,10 +121,29 @@ class TestTrackerLogic(unittest.TestCase):
     def test_current_level_parsing_and_matching(self):
         self.assertEqual(parse_current_level("P4LV1\nCAVE003_F01\n"), "CAVE003_F01")
         self.assertIsNone(parse_current_level("BAD\nAREA001\n"))
-        choices = ["Area001/day", "Area002/day", "Cave003/Cave003_F00", "Cave003/Cave003_F01"]
-        self.assertEqual(match_map_for_level("CAVE003_F01", choices), "Cave003/Cave003_F01")
-        self.assertEqual(match_map_for_level("AREA001", choices), "Area001/day")
+        choices = [
+            "Patio soleado (Area001/day)",
+            "Jardín de recreo (Area002/day)",
+            "Cueva 3 · Piso 1 (Cave003/Cave003_F00)",
+            "Cueva 3 · Piso 2 (Cave003/Cave003_F01)",
+        ]
+        self.assertEqual(match_map_for_level("CAVE003_F01", choices), "Cueva 3 · Piso 2 (Cave003/Cave003_F01)")
+        self.assertEqual(match_map_for_level("AREA001", choices), "Patio soleado (Area001/day)")
         self.assertIsNone(match_map_for_level("AREA999", choices))
+
+    def test_friendly_labels_badges_and_stats(self):
+        self.assertEqual(format_map_label("Area001/day"), "Patio soleado (Area001/day)")
+        self.assertEqual(format_map_label("Cave003/Cave003_F00"), "Cueva 3 · Piso 1 (Cave003/Cave003_F00)")
+        self.assertEqual(field_cap_from_counts({}), 20)
+        self.assertEqual(field_cap_from_counts({"Flarlic": 3}), 50)
+        self.assertEqual(field_cap_from_counts({"Flarlic": 99}), 100)
+        self.assertEqual(len(KEY_ITEM_BADGES), 14)
+        sample = [
+            (1, "A", False, "Tesoros", "accessible", []),
+            (2, "B", False, "Criaturas", "blocked", ["Flarlic ×2"]),
+            (3, "C", True, "Historia", "done", []),
+        ]
+        self.assertEqual(tracker_stats(sample), {"accessible": 1, "blocked": 1, "done": 1, "total": 3})
 
     def test_checked_is_always_done(self):
         self.assertEqual(
