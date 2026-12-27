@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tools.tracker_logic import evaluate_location, inventory_counts  # noqa: E402
+from tools.tracker_logic import evaluate_location, inventory_counts, match_map_for_level, parse_current_level  # noqa: E402
 
 
 class TestTrackerLogic(unittest.TestCase):
@@ -108,6 +108,14 @@ class TestTrackerLogic(unittest.TestCase):
             ),
             ("accessible", []),
         )
+
+    def test_current_level_parsing_and_matching(self):
+        self.assertEqual(parse_current_level("P4LV1\nCAVE003_F01\n"), "CAVE003_F01")
+        self.assertIsNone(parse_current_level("BAD\nAREA001\n"))
+        choices = ["Area001/day", "Area002/day", "Cave003/Cave003_F00", "Cave003/Cave003_F01"]
+        self.assertEqual(match_map_for_level("CAVE003_F01", choices), "Cave003/Cave003_F01")
+        self.assertEqual(match_map_for_level("AREA001", choices), "Area001/day")
+        self.assertIsNone(match_map_for_level("AREA999", choices))
 
     def test_checked_is_always_done(self):
         self.assertEqual(

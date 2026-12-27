@@ -99,5 +99,5 @@ py -3 -m unittest discover -s tests -v
 - [x] **Tracker con Mapa interactivo** + accesibilidad lógica (`Accesible` / `Bloqueada` / `Hecha`)
 - [x] **Option Creator ordenado** en 6 `OptionGroup`s (`grassFlowers`)
 - [x] **Creaturesanity** en vivo (`GiveCreature`, `main + 0x1f04600`) con lógica de combate y **rescates en vivo** (`GiveRescue`, `main + 0x1f03bb0`)
-- [ ] Auto-follow de mapa en el Tracker (`current-level.native`)
+- [x] Auto-follow de mapa en el Tracker (`current-level.native` + checkbox `Seguir zona` + contadores en vivo)
 - [ ] Publicar release `v0.1.0-beta.6` (pendiente de confirmación final)

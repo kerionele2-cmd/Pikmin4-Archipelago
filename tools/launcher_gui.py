@@ -15,7 +15,7 @@ import zipfile
 
 from tools.dandori_preset import yaml_options
 from tools.launch import seed_signature
-from tools.tracker_logic import evaluate_location, inventory_counts
+from tools.tracker_logic import evaluate_location, inventory_counts, match_map_for_level, parse_current_level
 from tools.unified_randomizer import RandomizerEditor
 
 ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[1]
@@ -199,6 +199,8 @@ class Launcher:
         self._map_selected_id = None
         self._map_hover_id = None
         self._map_visible = []
+        self._last_level_sig = None
+        self._last_followed_level = ""
         self.password = tk.StringVar()
         self.last_rows = None
         self.last_patch_info = tk.StringVar(
@@ -648,10 +650,12 @@ class Launcher:
         self.map_box = ttk.Combobox(map_bar, textvariable=self.map_choice, state="readonly", width=30)
         self.map_box.pack(side="left", padx=(0, 10))
         self.map_choice.trace_add("write", lambda *_: self._reset_map_view())
-        ttk.Button(map_bar, text="Ajustar", command=self._reset_map_view).pack(side="left", padx=(0, 10))
+        ttk.Button(map_bar, text="Ajustar", command=self._reset_map_view).pack(side="left", padx=(0, 8))
+        self.map_autofollow = tk.BooleanVar(value=True)
+        ttk.Checkbutton(map_bar, text="Seguir zona", variable=self.map_autofollow).pack(side="left", padx=(0, 10))
         self.map_legend = tk.Label(
             map_bar,
-            text="● Accesible (verde)  ● Bloqueada (rojo)  ● Hecha (gris)",
+            text="● Accesible  ● Bloqueada  ● Hecha",
             bg=BG_CARD,
             fg=FG_MUTED,
             font=("Segoe UI", 8),
@@ -1306,7 +1310,10 @@ class Launcher:
         for gy in range(0, h, step):
             canvas.create_line(0, gy, w, gy, fill="#16212e")
         pts = self._current_map_points()
-        self.map_count.set(f"{len(pts)} puntos")
+        acc = sum(1 for p in pts if p[4] == "accessible")
+        blk = sum(1 for p in pts if p[4] == "blocked")
+        dn = sum(1 for p in pts if p[4] == "done")
+        self.map_count.set(f"{acc} acc · {blk} bloq · {dn} hechas")
         if not pts:
             msg = "Sin coordenadas para el filtro actual." if self.tracker_data.get("locations") else "Conecta una partida para ver el mapa."
             canvas.create_text(w / 2, h / 2, text=msg, fill=FG_MUTED, font=("Segoe UI", 10))
@@ -1702,6 +1709,8 @@ class Launcher:
         self._map_selected_id = None
         self._map_hover_id = None
         self._map_visible = []
+        self._last_level_sig = None
+        self._last_followed_level = ""
         self.last_rows = None
         self.render_tracker()
         self._set_status("Preparando", WARN)
@@ -1773,9 +1782,35 @@ class Launcher:
                             if self.area.get() not in areas:
                                 self.area.set("Todas las zonas")
                         self.render_tracker()
+                        self._poll_current_level(bridge)
                     elif phase == "playing" and not (self.runtime / "stop").exists():
                         self._set_status("Juego iniciado · AP desconectado", ERR)
         self.root.after(500, self.poll)
+
+    def _poll_current_level(self, bridge: Path):
+        if not hasattr(self, "map_autofollow") or not self.map_autofollow.get():
+            return
+        path = bridge / "current-level.native"
+        try:
+            st = path.stat()
+        except OSError:
+            return
+        sig = (st.st_mtime_ns, st.st_size)
+        if sig == self._last_level_sig:
+            return
+        self._last_level_sig = sig
+        try:
+            level = parse_current_level(path.read_text(encoding="utf-8", errors="ignore"))
+        except OSError:
+            return
+        if not level or level == self._last_followed_level:
+            return
+        self._last_followed_level = level
+        choices = list(self.map_box["values"]) if hasattr(self, "map_box") else []
+        match = match_map_for_level(level, choices)
+        if match and match != self.map_choice.get():
+            self.map_view["auto"] = True
+            self.map_choice.set(match)
 
     def close(self):
         if self.process and self.process.poll() is None:

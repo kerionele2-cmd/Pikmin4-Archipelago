@@ -132,3 +132,32 @@ def evaluate_location(
     # Deduplicate while preserving order
     dedup = list(dict.fromkeys(missing))
     return ("blocked", dedup) if dedup else ("accessible", [])
+
+
+def parse_current_level(raw: str) -> str | None:
+    """Parse current-level.native content ('P4LV1\\n<LEVEL>\\n')."""
+    lines = [line.strip() for line in (raw or "").splitlines() if line.strip()]
+    if len(lines) >= 2 and lines[0] == "P4LV1":
+        return lines[1].upper()
+    return None
+
+
+def match_map_for_level(level: str, choices: list[str]) -> str | None:
+    """Match an Unreal level code (e.g. AREA001, CAVE003_F01) to the best Tracker map choice."""
+    target = (level or "").strip().upper()
+    if not target or not choices:
+        return None
+    # Prefer exact match on floor/map token first (e.g. CAVE003_F01 -> Cave003/Cave003_F01)
+    for choice in choices:
+        cu = choice.upper()
+        if cu.endswith("/" + target) or cu == target:
+            return choice
+    # Fallback: match Area prefix (e.g. AREA001 -> Area001/day)
+    for choice in choices:
+        cu = choice.upper()
+        if cu.startswith(target + "/"):
+            return choice
+    for choice in choices:
+        if target in choice.upper():
+            return choice
+    return None

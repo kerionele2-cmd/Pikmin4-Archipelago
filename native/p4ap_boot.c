@@ -1284,6 +1284,33 @@ static int p4ap_level_name(uint64_t controller, char *out, size_t cap) {
  * treasures can be reconciled on load. Level-specific matches require a
  * newly appended entry while the same world is active. */
 static char p4_current_level[32];
+static char p4_published_level[32];
+
+static void p4ap_publish_level(const char *dir, const char *level) {
+    char path[4096], tmp[4096];
+    if (!dir || !*dir || !level || !level[0]) return;
+    if (!strcmp(level, p4_published_level)) return;
+    if (snprintf(path, sizeof path, "%s/current-level.native", dir) >= (int)sizeof path) return;
+    if (snprintf(tmp, sizeof tmp, "%s/current-level.native.tmp", dir) >= (int)sizeof tmp) return;
+    FILE *f = fopen(tmp, "wb");
+    if (!f) return;
+    int ok = fprintf(f, "P4LV1\n%s\n", level) > 0;
+    if (fclose(f)) ok = 0;
+    if (ok) {
+#ifdef _WIN32
+        extern int p4ap_replace_file(const char *, const char *);
+        ok = p4ap_replace_file(tmp, path);
+#else
+        ok = rename(tmp, path) == 0;
+#endif
+    }
+    if (!ok) {
+        remove(tmp);
+        return;
+    }
+    strncpy(p4_published_level, level, sizeof p4_published_level - 1);
+    p4_published_level[sizeof p4_published_level - 1] = 0;
+}
 
 static void p4ap_observe_collect_history(uint64_t controller) {
     static uint64_t last_save;
@@ -1306,7 +1333,10 @@ static void p4ap_observe_collect_history(uint64_t controller) {
     if (count < 0 || count > 16384 || (count && (!entries ||
         !mem_guest_readable(entries, (uint64_t)count * 12)))) return;
     p4ap_level_name(controller, level, sizeof level);
-    if (level[0]) memcpy(p4_current_level, level, strlen(level) + 1);
+    if (level[0]) {
+        memcpy(p4_current_level, level, strlen(level) + 1);
+        p4ap_publish_level(dir, level);
+    }
     int same_save = save == last_save && !strcmp(session, last_session) && count >= last_count;
     int same_level = same_save && level[0] && !strcmp(level, last_level);
     int prev_level_ok = same_save && last_level[0];
