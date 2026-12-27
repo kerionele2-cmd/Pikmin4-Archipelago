@@ -222,6 +222,70 @@ static uint64_t p4ap_toast_last_poll;
 static float p4ap_toast_scale = 1.0f;
 static uint64_t p4ap_toast_frame;
 
+#ifdef _WIN32
+#include <windows.h>
+#include <mmsystem.h>
+#endif
+
+static void p4ap_play_toast_chime(int flags) {
+#ifdef _WIN32
+    enum { SR = 22050, SAMPLES = 7700 }; /* ~0.35s */
+    static uint8_t wav_prog[44 + SAMPLES * 2];
+    static uint8_t wav_std[44 + SAMPLES * 2];
+    static int init_done;
+    if (!init_done) {
+        init_done = 1;
+        for (int kind = 0; kind < 2; ++kind) {
+            uint8_t *w = kind ? wav_prog : wav_std;
+            uint32_t data_sz = SAMPLES * 2;
+            uint32_t file_sz = 36 + data_sz;
+            memcpy(w, "RIFF", 4);
+            memcpy(w + 4, &file_sz, 4);
+            memcpy(w + 8, "WAVEfmt ", 8);
+            uint32_t fmt_sz = 16, byte_rate = SR * 2;
+            uint16_t pcm = 1, ch = 1, align = 2, bits = 16;
+            uint32_t sr = SR;
+            memcpy(w + 16, &fmt_sz, 4);
+            memcpy(w + 20, &pcm, 2);
+            memcpy(w + 22, &ch, 2);
+            memcpy(w + 24, &sr, 4);
+            memcpy(w + 28, &byte_rate, 4);
+            memcpy(w + 32, &align, 2);
+            memcpy(w + 34, &bits, 2);
+            memcpy(w + 36, "data", 4);
+            memcpy(w + 40, &data_sz, 4);
+            double f1 = kind ? 1318.51 : 880.00;   /* E6 / A5 */
+            double f2 = kind ? 1975.53 : 1318.51;  /* B6 / E6 */
+            int split = (int)(SR * 0.085);
+            for (int i = 0; i < SAMPLES; ++i) {
+                double t = (double)i / SR;
+                double s = 0.0;
+                if (i < split) {
+                    double env = (i < 120 ? (double)i / 120.0 : exp(-t * 14.0));
+                    s += env * (0.75 * sin(2.0 * 3.14159265358979 * f1 * t)
+                                + 0.25 * sin(4.0 * 3.14159265358979 * f1 * t));
+                }
+                if (i >= split - 80) {
+                    double t2 = (double)(i - (split - 80)) / SR;
+                    double env2 = (t2 < 0.004 ? t2 / 0.004 : exp(-t2 * 9.5));
+                    s += env2 * (0.70 * sin(2.0 * 3.14159265358979 * f2 * t2)
+                                 + 0.22 * sin(4.0 * 3.14159265358979 * f2 * t2)
+                                 + 0.08 * sin(6.0 * 3.14159265358979 * f2 * t2));
+                }
+                int32_t sample = (int32_t)(s * 5200.0); /* cozy soft volume */
+                if (sample > 32767) sample = 32767;
+                if (sample < -32768) sample = -32768;
+                int16_t v = (int16_t)sample;
+                memcpy(w + 44 + i * 2, &v, 2);
+            }
+        }
+    }
+    PlaySoundA((LPCSTR)((flags & 1) ? wav_prog : wav_std), NULL, SND_MEMORY | SND_ASYNC | SND_NODEFAULT);
+#else
+    (void)flags;
+#endif
+}
+
 static void p4ap_toast_poll(uint64_t present) {
     if (present < p4ap_toast_last_poll + 15u) return;
     p4ap_toast_last_poll = present;
@@ -232,12 +296,13 @@ static void p4ap_toast_poll(uint64_t present) {
     if (n <= 0 || (size_t)n >= sizeof path) return;
     FILE *f = fopen(path, "rb");
     if (!f) return;
-    if (!fgets(line, sizeof line, f) || strcmp(line, "P4NT1\n")) {
+    if (!fgets(line, sizeof line, f) || strncmp(line, "P4NT1", 5) != 0) {
         fclose(f);
         return;
     }
     int initial_sync = (p4ap_toast_cursor < 0);
     int64_t max_seen = p4ap_toast_cursor;
+    int pushed = 0, last_flags = 0;
     while (fgets(line, sizeof line, f)) {
         line[strcspn(line, "\r\n")] = 0;
         char *p1 = strchr(line, '|');
@@ -264,9 +329,12 @@ static void p4ap_toast_poll(uint64_t present) {
         strncpy(t->sender, p3, sizeof t->sender - 1);
         t->sender[sizeof t->sender - 1] = 0;
         t->born = present;
+        pushed = 1;
+        last_flags = flags;
     }
     fclose(f);
     p4ap_toast_cursor = max_seen;
+    if (pushed) p4ap_play_toast_chime(last_flags);
 }
 
 int p4ap_toast_layout(int sw, int sh, int *x, int *y, int *w, int *h) {
