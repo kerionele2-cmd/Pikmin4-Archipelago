@@ -227,60 +227,120 @@ static uint64_t p4ap_toast_frame;
 #include <mmsystem.h>
 #endif
 
+static double p4ap_note_tone(double t, double freq, double decay, double attack, double h2, double h3) {
+    if (t < 0.0) return 0.0;
+    double env = (t < attack) ? (t / attack) : exp(-(t - attack) * decay);
+    return env * (sin(2.0 * 3.14159265358979 * freq * t)
+                  + h2 * sin(2.0 * 3.14159265358979 * freq * 2.0 * t) * exp(-t * decay * 1.4)
+                  + h3 * sin(2.0 * 3.14159265358979 * freq * 3.0 * t) * exp(-t * decay * 2.0));
+}
+
+static void p4ap_write_wav_header(uint8_t *w, uint32_t sr, uint32_t samples) {
+    uint32_t data_sz = samples * 2u;
+    uint32_t file_sz = 36u + data_sz;
+    uint32_t fmt_sz = 16u, byte_rate = sr * 2u;
+    uint16_t pcm = 1u, ch = 1u, align = 2u, bits = 16u;
+    memcpy(w, "RIFF", 4);
+    memcpy(w + 4, &file_sz, 4);
+    memcpy(w + 8, "WAVEfmt ", 8);
+    memcpy(w + 16, &fmt_sz, 4);
+    memcpy(w + 20, &pcm, 2);
+    memcpy(w + 22, &ch, 2);
+    memcpy(w + 24, &sr, 4);
+    memcpy(w + 28, &byte_rate, 4);
+    memcpy(w + 32, &align, 2);
+    memcpy(w + 34, &bits, 2);
+    memcpy(w + 36, "data", 4);
+    memcpy(w + 40, &data_sz, 4);
+}
+
 static void p4ap_play_toast_chime(int flags) {
 #ifdef _WIN32
-    enum { SR = 22050, SAMPLES = 7700 }; /* ~0.35s */
-    static uint8_t wav_prog[44 + SAMPLES * 2];
-    static uint8_t wav_std[44 + SAMPLES * 2];
+    enum { SR = 22050, MAX_SAMPLES = 12127 };
+    static uint8_t wavs[5][44 + MAX_SAMPLES * 2];
     static int init_done;
+    static unsigned rng = 0x504B4D4Eu;
+    static int last_pick = -1;
+    (void)flags;
     if (!init_done) {
         init_done = 1;
-        for (int kind = 0; kind < 2; ++kind) {
-            uint8_t *w = kind ? wav_prog : wav_std;
-            uint32_t data_sz = SAMPLES * 2;
-            uint32_t file_sz = 36 + data_sz;
-            memcpy(w, "RIFF", 4);
-            memcpy(w + 4, &file_sz, 4);
-            memcpy(w + 8, "WAVEfmt ", 8);
-            uint32_t fmt_sz = 16, byte_rate = SR * 2;
-            uint16_t pcm = 1, ch = 1, align = 2, bits = 16;
-            uint32_t sr = SR;
-            memcpy(w + 16, &fmt_sz, 4);
-            memcpy(w + 20, &pcm, 2);
-            memcpy(w + 22, &ch, 2);
-            memcpy(w + 24, &sr, 4);
-            memcpy(w + 28, &byte_rate, 4);
-            memcpy(w + 32, &align, 2);
-            memcpy(w + 34, &bits, 2);
-            memcpy(w + 36, "data", 4);
-            memcpy(w + 40, &data_sz, 4);
-            double f1 = kind ? 1318.51 : 880.00;   /* E6 / A5 */
-            double f2 = kind ? 1975.53 : 1318.51;  /* B6 / E6 */
-            int split = (int)(SR * 0.085);
-            for (int i = 0; i < SAMPLES; ++i) {
+        /* 0: Warm wooden marimba (F4 -> A4 -> C5) */
+        {
+            uint32_t n = (uint32_t)(SR * 0.45);
+            p4ap_write_wav_header(wavs[0], SR, n);
+            for (uint32_t i = 0; i < n; ++i) {
                 double t = (double)i / SR;
-                double s = 0.0;
-                if (i < split) {
-                    double env = (i < 120 ? (double)i / 120.0 : exp(-t * 14.0));
-                    s += env * (0.75 * sin(2.0 * 3.14159265358979 * f1 * t)
-                                + 0.25 * sin(4.0 * 3.14159265358979 * f1 * t));
-                }
-                if (i >= split - 80) {
-                    double t2 = (double)(i - (split - 80)) / SR;
-                    double env2 = (t2 < 0.004 ? t2 / 0.004 : exp(-t2 * 9.5));
-                    s += env2 * (0.70 * sin(2.0 * 3.14159265358979 * f2 * t2)
-                                 + 0.22 * sin(4.0 * 3.14159265358979 * f2 * t2)
-                                 + 0.08 * sin(6.0 * 3.14159265358979 * f2 * t2));
-                }
-                int32_t sample = (int32_t)(s * 5200.0); /* cozy soft volume */
-                if (sample > 32767) sample = 32767;
-                if (sample < -32768) sample = -32768;
-                int16_t v = (int16_t)sample;
-                memcpy(w + 44 + i * 2, &v, 2);
+                double s = 5800.0 * (0.55 * p4ap_note_tone(t, 349.23, 12.0, 0.006, 0.10, 0.02)
+                                     + 0.55 * p4ap_note_tone(t - 0.065, 440.00, 11.0, 0.006, 0.10, 0.02)
+                                     + 0.65 * p4ap_note_tone(t - 0.130, 523.25, 8.5, 0.006, 0.12, 0.02));
+                int16_t v = (int16_t)(s > 32767 ? 32767 : (s < -32768 ? -32768 : s));
+                memcpy(wavs[0] + 44 + i * 2, &v, 2);
             }
         }
+        /* 1: Gentle leaf pluck / soft bubble pop (G4 gliding up to D5) */
+        {
+            uint32_t n = (uint32_t)(SR * 0.38);
+            double phase = 0.0;
+            p4ap_write_wav_header(wavs[1], SR, n);
+            for (uint32_t i = 0; i < n; ++i) {
+                double t = (double)i / SR;
+                double f = 392.0 + (587.33 - 392.0) * (1.0 - exp(-t * 28.0));
+                phase += 2.0 * 3.14159265358979 * f / SR;
+                double env = (t < 0.012) ? (t / 0.012) : exp(-(t - 0.012) * 10.0);
+                double tail = 0.32 * p4ap_note_tone(t - 0.075, 783.99, 9.0, 0.010, 0.08, 0.0);
+                double s = 5600.0 * (0.72 * env * sin(phase) + tail);
+                int16_t v = (int16_t)(s > 32767 ? 32767 : (s < -32768 ? -32768 : s));
+                memcpy(wavs[1] + 44 + i * 2, &v, 2);
+            }
+        }
+        /* 2: Sunlit harp arpeggio (C5 -> E5 -> G5 -> B5) */
+        {
+            uint32_t n = (uint32_t)(SR * 0.52);
+            p4ap_write_wav_header(wavs[2], SR, n);
+            for (uint32_t i = 0; i < n; ++i) {
+                double t = (double)i / SR;
+                double s = 5000.0 * (0.42 * p4ap_note_tone(t, 523.25, 6.5, 0.010, 0.15, 0.04)
+                                     + 0.42 * p4ap_note_tone(t - 0.055, 659.25, 6.2, 0.010, 0.14, 0.03)
+                                     + 0.44 * p4ap_note_tone(t - 0.110, 783.99, 5.8, 0.010, 0.12, 0.02)
+                                     + 0.40 * p4ap_note_tone(t - 0.165, 987.77, 5.2, 0.012, 0.10, 0.0));
+                int16_t v = (int16_t)(s > 32767 ? 32767 : (s < -32768 ? -32768 : s));
+                memcpy(wavs[2] + 44 + i * 2, &v, 2);
+            }
+        }
+        /* 3: Cozy wooden kalimba (D5 -> F#5 -> A5) */
+        {
+            uint32_t n = (uint32_t)(SR * 0.48);
+            p4ap_write_wav_header(wavs[3], SR, n);
+            for (uint32_t i = 0; i < n; ++i) {
+                double t = (double)i / SR;
+                double s = 5600.0 * (0.50 * p4ap_note_tone(t, 587.33, 9.0, 0.005, 0.22, 0.04)
+                                     + 0.45 * p4ap_note_tone(t - 0.048, 739.99, 8.2, 0.005, 0.18, 0.03)
+                                     + 0.52 * p4ap_note_tone(t - 0.115, 880.00, 6.5, 0.006, 0.14, 0.02));
+                int16_t v = (int16_t)(s > 32767 ? 32767 : (s < -32768 ? -32768 : s));
+                memcpy(wavs[3] + 44 + i * 2, &v, 2);
+            }
+        }
+        /* 4: Soft dewdrop pad swell (G4 + D5 + B5) */
+        {
+            uint32_t n = MAX_SAMPLES;
+            p4ap_write_wav_header(wavs[4], SR, n);
+            for (uint32_t i = 0; i < n; ++i) {
+                double t = (double)i / SR;
+                double s = 5200.0 * (0.38 * p4ap_note_tone(t, 392.00, 5.2, 0.035, 0.06, 0.0)
+                                     + 0.36 * p4ap_note_tone(t - 0.040, 587.33, 5.0, 0.035, 0.05, 0.0)
+                                     + 0.42 * p4ap_note_tone(t - 0.085, 987.77, 4.6, 0.040, 0.05, 0.0));
+                int16_t v = (int16_t)(s > 32767 ? 32767 : (s < -32768 ? -32768 : s));
+                memcpy(wavs[4] + 44 + i * 2, &v, 2);
+            }
+        }
+        rng ^= (unsigned)GetTickCount();
     }
-    PlaySoundA((LPCSTR)((flags & 1) ? wav_prog : wav_std), NULL, SND_MEMORY | SND_ASYNC | SND_NODEFAULT);
+    /* Pick a random sound, avoiding repeating the previous one back-to-back. */
+    rng = rng * 1664525u + 1013904223u;
+    int pick = (int)((rng >> 16) % 5u);
+    if (pick == last_pick) pick = (pick + 1 + (int)((rng >> 24) % 4u)) % 5;
+    last_pick = pick;
+    PlaySoundA((LPCSTR)wavs[pick], NULL, SND_MEMORY | SND_ASYNC | SND_NODEFAULT);
 #else
     (void)flags;
 #endif
