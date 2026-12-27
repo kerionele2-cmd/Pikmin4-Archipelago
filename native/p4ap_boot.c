@@ -426,7 +426,29 @@ static void p4ap_play_toast_chime(int flags) {
 #endif
 }
 
+#ifndef _WIN32
+#include <sys/stat.h>
+#endif
+
+static int p4ap_file_sig(const char *path, uint64_t *mtime, uint64_t *size) {
+#ifdef _WIN32
+    WIN32_FILE_ATTRIBUTE_DATA data;
+    if (!GetFileAttributesExA(path, GetFileExInfoStandard, &data)) return 0;
+    *mtime = ((uint64_t)data.ftLastWriteTime.dwHighDateTime << 32) | (uint64_t)data.ftLastWriteTime.dwLowDateTime;
+    *size = ((uint64_t)data.nFileSizeHigh << 32) | (uint64_t)data.nFileSizeLow;
+    return 1;
+#else
+    struct stat st;
+    if (stat(path, &st) != 0) return 0;
+    *mtime = (uint64_t)st.st_mtime;
+    *size = (uint64_t)st.st_size;
+    return 1;
+#endif
+}
+
 static void p4ap_toast_poll(uint64_t present) {
+    static uint64_t last_mtime, last_size;
+    static int have_sig;
     if (present < p4ap_toast_last_poll + 15u) return;
     p4ap_toast_last_poll = present;
     const char *dir = getenv("P4AP_BRIDGE_DIR");
@@ -434,6 +456,12 @@ static void p4ap_toast_poll(uint64_t present) {
     char path[4096], line[256];
     int n = snprintf(path, sizeof path, "%s/notifications.native", dir);
     if (n <= 0 || (size_t)n >= sizeof path) return;
+    uint64_t mtime = 0, size = 0;
+    if (!p4ap_file_sig(path, &mtime, &size)) return;
+    if (have_sig && mtime == last_mtime && size == last_size) return;
+    have_sig = 1;
+    last_mtime = mtime;
+    last_size = size;
     FILE *f = fopen(path, "rb");
     if (!f) return;
     if (!fgets(line, sizeof line, f) || strncmp(line, "P4NT1", 5) != 0) {
@@ -1363,15 +1391,24 @@ static const char *p4ap_read_goal_type(const char *dir) {
 }
 
 static int p4ap_read_onion_mode(const char *directory) {
+    static int cached_mode = 0, have_sig = 0;
+    static uint64_t last_mtime = 0, last_size = 0;
     char path[1024], line[32];
-    int mode = 0;
     if (!directory || !*directory) return 0;
     if (snprintf(path, sizeof path, "%s/onion-mode.native", directory) >= (int)sizeof path) return 0;
+    uint64_t mtime = 0, size = 0;
+    if (!p4ap_file_sig(path, &mtime, &size)) return cached_mode;
+    if (have_sig && mtime == last_mtime && size == last_size) return cached_mode;
+    have_sig = 1;
+    last_mtime = mtime;
+    last_size = size;
+    int mode = 0;
     FILE *f = fopen(path, "r");
-    if (!f) return 0;
+    if (!f) return cached_mode;
     if (fgets(line, sizeof line, f) && strncmp(line, "P4OM1", 5) == 0 && fgets(line, sizeof line, f))
         mode = (atoi(line) != 0) ? 1 : 0;
     fclose(f);
+    cached_mode = mode;
     return mode;
 }
 
@@ -1493,17 +1530,6 @@ static void p4_apply_area_passes(Cpu *c) {
                                 total = 5;
                             }
                             onion_clamped_mask |= (1u << (unsigned)color);
-                            {
-                                char opath[4096];
-                                if (snprintf(opath, sizeof opath, "%s/onion-debug.txt", directory) < (int)sizeof opath) {
-                                    FILE *of = fopen(opath, "ab");
-                                    if (of) {
-                                        fprintf(of, "color=%d was_locked=%d rand_red=%d before=%d after=%d eptr=0x%llx\n",
-                                                color, was_locked, rand_red, before, total, (unsigned long long)(uintptr_t)op_leaf);
-                                        fclose(of);
-                                    }
-                                }
-                            }
                             rt_log("p4ap: Onion color %d Pikmin %d -> %d", color, before, total);
                         }
                     }

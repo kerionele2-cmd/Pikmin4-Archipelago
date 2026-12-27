@@ -60,7 +60,7 @@ def main() -> None:
     for name in replacements:
         source = local_src / Path(name).with_suffix(".c")
         target = object_dir / name
-        subprocess.run([str(compiler), "-O2", "-g", "-Wall", "-Wno-unused-function",
+        subprocess.run([str(compiler), "-O3", "-DNDEBUG", "-Wall", "-Wno-unused-function",
                         "-fno-strict-aliasing", "-march=x86-64-v3", "-std=gnu11",
                         "-D_WIN32_WINNT=0x0A00", "-idirafter", str(toolchain / "include"),
                         "-idirafter", str(toolchain / "include" / "vma"),
