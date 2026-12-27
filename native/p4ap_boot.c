@@ -1540,9 +1540,9 @@ static void p4_apply_area_passes(Cpu *c) {
                         __uint128_t saved_v[8];
                         memcpy(saved_x, c->x, sizeof saved_x);
                         memcpy(saved_v, c->v, sizeof saved_v);
-                        rt_log("p4ap-sandbox: calling AddSparklium+AddOtakaraSparklium(mgr=0x%llx, delta=%d) [%d -> %d]",
+                        rt_log("p4ap-sandbox: calling AddSparklium(mgr=0x%llx, delta=%d, notify=1)+AddOtakaraSparklium [%d -> %d]",
                                (unsigned long long)spark_mgr, delta, *fame_ptr, val);
-                        rt_call(c, p4_main + P4_ADD_SPARKLIUM, 3, spark_mgr, (uint64_t)(uint32_t)delta, 0ull);
+                        rt_call(c, p4_main + P4_ADD_SPARKLIUM, 3, spark_mgr, (uint64_t)(uint32_t)delta, 1ull);
                         rt_call(c, p4_main + 0x1cabf10u, 2, spark_mgr, (uint64_t)(uint32_t)delta);
                         memcpy(c->x, saved_x, sizeof saved_x);
                         memcpy(c->v, saved_v, sizeof saved_v);
@@ -2063,7 +2063,7 @@ static void p4ap_grant_received_treasures(Cpu *c) {
             __uint128_t saved_v[8];
             memcpy(saved_x, c->x, sizeof saved_x);
             memcpy(saved_v, c->v, sizeof saved_v);
-            rt_call(c, p4_main + P4_ADD_SPARKLIUM, 3, spark_mgr, (uint64_t)(uint32_t)hit->sparklium, 0ull);
+            rt_call(c, p4_main + P4_ADD_SPARKLIUM, 3, spark_mgr, (uint64_t)(uint32_t)hit->sparklium, 1ull);
             rt_call(c, p4_main + P4_ADD_OTAKARA_SPARKLIUM, 2, spark_mgr, (uint64_t)(uint32_t)hit->sparklium);
             memcpy(c->x, saved_x, sizeof saved_x);
             memcpy(c->v, saved_v, sizeof saved_v);
