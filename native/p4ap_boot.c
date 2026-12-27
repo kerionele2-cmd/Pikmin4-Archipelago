@@ -1251,6 +1251,8 @@ static void p4_apply_area_passes(Cpu *c) {
         int32_t op_count = *(const int32_t *)(uintptr_t)(save + P4_SAVE_ONYON_PIKMIN_NUM + 8u);
         if (up_data && up_count > 0 && up_count <= 32 && mem_guest_readable(up_data, (uint64_t)up_count) &&
             uo_data && uo_count > 0 && uo_count <= 32 && mem_guest_readable(uo_data, (uint64_t)uo_count)) {
+            int op_valid = (op_data && op_count > 0 && op_count <= 32 &&
+                            mem_guest_readable(op_data, (uint64_t)op_count * 16u));
             static const int managed_colors[8] = {0, 1, 2, 3, 4, 5, 6, 7};
             for (unsigned j = 0; j < 8; ++j) {
                 int color = managed_colors[j];
@@ -1260,7 +1262,7 @@ static void p4_apply_area_passes(Cpu *c) {
                 uint8_t *uo = (uint8_t *)(uintptr_t)(uo_data + (uint64_t)color);
                 int32_t *op_leaf = NULL;
                 int32_t op_ecnt = 0;
-                if (op_data && color < op_count && mem_guest_readable(op_data, (uint64_t)op_count * 16u)) {
+                if (op_valid && color < op_count) {
                     uint64_t eptr = p4_read64(op_data + (uint64_t)color * 16u);
                     op_ecnt = *(const int32_t *)(uintptr_t)(op_data + (uint64_t)color * 16u + 8u);
                     if (eptr && op_ecnt > 0 && op_ecnt <= 8 && mem_guest_readable(eptr, (uint64_t)op_ecnt * 4u))
@@ -1354,8 +1356,15 @@ static void p4_apply_area_passes(Cpu *c) {
         int32_t fame = *(const int32_t *)(uintptr_t)(save + P4_SAVE_FAME_POINT);
         int32_t *prev_kira = (int32_t *)(uintptr_t)(save + P4_SAVE_PREV_TOTAL_KIRA);
         int32_t *cur_kira = (int32_t *)(uintptr_t)(save + P4_SAVE_TOTAL_KIRA);
-        if (*prev_kira < fame) *prev_kira = fame;
-        if (*cur_kira < fame) *cur_kira = fame;
+        if (fame > 0 && fame <= 999999) {
+            if (*prev_kira >= 0 && *prev_kira < fame) {
+                rt_log("p4ap: synced HUD TotalKira save+0x594 %d -> %d", *prev_kira, fame);
+                *prev_kira = fame;
+            }
+            if (*cur_kira >= 0 && *cur_kira < fame) {
+                *cur_kira = fame;
+            }
+        }
     }
     /* Sandbox-only helper: clear UnionPikmin (save+0x658) & UniteOnyon (save+0x668) uint8_t flags. */
     static int test_clear_pikmin_done;
