@@ -4,55 +4,106 @@
 
 # Pikmin 4 · Archipelago (Pluckomp)
 
-**🇺🇸 [English](README.md) · 🇪🇸 Español**
+**[English](README.md) · Español**
 
 **Integración experimental de [Archipelago](https://archipelago.gg/) para [Pluckomp 0.4.0](https://github.com/TheDemandingNinja/Pluckomp/releases/tag/v0.4.0) (*Pikmin 4* v2.0.0)**
 
-![Estado](https://img.shields.io/badge/estado-beta%20experimental-a7e05a?style=flat-square)
-![Archipelago](https://img.shields.io/badge/Archipelago-0.6.8-5ec4b6?style=flat-square)
-![Pluckomp](https://img.shields.io/badge/Pluckomp-0.4.0-4f8ef7?style=flat-square)
-![Python](https://img.shields.io/badge/Python-3.12%2B-ffd43b?style=flat-square)
+![Estado](https://img.shields.io/badge/estado-beta%20muy%20temprana-a7e05a?style=flat-square)
+![Release](https://img.shields.io/badge/release-v0.1.0--beta.8-5ec4b6?style=flat-square)
+![Archipelago](https://img.shields.io/badge/Archipelago-0.6.8-4f8ef7?style=flat-square)
+![Pluckomp](https://img.shields.io/badge/Pluckomp-solo%200.4.0-f2c14e?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-45%2F45%20ok-6fe08b?style=flat-square)
 
 </div>
 
-> **Aviso importante:** Este repositorio **no contiene archivos del juego** (`romfs/`, `exefs/`, claves, binarios de Pluckomp ni `config.local.json`). Necesitas tu propia copia legal de *Pikmin 4* v2.0.0 y una instalación de **Pluckomp 0.4.0**.
+> **Aviso importante (Beta muy temprana):** Este proyecto está en una fase **muy temprana** — muchas cosas podrían ni funcionar bien todavía, hay errores y funciones sin terminar. ¡Cualquier feedback o reporte de bugs se agradece!
+>
+> **Sin archivos del juego:** Este repositorio y sus releases **no contienen archivos del juego** (`romfs/`, `exefs/`, claves, `pluckomp-ap.exe`, `mission.pak`, `maps.*` ni `config.local.json`). Necesitas tu propia copia legal de *Pikmin 4* **v2.0.0** y una instalación de **Pluckomp 0.4.0**.
+>
+> **Aviso de versión:** Solo se soporta **Pluckomp 0.4.0** (*Pikmin 4* **v2.0.0**). **No** actualices a Pluckomp `0.4.2` (pasó exclusivamente a la `2.0.1`, lo que invalida los offsets).
+
+---
+
+## Guía de instalación
+
+### Qué necesitas
+1. Tu propia copia legal de ***Pikmin 4* v2.0.0** extraída con **[Pluckomp 0.4.0](https://github.com/TheDemandingNinja/Pluckomp/releases/tag/v0.4.0)** (con las carpetas `work/extract/0100B7C00933A800/v327680/exefs` y `romfs`).
+2. **Archipelago 0.6.8** *(solo para quien genera la seed — para jugar **no** hace falta carpeta de Archipelago ni Python externo)*.
+3. Los archivos de la última versión en **[Releases](https://github.com/kerionele2-cmd/Pikmin4-Archipelago/releases/latest)**:
+   - `Pikmin 4 Launcher.exe` (Windows)
+   - `pikmin4.apworld` (para generar la seed / host)
+
+---
+
+### Instalación en Windows
+
+1. **Descarga el lanzador y el repo:**
+   - **Recomendado si aún necesitas compilar `pluckomp-ap.exe`:** Clona o descarga el código fuente (`git clone https://github.com/kerionele2-cmd/Pikmin4-Archipelago.git`) y coloca `Pikmin 4 Launcher.exe` dentro de esa carpeta (para que estén disponibles los scripts de `tools/`).
+   - Si ya tienes tu `pluckomp-ap.exe` compilado, `Pikmin 4 Launcher.exe` funciona por sí solo.
+2. **Abre `Pikmin 4 Launcher.exe`.**
+   - Detecta el idioma automáticamente (`Español` en sistemas en español, **`English`** en cualquier otro). Puedes cambiarlo en **Ajustes → Idioma**, pulsar **Guardar ajustes** y reiniciar.
+3. **Configura las 3 únicas rutas en Ajustes:**
+   - Pulsa **Detectar desde carpeta de Pluckomp…** y elige la carpeta raíz de **Pluckomp 0.4.0** (rellena `exefs` y `romfs`).
+   - Si todavía no tienes `build/pluckomp-ap-test/pluckomp-ap.exe`, pulsa **Preparar Pluckomp AP** en **Herramientas** (requiere `tools/` del repo y las herramientas de compilación C de Pluckomp).
+   - Comprueba que las 3 rutas (`Pluckomp AP`, `exefs`, `romfs`) estén en verde (`✓`). *(Ya **no** hace falta configurar rutas de `Archipelago` ni `Python de AP`: el cliente WebSocket está integrado.)*
+   - *(Opcional)* Elige tus **iconos de mando en el juego** (**Nintendo / PS5 / PS4 / Xbox**).
+   - Pulsa **Guardar ajustes**.
+
+---
+
+### Instalación en Linux
+
+1. **Clona el repositorio** (mejor que bajar el `.zip` de la release para conservar el historial Git):
+   ```bash
+   git clone https://github.com/kerionele2-cmd/Pikmin4-Archipelago.git
+   cd Pikmin4-Archipelago
+   ```
+2. **Ejecuta el lanzador:**
+   ```bash
+   sh "Start Pikmin AP.sh"
+   ```
+   *(Necesitas Python 3 con `tkinter` y `websockets`, por ejemplo `python3-tk` en Ubuntu/Debian o `tk` en Arch/CachyOS. `Start Pikmin AP.sh` también aplica `chmod +x` a `pluckomp_xlate` automáticamente.)*
+3. **En Ajustes:**
+   - Pulsa **Detectar desde carpeta de Pluckomp…** y elige la raíz de **Pluckomp 0.4.0** (`exefs` / `romfs`).
+   - Pulsa **Preparar Pluckomp AP** en **Herramientas**. `tools/install_native_bridge.py` clona automáticamente `external/Pluckomp` en `v0.4.0` si falta y enlaza `build/pluckomp-ap-test/pluckomp-ap`.
+   - Pulsa **Guardar ajustes**.
+
+> **Solución de problemas (Linux: mundo 3D en negro con HUD visible):** Verifica tus drivers Vulkan/Mesa, la caché de shaders y que `pluckomp_xlate` tenga permiso de ejecución (`chmod +x build/pluckomp-ap-test/pluckomp_xlate`).
+
+---
+
+### Crear y unirse a una partida
+
+1. **Exporta tu YAML:** Abre **Opciones** en el lanzador (o usa `examples/Pikmin4.yaml` / `examples/keiron-test.yaml`), ajusta las opciones y pulsa **Exportar YAML**.
+2. **Genera la seed:** Copia `pikmin4.apworld` en `custom_worlds/` de **Archipelago 0.6.8** (o súbelo donde alojes la generación), agrega tu `.yaml` y crea la sala.
+3. **Entra a jugar:**
+   - Ve a **Jugar** → **Abrir .appikmin4** y selecciona el archivo `.appikmin4` de tu sala.
+   - El lanzador completa **Servidor**, **Slot** y **Seed** y genera tu parche local `mission.pak` (sin tocar tu `romfs` original).
+   - Pulsa **▶ Iniciar sesión** arriba a la derecha.
+
+---
+
+## Qué funciona hoy en el juego (Estado real)
+
+El Option Creator marca cada opción con etiquetas (**`NUEVO`**, **`PARCIAL`**, **`SOLO LÓGICA`** y **`WIP`** en Dandori) para que ningún beta tester se confunda:
+
+| Estado | Funciones |
+| --- | --- |
+| **Implementado en el juego** | Pases de área (`save+0xb00`), `area_goal_percentage`, `creature_activity` (`easy/normal/hard`), 7 cebollas extra + `randomize_red_onion` opcional (**5 Pikmin** cada una en `save+0x290`), **Flarlic** progresivo (`20 → 100` en `save+0x368`), los 6 objetivos (`treasure_hunt`, `unlock_areas`, `expand_field`, `rescue_olimar`, `olimar_shipwreck`, `defeat_louie`), `GiveTreasure` + Lustronio instantáneo en el HUD (`AddSparklium(..., 1)`), 10 sonidos aleatorios (`P4NT1`), reglas de distribución de ítems. |
+| **Parcial (`PARCIAL`)** | `include_caves` / `individual_cave_keys` (los checks funcionan; la entrada a cuevas aún no se bloquea), `rescue_logic` (detecta rescates; aún no bloquea funciones del campamento), `creaturesanity` / `encounter_checks` (asigna un check libre del nivel en vez de instancia exacta), `include_olimar`, `include_command_post`, `surface_treasures`. |
+| **Solo lógica / Tracker (`SOLO LÓGICA`)** | `oatchi_logic` (`Oatchi Rush`), `include_night` y `Glow Pikmin`, `exploration_checks`, `wild_pikmin_checks`, `breakable_checks`, `mechanism_checks`, `discovery_checks`. |
+| **Randomizador de mapas (`WIP`)** | Las 69 opciones de **Dandori** requieren `build/p4asset-work/P4UassetEditor` + `Node.js` al construir `.appikmin4`; sin ellos se omite `maps.utoc`/`maps.ucas` y solo se genera `mission.pak`. |
 
 ---
 
 ## Características principales
 
-- **Lanzador de escritorio moderno** (`Pikmin 4 Launcher.exe`): tema oscuro botánico con 6 secciones claras (**Jugar**, **Opciones**, **Tracker**, **Partidas**, **Ajustes** y **Registro**).
-- **Contenedor `.appikmin4` estilo OOTRR**: compatible con el enlace de descarga de `archipelago.gg`. Al abrirlo, el lanzador carga automáticamente **servidor**, **slot** y **seed** y construye el parche local sin tocar el `romfs` original.
-- **Objetivo AP integrado en el juego (`mission.pak`)**: reemplaza el texto de la primera misión de forma estática mediante archivos `.locres`, sin escaneo en vivo ni caídas de FPS.
-- **Iconos de mando en el juego**: selector integrado en **Ajustes → Botones del mando** para **Nintendo (Original)**, **PS5 (DualSense)**, **PS4 (DualShock 4)** y **Xbox**.
-- **215 tesoros reales** (`OTA...`) con nombres oficiales en inglés y español (`worlds/pikmin4/real_treasures.json`), respetando las áreas elegidas en el YAML (`first_two`, `first_three`, `all_areas`), cuevas (`CAVE_PARENT`) y puesto de rescate.
-- **Skip de tutoriales/diálogos repetitivos**: omite avisos de relleno manteniendo los controles en pantalla y los desbloqueos de historia intactos.
-- **6 objetivos disponibles** (`goal`) con porcentajes configurables (`treasure_goal_percentage` y **`area_goal_percentage`**, `10–100%`):
-  - *Ítems / tokens AP:* `treasure_hunt`, `unlock_areas` (compatible con pases individuales y progresivos), `expand_field` (8 *Flarlic*).
-  - *Eventos de historia en el juego:* `rescue_olimar` (`bPostEndingSave` en `save+0x1268`), `olimar_shipwreck` (`bPostEndingSaveHeroStory` en `save+0x1269`) y `defeat_louie` (`BOSSINU2` en `CAVE016_F19`).
-- **8 cebollas individuales (`randomize_red_onion`) + Glow Pikmin**: cada tipo se desbloquea en vivo (`UniteOnyon` / `UnionPikmin` / `OnyonPikminNum` en `save+0x290`) con exactamente **5 Pikmin** al desbloquearse (incluyendo **Rojo** opcionalmente, con `retainWildPikmin: false` en Dandori), y `Glow Pikmin` se requiere junto a los rescates para las expediciones nocturnas (`include_night`).
-- **Flarlic progresivo en vivo**: amplía el límite del escuadrón (`20 → 30 → … → 100`) directamente en `save+0x368` al recibir el ítem.
-- **Lustronio instantáneo en el HUD + Pases de área (`Requiere Pase AP`)**: entrega segura mediante `AddSparklium(spark_mgr, delta, 1)` (`main+0x1ca96e0`) y `AddOtakaraSparklium` (`main+0x1cabf10`), actualizando el contador de la esquina en vivo en cualquier área o cueva.
-- **Banners de notificación estilo Pikmin 4 (`P4NT1`) + 10 sonidos aleatorios**: cola flotante translúcida en el lado derecho coloreada por tipo de ítem, con 10 chimes orgánicos sintetizados en memoria (marimba, pop de hoja, arpa, kalimba, gota de rocío, silbato, madera, campanilla, lluvia y celesta) y cooldown de `1.2 s`.
-- **Tracker con mapa interactivo, badges de ítems clave y lógica de accesibilidad estilo OoT / PopTracker**: vista **`Lista`** y **`Mapa`** con zoom, paneo, etiquetas en español (*Patio soleado*, *Cueva 3 · Piso 2*, etc.), doble clic para centrar en el mapa, barra visual de las **8 cebollas + Glow + Oatchi + 4 rescates + Flarlic/Cap**, los 5,801 marcadores reales y colores **`Accesible` (verde)**, **`Bloqueada` (rojo, mostrando qué falta)** y **`Hecha` (gris)**.
-- **Option Creator ordenado (`grassFlowers`)**: 6 grupos claros (`Goal & Difficulty`, `Areas & Access`, `Pikmin & Story`, `Extra Checks`, `Item Placement` y `Map Randomizer (Dandori)` contraído por defecto).
-- **Creaturesanity con lógica de combate y rescates en vivo**: hooks en `GiveCreature` (`main+0x1f04600`) y `GiveRescue` (`main+0x1f03bb0`) para enviar checks al instante sin esperar al final del día.
-- **Compatibilidad Windows y Linux**: CI en GitHub Actions ejecuta la suite completa (`39/39`) en `windows-latest` y `ubuntu-latest`; las llamadas de audio WinMM en `native/p4ap_boot.c` están protegidas con `#ifdef _WIN32`.
-- **YAMLs de ejemplo**: `examples/Pikmin4.yaml` y `examples/keiron-test.yaml`.
-
----
-
-## Inicio rápido (Beta testers)
-
-1. Descarga de **Releases**:
-   - `Pikmin 4 Launcher.exe`
-   - `pikmin4.apworld`
-2. Copia `pikmin4.apworld` a la carpeta `custom_worlds/` de tu instalación de **Archipelago 0.6.8** (o súbelo al generar la sala en `archipelago.gg`).
-3. Abre **`Pikmin 4 Launcher.exe`**:
-   - Ve a **Ajustes** y verifica que todas las rutas (`Archipelago`, `Python`, `Pluckomp`, `exefs`, `romfs`) aparezcan en verde (`✓`).
-   - *(Opcional)* Elige tus **Botones del mando en el juego** (**Nintendo / PS5 / PS4 / Xbox**) y pulsa **Guardar ajustes**.
-4. Ve a **Jugar** → **Abrir .appikmin4** y selecciona el archivo descargado de tu sala en `archipelago.gg`.
-5. Pulsa **▶ Iniciar sesión**.
+- **Cliente WebSocket integrado** (`client/standalone_client.py`): juega directo con `Pikmin 4 Launcher.exe`, sin carpeta de Archipelago ni Python externo.
+- **Option Creator reconstruido desde cero** (`tools/unified_randomizer.py`): rail lateral de 9 categorías, buscador en vivo, pills de presets (`AP Equilibrado`, `Caótico`, `Vanilla`, `Restablecer`), barra de resumen y advertencias, switches tipo *toggle*, sliders/steppers y editor de pesos en modo oscuro.
+- **Español e inglés completos** (`tools/i18n.py`, `tools/i18n_options.py`): autodetección por idioma del sistema (`en` por defecto fuera de sistemas en español) y esquema `.apworld` 100% en inglés para el WebHost.
+- **Tracker con mapa interactivo**: vistas `Lista` y `Mapa` con 5,801 coordenadas reales, barra de ítems clave (8 cebollas, Glow, Oatchi, 4 rescates, Flarlic/Cap), estados `Accesible` / `Bloqueada` / `Hecha`, doble clic para centrar en el mapa y `Seguir zona` (`current-level.native`).
+- **Iconos de mando y tarjeta de misión**: cambio entre **Nintendo / PS5 / PS4 / Xbox** y parche estático `mission.pak`.
+- **Rendimiento y pruebas**: caché por `mtime` y tamaño en `native/p4ap_boot.c`, compilación `-O3 -DNDEBUG` y `45/45` pruebas unitarias pasando en CI de Windows y Linux.
 
 ---
 
@@ -60,12 +111,12 @@
 
 | Carpeta | Contenido |
 | --- | --- |
-| `worlds/pikmin4/` | Mundo de Archipelago (`Pikmin4World`), catálogos de tesoros y náufragos, y pruebas. |
-| `client/` | Cliente de `CommonClient`, puente de archivos (`bridge.py`) y simulador. |
+| `worlds/pikmin4/` | Mundo de Archipelago (`Pikmin4World`), catálogos reales de tesoros y náufragos, y esquema en inglés. |
+| `client/` | Cliente WebSocket integrado (`standalone_client.py`), adaptador `CommonClient` y puente atómico (`bridge.py`). |
 | `native/` | Adaptador C y hooks para el runtime de Pluckomp 0.4.0 (`p4ap_boot.c`, `p4ap_maps.h`). |
-| `tools/` | Lanzador GUI, generador de `.pak` / mapas IoStore, botones de mando y empaquetador. |
-| `assets/` | Icono del lanzador y arte propio del logo floral de Archipelago. |
-| `tests/` | Suite de pruebas unitarias (`unittest`). |
+| `tools/` | Lanzador GUI, Option Creator, parches `.pak` / IoStore, i18n y empaquetador. |
+| `assets/` | Icono del lanzador y arte floral del logo de Archipelago. |
+| `tests/` | Suite de pruebas unitarias (`unittest`, 45/45 ok). |
 | `docs/` | Notas técnicas del puente, lógica, Dandori y hoja de ruta. |
 
 ---
@@ -79,27 +130,12 @@ py -3 tools/build_world.py
 # Ejecutar pruebas unitarias
 py -3 -m unittest discover -s tests -v
 
-# Compilar Pikmin 4 Launcher.exe (requiere PyInstaller en el venv del launcher)
+# Compilar Pikmin 4 Launcher.exe (requiere PyInstaller + websockets en el venv del launcher)
 .\build\launcher-venv\Scripts\python.exe tools/build_launcher.py
 ```
 
 ---
 
-## Estado y hoja de ruta
+## Declaración de uso de IA
 
-- [x] Lanzador rediseñado con auto-carga de sala desde `.appikmin4`
-- [x] Parche estático `mission.pak` (objetivo dinámico sin lag)
-- [x] Iconos de mando PS5 / PS4 / Xbox / Nintendo en el juego
-- [x] Skip de tutoriales y diálogos repetitivos
-- [x] Catálogo de 215 tesoros reales (`real_treasures.json`) y 29 náufragos (`real_castaways.json`)
-- [x] Hook `GiveTreasure` (`main + 0x1f03570`) y entrega instantánea de Lustronio en el HUD (`AddSparklium(..., 1)` + `AddOtakaraSparklium`)
-- [x] 6 objetivos (`treasure_hunt`, `unlock_areas` con `area_goal_percentage`, `expand_field` + eventos `rescue_olimar`, `olimar_shipwreck`, `defeat_louie`)
-- [x] 8 cebollas individuales en vivo (`5` Pikmin c/u, `randomize_red_onion` opcional, `save+0x290`) + `Glow Pikmin` para expediciones nocturnas
-- [x] **Flarlic progresivo en vivo** (`20 → 30 → … → 100` Pikmin, `save+0x368`)
-- [x] Bloqueo de zonas por Pase AP con texto `Requiere Pase AP` en `mission.pak`
-- [x] Banners de notificación nativos estilo Pikmin 4 (`P4NT1`) + **10 sonidos aleatorios** con cooldown de `1.2 s`
-- [x] **Tracker con Mapa interactivo** + accesibilidad lógica (`Accesible` / `Bloqueada` / `Hecha`)
-- [x] **Option Creator ordenado** en 6 `OptionGroup`s (`grassFlowers`)
-- [x] **Creaturesanity** en vivo (`GiveCreature`, `main + 0x1f04600`) con lógica de combate y **rescates en vivo** (`GiveRescue`, `main + 0x1f03bb0`)
-- [x] Auto-follow de mapa en el Tracker (`current-level.native` + checkbox `Seguir zona` + contadores en vivo)
-- [x] Release `v0.1.0-beta.6`
+Se utilizaron asistentes de programación por IA (Gemini / Antigravity) bajo dirección directa del mantenedor para ayudar a escribir, probar y documentar el proyecto. Todas las compilaciones, pruebas automatizadas y verificaciones en el juego son ejecutadas y revisadas por el mantenedor.
