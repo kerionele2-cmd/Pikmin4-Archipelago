@@ -21,12 +21,14 @@ def main():
            "--add-data", f"{ROOT / 'assets'};assets"]
     for name in ("treasures.json", "treasure_candidates.json", "story_catalog.json",
                  "exploration_catalog.json", "world_checks.json",
-                 "real_treasures.json", "real_castaways.json", "data.py"):
+                 "real_treasures.json", "real_castaways.json", "data.py", "archipelago.json"):
         cmd.extend(["--add-data", f"{ROOT / 'worlds/pikmin4' / name};worlds/pikmin4"])
     for name in ("bridge.py", "standalone_client.py"):
         cmd.extend(["--add-data", f"{ROOT / 'client' / name};client"])
     cmd.extend(["--hidden-import", "standalone_client",
                 "--hidden-import", "bridge",
+                "--hidden-import", "tools.build_pak_patch",
+                "--hidden-import", "tools.ap_patch",
                 "--collect-submodules", "websockets",
                 "--paths", str(ROOT), "--paths", str(ROOT / "client"),
                 "--distpath", str(STAGING),

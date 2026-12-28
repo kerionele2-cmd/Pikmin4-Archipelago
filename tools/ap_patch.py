@@ -16,18 +16,28 @@ import sys
 import tempfile
 import zipfile
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "client"))
-sys.path.insert(0, str(ROOT / "tools"))
+ROOT = (
+    Path(sys.executable).resolve().parent
+    if getattr(sys, "frozen", False)
+    else Path(__file__).resolve().parents[1]
+)
+BUNDLE_ROOT = Path(getattr(sys, "_MEIPASS", ROOT))
+if str(ROOT / "client") not in sys.path:
+    sys.path.insert(0, str(ROOT / "client"))
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
 
 from bridge import goal_message
-from build_pak_patch import build_mission_pak
+try:
+    from tools.build_pak_patch import build_mission_pak
+except ImportError:
+    from build_pak_patch import build_mission_pak
 
 SCHEMA_VERSION = 1
 
 
 def expected_world_version() -> str:
-    manifest = json.loads((ROOT / "worlds" / "pikmin4" / "archipelago.json").read_text(encoding="utf-8"))
+    manifest = json.loads((BUNDLE_ROOT / "worlds" / "pikmin4" / "archipelago.json").read_text(encoding="utf-8"))
     return str(manifest.get("world_version", ""))
 
 
@@ -106,23 +116,37 @@ def build_from_appikmin4(
                     ROOT / "build" / "launcher-venv" / "Scripts" / "python.exe",
                     ROOT / "build" / "launcher-venv" / "bin" / "python",
                 ) if p.is_file()),
-                Path(sys.executable),
+                None,
             )
-            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".json", delete=False) as tmp:
-                preset_path = Path(tmp.name)
-                json.dump(preset, tmp)
-            try:
-                subprocess.run(
-                    [str(map_python), str(ROOT / "tools" / "build_seed_maps.py"),
-                     "--romfs", str(romfs),
-                     "--preset", str(preset_path),
-                     "--seed", str(data["seed"]),
-                     "--output", str(output_dir)],
-                    cwd=ROOT, check=True,
+            if map_python is None:
+                if getattr(sys, "frozen", False):
+                    found_py = shutil.which("python3") or shutil.which("python")
+                    map_python = Path(found_py) if found_py else None
+                else:
+                    map_python = Path(sys.executable)
+            seed_maps_script = ROOT / "tools" / "build_seed_maps.py"
+            if map_python is None or not seed_maps_script.is_file():
+                maps_skipped_reason = (
+                    "No se encontró Python/build_seed_maps.py (necesario para generar maps.utoc/maps.ucas). "
+                    "Se generó mission.pak igualmente."
                 )
-                maps_built = (output_dir / "maps.utoc").is_file() and (output_dir / "maps.ucas").is_file()
-            finally:
-                preset_path.unlink(missing_ok=True)
+                print(f"[.appikmin4] Aviso: {maps_skipped_reason}", flush=True)
+            else:
+                with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".json", delete=False) as tmp:
+                    preset_path = Path(tmp.name)
+                    json.dump(preset, tmp)
+                try:
+                    subprocess.run(
+                        [str(map_python), str(seed_maps_script),
+                         "--romfs", str(romfs),
+                         "--preset", str(preset_path),
+                         "--seed", str(data["seed"]),
+                         "--output", str(output_dir)],
+                        cwd=ROOT, check=True,
+                    )
+                    maps_built = (output_dir / "maps.utoc").is_file() and (output_dir / "maps.ucas").is_file()
+                finally:
+                    preset_path.unlink(missing_ok=True)
 
     summary = {
         "schema_version": SCHEMA_VERSION,

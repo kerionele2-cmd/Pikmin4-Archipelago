@@ -931,9 +931,15 @@ class Launcher:
                 return
             install_dir = Path(chosen)
         exe_name = "pluckomp-ap.exe" if os.name == "nt" else "pluckomp-ap"
-        python = self.variable("python").get().strip() or sys.executable
-        if not Path(python).is_file():
-            python = sys.executable
+        python = self.variable("python").get().strip()
+        if not python or not Path(python).is_file():
+            if getattr(sys, "frozen", False):
+                python = self._find_compatible_ap_python() or shutil.which("python3") or shutil.which("python") or ""
+            else:
+                python = sys.executable
+        if not python or not Path(python).is_file():
+            messagebox.showerror(tr("dlg_bad_python_title", self.lang), tr("dlg_bad_python", self.lang))
+            return
         self._set_status(tr("status_prep_pluckomp", self.lang), WARN)
         self.tabs.select(5)
         self.events.put(tr("log_pluckomp_start", self.lang, dir=install_dir))
@@ -985,7 +991,7 @@ class Launcher:
             found = shutil.which(name)
             if found and found not in candidates:
                 candidates.append(found)
-        if sys.executable not in candidates:
+        if not getattr(sys, "frozen", False) and sys.executable not in candidates:
             candidates.append(sys.executable)
         for cand in candidates:
             try:
@@ -1639,8 +1645,9 @@ class Launcher:
             if not out_dir:
                 return
 
-        python = self.variable("python").get().strip() or sys.executable
-        if not Path(python).is_file():
+        frozen = getattr(sys, "frozen", False)
+        python = self.variable("python").get().strip()
+        if not frozen and (not python or not Path(python).is_file()):
             python = sys.executable
         self._set_status(tr("status_patch_building", self.lang), WARN)
         self.tabs.select(5)
@@ -1648,17 +1655,34 @@ class Launcher:
 
         def worker():
             try:
-                env = os.environ.copy()
-                env["P4AP_LANG"] = self.lang
-                proc = subprocess.Popen(
-                    [python, "-u", str(ROOT / "tools" / "ap_patch.py"),
-                     path, "--romfs", romfs, "--output", out_dir],
-                    cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                    text=True, encoding="utf-8", errors="replace", **self.hidden(),
-                )
-                for line in proc.stdout:
-                    self.events.put(line)
-                code = proc.wait()
+                if frozen:
+                    from tools.ap_patch import build_from_appikmin4
+                    old_lang = os.environ.get("P4AP_LANG")
+                    os.environ["P4AP_LANG"] = self.lang
+                    try:
+                        summary = build_from_appikmin4(Path(path), Path(romfs), Path(out_dir))
+                        self.events.put(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
+                        code = 0
+                    except (OSError, ValueError, zipfile.BadZipFile) as exc:
+                        self.events.put(f"[.appikmin4] Error: {exc}\n")
+                        code = 1
+                    finally:
+                        if old_lang is None:
+                            os.environ.pop("P4AP_LANG", None)
+                        else:
+                            os.environ["P4AP_LANG"] = old_lang
+                else:
+                    env = os.environ.copy()
+                    env["P4AP_LANG"] = self.lang
+                    proc = subprocess.Popen(
+                        [python, "-u", str(ROOT / "tools" / "ap_patch.py"),
+                         path, "--romfs", romfs, "--output", out_dir],
+                        cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                        text=True, encoding="utf-8", errors="replace", **self.hidden(),
+                    )
+                    for line in proc.stdout:
+                        self.events.put(line)
+                    code = proc.wait()
                 if code == 0:
                     self.events.put(tr("log_patch_ok", self.lang))
                     ready_msg = (
