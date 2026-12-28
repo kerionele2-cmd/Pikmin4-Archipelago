@@ -199,8 +199,8 @@ AP_OPTIONS_META = {
         },
     ),
     "include_caves": (
-        ("Include Caves", "Add experimental cave treasure checks from the catalog."),
-        ("Incluir cuevas", "Añade marcadores experimentales de tesoros en cuevas."),
+        ("Include Caves", "Add experimental cave treasure locations/checks from the catalog."),
+        ("Incluir cuevas", "Añade ubicaciones experimentales de tesoros en cuevas."),
         {},
     ),
     "individual_cave_keys": (
@@ -214,8 +214,8 @@ AP_OPTIONS_META = {
         {},
     ),
     "include_command_post": (
-        ("Rescue Command Post", "Add the three Rescue Command Post treasure markers."),
-        ("Puesto de rescate", "Añade los tres marcadores del Puesto de rescate."),
+        ("Rescue Command Post", "Add the three Rescue Command Post treasure locations/checks."),
+        ("Puesto de rescate", "Añade las tres ubicaciones de tesoro del Puesto de rescate."),
         {},
     ),
     "include_night": (
@@ -384,22 +384,22 @@ DANDORI_ES = {
 }
 
 STAT_LABELS_ES = {
-    "creatureWeightMultiplier": "Peso de criaturas",
-    "healthMultiplier": "Salud de criaturas",
-    "creatureSparkliumMultiplier": "Sparklium de criaturas",
-    "treasureWeightMultiplier": "Peso de tesoros",
-    "sproutMultiplier": "Brotes",
-    "shopMultiplier": "Precios de tienda",
-    "shopUnlockMultiplier": "Requisitos de tienda",
-    "freezeMultiplier": "Acumulación de hielo",
-    "freezeDamageMultiplier": "Daño al congelar",
-    "purpleDirectHitMultiplier": "Impacto púrpura",
-    "poisonDamageMultiplier": "Daño de veneno",
+    "creatureWeightMultiplier": ("Peso de criaturas", "escala el peso para cargar enemigos"),
+    "healthMultiplier": ("Salud de criaturas", "escala la vida de los enemigos"),
+    "creatureSparkliumMultiplier": ("Sparklium de criaturas", "escala el Lustronio que sueltan los enemigos"),
+    "treasureWeightMultiplier": ("Peso de tesoros", "escala el peso para cargar tesoros"),
+    "sproutMultiplier": ("Brotes", "escala los brotes de Pikmin generados"),
+    "shopMultiplier": ("Precios de tienda", "escala los precios de materiales en la tienda de Russ"),
+    "shopUnlockMultiplier": ("Requisitos de tienda", "escala el Lustronio/progreso para desbloquear objetos de Russ"),
+    "freezeMultiplier": ("Acumulación de hielo", "escala el hielo necesario para congelar enemigos"),
+    "freezeDamageMultiplier": ("Daño al congelar", "escala el daño extra recibido al estar congelado"),
+    "purpleDirectHitMultiplier": ("Impacto púrpura", "escala el daño del impacto directo de Pikmin morados"),
+    "poisonDamageMultiplier": ("Daño de veneno", "escala el daño por veneno de Pikmin blancos"),
 }
 
-for _base_key, _es_label in STAT_LABELS_ES.items():
-    DANDORI_ES[_base_key + "Min"] = (f"{_es_label} · mín.", "Límite mínimo del porcentaje aleatorio.")
-    DANDORI_ES[_base_key + "Max"] = (f"{_es_label} · máx.", "Límite máximo del porcentaje aleatorio.")
+for _base_key, (_es_label, _es_desc) in STAT_LABELS_ES.items():
+    DANDORI_ES[_base_key + "Min"] = (f"{_es_label} · mín.", f"Límite mínimo ({_es_desc}; 100 = normal).")
+    DANDORI_ES[_base_key + "Max"] = (f"{_es_label} · máx.", f"Límite máximo ({_es_desc}; 100 = normal).")
 
 
 DANDORI_DISABLED_ES = {

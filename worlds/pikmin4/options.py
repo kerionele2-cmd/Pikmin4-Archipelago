@@ -31,7 +31,7 @@ class IncludeOlimar(Toggle):
 
 
 class IncludeCaves(Toggle):
-    """Include cave treasure markers."""
+    """Include experimental cave treasure locations/checks."""
 
 
 class IndividualCaveKeys(Toggle):
@@ -113,7 +113,7 @@ class AreaUnlocks(Choice):
 
 
 class IncludeCommandPost(Toggle):
-    """Include the Rescue Command Post treasure markers."""
+    """Include the three Rescue Command Post treasure locations/checks."""
 
 
 class Goal(Choice):

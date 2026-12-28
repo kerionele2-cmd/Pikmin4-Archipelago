@@ -138,4 +138,4 @@ py -3 -m unittest discover -s tests -v
 
 ## Declaración de uso de IA
 
-Se utilizaron asistentes de programación por IA (Gemini / Antigravity) bajo dirección directa del mantenedor para ayudar a escribir, probar y documentar el proyecto. Todas las compilaciones, pruebas automatizadas y verificaciones en el juego son ejecutadas y revisadas por el mantenedor.
+La mayor parte del código de este repositorio (el `.apworld` en Python, el lanzador GUI, el cliente WebSocket, los hooks en C para Pluckomp, las pruebas y la documentación) fue **escrita con IA (Gemini / Antigravity)** bajo dirección paso a paso del mantenedor — **no** es solo autocompletado ligero. El mantenedor define las funciones y el diseño, ejecuta las compilaciones y pruebas automatizadas, prueba los cambios directamente en el juego con partidas reales, recoge logs/capturas y dirige cada corrección (no es generación ciega sin supervisión). Todo el código es abierto para revisión.

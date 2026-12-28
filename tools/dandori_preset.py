@@ -61,8 +61,27 @@ GROUPS = {
     ),
 }
 
+STAT_DESCRIPTIONS = {
+    "creatureWeightMultiplier": "scales enemy carrying weight",
+    "healthMultiplier": "scales enemy HP",
+    "creatureSparkliumMultiplier": "scales Sparklium dropped by enemies",
+    "treasureWeightMultiplier": "scales treasure carrying weight",
+    "sproutMultiplier": "scales Pikmin sprouts produced by carcasses/pellets",
+    "shopMultiplier": "scales Russ's gear shop prices (Raw Materials)",
+    "shopUnlockMultiplier": "scales progress/Sparklium needed to unlock items in Russ's shop",
+    "freezeMultiplier": "scales ice buildup required to freeze enemies",
+    "freezeDamageMultiplier": "scales bonus damage taken while frozen",
+    "purpleDirectHitMultiplier": "scales Purple Pikmin direct-hit slam damage",
+    "poisonDamageMultiplier": "scales White Pikmin poison damage",
+}
+
 GROUPS["Stats"] = tuple(
-    (key + bound, f"{label} ({caption})", 100, f"{caption.capitalize()} random multiplier percent applied per entity.")
+    (
+        key + bound,
+        f"{label} ({caption})",
+        100,
+        f"{caption.capitalize()} random percent ({STAT_DESCRIPTIONS.get(key, 'random multiplier')}; 100 = vanilla).",
+    )
     for key, label in STAT_RANGES.items()
     for bound, caption in (("Min", "min"), ("Max", "max"))
 ) + (("creatureWeights", "Creature weights", {}, "Relative frequency per creature. Weight 0 excludes it."),)

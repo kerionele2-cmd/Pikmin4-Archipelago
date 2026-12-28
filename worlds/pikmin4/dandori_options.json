@@ -357,7 +357,7 @@
     "group": "Stats",
     "label": "Creature weight (min)",
     "default": 100,
-    "description": "Min random multiplier percent applied per entity."
+    "description": "Min random percent (scales enemy carrying weight; 100 = vanilla)."
   },
   {
     "key": "creatureWeightMultiplierMax",
@@ -365,7 +365,7 @@
     "group": "Stats",
     "label": "Creature weight (max)",
     "default": 100,
-    "description": "Max random multiplier percent applied per entity."
+    "description": "Max random percent (scales enemy carrying weight; 100 = vanilla)."
   },
   {
     "key": "healthMultiplierMin",
@@ -373,7 +373,7 @@
     "group": "Stats",
     "label": "Creature health (min)",
     "default": 100,
-    "description": "Min random multiplier percent applied per entity."
+    "description": "Min random percent (scales enemy HP; 100 = vanilla)."
   },
   {
     "key": "healthMultiplierMax",
@@ -381,7 +381,7 @@
     "group": "Stats",
     "label": "Creature health (max)",
     "default": 100,
-    "description": "Max random multiplier percent applied per entity."
+    "description": "Max random percent (scales enemy HP; 100 = vanilla)."
   },
   {
     "key": "creatureSparkliumMultiplierMin",
@@ -389,7 +389,7 @@
     "group": "Stats",
     "label": "Creature Sparklium (min)",
     "default": 100,
-    "description": "Min random multiplier percent applied per entity."
+    "description": "Min random percent (scales Sparklium dropped by enemies; 100 = vanilla)."
   },
   {
     "key": "creatureSparkliumMultiplierMax",
@@ -397,7 +397,7 @@
     "group": "Stats",
     "label": "Creature Sparklium (max)",
     "default": 100,
-    "description": "Max random multiplier percent applied per entity."
+    "description": "Max random percent (scales Sparklium dropped by enemies; 100 = vanilla)."
   },
   {
     "key": "treasureWeightMultiplierMin",
@@ -405,7 +405,7 @@
     "group": "Stats",
     "label": "Treasure weight (min)",
     "default": 100,
-    "description": "Min random multiplier percent applied per entity."
+    "description": "Min random percent (scales treasure carrying weight; 100 = vanilla)."
   },
   {
     "key": "treasureWeightMultiplierMax",
@@ -413,7 +413,7 @@
     "group": "Stats",
     "label": "Treasure weight (max)",
     "default": 100,
-    "description": "Max random multiplier percent applied per entity."
+    "description": "Max random percent (scales treasure carrying weight; 100 = vanilla)."
   },
   {
     "key": "sproutMultiplierMin",
@@ -421,7 +421,7 @@
     "group": "Stats",
     "label": "Sprout yield (min)",
     "default": 100,
-    "description": "Min random multiplier percent applied per entity."
+    "description": "Min random percent (scales Pikmin sprouts produced by carcasses/pellets; 100 = vanilla)."
   },
   {
     "key": "sproutMultiplierMax",
@@ -429,7 +429,7 @@
     "group": "Stats",
     "label": "Sprout yield (max)",
     "default": 100,
-    "description": "Max random multiplier percent applied per entity."
+    "description": "Max random percent (scales Pikmin sprouts produced by carcasses/pellets; 100 = vanilla)."
   },
   {
     "key": "shopMultiplierMin",
@@ -437,7 +437,7 @@
     "group": "Stats",
     "label": "Shop prices (min)",
     "default": 100,
-    "description": "Min random multiplier percent applied per entity."
+    "description": "Min random percent (scales Russ's gear shop prices (Raw Materials); 100 = vanilla)."
   },
   {
     "key": "shopMultiplierMax",
@@ -445,7 +445,7 @@
     "group": "Stats",
     "label": "Shop prices (max)",
     "default": 100,
-    "description": "Max random multiplier percent applied per entity."
+    "description": "Max random percent (scales Russ's gear shop prices (Raw Materials); 100 = vanilla)."
   },
   {
     "key": "shopUnlockMultiplierMin",
@@ -453,7 +453,7 @@
     "group": "Stats",
     "label": "Shop unlock requirements (min)",
     "default": 100,
-    "description": "Min random multiplier percent applied per entity."
+    "description": "Min random percent (scales progress/Sparklium needed to unlock items in Russ's shop; 100 = vanilla)."
   },
   {
     "key": "shopUnlockMultiplierMax",
@@ -461,7 +461,7 @@
     "group": "Stats",
     "label": "Shop unlock requirements (max)",
     "default": 100,
-    "description": "Max random multiplier percent applied per entity."
+    "description": "Max random percent (scales progress/Sparklium needed to unlock items in Russ's shop; 100 = vanilla)."
   },
   {
     "key": "freezeMultiplierMin",
@@ -469,7 +469,7 @@
     "group": "Stats",
     "label": "Freeze buildup (min)",
     "default": 100,
-    "description": "Min random multiplier percent applied per entity."
+    "description": "Min random percent (scales ice buildup required to freeze enemies; 100 = vanilla)."
   },
   {
     "key": "freezeMultiplierMax",
@@ -477,7 +477,7 @@
     "group": "Stats",
     "label": "Freeze buildup (max)",
     "default": 100,
-    "description": "Max random multiplier percent applied per entity."
+    "description": "Max random percent (scales ice buildup required to freeze enemies; 100 = vanilla)."
   },
   {
     "key": "freezeDamageMultiplierMin",
@@ -485,7 +485,7 @@
     "group": "Stats",
     "label": "Freeze damage (min)",
     "default": 100,
-    "description": "Min random multiplier percent applied per entity."
+    "description": "Min random percent (scales bonus damage taken while frozen; 100 = vanilla)."
   },
   {
     "key": "freezeDamageMultiplierMax",
@@ -493,7 +493,7 @@
     "group": "Stats",
     "label": "Freeze damage (max)",
     "default": 100,
-    "description": "Max random multiplier percent applied per entity."
+    "description": "Max random percent (scales bonus damage taken while frozen; 100 = vanilla)."
   },
   {
     "key": "purpleDirectHitMultiplierMin",
@@ -501,7 +501,7 @@
     "group": "Stats",
     "label": "Purple direct hit (min)",
     "default": 100,
-    "description": "Min random multiplier percent applied per entity."
+    "description": "Min random percent (scales Purple Pikmin direct-hit slam damage; 100 = vanilla)."
   },
   {
     "key": "purpleDirectHitMultiplierMax",
@@ -509,7 +509,7 @@
     "group": "Stats",
     "label": "Purple direct hit (max)",
     "default": 100,
-    "description": "Max random multiplier percent applied per entity."
+    "description": "Max random percent (scales Purple Pikmin direct-hit slam damage; 100 = vanilla)."
   },
   {
     "key": "poisonDamageMultiplierMin",
@@ -517,7 +517,7 @@
     "group": "Stats",
     "label": "Poison damage (min)",
     "default": 100,
-    "description": "Min random multiplier percent applied per entity."
+    "description": "Min random percent (scales White Pikmin poison damage; 100 = vanilla)."
   },
   {
     "key": "poisonDamageMultiplierMax",
@@ -525,7 +525,7 @@
     "group": "Stats",
     "label": "Poison damage (max)",
     "default": 100,
-    "description": "Max random multiplier percent applied per entity."
+    "description": "Max random percent (scales White Pikmin poison damage; 100 = vanilla)."
   },
   {
     "key": "creatureWeights",

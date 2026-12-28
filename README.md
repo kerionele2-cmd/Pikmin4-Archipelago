@@ -138,4 +138,4 @@ py -3 -m unittest discover -s tests -v
 
 ## AI Use Disclosure
 
-AI coding assistants (Gemini / Antigravity) were used under direct maintainer guidance to help write, test, and document this project. All builds, automated tests, and in-game checks are run and reviewed by the maintainer.
+Most of the code in this repository (the Python `.apworld`, launcher GUI, WebSocket client, C hooks for Pluckomp, tests, and docs) was **written with AI (Gemini / Antigravity)** under step-by-step maintainer direction — this is **not** just light autocomplete. The maintainer defines the features and architecture, runs builds and automated tests, tests changes directly in-game on real saves, captures logs/screenshots, diagnoses bugs, and directs every fix (not unsupervised one-shot vibe coding). Everything is open-source in this repository for full audit.
