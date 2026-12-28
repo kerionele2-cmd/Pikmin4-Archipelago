@@ -110,6 +110,23 @@ class Pikmin4World(World):
             return 0
         return max(1, min(len(passes), ceil(len(passes) * self.options.area_goal_percentage.value / 100)))
 
+    def area_order_indices(self) -> list[int]:
+        if hasattr(self, "_area_order_indices"):
+            return self._area_order_indices
+        active_n = len(self.active_areas())
+        order = list(range(len(AREAS)))
+        mode = self.options.area_order.value
+        if mode == 1 and active_n > 2:
+            tail = order[1:active_n]
+            self.random.shuffle(tail)
+            order[1:active_n] = tail
+        elif mode == 2 and active_n > 1:
+            head = order[:active_n]
+            self.random.shuffle(head)
+            order[:active_n] = head
+        self._area_order_indices = order
+        return order
+
     def active_areas(self):
         return AREAS[:(2, 3, len(AREAS))[self.options.area_scope.value]]
 
@@ -254,17 +271,20 @@ class Pikmin4World(World):
         self.multiworld.regions.append(menu)
         menu.locations.append(Pikmin4Location(self.player, TITLE_LOCATION, LOCATION_IDS[TITLE_LOCATION], menu))
         regions = {}
-        for area in self.active_areas():
+        active = self.active_areas()
+        order = self.area_order_indices()
+        slot_of_area = {order[slot]: slot for slot in range(len(active))}
+        for area_idx, area in enumerate(active):
             region = Region(area.name, self.player, self.multiworld)
             regions[area.name] = region
             self.multiworld.regions.append(region)
             entrance = menu.connect(region, f"Travel to {area.name}")
-            if area.pass_name:
+            slot = slot_of_area.get(area_idx, area_idx)
+            if slot > 0:
                 if self.options.area_unlocks.value == 1:
-                    level = self.active_areas().index(area)
-                    entrance.access_rule = lambda state, count=level: state.has(PROGRESSIVE_AREA, self.player, count)
+                    entrance.access_rule = lambda state, count=slot: state.has(PROGRESSIVE_AREA, self.player, count)
                 else:
-                    pass_name = area.pass_name
+                    pass_name = PASS_NAMES[slot - 1]
                     entrance.access_rule = lambda state, name=pass_name: state.has(name, self.player)
 
         def cave_region(group):
@@ -443,6 +463,8 @@ class Pikmin4World(World):
         return {"schema_version": 1, "prototype": True, "goal": goal,
                 "creature_activity": self.options.creature_activity.value,
                 "areas": [area.name for area in self.active_areas()],
+                "area_order": self.area_order_indices(),
+                "area_sparklium_requirement": int(self.options.area_sparklium_requirement.value),
                 "treasures": self.active_treasures(),
                 "story_markers": self.active_story_markers(),
                 "exploration": self.active_exploration(),

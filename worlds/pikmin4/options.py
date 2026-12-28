@@ -112,6 +112,25 @@ class AreaUnlocks(Choice):
     default = option_individual
 
 
+class AreaSparkliumRequirement(Choice):
+    """Choose whether areas also require Pikmin 4's vanilla Sparklium thresholds."""
+
+    display_name = "Area Sparklium Requirement"
+    option_vanilla = 0
+    option_pass_only = 1
+    default = option_vanilla
+
+
+class AreaOrder(Choice):
+    """Randomize the order in which the six main surface areas unlock."""
+
+    display_name = "Area Order"
+    option_vanilla = 0
+    option_shuffle_later = 1
+    option_shuffle_all = 2
+    default = option_vanilla
+
+
 class IncludeCommandPost(Toggle):
     """Include the three Rescue Command Post treasure locations/checks."""
 
@@ -197,6 +216,8 @@ class BasePikmin4Options(PerGameCommonOptions):
     # 2. Areas & Access
     area_scope: AreaScope
     area_unlocks: AreaUnlocks
+    area_sparklium_requirement: AreaSparkliumRequirement
+    area_order: AreaOrder
     include_caves: IncludeCaves
     individual_cave_keys: IndividualCaveKeys
     include_olimar: IncludeOlimar
@@ -236,7 +257,8 @@ class BasePikmin4Options(PerGameCommonOptions):
 
 PIKMIN4_OPTION_GROUPS = [
     OptionGroup("Goal & Difficulty", [Goal, TreasureGoalPercentage, AreaGoalPercentage, CreatureActivity]),
-    OptionGroup("Areas & Access", [AreaScope, AreaUnlocks, IncludeCaves, IndividualCaveKeys,
+    OptionGroup("Areas & Access", [AreaScope, AreaUnlocks, AreaSparkliumRequirement, AreaOrder,
+                                   IncludeCaves, IndividualCaveKeys,
                                    IncludeOlimar, IncludeCommandPost, NightChecks]),
     OptionGroup("Pikmin & Story", [OnionLogic, RandomizeRedOnion, FlarlicLogic, RescueLogic,
                                    OatchiLogic, SurfaceTreasures, StoryComponents, StoryLogic]),

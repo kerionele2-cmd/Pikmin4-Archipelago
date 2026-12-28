@@ -198,6 +198,23 @@ AP_OPTIONS_META = {
             "progressive": ("Progressive", "Progresivo", "Progressive Area Passes unlock regions in order.", "Cada pase progresivo abre la siguiente área en orden."),
         },
     ),
+    "area_sparklium_requirement": (
+        ("Area Sparklium Requirement", "Choose whether unlocking areas also requires Pikmin 4's vanilla Sparklium amounts."),
+        ("Requisito de Sparklium", "Elige si desbloquear áreas también exige el Sparklium vanilla de Pikmin 4."),
+        {
+            "vanilla": ("Vanilla", "Vanilla", "Requires both the AP Area Pass and the vanilla Sparklium threshold.", "Requiere tanto el Pase AP como el Sparklium vanilla."),
+            "pass_only": ("Pass Only", "Solo Pase AP", "Unlocks areas using only the AP Area Pass (no Sparklium gate).", "Desbloquea zonas solo con el Pase AP (sin requisito de Sparklium)."),
+        },
+    ),
+    "area_order": (
+        ("Area Order", "Randomize the order of the six main surface areas (locked slots hide their name as a surprise)."),
+        ("Orden de áreas", "Aleatoriza el orden de las seis áreas principales (las bloqueadas ocultan su nombre como sorpresa)."),
+        {
+            "vanilla": ("Vanilla", "Vanilla", "Standard Pikmin 4 area progression order.", "Orden estándar de Pikmin 4."),
+            "shuffle_later": ("Shuffle 2-6", "Mezclar 2-6", "Keep Sun-Speckled Terrace first and shuffle the other five areas.", "Mantiene Patio soleado primero y mezcla las otras cinco áreas."),
+            "shuffle_all": ("Shuffle All 6", "Mezclar las 6", "Shuffle all six areas, including the starting area.", "Mezcla las seis áreas, incluida la inicial."),
+        },
+    ),
     "include_caves": (
         ("Include Caves", "Add experimental cave treasure locations/checks from the catalog."),
         ("Incluir cuevas", "Añade ubicaciones experimentales de tesoros en cuevas."),

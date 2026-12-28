@@ -71,6 +71,8 @@ CATEGORY_ITEMS: dict[str, tuple[tuple[str, str], ...]] = {
     "areas": (
         ("ap", "area_scope"),
         ("ap", "area_unlocks"),
+        ("ap", "area_sparklium_requirement"),
+        ("ap", "area_order"),
         ("ap", "include_caves"),
         ("ap", "individual_cave_keys"),
         ("ap", "include_olimar"),
@@ -128,7 +130,7 @@ PARTIAL_KEYS = {
     "include_command_post",
     "surface_treasures",
 }
-NEW_KEYS = {"randomize_red_onion", "area_goal_percentage"}
+NEW_KEYS = {"randomize_red_onion", "area_goal_percentage", "area_sparklium_requirement", "area_order"}
 DANDORI_CATEGORIES = {"dandori_creatures", "dandori_treasures", "dandori_objects", "dandori_stats"}
 
 

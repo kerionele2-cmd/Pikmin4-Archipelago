@@ -225,6 +225,18 @@ class StandaloneAPClient:
                 write_text_atomic(self.bridge_dir / "onion-mode.native", f"P4OM1\n{rand_red}\n")
                 oatchi_on = 1 if isinstance(comps, dict) and comps.get("oatchi_logic") else 0
                 write_text_atomic(self.bridge_dir / "oatchi-mode.native", f"P4OT1\n{oatchi_on}\n")
+                raw_order = self.catalog.get("area_order")
+                if (isinstance(raw_order, list) and len(raw_order) == 6
+                        and all(type(x) is int for x in raw_order) and sorted(raw_order) == [0, 1, 2, 3, 4, 5]):
+                    area_order = raw_order
+                else:
+                    area_order = [0, 1, 2, 3, 4, 5]
+                write_text_atomic(self.bridge_dir / "area-order.native",
+                                  "P4AO1\n" + " ".join(str(x) for x in area_order) + "\n")
+                spark_mode = self.catalog.get("area_sparklium_requirement", 0)
+                if type(spark_mode) is not int or spark_mode not in (0, 1):
+                    spark_mode = 0
+                write_text_atomic(self.bridge_dir / "area-sparklium.native", f"P4AS1\n{spark_mode}\n")
                 write_text_atomic(
                     self.bridge_dir / "mission-goal.native",
                     goal_message(self.catalog.get("goal"), lang=os.environ.get("P4AP_LANG", "en")) + "\n",

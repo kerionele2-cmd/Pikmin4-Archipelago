@@ -710,6 +710,65 @@ static char p4_session[4096];
 static P4APItem p4_items[P4_ITEM_LIMIT];
 static int p4_name(uint32_t index, char *out, size_t capacity);
 
+static int p4ap_file_sig(const char *path, uint64_t *mtime, uint64_t *size);
+
+static int p4ap_read_items_cached(const char *directory, char *session, size_t session_capacity,
+                                  P4APItem *items, size_t capacity, size_t *count) {
+    static volatile int lock;
+    static int have_cache;
+    static uint64_t cached_mtime, cached_size;
+    static char cached_dir[4096];
+    static char cached_session[4096];
+    static P4APItem cached_items[P4_ITEM_LIMIT];
+    static size_t cached_count;
+    char path[4096];
+    uint64_t mtime = 0, size = 0;
+    if (!directory || !session || !session_capacity || !count || (capacity && !items)) return 0;
+    if (__atomic_test_and_set(&lock, __ATOMIC_ACQUIRE))
+        return p4ap_read_items(directory, session, session_capacity, items, capacity, count);
+    int n = snprintf(path, sizeof path, "%s/items.native", directory);
+    if (n <= 0 || (size_t)n >= sizeof path || !p4ap_file_sig(path, &mtime, &size)) {
+        __atomic_clear(&lock, __ATOMIC_RELEASE);
+        return 0;
+    }
+    if (!have_cache || mtime != cached_mtime || size != cached_size || strcmp(cached_dir, directory) != 0) {
+        char tmp_session[sizeof cached_session] = {0};
+        size_t tmp_count = 0;
+        int ok = p4ap_read_items(directory, tmp_session, sizeof tmp_session,
+                                 cached_items, P4_ITEM_LIMIT, &tmp_count);
+        if (!ok && !tmp_count) {
+            __atomic_clear(&lock, __ATOMIC_RELEASE);
+            return 0;
+        }
+        strncpy(cached_dir, directory, sizeof cached_dir - 1);
+        cached_dir[sizeof cached_dir - 1] = 0;
+        memcpy(cached_session, tmp_session, sizeof cached_session);
+        cached_count = tmp_count <= P4_ITEM_LIMIT ? tmp_count : P4_ITEM_LIMIT;
+        cached_mtime = mtime;
+        cached_size = size;
+        have_cache = ok ? 1 : 0;
+        if (!ok) {
+            size_t slen = strlen(tmp_session);
+            if (slen < session_capacity) memcpy(session, tmp_session, slen + 1);
+            else session[0] = 0;
+            *count = tmp_count;
+            __atomic_clear(&lock, __ATOMIC_RELEASE);
+            return 0;
+        }
+    }
+    size_t slen = strlen(cached_session);
+    int ok = (slen < session_capacity) && (cached_count <= capacity);
+    if (slen < session_capacity) memcpy(session, cached_session, slen + 1);
+    else session[0] = 0;
+    if (items && capacity) {
+        size_t copy_n = cached_count < capacity ? cached_count : capacity;
+        if (copy_n) memcpy(items, cached_items, copy_n * sizeof(P4APItem));
+    }
+    *count = cached_count;
+    __atomic_clear(&lock, __ATOMIC_RELEASE);
+    return ok;
+}
+
 static uint64_t p4_read64(uint64_t address) {
     return *(const uint64_t *)(uintptr_t)address;
 }
@@ -985,6 +1044,7 @@ static void p4ap_observe_save_layout(void) {
     n = snprintf(path, sizeof path, "%s/save-layout.txt", directory);
     if (n < 0 || (size_t)n >= sizeof path || !(file = fopen(path, "wb"))) return;
     fprintf(file, "Player save class: %s\n", class_name);
+    int dumped_ok = 1;
     for (unsigned depth = 0; cls && depth < 16; ++depth) {
         if (!mem_guest_readable(cls, 0x58)) break;
         if (!p4_name(*(const uint32_t *)(uintptr_t)(cls + 0x18), class_name, sizeof class_name)) break;
@@ -1210,7 +1270,7 @@ static void p4ap_observe_save_layout(void) {
         }
     }
     fclose(file);
-    if (!recorded && save && cls) {
+    if (!recorded && dumped_ok) {
         recorded = 1;
         rt_log("p4ap: player save layout recorded (%d fields)", fields);
     }
@@ -1324,7 +1384,7 @@ static void p4ap_observe_collect_history(uint64_t controller) {
     uint64_t root, save, entries;
     int32_t count, start;
     if (!dir || !journal) return;
-    if (!p4ap_read_items(dir, session, sizeof session, NULL, 0, &item_count) && !item_count) return;
+    if (!p4ap_read_items_cached(dir, session, sizeof session, NULL, 0, &item_count) && !item_count) return;
     if (!session[0] || !p4ap_load_locations(dir, session)) return;
     root = p4_read64(p4_main + P4_SAVE_ROOT);
     if (!root || !mem_guest_readable(root, P4_SAVE_AT + 8)) return;
@@ -1594,38 +1654,59 @@ static int p4ap_onion_color_for_item(int64_t item_id) {
     return -1;
 }
 
+/* Forward declarations for Area Select helpers (defined below). */
+static int p4ap_area_ui_reveal;
+static int p4ap_area_read_order(const char *directory, int out_order[6]);
+static int p4ap_area_read_sparklium_mode(const char *directory);
+static unsigned p4ap_area_slot_camp_id(int slot, const int order[6]);
+static int32_t p4ap_area_required_sparklium(int slot, int spark_mode);
+static int32_t p4ap_area_current_sparklium(uint64_t save);
+static void p4ap_area_apply_order_table(const int order[6]);
+
 static void p4_apply_area_passes(Cpu *c) {
     const char *directory = getenv("P4AP_BRIDGE_DIR");
     char session[sizeof p4_session] = {0};
     size_t count = 0;
     unsigned unlocked;
+    int order[6];
+    int spark_mode;
     uint64_t root, save, camps;
     int32_t camp_count;
-    if (!directory || !p4ap_read_items(directory, session, sizeof session,
-                                      p4_items, P4_ITEM_LIMIT, &count) || !session[0]) return;
+    if (!directory || !p4ap_read_items_cached(directory, session, sizeof session,
+                                             p4_items, P4_ITEM_LIMIT, &count) || !session[0]) return;
     if (p4_session[0] && strcmp(p4_session, session)) return;
     if (!p4_session[0]) memcpy(p4_session, session, strlen(session) + 1);
     unlocked = p4ap_area_mask(p4_items, count);
+    p4ap_area_read_order(directory, order);
+    spark_mode = p4ap_area_read_sparklium_mode(directory);
+    p4ap_area_apply_order_table(order);
     root = p4_read64(p4_main + P4_SAVE_ROOT);
     if (!root || !mem_guest_readable(root, P4_SAVE_AT + 8)) return;
     save = p4_read64(root + P4_SAVE_AT);
     if (!save || !mem_guest_readable(save, P4_CAMPS_AT + 16)) return;
+    int32_t cur_spark = p4ap_area_current_sparklium(save);
     camps = p4_read64(save + P4_CAMPS_AT);
     camp_count = *(const int32_t *)(uintptr_t)(save + P4_CAMPS_AT + 8);
-    if (camps && camp_count >= 12 && camp_count <= 64 &&
+    if (!__atomic_load_n(&p4ap_area_ui_reveal, __ATOMIC_ACQUIRE) &&
+        camps && camp_count >= 12 && camp_count <= 64 &&
         mem_guest_readable(camps, (uint64_t)camp_count * P4_CAMP_SIZE)) {
-        for (unsigned i = 0; i < 5; ++i) {
-            unsigned camp_id = p4ap_area_camp_id(i);
+        for (int slot = 0; slot < 6; ++slot) {
+            unsigned camp_id = p4ap_area_slot_camp_id(slot, order);
             uint8_t *state;
             if (camp_id >= (unsigned)camp_count) continue;
             state = (uint8_t *)(uintptr_t)(camps + camp_id * P4_CAMP_SIZE);
-            if (unlocked & (1u << i)) {
+            int has_pass = (slot == 0) || ((unlocked & (1u << (unsigned)(slot - 1))) != 0);
+            int32_t req_spark = p4ap_area_required_sparklium(slot, spark_mode);
+            int can_enter = has_pass && (cur_spark >= req_spark);
+            if (can_enter) {
                 if (*state < 3) {
                     *state = 3;
-                    rt_log("p4ap: activated base camp for area %u", camp_id);
+                    rt_log("p4ap: activated base camp for slot=%d camp=%u (spark=%d/%d)",
+                           slot, camp_id, cur_spark, req_spark);
                 }
             } else if (*state >= 3) {
-                rt_log("p4ap: locked base camp for area %u (was %u, awaiting AP Area Pass)", camp_id, *state);
+                rt_log("p4ap: locked base camp for slot=%d camp=%u (was %u pass=%d spark=%d/%d)",
+                       slot, camp_id, *state, has_pass, cur_spark, req_spark);
                 *state = 0;
             }
         }
@@ -2263,7 +2344,7 @@ static void p4ap_grant_received_treasures(Cpu *c) {
     save = p4_read64(root + P4_SAVE_AT);
     if (!save || !mem_guest_readable(save, 0xf98)) return;
     if (*(const int32_t *)(uintptr_t)(save + 0x88u) <= 0) return;
-    if (!p4ap_read_items(dir, session, sizeof session, items, 256, &count) || !session[0]) return;
+    if (!p4ap_read_items_cached(dir, session, sizeof session, items, 256, &count) || !session[0]) return;
     p4ap_load_granted_cursor(journal, session);
     /* Deliver at most one AP treasure's Sparklium per tick via AddSparklium (safe, no freeze). */
     for (size_t i = 0; i < count; ++i) {
@@ -2302,11 +2383,15 @@ static void p4ap_grant_received_treasures(Cpu *c) {
     }
 }
 
+/* Forward declaration for Area Select dirty-row refresh in p4_controller_tick. */
+static void p4ap_area_flush_dirty(Cpu *c);
+
 static void p4_controller_tick(Cpu *c) {
     static unsigned frames;
     static int pak_baked = -1;
     if (pak_baked < 0) pak_baked = getenv("P4AP_PAK_PATCH") != NULL;
     ++frames;
+    p4ap_area_flush_dirty(c);
     if (!pak_baked && (frames % 4) == 0) {
         p4ap_fast_scan_mission_text(c, 1);
     }
@@ -2636,6 +2721,608 @@ static void p4ap_install_give_treasure(const RtLoaded *module) {
     p4ap_treasure_log("hook installed at 0x%x", P4_GIVE_TREASURE);
 }
 
+/* Area Select (Day Mode) hooks:
+ * - Always show all 6 main areas immediately.
+ * - Locked areas keep Lock icon (7), no "New" badge, and "Requires AP Area Pass" text.
+ * - Cursor Up/Down can visit every row (including moving past locked Area 2 to unlocked Area 3).
+ * - Pressing A/Decide on a locked area is blocked cleanly.
+ */
+#define P4_AREA_SELECT_OPEN      0x240d480u
+#define P4_AREA_SELECT_FOCUS     0x24136a0u
+#define P4_AREA_SELECT_INPUT     0x28cf8c0u
+#define P4_AREA_SET_ROW_ICON     0x241c360u
+#define P4_AREA_ROW_APPLY_ICON   0x2203440u
+#define P4_AREA_STOP_ALL_ANIMS   0x4cf0380u
+#define P4_AREA_GET_ROW          0x22bf160u
+#define P4_AREA_ROW_SET_NEW      0x22038e0u
+#define P4_AREA_ROW_SET_NAME     0x2202a40u
+#define P4_AREA_ROW_SET_HINT_A   0x2202f10u
+#define P4_AREA_ROW_SET_HINT_B   0x2202d70u
+#define P4_AREA_GUOBJ_CHUNKS     0x98d75f0u
+#define P4_AREA_GUOBJ_COUNT      0x98d7604u
+#define P4_AREA_TABLE_PTR        0x93f6e58u
+#define P4_AREA_TABLE_COUNT      0x93f6e60u
+#define P4_AREA_LOCK_ICON        7u
+#define P4_AREA_ROW_COUNT        6
+
+static GuestFn p4ap_area_open_original;
+static GuestFn p4ap_area_focus_original;
+static GuestFn p4ap_area_input_original;
+static GuestFn p4ap_area_set_row_icon_original;
+static GuestFn p4ap_area_icon_set_state_original;
+static uint64_t p4ap_locked_icon_w[P4_AREA_ROW_COUNT];
+static uint64_t p4ap_area_active_widget;
+static uint64_t p4ap_area_locked_row[P4_AREA_ROW_COUNT];
+static unsigned p4ap_area_dirty_mask;
+
+static void p4ap_area_icon_set_state_hook(Cpu *c) {
+    static unsigned logs;
+    uint64_t icon_w = c->x[0];
+    uint32_t state = (uint32_t)c->x[1];
+    if (!p4ap_area_icon_set_state_original) return;
+    if (icon_w && state != P4_AREA_LOCK_ICON) {
+        for (int i = 1; i < P4_AREA_ROW_COUNT; ++i) {
+            if (p4ap_locked_icon_w[i] == icon_w) {
+                if (logs++ < 16) {
+                    rt_log("p4ap-area: intercepted icon_w->SetState row=%d icon=0x%llx %u -> kept 7 (queued replay)",
+                           i, (unsigned long long)icon_w, state);
+                }
+                c->x[1] = P4_AREA_LOCK_ICON;
+                __atomic_or_fetch(&p4ap_area_dirty_mask, 1u << (unsigned)i, __ATOMIC_RELEASE);
+                break;
+            }
+        }
+    }
+    p4ap_area_icon_set_state_original(c);
+}
+static uint64_t p4ap_area_hint_ftext_row[P4_AREA_ROW_COUNT];
+static char p4ap_area_hint_str_row[P4_AREA_ROW_COUNT][96];
+
+static unsigned p4ap_area_slot_camp_id(int slot, const int order[6]) {
+    static const unsigned vanilla_camps[6] = {1, 2, 3, 10, 4, 6};
+    if (slot < 0 || slot >= 6) return 1;
+    int orig = order ? order[slot] : slot;
+    if (orig < 0 || orig >= 6) orig = slot;
+    return vanilla_camps[orig];
+}
+
+static int p4ap_area_read_order(const char *directory, int out_order[6]) {
+    static int cached[6] = {0, 1, 2, 3, 4, 5};
+    static int have_sig;
+    static uint64_t last_mtime, last_size;
+    static char last_dir[4096];
+    char path[4096], line[128];
+    if (!out_order) return 0;
+    for (int i = 0; i < 6; ++i) out_order[i] = cached[i];
+    if (!directory || !*directory) return 0;
+    if (snprintf(path, sizeof path, "%s/area-order.native", directory) >= (int)sizeof path) return 0;
+    uint64_t mtime = 0, size = 0;
+    if (!p4ap_file_sig(path, &mtime, &size)) return 1;
+    if (have_sig && mtime == last_mtime && size == last_size && strcmp(last_dir, directory) == 0)
+        return 1;
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    int parsed[6] = {0, 1, 2, 3, 4, 5};
+    int valid = 0;
+    if (fgets(line, sizeof line, f) && strncmp(line, "P4AO1", 5) == 0 && fgets(line, sizeof line, f)) {
+        if (sscanf(line, "%d %d %d %d %d %d",
+                   &parsed[0], &parsed[1], &parsed[2], &parsed[3], &parsed[4], &parsed[5]) == 6) {
+            unsigned seen = 0;
+            valid = 1;
+            for (int i = 0; i < 6; ++i) {
+                if (parsed[i] < 0 || parsed[i] >= 6 || (seen & (1u << (unsigned)parsed[i]))) {
+                    valid = 0;
+                    break;
+                }
+                seen |= 1u << (unsigned)parsed[i];
+            }
+        }
+    }
+    fclose(f);
+    if (valid) {
+        for (int i = 0; i < 6; ++i) {
+            cached[i] = parsed[i];
+            out_order[i] = parsed[i];
+        }
+        have_sig = 1;
+        last_mtime = mtime;
+        last_size = size;
+        strncpy(last_dir, directory, sizeof last_dir - 1);
+        last_dir[sizeof last_dir - 1] = 0;
+    }
+    return valid;
+}
+
+static int p4ap_area_read_sparklium_mode(const char *directory) {
+    static int cached_mode = 0, have_sig = 0;
+    static uint64_t last_mtime = 0, last_size = 0;
+    static char last_dir[4096];
+    char path[4096], line[32];
+    if (!directory || !*directory) return 0;
+    if (snprintf(path, sizeof path, "%s/area-sparklium.native", directory) >= (int)sizeof path) return 0;
+    uint64_t mtime = 0, size = 0;
+    if (!p4ap_file_sig(path, &mtime, &size)) return cached_mode;
+    if (have_sig && mtime == last_mtime && size == last_size && strcmp(last_dir, directory) == 0)
+        return cached_mode;
+    FILE *f = fopen(path, "rb");
+    if (!f) return cached_mode;
+    int mode = 0;
+    if (fgets(line, sizeof line, f) && strncmp(line, "P4AS1", 5) == 0 && fgets(line, sizeof line, f))
+        mode = (atoi(line) != 0) ? 1 : 0;
+    fclose(f);
+    cached_mode = mode;
+    have_sig = 1;
+    last_mtime = mtime;
+    last_size = size;
+    strncpy(last_dir, directory, sizeof last_dir - 1);
+    last_dir[sizeof last_dir - 1] = 0;
+    return cached_mode;
+}
+
+static int32_t p4ap_area_required_sparklium(int slot, int spark_mode) {
+    static const int32_t vanilla_req[6] = {0, 1500, 4000, 7000, 11000, 13000};
+    if (spark_mode != 0 || slot <= 0 || slot >= 6) return 0;
+    return vanilla_req[slot];
+}
+
+static int32_t p4ap_area_current_sparklium(uint64_t save) {
+    if (!save || !mem_guest_readable(save, 0xad0u)) return 0;
+    int32_t fame = *(const int32_t *)(uintptr_t)(save + P4_SAVE_FAME_POINT);
+    int32_t kira = *(const int32_t *)(uintptr_t)(save + P4_SAVE_TOTAL_KIRA);
+    int32_t val = fame >= kira ? fame : kira;
+    return val > 0 ? val : 0;
+}
+
+static void p4ap_area_apply_order_table(const int order[6]) {
+    static int32_t *order_buf;
+    static int last_applied[6] = {0, 1, 2, 3, 4, 5};
+    static int applied_any;
+    if (!p4_main || !order) return;
+    if (!mem_guest_readable(p4_main + P4_AREA_TABLE_PTR, 8) ||
+        !mem_guest_readable(p4_main + P4_AREA_TABLE_COUNT, 4)) return;
+    int32_t count = *(const int32_t *)(uintptr_t)(p4_main + P4_AREA_TABLE_COUNT);
+    if (count < 6) return;
+    int is_vanilla = 1;
+    int same = applied_any;
+    for (int i = 0; i < 6; ++i) {
+        if (order[i] != i) is_vanilla = 0;
+        if (order[i] != last_applied[i]) same = 0;
+    }
+    if (same || (!applied_any && is_vanilla)) return;
+    if (!order_buf) order_buf = mem_kernel_alloc(24, 16);
+    if (!order_buf) return;
+    for (int i = 0; i < 6; ++i) {
+        order_buf[i] = (int32_t)p4ap_area_slot_camp_id(i, order);
+        last_applied[i] = order[i];
+    }
+    *(uint64_t *)(uintptr_t)(p4_main + P4_AREA_TABLE_PTR) = (uint64_t)(uintptr_t)order_buf;
+    applied_any = 1;
+    rt_log("p4ap-area: applied area order table [%d,%d,%d,%d,%d,%d] -> camps [%d,%d,%d,%d,%d,%d]",
+           order[0], order[1], order[2], order[3], order[4], order[5],
+           order_buf[0], order_buf[1], order_buf[2], order_buf[3], order_buf[4], order_buf[5]);
+}
+
+typedef struct {
+    uint64_t camps;
+    int32_t camp_count;
+    int order[6];
+    uint8_t valid[5];
+    uint8_t b0[5];
+    uint8_t b1[5];
+    int active;
+} P4AreaRevealGuard;
+
+static int p4ap_area_is_spanish(void) {
+    const char *lang = getenv("P4AP_LANG");
+    return lang && (lang[0] == 'e' || lang[0] == 'E') && (lang[1] == 's' || lang[1] == 'S');
+}
+
+static int p4ap_area_get_state(unsigned *out_mask, int out_order[6], int *out_spark_mode, int32_t *out_spark) {
+    const char *directory = getenv("P4AP_BRIDGE_DIR");
+    char session[sizeof p4_session] = {0};
+    size_t count = 0;
+    if (!directory || !out_mask) return 0;
+    if (!p4ap_read_items_cached(directory, session, sizeof session,
+                                p4_items, P4_ITEM_LIMIT, &count) || !session[0]) return 0;
+    if (p4_session[0] && strcmp(p4_session, session)) return 0;
+    if (!p4_session[0]) memcpy(p4_session, session, strlen(session) + 1);
+    *out_mask = p4ap_area_mask(p4_items, count);
+    if (out_order) p4ap_area_read_order(directory, out_order);
+    if (out_spark_mode) *out_spark_mode = p4ap_area_read_sparklium_mode(directory);
+    if (out_spark) {
+        *out_spark = 0;
+        uint64_t root = (p4_main && mem_guest_readable(p4_main + P4_SAVE_ROOT, 8))
+            ? p4_read64(p4_main + P4_SAVE_ROOT) : 0;
+        uint64_t save = (root && mem_guest_readable(root, P4_SAVE_AT + 8))
+            ? p4_read64(root + P4_SAVE_AT) : 0;
+        *out_spark = p4ap_area_current_sparklium(save);
+    }
+    return 1;
+}
+
+static int p4ap_area_row_is_locked(int32_t row_idx, unsigned unlocked, int spark_mode, int32_t cur_spark) {
+    if (row_idx < 1 || row_idx >= P4_AREA_ROW_COUNT) return 0;
+    int has_pass = (unlocked & (1u << (unsigned)(row_idx - 1))) != 0;
+    int32_t req_spark = p4ap_area_required_sparklium(row_idx, spark_mode);
+    return !has_pass || (cur_spark < req_spark);
+}
+
+static void p4ap_area_reveal_begin(P4AreaRevealGuard *g, unsigned unlocked, int spark_mode, int32_t cur_spark,
+                                   const int order[6]) {
+    memset(g, 0, sizeof *g);
+    for (int i = 0; i < 6; ++i) g->order[i] = order ? order[i] : i;
+    uint64_t root = (p4_main && mem_guest_readable(p4_main + P4_SAVE_ROOT, 8))
+        ? p4_read64(p4_main + P4_SAVE_ROOT) : 0;
+    if (!root || !mem_guest_readable(root, P4_SAVE_AT + 8)) return;
+    uint64_t save = p4_read64(root + P4_SAVE_AT);
+    if (!save || !mem_guest_readable(save, P4_CAMPS_AT + 16)) return;
+    uint64_t camps = p4_read64(save + P4_CAMPS_AT);
+    int32_t camp_count = *(const int32_t *)(uintptr_t)(save + P4_CAMPS_AT + 8);
+    if (!camps || camp_count < 12 || camp_count > 64 ||
+        !mem_guest_readable(camps, (uint64_t)camp_count * P4_CAMP_SIZE)) return;
+    g->camps = camps;
+    g->camp_count = camp_count;
+    g->active = 1;
+    __atomic_add_fetch(&p4ap_area_ui_reveal, 1, __ATOMIC_RELEASE);
+    for (int slot = 1; slot < 6; ++slot) {
+        if (!p4ap_area_row_is_locked(slot, unlocked, spark_mode, cur_spark)) continue;
+        unsigned camp_id = p4ap_area_slot_camp_id(slot, g->order);
+        if (camp_id >= (unsigned)camp_count) continue;
+        uint8_t *entry = (uint8_t *)(uintptr_t)(camps + camp_id * P4_CAMP_SIZE);
+        g->b0[slot - 1] = entry[0];
+        g->b1[slot - 1] = entry[1];
+        g->valid[slot - 1] = 1;
+        /* Temporarily mark as Current(3) + Visited(1) so f_7001c56ad0 returns 2 (no "New" cutscene). */
+        entry[0] = 3;
+        entry[1] = 1;
+    }
+}
+
+static void p4ap_area_reveal_end(P4AreaRevealGuard *g) {
+    if (!g || !g->active) return;
+    for (int slot = 1; slot < 6; ++slot) {
+        if (!g->valid[slot - 1]) continue;
+        unsigned camp_id = p4ap_area_slot_camp_id(slot, g->order);
+        if (camp_id >= (unsigned)g->camp_count) continue;
+        uint8_t *entry = (uint8_t *)(uintptr_t)(g->camps + camp_id * P4_CAMP_SIZE);
+        entry[0] = g->b0[slot - 1];
+        entry[1] = g->b1[slot - 1];
+    }
+    g->active = 0;
+    __atomic_sub_fetch(&p4ap_area_ui_reveal, 1, __ATOMIC_RELEASE);
+}
+
+static uint64_t p4ap_resolve_weak(uint64_t weak_addr) {
+    if (!p4_main || !weak_addr || !mem_guest_readable(weak_addr, 8)) return 0;
+    int32_t index = *(const int32_t *)(uintptr_t)weak_addr;
+    int32_t serial = *(const int32_t *)(uintptr_t)(weak_addr + 4);
+    if (serial == 0 || index < 0) return 0;
+    if (!mem_guest_readable(p4_main + P4_AREA_GUOBJ_CHUNKS, 8) ||
+        !mem_guest_readable(p4_main + P4_AREA_GUOBJ_COUNT, 4)) return 0;
+    int32_t count = *(const int32_t *)(uintptr_t)(p4_main + P4_AREA_GUOBJ_COUNT);
+    if (index >= count) return 0;
+    uint64_t chunks = p4_read64(p4_main + P4_AREA_GUOBJ_CHUNKS);
+    if (!chunks || !mem_guest_readable(chunks + (uint64_t)(index >> 16) * 8, 8)) return 0;
+    uint64_t chunk = p4_read64(chunks + (uint64_t)(index >> 16) * 8);
+    uint64_t item = chunk ? chunk + (uint64_t)(index & 0xffff) * 0x18u : 0;
+    if (!item || !mem_guest_readable(item, 0x14u)) return 0;
+    if (*(const int32_t *)(uintptr_t)(item + 0x10u) != serial) return 0;
+    if (*(const uint8_t *)(uintptr_t)(item + 0x0bu) & 0x30u) return 0;
+    return p4_read64(item);
+}
+
+static void p4ap_area_log(const char *fmt, ...) {
+    static unsigned count;
+    const char *enabled = getenv("P4AP_AREA_LOG");
+    if (!enabled || strcmp(enabled, "1") != 0 || count >= 32) return;
+    const char *dir = getenv("P4AP_BRIDGE_DIR");
+    if (!dir || !*dir) return;
+    char path[4096];
+    int n = snprintf(path, sizeof path, "%s/area-select.log", dir);
+    if (n <= 0 || (size_t)n >= sizeof path) return;
+    FILE *file = fopen(path, count == 0 ? "wb" : "ab");
+    if (!file) return;
+    ++count;
+    va_list args;
+    va_start(args, fmt);
+    vfprintf(file, fmt, args);
+    va_end(args);
+    fputc('\n', file);
+    fclose(file);
+}
+
+static void p4ap_area_style_locked_row(Cpu *c, uint64_t widget, int32_t row_idx,
+                                       unsigned unlocked, int spark_mode, int32_t cur_spark) {
+    static unsigned logged_mask;
+    if (!p4_main || !widget || !mem_guest_readable(widget, 0x6d0u)) return;
+    if (row_idx < 1 || row_idx >= P4_AREA_ROW_COUNT) return;
+    uint64_t saved_x[9];
+    __uint128_t saved_v[8];
+    uint32_t saved_nzcv = c->nzcv;
+    memcpy(saved_x, c->x, sizeof saved_x);
+    memcpy(saved_v, c->v, sizeof saved_v);
+
+    uint64_t list = p4_read64(widget + 0x6c8u);
+    uint64_t row = list ? rt_call(c, p4_main + P4_AREA_GET_ROW, 2, list, (uint64_t)(uint32_t)row_idx) : 0;
+    if (row && mem_guest_readable(row, 0xa20u)) {
+        uint8_t vis_before = mem_guest_readable(row + 0xc3u, 1) ? *(const uint8_t *)(uintptr_t)(row + 0xc3u) : 0xff;
+        uint64_t vt = p4_read64(row);
+        uint64_t set_vis = (vt && mem_guest_readable(vt + 0x288u, 8)) ? p4_read64(vt + 0x288u) : 0;
+        if (set_vis) {
+            /* Match Hero Story visibility (3 = HitTestInvisible) instead of Day Mode Collapsed(1). */
+            rt_call(c, set_vis, 2, row, 3ull);
+        }
+        rt_call(c, p4_main + P4_AREA_SET_ROW_ICON, 3, widget, (uint64_t)(uint32_t)row_idx, (uint64_t)P4_AREA_LOCK_ICON);
+        rt_call(c, p4_main + P4_AREA_ROW_SET_NEW, 2, row, 0ull);
+        int is_es = p4ap_area_is_spanish();
+        int has_pass = (unlocked & (1u << (unsigned)(row_idx - 1))) != 0;
+        int32_t req_spark = p4ap_area_required_sparklium(row_idx, spark_mode);
+        int need_spark = req_spark > 0 && cur_spark < req_spark;
+        char hint[96];
+        /* Keep locked rows spoiler-free (no area name) so randomized area order stays a surprise. */
+        if (!has_pass && need_spark) {
+            snprintf(hint, sizeof hint, is_es ? "Pase AP y %d Sparklium" : "AP Pass & %d Sparklium", req_spark);
+        } else if (!has_pass) {
+            snprintf(hint, sizeof hint, "%s", is_es ? "Requiere Pase AP" : "Requires AP Area Pass");
+        } else {
+            snprintf(hint, sizeof hint, is_es ? "Requiere %d Sparklium" : "Requires %d Sparklium", req_spark);
+        }
+        uint64_t icon_w = p4_read64(row + 0x500u);
+        uint64_t name_w = p4_read64(row + 0x508u);
+        uint64_t hint_w = p4_read64(row + 0x510u);
+        p4ap_area_active_widget = widget;
+        p4ap_area_locked_row[row_idx] = row;
+        p4ap_locked_icon_w[row_idx] = icon_w;
+        if (icon_w && !p4ap_area_icon_set_state_original && mem_guest_readable(icon_w, 8)) {
+            uint64_t ivt = p4_read64(icon_w);
+            uint64_t fn = (ivt && mem_guest_readable(ivt + 0x590u, 8)) ? p4_read64(ivt + 0x590u) : 0;
+            if (fn) {
+                GuestFn orig = rt_dispatch_lookup(fn);
+                if (orig && rt_dispatch_reroute(fn, p4ap_area_icon_set_state_hook)) {
+                    p4ap_area_icon_set_state_original = orig;
+                    rt_log("p4ap-area: hooked icon_w->SetState at 0x%llx (offset 0x%llx)",
+                           (unsigned long long)fn, (unsigned long long)(fn - p4_main));
+                }
+            }
+        }
+        /* Stop any competing state-0 ("ToNormal") animation before replaying state-7 ("Lock"),
+         * because f_7002203440 does not call StopAllAnimations itself and anim_0 overwrites anim_7.
+         * Also persist icon_w+0x4f8 = 7 since f_700273c550's mask (0x4b) ignores state 7. */
+        rt_call(c, p4_main + P4_AREA_STOP_ALL_ANIMS, 1, row);
+        if (icon_w && mem_guest_readable(icon_w, 8))
+            rt_call(c, p4_main + P4_AREA_STOP_ALL_ANIMS, 1, icon_w);
+        rt_call(c, p4_main + P4_AREA_ROW_APPLY_ICON, 2, row, (uint64_t)P4_AREA_LOCK_ICON);
+        if (icon_w && mem_guest_readable(icon_w + 0x4f8u, 1))
+            *(uint8_t *)(uintptr_t)(icon_w + 0x4f8u) = (uint8_t)P4_AREA_LOCK_ICON;
+        if (icon_w && mem_guest_readable(icon_w, 8)) {
+            uint64_t ivt = p4_read64(icon_w);
+            uint64_t isv = (ivt && mem_guest_readable(ivt + 0x288u, 8)) ? p4_read64(ivt + 0x288u) : 0;
+            if (isv) rt_call(c, isv, 2, icon_w, 3ull);
+        }
+        if (name_w && mem_guest_readable(name_w, 8)) {
+            uint64_t nvt = p4_read64(name_w);
+            uint64_t nsv = (nvt && mem_guest_readable(nvt + 0x288u, 8)) ? p4_read64(nvt + 0x288u) : 0;
+            if (nsv) rt_call(c, nsv, 2, name_w, 1ull);
+        }
+        if (hint_w && mem_guest_readable(hint_w, 8)) {
+            uint64_t hvt = p4_read64(hint_w);
+            uint64_t hsv = (hvt && mem_guest_readable(hvt + 0x288u, 8)) ? p4_read64(hvt + 0x288u) : 0;
+            if (hsv) rt_call(c, hsv, 2, hint_w, 3ull);
+        }
+        if (strcmp(p4ap_area_hint_str_row[row_idx], hint) != 0) {
+            strncpy(p4ap_area_hint_str_row[row_idx], hint, sizeof p4ap_area_hint_str_row[row_idx] - 1);
+            p4ap_area_hint_str_row[row_idx][sizeof p4ap_area_hint_str_row[row_idx] - 1] = 0;
+            p4ap_area_hint_ftext_row[row_idx] = 0;
+        }
+        uint64_t hint_ft = p4ap_make_ftext(c, hint, &p4ap_area_hint_ftext_row[row_idx]);
+        if (hint_w && hint_ft) {
+            /* Do NOT call P4_AREA_ROW_SET_HINT_A (0x2202f10): it expects a TArray<uint32_t>
+             * parameter list, not an FText*, and aborts inside f_7000b71000. OnOpen already
+             * calls it natively, and SET_HINT_B (0x2202d70) sets row+0x510 FText + marquee. */
+            rt_call(c, p4_main + P4_AREA_ROW_SET_HINT_B, 3, row, hint_ft, 10ull);
+        }
+        if (!(logged_mask & (1u << (unsigned)row_idx))) {
+            logged_mask |= 1u << (unsigned)row_idx;
+            char cname[96] = "?";
+            p4ap_object_class_name(row, cname, sizeof cname);
+            rt_log("p4ap-area: styled locked row=%d cls=%s vis=%u icon_w=0x%llx name_w=0x%llx hint_w=0x%llx hint=\"%s\" lang=%s",
+                   row_idx, cname, vis_before, (unsigned long long)icon_w,
+                   (unsigned long long)name_w, (unsigned long long)hint_w, hint, is_es ? "es" : "en");
+            p4ap_area_log("row=%d cls=%s vis_before=%u icon_w=0x%llx name_w=0x%llx hint_w=0x%llx hint=\"%s\" lang=%s",
+                          row_idx, cname, vis_before, (unsigned long long)icon_w,
+                          (unsigned long long)name_w, (unsigned long long)hint_w, hint, is_es ? "es" : "en");
+        }
+    }
+
+    memcpy(c->x, saved_x, sizeof saved_x);
+    memcpy(c->v, saved_v, sizeof saved_v);
+    c->nzcv = saved_nzcv;
+}
+
+static void p4ap_area_select_open_hook(Cpu *c) {
+    uint64_t widget = c->x[0];
+    unsigned unlocked = 0;
+    int order[6] = {0, 1, 2, 3, 4, 5};
+    int spark_mode = 0;
+    int32_t cur_spark = 0;
+    if (!p4ap_area_open_original) return;
+    if (!widget || !mem_guest_readable(widget, 0x700u) ||
+        *(const uint8_t *)(uintptr_t)(widget + 0x509u) != 0 ||
+        !p4ap_area_get_state(&unlocked, order, &spark_mode, &cur_spark)) {
+        p4ap_area_open_original(c);
+        return;
+    }
+    p4ap_area_apply_order_table(order);
+    /* Let OnOpen build locked rows natively with the locked widget template (0x598)
+     * so they get the real lock icon, native AreaUnlockHint layout, and no 0% overlap,
+     * then un-collapse them right after so all 6 areas are visible and navigable. */
+    p4ap_area_open_original(c);
+    memset(p4ap_locked_icon_w, 0, sizeof p4ap_locked_icon_w);
+    memset(p4ap_area_locked_row, 0, sizeof p4ap_area_locked_row);
+    __atomic_store_n(&p4ap_area_dirty_mask, 0u, __ATOMIC_RELEASE);
+    p4ap_area_active_widget = widget;
+    for (int32_t i = 1; i < P4_AREA_ROW_COUNT; ++i) {
+        if (p4ap_area_row_is_locked(i, unlocked, spark_mode, cur_spark))
+            p4ap_area_style_locked_row(c, widget, i, unlocked, spark_mode, cur_spark);
+    }
+    rt_log("p4ap-area: open revealed all 6 areas natively (unlocked_mask=0x%x spark=%d mode=%d)",
+           unlocked, cur_spark, spark_mode);
+    p4ap_area_log("open unlocked_mask=0x%x spark=%d mode=%d order=[%d,%d,%d,%d,%d,%d]",
+                  unlocked, cur_spark, spark_mode,
+                  order[0], order[1], order[2], order[3], order[4], order[5]);
+}
+
+static void p4ap_area_flush_dirty(Cpu *c) {
+    static unsigned flush_logs;
+    unsigned mask = __atomic_exchange_n(&p4ap_area_dirty_mask, 0u, __ATOMIC_ACQ_REL);
+    if (!mask) return;
+    uint64_t widget = p4ap_area_active_widget;
+    if (!widget || !mem_guest_readable(widget, 0x700u) ||
+        *(const uint8_t *)(uintptr_t)(widget + 0x509u) != 0) return;
+    unsigned unlocked = 0;
+    int spark_mode = 0;
+    int32_t cur_spark = 0;
+    if (!p4ap_area_get_state(&unlocked, NULL, &spark_mode, &cur_spark)) return;
+    unsigned replayed = 0;
+    for (int32_t i = 1; i < P4_AREA_ROW_COUNT; ++i) {
+        if (!(mask & (1u << (unsigned)i))) continue;
+        if (!p4ap_area_row_is_locked(i, unlocked, spark_mode, cur_spark)) continue;
+        uint64_t row = p4ap_area_locked_row[i];
+        if (!row || !mem_guest_readable(row, 0xa20u)) continue;
+        if (p4_read64(row + 0x500u) != p4ap_locked_icon_w[i]) continue;
+        p4ap_area_style_locked_row(c, widget, i, unlocked, spark_mode, cur_spark);
+        replayed |= 1u << (unsigned)i;
+    }
+    if (flush_logs++ < 12) {
+        rt_log("p4ap-area: flushed dirty mask=0x%x replayed=0x%x", mask, replayed);
+    }
+}
+
+static void p4ap_area_select_focus_hook(Cpu *c) {
+    uint64_t widget = c->x[0];
+    uint64_t idx_ptr = c->x[1];
+    int32_t idx = (idx_ptr && mem_guest_readable(idx_ptr, 4))
+        ? *(const int32_t *)(uintptr_t)idx_ptr : -1;
+    if (!p4ap_area_focus_original) return;
+    if (p4ap_area_focus_original) p4ap_area_focus_original(c);
+    unsigned unlocked = 0;
+    int spark_mode = 0;
+    int32_t cur_spark = 0;
+    if (widget && mem_guest_readable(widget, 0x700u) &&
+        *(const uint8_t *)(uintptr_t)(widget + 0x509u) == 0 &&
+        p4ap_area_get_state(&unlocked, NULL, &spark_mode, &cur_spark)) {
+        p4ap_area_flush_dirty(c);
+        if (p4ap_area_row_is_locked(idx, unlocked, spark_mode, cur_spark))
+            p4ap_area_style_locked_row(c, widget, idx, unlocked, spark_mode, cur_spark);
+    }
+}
+
+static void p4ap_area_select_input_hook(Cpu *c) {
+    uint64_t ctrl = c->x[0];
+    uint32_t action = (uint32_t)c->x[1];
+    if (!p4ap_area_input_original) return;
+    if (!ctrl || !mem_guest_readable(ctrl, 0xd0u)) {
+        p4ap_area_input_original(c);
+    p4ap_area_flush_dirty(c);
+        return;
+    }
+    uint64_t widget = p4ap_resolve_weak(ctrl + 0xa0u);
+    unsigned unlocked = 0;
+    int order[6] = {0, 1, 2, 3, 4, 5};
+    int spark_mode = 0;
+    int32_t cur_spark = 0;
+    if (!widget || !mem_guest_readable(widget, 0x700u) ||
+        *(const uint8_t *)(uintptr_t)(widget + 0x509u) != 0 ||
+        !p4ap_area_get_state(&unlocked, order, &spark_mode, &cur_spark)) {
+        p4ap_area_input_original(c);
+    p4ap_area_flush_dirty(c);
+        return;
+    }
+    uint8_t state = *(const uint8_t *)(uintptr_t)(ctrl + 0x80u);
+    uint8_t on_back = *(const uint8_t *)(uintptr_t)(ctrl + 0xb8u);
+    int32_t cur_idx = *(const int32_t *)(uintptr_t)(ctrl + 0xb4u);
+    if ((state == 1 || state == 2) && !on_back && action == 22u &&
+        p4ap_area_row_is_locked(cur_idx, unlocked, spark_mode, cur_spark)) {
+        rt_log("p4ap-area: blocked entering locked row %d (state=%u unlocked_mask=0x%x spark=%d/%d)",
+               cur_idx, state, unlocked, cur_spark, p4ap_area_required_sparklium(cur_idx, spark_mode));
+        c->x[0] = 1u;
+        return;
+    }
+    if (state == 1 && !on_back && (action == 0u || action == 1u) &&
+        cur_idx >= 0 && cur_idx < P4_AREA_ROW_COUNT) {
+        int32_t new_idx = cur_idx + (action == 1u ? 1 : -1);
+        if (new_idx >= 0 && new_idx < P4_AREA_ROW_COUNT) {
+            uint64_t vt = p4_read64(widget);
+            uint64_t on_focus = (vt && mem_guest_readable(vt + 0x5a8u, 8)) ? p4_read64(vt + 0x5a8u) : 0;
+            if (on_focus) {
+                uint64_t saved_x[9];
+                __uint128_t saved_v[8];
+                uint32_t saved_nzcv = c->nzcv;
+                memcpy(saved_x, c->x, sizeof saved_x);
+                memcpy(saved_v, c->v, sizeof saved_v);
+                *(int32_t *)(uintptr_t)(ctrl + 0xb4u) = new_idx;
+                rt_call(c, on_focus, 2, widget, ctrl + 0xb4u);
+                rt_call(c, p4_main + 0x28c5670u, 1, ctrl);
+                p4ap_area_flush_dirty(c);
+                memcpy(c->x, saved_x, sizeof saved_x);
+                memcpy(c->v, saved_v, sizeof saved_v);
+                c->nzcv = saved_nzcv;
+                c->x[0] = 1u;
+                return;
+            }
+        } else if (action == 0u) {
+            c->x[0] = 1u;
+            return;
+        }
+    }
+    p4ap_area_input_original(c);
+    p4ap_area_flush_dirty(c);
+}
+
+static void p4ap_area_set_row_icon_hook(Cpu *c) {
+    static unsigned blocked_logs;
+    uint64_t widget = c->x[0];
+    int32_t row_idx = (int32_t)c->x[1];
+    uint32_t icon = (uint32_t)c->x[2];
+    if (!p4ap_area_set_row_icon_original) return;
+    if (widget && mem_guest_readable(widget, 0x700u) &&
+        *(const uint8_t *)(uintptr_t)(widget + 0x509u) == 0 &&
+        icon != P4_AREA_LOCK_ICON) {
+        unsigned unlocked = 0;
+        int spark_mode = 0;
+        int32_t cur_spark = 0;
+        if (p4ap_area_get_state(&unlocked, NULL, &spark_mode, &cur_spark) &&
+            p4ap_area_row_is_locked(row_idx, unlocked, spark_mode, cur_spark)) {
+            if (blocked_logs++ < 16) {
+                rt_log("p4ap-area: prevented locked row=%d icon state %u -> kept 7", row_idx, icon);
+            }
+            c->x[2] = P4_AREA_LOCK_ICON;
+        }
+    }
+    p4ap_area_set_row_icon_original(c);
+}
+
+static void p4ap_install_area_select(const RtLoaded *module) {
+    if (!module || strcmp(module->name, "main")) return;
+    if (P4_AREA_SELECT_INPUT >= module->size || P4_AREA_SELECT_OPEN >= module->size ||
+        P4_AREA_SELECT_FOCUS >= module->size || P4_AREA_SET_ROW_ICON >= module->size) return;
+    p4ap_area_open_original = rt_dispatch_lookup(module->base + P4_AREA_SELECT_OPEN);
+    p4ap_area_focus_original = rt_dispatch_lookup(module->base + P4_AREA_SELECT_FOCUS);
+    p4ap_area_input_original = rt_dispatch_lookup(module->base + P4_AREA_SELECT_INPUT);
+    p4ap_area_set_row_icon_original = rt_dispatch_lookup(module->base + P4_AREA_SET_ROW_ICON);
+    int ok = 0;
+    if (p4ap_area_open_original && rt_dispatch_reroute(module->base + P4_AREA_SELECT_OPEN, p4ap_area_select_open_hook))
+        ok |= 1;
+    if (p4ap_area_focus_original && rt_dispatch_reroute(module->base + P4_AREA_SELECT_FOCUS, p4ap_area_select_focus_hook))
+        ok |= 2;
+    if (p4ap_area_input_original && rt_dispatch_reroute(module->base + P4_AREA_SELECT_INPUT, p4ap_area_select_input_hook))
+        ok |= 4;
+    if (p4ap_area_set_row_icon_original && rt_dispatch_reroute(module->base + P4_AREA_SET_ROW_ICON, p4ap_area_set_row_icon_hook))
+        ok |= 8;
+    rt_log("p4ap-area: hooks installed mask=0x%x (open=0x%x focus=0x%x input=0x%x icon=0x%x)",
+           ok, P4_AREA_SELECT_OPEN, P4_AREA_SELECT_FOCUS, P4_AREA_SELECT_INPUT, P4_AREA_SET_ROW_ICON);
+}
+
 void p4ap_install_game_adapter(void) {
     const char *enabled = getenv("P4AP_APPLY_AREA_PASSES");
     const RtLoaded *module;
@@ -2655,6 +3342,7 @@ void p4ap_install_game_adapter(void) {
     p4ap_install_give_treasure(module);
     p4ap_install_give_creature(module);
     p4ap_install_give_rescue(module);
+    p4ap_install_area_select(module);
     address = p4_main + P4_PC_TICK;
     p4_tick_original = rt_dispatch_lookup(address);
     if (!p4_tick_original || !rt_dispatch_reroute(address, p4_controller_tick)) {
