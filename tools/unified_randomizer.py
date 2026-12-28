@@ -110,7 +110,27 @@ CATEGORY_ITEMS: dict[str, tuple[tuple[str, str], ...]] = {
     + tuple(("dandori", entry[0]) for entry in GROUPS["Stats"]),
 }
 
-EXPERIMENTAL_KEYS = {"include_caves", "include_olimar", "surface_treasures", "encounter_checks"}
+LOGIC_ONLY_KEYS = {
+    "oatchi_logic",
+    "include_night",
+    "exploration_checks",
+    "wild_pikmin_checks",
+    "breakable_checks",
+    "mechanism_checks",
+    "discovery_checks",
+}
+PARTIAL_KEYS = {
+    "include_caves",
+    "individual_cave_keys",
+    "rescue_logic",
+    "creaturesanity",
+    "encounter_checks",
+    "include_olimar",
+    "include_command_post",
+    "surface_treasures",
+}
+NEW_KEYS = {"randomize_red_onion", "area_goal_percentage"}
+DANDORI_CATEGORIES = {"dandori_creatures", "dandori_treasures", "dandori_objects", "dandori_stats"}
 
 
 def _int_bounds(kind: str, key: str) -> tuple[int, int, str]:
@@ -527,6 +547,18 @@ class RandomizerEditor(tk.Frame):
             self._bind_wheel_recursive(self.cards_frame)
             return
 
+        # Notice banner for Dandori categories or legend for AP categories
+        if not query and self.active_category in DANDORI_CATEGORIES:
+            notice = tk.Frame(self.cards_frame, bg=WARN_BG, highlightbackground=WARN_BORDER, highlightthickness=1, padx=12, pady=8)
+            notice.pack(fill="x", pady=(0, 10))
+            tk.Label(notice, text="⚠  " + ot("dandori_maps_notice", self.lang), bg=WARN_BG, fg=WARN,
+                     font=("Segoe UI", 8, "bold"), anchor="w", justify="left", wraplength=680).pack(fill="x")
+        elif any(kind == "ap" and (k in LOGIC_ONLY_KEYS or k in PARTIAL_KEYS or k in NEW_KEYS) for kind, k in items):
+            legend = tk.Frame(self.cards_frame, bg=BG_INPUT, highlightbackground=BG_BORDER, highlightthickness=1, padx=12, pady=6)
+            legend.pack(fill="x", pady=(0, 10))
+            tk.Label(legend, text=ot("badge_legend", self.lang), bg=BG_INPUT, fg=FG_MUTED,
+                     font=("Segoe UI", 8), anchor="w", justify="left", wraplength=680).pack(fill="x")
+
         # Options card container
         card = tk.Frame(self.cards_frame, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1)
         card.pack(fill="x", pady=(0, 10))
@@ -564,14 +596,14 @@ class RandomizerEditor(tk.Frame):
         title_line.pack(anchor="w")
         title_lbl = tk.Label(title_line, text=label_text, bg=bg, fg=FG, font=("Segoe UI", 10, "bold"))
         title_lbl.pack(side="left")
-        if key in EXPERIMENTAL_KEYS:
-            tk.Label(title_line, text=ot("badge_experimental", self.lang), bg="#2f2a19", fg=WARN,
+        if key in NEW_KEYS:
+            tk.Label(title_line, text=ot("badge_new", self.lang), bg=BG_ACTIVE, fg=ACCENT,
                      font=("Segoe UI", 7, "bold"), padx=5, pady=1).pack(side="left", padx=(6, 0))
-        if key == "randomize_red_onion":
-            tk.Label(title_line, text="NEW", bg=BG_ACTIVE, fg=ACCENT,
+        if key in LOGIC_ONLY_KEYS:
+            tk.Label(title_line, text=ot("badge_logic_only", self.lang), bg="#2a2136", fg="#c7a4ff",
                      font=("Segoe UI", 7, "bold"), padx=5, pady=1).pack(side="left", padx=(6, 0))
-        if key == "area_goal_percentage":
-            tk.Label(title_line, text="NEW", bg=BG_ACTIVE, fg=ACCENT,
+        elif key in PARTIAL_KEYS:
+            tk.Label(title_line, text=ot("badge_partial", self.lang), bg="#2f2a19", fg=WARN,
                      font=("Segoe UI", 7, "bold"), padx=5, pady=1).pack(side="left", padx=(6, 0))
 
         desc_lbl = tk.Label(text_col, text=desc_text, bg=bg, fg=FG_MUTED, font=("Segoe UI", 8),

@@ -49,7 +49,13 @@ UI_TEXT = {
         "all_options_empty": "No options match your search filter.",
         "cat_header_count": "{n} options",
         "badge_experimental": "EXP",
+        "badge_logic_only": "LOGIC ONLY",
+        "badge_partial": "PARTIAL",
+        "badge_wip": "WIP",
+        "badge_new": "NEW",
         "badge_dandori": "DANDORI",
+        "badge_legend": "Badges:  NEW = recently added  ·  PARTIAL = limited in-game hook  ·  LOGIC ONLY = YAML/Tracker only (not enforced in-game yet)",
+        "dandori_maps_notice": "WIP · Requires build/p4asset-work/P4UassetEditor + Node.js when building .appikmin4. Without them, map changes (maps.utoc/maps.ucas) are skipped and only mission.pak is generated.",
         "auto_note": "Note: map-based checks are synced automatically with your YAML on generation.",
     },
     "es": {
@@ -98,7 +104,13 @@ UI_TEXT = {
         "all_options_empty": "Ninguna opción coincide con tu búsqueda.",
         "cat_header_count": "{n} opciones",
         "badge_experimental": "EXP",
+        "badge_logic_only": "SOLO LÓGICA",
+        "badge_partial": "PARCIAL",
+        "badge_wip": "WIP",
+        "badge_new": "NUEVO",
         "badge_dandori": "DANDORI",
+        "badge_legend": "Etiquetas:  NUEVO = reciente  ·  PARCIAL = efecto in-game limitado  ·  SOLO LÓGICA = solo YAML/Tracker (sin efecto in-game aún)",
+        "dandori_maps_notice": "WIP · Requiere build/p4asset-work/P4UassetEditor + Node.js al construir el .appikmin4. Sin ellos se omite maps.utoc/maps.ucas y solo se genera mission.pak.",
         "auto_note": "Nota: los checks de mapa se sincronizan automáticamente con tu YAML al generar.",
     },
 }
@@ -217,8 +229,8 @@ AP_OPTIONS_META = {
         {},
     ),
     "randomize_red_onion": (
-        ("Randomize Red Onion", "Shuffle Red Onion into AP too. Wild Pikmin are removed; you get 5 per Onion."),
-        ("Randomizar cebolla roja", "Mezcla también la cebolla roja en AP. Sin Pikmin salvajes; 5 por cebolla."),
+        ("Randomize Red Onion", "Shuffle Red Onion into AP too (5 Pikmin each; wild Pikmin removal requires map patch)."),
+        ("Randomizar cebolla roja", "Mezcla también la cebolla roja en AP (5 Pikmin c/u; quitar salvajes requiere parche de mapas)."),
         {},
     ),
     "flarlic_logic": (
