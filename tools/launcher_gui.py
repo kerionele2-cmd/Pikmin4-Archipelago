@@ -217,7 +217,7 @@ class Launcher:
         self.last_patch_info = tk.StringVar(
             value=self.config.get("last_patch_summary") or "Ningún archivo .appikmin4 cargado todavía."
         )
-        self.status = tk.StringVar(value="Inactivo")
+        self.status = tk.StringVar(value=tr("status_idle", self.lang))
         self.paths_health = tk.StringVar(value="")
         self.path_badges = {}
 
@@ -254,19 +254,27 @@ class Launcher:
         header.pack(fill="x")
         title_box = tk.Frame(header, bg=BG_MAIN)
         title_box.pack(side="left", fill="x", expand=True)
-        self.page_title = tk.Label(title_box, text="Jugar", bg=BG_MAIN, fg=FG,
+        self.page_meta = (
+            (tr("nav_play", self.lang), tr("sub_play", self.lang)),
+            (tr("nav_options", self.lang), tr("sub_options", self.lang)),
+            (tr("nav_tracker", self.lang), tr("sub_tracker", self.lang)),
+            (tr("nav_games", self.lang), tr("sub_games", self.lang)),
+            (tr("nav_settings", self.lang), tr("sub_settings", self.lang)),
+            (tr("nav_log", self.lang), tr("sub_log", self.lang)),
+        )
+        self.page_title = tk.Label(title_box, text=self.page_meta[0][0], bg=BG_MAIN, fg=FG,
                                    font=("Segoe UI", 18, "bold"))
         self.page_title.pack(anchor="w")
-        self.page_subtitle = tk.Label(title_box, text=PAGE_META[0][1], bg=BG_MAIN, fg=FG_MUTED,
+        self.page_subtitle = tk.Label(title_box, text=self.page_meta[0][1], bg=BG_MAIN, fg=FG_MUTED,
                                       font=("Segoe UI", 9))
         self.page_subtitle.pack(anchor="w", pady=(1, 0))
 
         # Global quick action cluster in header
         actions = tk.Frame(header, bg=BG_MAIN)
         actions.pack(side="right")
-        self.stop_button = ttk.Button(actions, text="Detener", command=self.stop, state="disabled")
+        self.stop_button = ttk.Button(actions, text=tr("stop_session", self.lang), command=self.stop, state="disabled")
         self.stop_button.pack(side="right", padx=(6, 0))
-        self.start_button = ttk.Button(actions, text="▶  Iniciar sesión", style="Primary.TButton",
+        self.start_button = ttk.Button(actions, text=tr("start_session", self.lang), style="Primary.TButton",
                                        command=lambda: self.start(False))
         self.start_button.pack(side="right")
 
@@ -447,7 +455,7 @@ class Launcher:
         self.status_dot = tk.Label(status_head, text="●", bg=BG_CARD, fg=FG_DIM,
                                    font=("Segoe UI", 9))
         self.status_dot.pack(side="left", padx=(0, 6))
-        tk.Label(status_head, text="ESTADO", bg=BG_CARD, fg=FG_MUTED,
+        tk.Label(status_head, text=tr("status_heading", self.lang), bg=BG_CARD, fg=FG_MUTED,
                  font=("Segoe UI", 7, "bold")).pack(side="left")
         tk.Label(status_card, textvariable=self.status, bg=BG_CARD, fg=FG,
                  font=("Segoe UI", 9), wraplength=160, justify="left").pack(anchor="w", pady=(4, 0))
@@ -481,7 +489,7 @@ class Launcher:
         if not hasattr(self, "nav_rows"):
             return
         selected = self.tabs.index(self.tabs.select()) if self.tabs.select() else 0
-        title, subtitle = PAGE_META[selected]
+        title, subtitle = self.page_meta[selected]
         self.page_title.configure(text=title)
         self.page_subtitle.configure(text=subtitle)
         for index, (row, bar, icon_lbl, text_lbl) in enumerate(self.nav_rows):
@@ -1850,7 +1858,7 @@ class Launcher:
         self._last_followed_level = ""
         self.last_rows = None
         self.render_tracker()
-        self._set_status("Preparando", WARN)
+        self._set_status(tr("status_preparing", self.lang), WARN)
         self.start_button.configure(state="disabled")
         self.new_button.configure(state="disabled")
         self.stop_button.configure(state="normal")
@@ -1904,8 +1912,12 @@ class Launcher:
                 state = read_json(self.runtime / "state.json")
                 phase = state.get("phase")
                 if not (self.runtime / "stop").exists():
-                    self._set_status({"preparing": "Preparando", "connecting": "Conectando",
-                                      "playing": "Juego iniciado", "stopped": "Cerrando"}.get(phase, "Preparando"))
+                    self._set_status({
+                        "preparing": tr("status_preparing", self.lang),
+                        "connecting": tr("status_connecting", self.lang),
+                        "playing": tr("status_playing", self.lang),
+                        "stopped": tr("status_closing", self.lang),
+                    }.get(phase, tr("status_preparing", self.lang)))
                 if state.get("bridge"):
                     bridge = Path(state["bridge"])
                     status = read_json(bridge / "tracker-status.json")
