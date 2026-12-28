@@ -55,6 +55,11 @@ class TestBridge(unittest.TestCase):
         self.assertIn("Olimar", goal_message({"type": "rescue_olimar"}))
         self.assertIn("odisea", goal_message({"type": "olimar_shipwreck"}))
         self.assertIn("Louie", goal_message({"type": "defeat_louie"}))
+        self.assertIn("5 Treasure Tokens", goal_message({"type": "treasure_hunt", "required": 5}, lang="en"))
+        self.assertIn("2 of 4 areas", goal_message({"type": "unlock_areas", "item_ids": [1, 2, 3, 4], "required": 2}, lang="en").replace("\r\n", " "))
+        self.assertIn("8 Flarlic", goal_message({"type": "expand_field"}, lang="en"))
+        self.assertIn("Shipwreck Tale", goal_message({"type": "olimar_shipwreck"}, lang="en").replace("\r\n", " "))
+        self.assertIn("Louie", goal_message({"type": "defeat_louie"}, lang="en"))
 
     def test_native_catalog_exports_creaturesanity(self):
         world_checks = {

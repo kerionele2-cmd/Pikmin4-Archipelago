@@ -14,10 +14,11 @@ from tkinter import filedialog, messagebox, ttk
 import zipfile
 
 from tools.dandori_preset import yaml_options
-from tools.i18n import resolve_lang, tr
+from tools.i18n import CATEGORY_LABELS, resolve_lang, tr
 from tools.launch import seed_signature
 from tools.tracker_logic import (
     KEY_ITEM_BADGES,
+    badge_label,
     evaluate_location,
     field_cap_from_counts,
     format_map_label,
@@ -51,60 +52,7 @@ OK = "#6fe08b"
 WARN = "#f2c14e"
 ERR = "#f06c75"
 
-OPTION_HELP = {
-    "creature_activity": ("Actividad de criaturas", "Nivel de actividad del juego.",
-        {"easy": "Apacible. Las criaturas se mantienen tranquilas hasta que las molestes.",
-         "normal": "Actividad normal de las criaturas.",
-         "hard": "Feroz. Las criaturas son más activas."}),
-    "exploration_checks": ("Exploración", "Añade ubicaciones de descubrimiento de entradas, rutas y materiales.", {}),
-    "wild_pikmin_checks": ("Pikmin salvajes", "Añade hallazgos de Pikmin en cuevas y el relato de Olimar cuando estén habilitados.", {}),
-    "dandori_preset": ("Generador en YAML", "Incluye la configuración del generador en los datos de la sala AP.", {}),
-    "area_scope": ("Áreas", "Determina qué regiones entran en la partida.",
-        {"first_two": "Sun-Speckled Terrace y Blossoming Arcadia.",
-         "first_three": "Añade Serene Shores a las dos primeras áreas.",
-         "all_areas": "Incluye las seis áreas principales, hasta Primordial Thicket."}),
-    "goal": ("Objetivo", "Elige un objetivo para ver qué debes conseguir.",
-        {"treasure_hunt": "Consigue los Treasure Token indicados en el tracker. Recíbelos al completar ubicaciones propias o al recibir objetos de otros jugadores. La cantidad depende del porcentaje de tesoros y de la partida.",
-         "unlock_areas": "Consigue los pases de todas las áreas seleccionadas. Con acceso progresivo, recibe una copia de Progressive Area Access por cada área después de la primera. Consulta el progreso en el tracker.",
-         "expand_field": "Consigue 8 Flarlic de AP para subir la capacidad de tu escuadrón de 20 a 100. Cada Flarlic añade 10. El tracker muestra cuántos llevas.",
-         "rescue_olimar": "Rescata al Capitán Olimar en Refugio del héroe (evento del juego, no es un objeto de AP).",
-         "olimar_shipwreck": "Completa La odisea de Olimar (campaña de 15 días) para ganar la partida.",
-         "defeat_louie": "Derrota a Louie (Ancient Sirehound) en Caverna del Rey para completar el final verdadero."}),
-    **{key: (label, "Elige dónde pueden aparecer estos objetos.",
-             {"inherit": "Usa la opción randomizer de YAML antiguos. Sin ella permite cualquier mundo.",
-              "anywhere": "Puede aparecer en tu mundo o en el de otro jugador, salvo restricciones de Archipelago.",
-              "local": "Solo aparece en tu mundo de Pikmin 4.",
-              "other": "Solo aparece en el mundo de otro jugador. Requiere una partida con varios jugadores."})
-       for key, label in (("pass_placement", "Ubicación de pases"), ("key_placement", "Ubicación de llaves"),
-                          ("story_placement", "Objetos de historia"), ("token_placement", "Treasure Token"))},
-    "randomizer": ("Randomizer", "Controla dónde pueden aparecer los objetos de progresión.",
-        {"multiworld": "Los pases, llaves y objetos de historia pueden aparecer en otros mundos.",
-         "local_progression": "Mantiene esos objetos en el mundo de Pikmin 4. Los Treasure Token pueden viajar a otros mundos."}),
-    "area_unlocks": ("Acceso a áreas", "Elige cómo se desbloquean las regiones después de la primera.",
-        {"individual": "Cada área tiene un pase propio.",
-         "progressive": "Cada copia de Progressive Area Access abre la siguiente área en orden."}),
-    "treasure_goal_percentage": ("Porcentaje de tesoros", "Solo afecta a treasure_hunt. Calcula cuántos Treasure Token se colocan sobre las plazas disponibles después de reservar la progresión. Los tokens pueden recibirse desde otros mundos.", {}),
-    "include_caves": ("Incluir cuevas", "Añade los marcadores de tesoros de las cuevas del catálogo. La cantidad depende de las áreas y del modo de llaves. Los marcadores son experimentales.", {}),
-    "individual_cave_keys": ("Llaves individuales", "Con las cuevas activadas, coloca una llave distinta para cada cueva. Las cuevas con área identificada también requieren acceso a ella. Desactivado, se usa un acceso común.", {}),
-    "onion_logic": ("Cebollas", "Añade cebollas y sus ubicaciones. La lógica usa ciertos tipos de Pikmin para acceder a objetos y mecanismos.", {}),
-    "flarlic_logic": ("Flarlic", "Añade ocho Flarlic y sus ubicaciones. El objetivo de ampliar el límite de campo activa esta opción.", {}),
-    "rescue_logic": ("Rescates", "Añade a Russ, Dingo, Yonny y un rescate de hoja como objetos de progreso. La lógica de rescates es parcial.", {}),
-    "oatchi_logic": ("Habilidades de Oatchi", "Añade Oatchi Rush y exige esa habilidad para Temporal Mechanism.", {}),
-    "include_night": ("Expediciones nocturnas", "Añade dos comprobaciones nocturnas. Activa rescates porque se requieren para acceder a la noche.", {}),
-    "surface_treasures": ("Tesoros de superficie", "Añade 14 marcadores experimentales de Sun-Speckled Terrace. Sus ubicaciones requieren verificación en el juego.", {}),
-    "include_olimar": ("Incluir Olimar", "Añade los marcadores de tesoros del relato de Olimar en las áreas seleccionadas. Es una categoría experimental.", {}),
-    "include_command_post": ("Puesto de rescate", "Añade los tres marcadores de tesoros del Rescue Command Post presentes en el catálogo.", {}),
-    "creaturesanity": ("Creaturesanity", "Convierte cada criatura hostil de las áreas activas en una ubicación (check) de Archipelago.", {}),
-}
-
-PAGE_META = (
-    ("Jugar", "Carga tu .appikmin4, revisa la sala y lanza la partida"),
-    ("Opciones", "Configura las reglas del mundo y el randomizador de mapas"),
-    ("Tracker", "Ubicaciones, objetos recibidos y progreso del objetivo"),
-    ("Partidas", "Perfiles locales guardados por seed y sala"),
-    ("Ajustes", "Rutas de instalación, APWorld y herramientas"),
-    ("Registro", "Salida en vivo del cliente, parches y servidor"),
-)
+CANONICAL_CATEGORIES = ("Tesoros", "Criaturas", "Objetos", "Rutas y entorno", "Historia", "General")
 
 
 def read_json(path):
@@ -170,12 +118,12 @@ def defaults():
             "game": str(ROOT / "build/pluckomp-ap-test" / game_name),
             "exefs": str(extract / "exefs"), "romfs": str(extract / "romfs"),
             "name": "PikminTester", "server": "archipelago.gg:38281", "area_scope": "first_three",
-            "goal": "treasure_hunt", "treasure_goal_percentage": 50, "creature_activity": "normal",
+            "goal": "treasure_hunt", "treasure_goal_percentage": 50, "area_goal_percentage": 100, "creature_activity": "normal",
             "pass_placement": "anywhere", "key_placement": "anywhere",
             "story_placement": "anywhere", "token_placement": "anywhere",
             "randomizer": "multiworld", "area_unlocks": "individual",
             "include_caves": True, "individual_cave_keys": True, "story_logic": True,
-            "story_components": True, "onion_logic": True, "flarlic_logic": True,
+            "story_components": True, "onion_logic": True, "randomize_red_onion": False, "flarlic_logic": True,
             "rescue_logic": True, "oatchi_logic": True, "include_night": True, "surface_treasures": True,
             "include_olimar": False, "include_command_post": False, "creaturesanity": False,
             "exploration_checks": False, "wild_pikmin_checks": False, "encounter_checks": False, "breakable_checks": False,
@@ -215,7 +163,7 @@ class Launcher:
         self.password = tk.StringVar()
         self.last_rows = None
         self.last_patch_info = tk.StringVar(
-            value=self.config.get("last_patch_summary") or "Ningún archivo .appikmin4 cargado todavía."
+            value=self.config.get("last_patch_summary") or tr("no_patch_loaded", self.lang)
         )
         self.status = tk.StringVar(value=tr("status_idle", self.lang))
         self.paths_health = tk.StringVar(value="")
@@ -293,12 +241,12 @@ class Launcher:
         self.logs = ttk.Frame(self.tabs, style="Main.TFrame")
 
         for frame, title in (
-            (self.paths, "Jugar"),
-            (self.options, "Opciones"),
-            (self.tracker, "Tracker"),
-            (self.games, "Partidas"),
-            (self.settings, "Ajustes"),
-            (self.logs, "Registro"),
+            (self.paths, tr("nav_play", self.lang)),
+            (self.options, tr("nav_options", self.lang)),
+            (self.tracker, tr("nav_tracker", self.lang)),
+            (self.games, tr("nav_games", self.lang)),
+            (self.settings, tr("nav_settings", self.lang)),
+            (self.logs, tr("nav_log", self.lang)),
         ):
             self.tabs.add(frame, text=title)
         self.tabs.bind("<<NotebookTabChanged>>", self.change_page)
@@ -475,11 +423,11 @@ class Launcher:
             return
         if color is None:
             low = text.casefold()
-            if "error" in low or "desconectado" in low:
+            if "error" in low or "desconectado" in low or "disconnected" in low or "failed" in low:
                 color = ERR
-            elif "juego iniciado" in low or "listo" in low or "guardada" in low:
+            elif "juego iniciado" in low or "game running" in low or "listo" in low or "ready" in low or "guardada" in low or "saved" in low:
                 color = OK
-            elif "preparando" in low or "conectando" in low or "construyendo" in low or "cerrando" in low:
+            elif any(w in low for w in ("preparando", "preparing", "conectando", "connecting", "construyendo", "building", "cerrando", "closing", "downloading", "descargando")):
                 color = WARN
             else:
                 color = FG_DIM
@@ -508,7 +456,7 @@ class Launcher:
             self.values[key] = cls(value=self.config.get(key, False if boolean else ""))
         return self.values[key]
 
-    # ───────────────────────── Page 0: Jugar ─────────────────────────
+    # ───────────────────────── Page 0: Play ─────────────────────────
     def build_paths(self):
         # Card 1: .appikmin4 quick loader
         patch_outer, patch_inner = self._card(self.paths)
@@ -517,13 +465,13 @@ class Launcher:
         top_row.pack(fill="x")
         info_col = tk.Frame(top_row, bg=BG_CARD)
         info_col.pack(side="left", fill="x", expand=True)
-        tk.Label(info_col, text="ARCHIVO DE SALA (.APPIKMIN4)", bg=BG_CARD, fg=TEAL,
+        tk.Label(info_col, text=tr("patch_card_eyebrow", self.lang), bg=BG_CARD, fg=TEAL,
                  font=("Segoe UI", 8, "bold")).pack(anchor="w")
-        tk.Label(info_col, text="Carga la sala automáticamente desde tu .appikmin4",
+        tk.Label(info_col, text=tr("patch_card_title", self.lang),
                  bg=BG_CARD, fg=FG, font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(2, 3))
         tk.Label(info_col, textvariable=self.last_patch_info, bg=BG_CARD, fg=FG_MUTED,
                  font=("Segoe UI", 9), wraplength=540, justify="left").pack(anchor="w")
-        ttk.Button(top_row, text="Abrir .appikmin4", style="Secondary.TButton",
+        ttk.Button(top_row, text=tr("open_appikmin4", self.lang), style="Secondary.TButton",
                    command=self.open_appikmin4).pack(side="right", padx=(14, 0), pady=4)
 
         # Card 2: Connection details
@@ -531,7 +479,7 @@ class Launcher:
         conn_outer.pack(fill="x", pady=(0, 14))
         conn_head = tk.Frame(conn_inner, bg=BG_CARD)
         conn_head.pack(fill="x", pady=(0, 12))
-        tk.Label(conn_head, text="Conexión a la sala", bg=BG_CARD, fg=FG,
+        tk.Label(conn_head, text=tr("conn_title", self.lang), bg=BG_CARD, fg=FG,
                  font=("Segoe UI", 12, "bold")).pack(side="left")
         self.health_label = tk.Label(conn_head, textvariable=self.paths_health, bg=BG_CARD,
                                      fg=OK, font=("Segoe UI", 9, "bold"), cursor="hand2")
@@ -544,11 +492,11 @@ class Launcher:
         grid.columnconfigure(1, weight=1)
         grid.columnconfigure(2, weight=1)
 
-        tk.Label(grid, text="SERVIDOR AP", bg=BG_CARD, fg=FG_MUTED,
+        tk.Label(grid, text=tr("lbl_server", self.lang), bg=BG_CARD, fg=FG_MUTED,
                  font=("Segoe UI", 8, "bold")).grid(row=0, column=0, sticky="w", pady=(0, 4))
-        tk.Label(grid, text="NOMBRE DEL SLOT", bg=BG_CARD, fg=FG_MUTED,
+        tk.Label(grid, text=tr("lbl_slot", self.lang), bg=BG_CARD, fg=FG_MUTED,
                  font=("Segoe UI", 8, "bold")).grid(row=0, column=1, sticky="w", padx=(12, 0), pady=(0, 4))
-        tk.Label(grid, text="CONTRASEÑA (OPCIONAL)", bg=BG_CARD, fg=FG_MUTED,
+        tk.Label(grid, text=tr("lbl_password", self.lang), bg=BG_CARD, fg=FG_MUTED,
                  font=("Segoe UI", 8, "bold")).grid(row=0, column=2, sticky="w", padx=(12, 0), pady=(0, 4))
 
         ttk.Entry(grid, textvariable=self.variable("server")).grid(row=1, column=0, sticky="ew")
@@ -557,21 +505,21 @@ class Launcher:
 
         action_bar = tk.Frame(conn_inner, bg=BG_CARD)
         action_bar.pack(fill="x", pady=(14, 0))
-        ttk.Button(action_bar, text="Guardar conexión", command=self.save).pack(side="left")
-        self.new_button = ttk.Button(action_bar, text="Exportar YAML", command=self.export_yaml)
+        ttk.Button(action_bar, text=tr("save_connection", self.lang), command=self.save).pack(side="left")
+        self.new_button = ttk.Button(action_bar, text=tr("export_yaml", self.lang), command=self.export_yaml)
         self.new_button.pack(side="left", padx=(8, 0))
-        ttk.Button(action_bar, text="Ver partidas", command=lambda: self.tabs.select(3)).pack(side="left", padx=(8, 0))
-        ttk.Button(action_bar, text="Configurar rutas", command=lambda: self.tabs.select(4)).pack(side="right")
+        ttk.Button(action_bar, text=tr("view_games", self.lang), command=lambda: self.tabs.select(3)).pack(side="left", padx=(8, 0))
+        ttk.Button(action_bar, text=tr("configure_paths", self.lang), command=lambda: self.tabs.select(4)).pack(side="right")
 
         # Card 3: Quick workflow guide
         guide_outer, guide_inner = self._card(self.paths, padding=(18, 14))
         guide_outer.pack(fill="x")
-        tk.Label(guide_inner, text="FLUJO RÁPIDO", bg=BG_CARD, fg=FG_MUTED,
+        tk.Label(guide_inner, text=tr("quick_flow", self.lang), bg=BG_CARD, fg=FG_MUTED,
                  font=("Segoe UI", 8, "bold")).pack(anchor="w", pady=(0, 8))
         steps = (
-            ("1", "Descarga tu archivo .appikmin4 desde la sala de archipelago.gg."),
-            ("2", "Ábrelo arriba: el lanzador completa el servidor, el slot y prepara el parche."),
-            ("3", "Pulsa «Iniciar sesión» en la esquina superior derecha para jugar."),
+            ("1", tr("step_1", self.lang)),
+            ("2", tr("step_2", self.lang)),
+            ("3", tr("step_3", self.lang)),
         )
         for num, desc in steps:
             row = tk.Frame(guide_inner, bg=BG_CARD)
@@ -581,9 +529,9 @@ class Launcher:
             tk.Label(row, text=desc, bg=BG_CARD, fg=FG_MUTED,
                      font=("Segoe UI", 9)).pack(side="left")
 
-    # ───────────────────────── Page 1: Opciones ─────────────────────────
+    # ───────────────────────── Page 1: Options ─────────────────────────
     def build_options(self):
-        self.randomizer_editor = RandomizerEditor(self.options, self, ROOT, OPTION_HELP)
+        self.randomizer_editor = RandomizerEditor(self.options, self, ROOT)
         self.randomizer_editor.pack(fill="both", expand=True)
 
     # ───────────────────────── Page 2: Tracker ─────────────────────────
@@ -601,12 +549,12 @@ class Launcher:
             tk.Label(inner, textvariable=self.metric_values[index], bg=BG_CARD,
                      fg=ACCENT if index < 2 else TEAL, font=("Segoe UI", 18, "bold")).pack(anchor="w", pady=(2, 0))
 
-        self.summary = tk.StringVar(value="Conecta una partida para ver el progreso.")
+        self.summary = tk.StringVar(value=tr("goal_summary_empty", self.lang))
         prog_row = tk.Frame(self.tracker, bg=BG_MAIN)
         prog_row.pack(fill="x", pady=(2, 6))
         tk.Label(prog_row, textvariable=self.summary, bg=BG_MAIN, fg=FG,
                  font=("Segoe UI", 10, "bold")).pack(side="left")
-        ttk.Button(prog_row, text="Marcar ubicación como hecha",
+        ttk.Button(prog_row, text=tr("mark_done", self.lang),
                    command=self.send_selected_location).pack(side="right")
 
         self.progress = ttk.Progressbar(self.tracker, maximum=100)
@@ -618,7 +566,7 @@ class Launcher:
         for item_name, short_label, active_color in KEY_ITEM_BADGES:
             lbl = tk.Label(
                 badges_row,
-                text=short_label,
+                text=badge_label(item_name, short_label, self.lang),
                 bg="#1e2a38",
                 fg="#506275",
                 font=("Segoe UI", 8, "bold"),
@@ -627,7 +575,7 @@ class Launcher:
             )
             lbl.pack(side="left", padx=(0, 4))
             self.item_badges[item_name] = (lbl, active_color)
-        self.flarlic_badge_var = tk.StringVar(value="Flarlic 0/8 · Cap 20")
+        self.flarlic_badge_var = tk.StringVar(value=tr("flarlic_badge", self.lang, cur=0, cap=20))
         self.flarlic_badge = tk.Label(
             badges_row,
             textvariable=self.flarlic_badge_var,
@@ -641,19 +589,32 @@ class Launcher:
 
         bar = tk.Frame(self.tracker, bg=BG_MAIN)
         bar.pack(fill="x", pady=(0, 10))
+        self._cat_labels = CATEGORY_LABELS.get(self.lang, CATEGORY_LABELS["en"])
+        self._cat_by_display = {v: k for k, v in self._cat_labels.items()}
+        self._all_cats_label = tr("all_categories", self.lang)
+        self._all_areas_label = tr("all_areas", self.lang)
+        self._filter_labels = {
+            "all": tr("filter_all", self.lang),
+            "pending": tr("filter_pending", self.lang),
+            "accessible": tr("filter_accessible", self.lang),
+            "blocked": tr("filter_blocked", self.lang),
+            "done": tr("filter_done", self.lang),
+        }
+        self._filter_by_display = {v: k for k, v in self._filter_labels.items()}
         self.search = tk.StringVar()
-        self.filter = tk.StringVar(value="Todas")
-        self.area = tk.StringVar(value="Todas las zonas")
-        self.category = tk.StringVar(value="Todas las categorías")
-        ttk.Label(bar, text="Buscar").pack(side="left", padx=(0, 8))
+        self.filter = tk.StringVar(value=self._filter_labels["all"])
+        self.area = tk.StringVar(value=self._all_areas_label)
+        self.category = tk.StringVar(value=self._all_cats_label)
+        ttk.Label(bar, text=tr("search", self.lang)).pack(side="left", padx=(0, 8))
         ttk.Entry(bar, textvariable=self.search).pack(side="left", fill="x", expand=True, padx=(0, 8))
+        cat_values = (self._all_cats_label, *(self._cat_labels[c] for c in CANONICAL_CATEGORIES))
         ttk.Combobox(bar, textvariable=self.category, state="readonly", width=19,
-                     values=("Todas las categorías", "Tesoros", "Criaturas", "Objetos",
-                             "Rutas y entorno", "Historia", "General")).pack(side="left", padx=(0, 8))
-        self.area_box = ttk.Combobox(bar, textvariable=self.area, values=("Todas las zonas",),
+                     values=cat_values).pack(side="left", padx=(0, 8))
+        self.area_box = ttk.Combobox(bar, textvariable=self.area, values=(self._all_areas_label,),
                                      state="readonly", width=22)
         self.area_box.pack(side="left", padx=(0, 8))
-        ttk.Combobox(bar, textvariable=self.filter, values=("Todas", "Pendientes", "Accesibles", "Bloqueadas", "Completadas"),
+        ttk.Combobox(bar, textvariable=self.filter,
+                     values=tuple(self._filter_labels.values()),
                      state="readonly", width=13).pack(side="left")
         self.category.trace_add("write", lambda *_: self.render_tracker())
         self.search.trace_add("write", lambda *_: self.render_tracker())
@@ -862,13 +823,13 @@ class Launcher:
         ttk.Button(btn_row, text=tr("open_patches", self.lang),
                    command=self.open_patches_dir).pack(side="left", padx=(8, 0))
 
-    # ───────────────────────── Page 5: Registro ─────────────────────────
+    # ───────────────────────── Page 5: Log ─────────────────────────
     def build_logs(self):
         bar = tk.Frame(self.logs, bg=BG_MAIN)
         bar.pack(fill="x", pady=(0, 10))
-        ttk.Button(bar, text="Copiar registro", command=self.copy_logs).pack(side="left")
-        ttk.Button(bar, text="Limpiar", command=self.clear_logs).pack(side="left", padx=(8, 0))
-        ttk.Button(bar, text="Abrir carpeta de diagnóstico",
+        ttk.Button(bar, text=tr("copy_log", self.lang), command=self.copy_logs).pack(side="left")
+        ttk.Button(bar, text=tr("clear_log", self.lang), command=self.clear_logs).pack(side="left", padx=(8, 0))
+        ttk.Button(bar, text=tr("open_diag", self.lang),
                    command=self.open_diagnostics).pack(side="right")
 
         box_outer = tk.Frame(self.logs, bg=BG_INPUT, highlightbackground=BG_BORDER, highlightthickness=1)
@@ -909,7 +870,7 @@ class Launcher:
                 self.health_label.configure(fg=WARN)
 
     def autodetect_pluckomp(self):
-        chosen = filedialog.askdirectory(title="Selecciona tu carpeta raíz de Pluckomp 0.4.0")
+        chosen = filedialog.askdirectory(title=tr("dlg_select_pluckomp", self.lang))
         if not chosen:
             return
         base = Path(chosen)
@@ -935,26 +896,26 @@ class Launcher:
         self.update_path_health()
         if found:
             self.save()
-            msg = f"Rutas detectadas: {', '.join(found)}."
+            msg = tr("dlg_pluckomp_found", self.lang, found=", ".join(found))
             if not ap_exe.is_file():
-                msg += "\n\nAún falta compilar tu copia local de Pluckomp AP. Pulsa «Preparar Pluckomp AP» en Herramientas."
-            messagebox.showinfo("Pluckomp detectado", msg)
+                msg += tr("dlg_pluckomp_need_build", self.lang)
+            messagebox.showinfo(tr("dlg_pluckomp_found_title", self.lang), msg)
         else:
             messagebox.showwarning(
-                "Pluckomp",
-                "No se encontraron exefs/romfs en esa carpeta. Asegúrate de seleccionar la raíz de Pluckomp 0.4.0.",
+                tr("dlg_pluckomp_title", self.lang),
+                tr("dlg_pluckomp_missing", self.lang),
             )
 
     def prepare_pluckomp_ap(self):
         if self.process and self.process.poll() is None:
-            messagebox.showinfo("Pluckomp AP", "Detén la sesión actual antes de preparar Pluckomp AP.")
+            messagebox.showinfo(tr("dlg_pluckomp_title", self.lang), tr("dlg_stop_before_prep", self.lang))
             return
         install_script = ROOT / "tools" / "install_native_bridge.py"
         link_script = ROOT / "tools" / "link_local_test.py"
         if not install_script.is_file() or not link_script.is_file():
             messagebox.showerror(
-                "Pluckomp AP",
-                "Faltan los scripts de compilación en tools/. Descarga el código fuente o paquete completo desde GitHub.",
+                tr("dlg_pluckomp_title", self.lang),
+                tr("dlg_missing_scripts", self.lang),
             )
             return
         install_dir = None
@@ -965,7 +926,7 @@ class Launcher:
                     install_dir = parent
                     break
         if install_dir is None:
-            chosen = filedialog.askdirectory(title="Selecciona tu carpeta raíz de Pluckomp 0.4.0")
+            chosen = filedialog.askdirectory(title=tr("dlg_select_pluckomp", self.lang))
             if not chosen:
                 return
             install_dir = Path(chosen)
@@ -973,9 +934,9 @@ class Launcher:
         python = self.variable("python").get().strip() or sys.executable
         if not Path(python).is_file():
             python = sys.executable
-        self._set_status("Preparando Pluckomp AP", WARN)
+        self._set_status(tr("status_prep_pluckomp", self.lang), WARN)
         self.tabs.select(5)
-        self.events.put(f"[Pluckomp AP] Enlazando desde {install_dir}…\n")
+        self.events.put(tr("log_pluckomp_start", self.lang, dir=install_dir))
 
         def worker():
             try:
@@ -992,26 +953,26 @@ class Launcher:
                         self.events.put(line)
                     code = proc.wait()
                     if code != 0:
-                        self.events.put(f"[Pluckomp AP] Error (código {code}).\n")
+                        self.events.put(tr("log_pluckomp_err", self.lang, code=code))
                         self.root.after(0, lambda c=code: (
-                            self._set_status(f"Error Pluckomp AP · código {c}", ERR),
-                            messagebox.showerror("Pluckomp AP", f"Falló la compilación (código {c}). Revisa Registro."),
+                            self._set_status(tr("status_pluckomp_err_code", self.lang, code=c), ERR),
+                            messagebox.showerror(tr("dlg_pluckomp_title", self.lang), tr("dlg_build_failed", self.lang, code=c)),
                         ))
                         return
                 target = str(ROOT / "build/pluckomp-ap-test" / exe_name)
-                self.events.put(f"[Pluckomp AP] Listo: {target}\n")
+                self.events.put(tr("log_pluckomp_ok", self.lang, target=target))
                 self.root.after(0, lambda t=target: (
                     self.variable("game").set(t),
                     self.update_path_health(),
                     self.save(),
-                    self._set_status("Pluckomp AP listo", OK),
-                    messagebox.showinfo("Pluckomp AP", f"Copia AP creada correctamente en:\n{t}"),
+                    self._set_status(tr("status_pluckomp_ready", self.lang), OK),
+                    messagebox.showinfo(tr("dlg_pluckomp_title", self.lang), tr("dlg_build_done", self.lang, path=t)),
                 ))
             except OSError as exc:
                 self.events.put(f"[Pluckomp AP] Error: {exc}\n")
                 self.root.after(0, lambda e=exc: (
-                    self._set_status("Error Pluckomp AP", ERR),
-                    messagebox.showerror("Pluckomp AP", str(e)),
+                    self._set_status(tr("status_pluckomp_err", self.lang), ERR),
+                    messagebox.showerror(tr("dlg_pluckomp_title", self.lang), str(e)),
                 ))
 
         threading.Thread(target=worker, daemon=True).start()
@@ -1042,26 +1003,18 @@ class Launcher:
     def prepare_archipelago(self):
         """Download official Archipelago 0.6.8 source, create a venv, and install client deps."""
         if self.process and self.process.poll() is None:
-            messagebox.showinfo("Archipelago", "Detén la sesión actual antes de preparar Archipelago.")
+            messagebox.showinfo(tr("dlg_ap_title", self.lang), tr("dlg_stop_before_ap", self.lang))
             return
         base_py = self._find_compatible_ap_python()
         if not base_py:
             messagebox.showerror(
-                "Python incompatible",
-                "Archipelago 0.6.8 requiere Python 3.11, 3.12 o 3.13 (no soporta Python 3.14+).\n\n"
-                "En Linux instala uno compatible, por ejemplo:\n"
-                "• Arch/CachyOS: sudo pacman -S python312 (o con uv: uv python install 3.13)\n"
-                "• Ubuntu/Debian: sudo apt install python3.12 python3.12-venv\n"
-                "• Fedora: sudo dnf install python3.12\n\n"
-                "Después vuelve a pulsar «Preparar Archipelago (0.6.8)».",
+                tr("dlg_bad_python_title", self.lang),
+                tr("dlg_bad_python", self.lang),
             )
             return
         if not messagebox.askyesno(
-            "Preparar Archipelago 0.6.8",
-            f"Se descargará el código fuente oficial de Archipelago 0.6.8 en build/archipelago,\n"
-            f"se creará un entorno virtual usando:\n{base_py}\n"
-            "y se instalarán las dependencias exactas del cliente.\n\n"
-            "¿Continuar?",
+            tr("prep_ap", self.lang),
+            tr("dlg_prep_ap_confirm", self.lang, py=base_py),
         ):
             return
         import urllib.request
@@ -1069,9 +1022,9 @@ class Launcher:
         venv_dir = ap_dir / ".venv"
         venv_py = venv_dir / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
         url = "https://github.com/ArchipelagoMW/Archipelago/archive/refs/tags/0.6.8.zip"
-        self._set_status("Descargando Archipelago 0.6.8", WARN)
+        self._set_status(tr("status_prep_ap", self.lang), WARN)
         self.tabs.select(5)
-        self.events.put(f"[Archipelago] Descargando {url}…\n")
+        self.events.put(f"[Archipelago] Downloading {url}…\n")
 
         def worker():
             try:
@@ -1081,22 +1034,22 @@ class Launcher:
                         zip_path = Path(tmp.name)
                     try:
                         urllib.request.urlretrieve(url, zip_path)
-                        self.events.put("[Archipelago] Extrayendo…\n")
+                        self.events.put("[Archipelago] Extracting…\n")
                         with tempfile.TemporaryDirectory() as extract_tmp:
                             with zipfile.ZipFile(zip_path, "r") as zf:
                                 zf.extractall(extract_tmp)
                             inner = Path(extract_tmp) / "Archipelago-0.6.8"
                             if not inner.is_dir():
-                                raise RuntimeError("El ZIP descargado no contiene Archipelago-0.6.8.")
+                                raise RuntimeError("Downloaded ZIP does not contain Archipelago-0.6.8.")
                             if ap_dir.exists():
                                 shutil.rmtree(ap_dir)
                             shutil.move(str(inner), str(ap_dir))
                     finally:
                         zip_path.unlink(missing_ok=True)
                 if not venv_py.is_file():
-                    self.events.put("[Archipelago] Creando entorno virtual (.venv)…\n")
+                    self.events.put("[Archipelago] Creating virtual environment (.venv)…\n")
                     subprocess.run([base_py, "-m", "venv", str(venv_dir)], check=True, **self.hidden())
-                self.events.put("[Archipelago] Instalando dependencias exactas de 0.6.8…\n")
+                self.events.put("[Archipelago] Installing 0.6.8 client dependencies…\n")
                 proc = subprocess.Popen(
                     [
                         str(venv_py), "-m", "pip", "install",
@@ -1112,21 +1065,21 @@ class Launcher:
                     self.events.put(line)
                 code = proc.wait()
                 if code != 0:
-                    raise RuntimeError(f"pip terminó con código {code}.")
-                self.events.put(f"[Archipelago] Listo en {ap_dir}\n")
+                    raise RuntimeError(f"pip exited with code {code}.")
+                self.events.put(f"[Archipelago] Ready at {ap_dir}\n")
                 self.root.after(0, lambda: (
                     self.variable("ap_root").set(str(ap_dir)),
                     self.variable("python").set(str(venv_py)),
                     self.update_path_health(),
                     self.save(),
-                    self._set_status("Archipelago 0.6.8 listo", OK),
-                    messagebox.showinfo("Archipelago", f"Archipelago 0.6.8 instalado en:\n{ap_dir}"),
+                    self._set_status(tr("status_ap_ready", self.lang), OK),
+                    messagebox.showinfo(tr("dlg_ap_title", self.lang), tr("dlg_ap_done", self.lang, path=ap_dir)),
                 ))
             except Exception as exc:
                 self.events.put(f"[Archipelago] Error: {exc}\n")
                 self.root.after(0, lambda e=exc: (
-                    self._set_status("Error Archipelago", ERR),
-                    messagebox.showerror("Archipelago", f"No se pudo preparar Archipelago 0.6.8:\n{e}"),
+                    self._set_status(tr("status_ap_err", self.lang), ERR),
+                    messagebox.showerror(tr("dlg_ap_title", self.lang), tr("dlg_ap_failed", self.lang, err=e)),
                 ))
 
         threading.Thread(target=worker, daemon=True).start()
@@ -1135,7 +1088,7 @@ class Launcher:
         content = self.log_text.get("1.0", "end-1c")
         self.root.clipboard_clear()
         self.root.clipboard_append(content)
-        self._set_status("Registro copiado", OK)
+        self._set_status(tr("status_log_copied", self.lang), OK)
 
     def clear_logs(self):
         self.log_text.configure(state="normal")
@@ -1148,17 +1101,17 @@ class Launcher:
         try:
             open_path(folder)
         except OSError as exc:
-            messagebox.showerror("Parches", str(exc))
+            messagebox.showerror(tr("dlg_patches_title", self.lang), str(exc))
 
     def open_diagnostics(self):
         bridge = getattr(self, "active_bridge", None)
         if not bridge or not Path(bridge).is_dir():
-            messagebox.showinfo("Diagnóstico", "Conecta una partida para abrir su carpeta de diagnóstico.")
+            messagebox.showinfo(tr("dlg_diag_title", self.lang), tr("dlg_diag_need_game", self.lang))
             return
         try:
             open_path(bridge)
         except OSError as exc:
-            messagebox.showerror("Diagnóstico", str(exc))
+            messagebox.showerror(tr("dlg_diag_title", self.lang), str(exc))
 
     def refresh_games(self):
         self.game_list.delete(*self.game_list.get_children())
@@ -1175,8 +1128,9 @@ class Launcher:
                 meta = {"session": journal.get("session", {})}
             self.game_metadata[profile.name] = meta
             self.game_list.insert("", "end", iid=profile.name, values=(
-                meta.get("session", {}).get("seed", profile.name), meta.get("name", "Desconocido"),
-                meta.get("server", "Sin datos")))
+                meta.get("session", {}).get("seed", profile.name),
+                meta.get("name", tr("unknown", self.lang)),
+                meta.get("server", tr("no_data", self.lang))))
 
     def play_game(self):
         selection = self.game_list.selection()
@@ -1185,7 +1139,7 @@ class Launcher:
         key = selection[0]
         meta = self.game_metadata[key]
         if not meta.get("server") or not meta.get("name"):
-            messagebox.showinfo("Partida antigua", "Introduce manualmente la sala y el slot originales en Jugar.")
+            messagebox.showinfo(tr("dlg_old_game_title", self.lang), tr("dlg_old_game", self.lang))
             return
         self.variable("server").set(meta["server"])
         self.variable("name").set(meta["name"])
@@ -1200,7 +1154,7 @@ class Launcher:
         if not selection or (self.process and self.process.poll() is None):
             return
         key = selection[0]
-        if not messagebox.askyesno("Eliminar partida", "¿Eliminar permanentemente este perfil y su progreso local?"):
+        if not messagebox.askyesno(tr("dlg_delete_title", self.lang), tr("dlg_delete_confirm", self.lang)):
             return
         root = (ROOT / "build/profiles").resolve()
         profile = (root / key).resolve()
@@ -1209,7 +1163,7 @@ class Launcher:
         try:
             shutil.rmtree(profile)
         except OSError as exc:
-            messagebox.showerror("Eliminar partida", str(exc))
+            messagebox.showerror(tr("dlg_delete_title", self.lang), str(exc))
         self.refresh_games()
 
     def render_tracker(self):
@@ -1221,31 +1175,32 @@ class Launcher:
         self.progress["value"] = percent
         self.metric_values[0].set(f"{done} / {len(rows)}" if rows else "—")
         self.metric_values[1].set(f"{percent:.0f}%" if rows else "—")
-        self.metric_values[2].set("Completo" if self.tracker_data.get("goal_reached") else
-                                  ("En curso" if rows else "—"))
-        goal = " · Objetivo completado" if self.tracker_data.get("goal_reached") else ""
+        self.metric_values[2].set(tr("goal_complete", self.lang) if self.tracker_data.get("goal_reached") else
+                                  (tr("goal_in_progress", self.lang) if rows else "—"))
+        goal = tr("goal_reached_suffix", self.lang) if self.tracker_data.get("goal_reached") else ""
         config = self.tracker_data.get("goal") or {}
         if config.get("type") in ("treasure_hunt", "progressive_areas", "expand_field"):
             target = config.get("token_id", config.get("item_id"))
             count = sum(i["count"] for i in self.tracker_data.get("inventory", []) if i.get("id") == target)
-            goal += f' · Objetivo {count}/{config.get("required", "?")}'
+            goal += tr("goal_progress_suffix", self.lang, count=count, req=config.get("required", "?"))
         elif config.get("type") in ("rescue_olimar", "olimar_shipwreck", "defeat_louie"):
-            labels = {
-                "rescue_olimar": "Rescatar a Olimar",
-                "olimar_shipwreck": "La odisea de Olimar",
-                "defeat_louie": "Derrotar a Louie",
-            }
-            goal += f' · Meta: {labels[config["type"]]}'
+            label = tr("goal_name_" + config["type"], self.lang)
+            goal += tr("goal_meta_suffix", self.lang, label=label)
         elif config.get("type") == "unlock_areas":
             ids = set(config.get("item_ids", []))
             owned = {i.get("id") for i in self.tracker_data.get("inventory", [])}
             req = config.get("required")
             need = req if (type(req) is int and req > 0) else len(ids)
-            goal += f" · Áreas {len(ids & owned)}/{need}"
-        self.summary.set(f"{done} / {len(rows)} ubicaciones{goal}" if rows else "Conecta una partida para ver el progreso.")
-        query, mode = self.search.get().casefold(), self.filter.get()
+            goal += tr("goal_areas_suffix", self.lang, cur=len(ids & owned), req=need)
+        self.summary.set(
+            tr("goal_summary_fmt", self.lang, done=done, total=len(rows), goal=goal)
+            if rows else tr("goal_summary_empty", self.lang)
+        )
+        query = self.search.get().casefold()
+        mode_key = self._filter_by_display.get(self.filter.get(), "all")
         area = self.area.get()
-        category = self.category.get()
+        selected_cat_display = self.category.get()
+        selected_cat_key = self._cat_by_display.get(selected_cat_display)
         inv_counts = inventory_counts(self.tracker_data.get("inventory", []))
         self._update_item_badges(inv_counts)
         story_comps = self.tracker_data.get("story_components")
@@ -1255,37 +1210,42 @@ class Launcher:
             loc_id = r["id"]
             name = r["name"]
             checked = bool(r.get("checked"))
-            cat = r.get("category", "General")
+            cat_raw = r.get("category", "General")
+            cat_disp = self._cat_labels.get(cat_raw, cat_raw)
             if query not in name.casefold():
                 continue
-            if category != "Todas las categorías" and cat != category:
+            if selected_cat_display != self._all_cats_label and cat_raw != selected_cat_key and cat_raw != selected_cat_display:
                 continue
-            if area != "Todas las zonas" and name.split(" - ", 1)[0] != area:
+            if area != self._all_areas_label and name.split(" - ", 1)[0] != area:
                 continue
             coord_info = self.marker_coords.get(loc_id)
             state, missing = evaluate_location(
-                name, cat, checked, inv_counts,
+                name, cat_raw, checked, inv_counts,
                 goal=goal_cfg, story_components=story_comps,
                 coord_map=coord_info[3] if coord_info else "",
             )
-            if mode == "Completadas" and state != "done":
+            if mode_key == "done" and state != "done":
                 continue
-            if mode == "Pendientes" and state == "done":
+            if mode_key == "pending" and state == "done":
                 continue
-            if mode == "Accesibles" and state != "accessible":
+            if mode_key == "accessible" and state != "accessible":
                 continue
-            if mode == "Bloqueadas" and state != "blocked":
+            if mode_key == "blocked" and state != "blocked":
                 continue
-            visible.append((loc_id, name, checked, cat, state, missing))
+            visible.append((loc_id, name, checked, cat_disp, state, missing))
         signature = (visible, self.tracker_data.get("inventory", []))
         if signature == self.last_rows:
             return
         self.last_rows = signature
-        state_labels = {"done": "Hecha", "accessible": "Accesible", "blocked": "Bloqueada"}
+        state_labels = {
+            "done": tr("state_done", self.lang),
+            "accessible": tr("state_accessible", self.lang),
+            "blocked": tr("state_blocked", self.lang),
+        }
         self.locations.delete(*self.locations.get_children())
-        for location_id, name, checked, cat, state, _missing in visible:
+        for location_id, name, checked, cat_disp, state, _missing in visible:
             self.locations.insert("", "end", iid=str(location_id),
-                                  values=(state_labels[state], cat, name),
+                                  values=(state_labels[state], cat_disp, name),
                                   tags=(state,))
         self.inventory.delete(0, "end")
         for item in self.tracker_data.get("inventory", []):
@@ -1340,7 +1300,7 @@ class Launcher:
                 lbl.configure(bg="#1e2a38", fg="#506275")
         fl = min(8, counts.get("Flarlic", 0))
         cap = field_cap_from_counts(counts)
-        self.flarlic_badge_var.set(f"Flarlic {fl}/8 · Cap {cap}")
+        self.flarlic_badge_var.set(tr("flarlic_badge", self.lang, cur=fl, cap=cap))
         self.flarlic_badge.configure(bg="#27443d" if fl > 0 else "#1e2a38", fg=ACCENT if fl >= 8 else TEAL)
 
     def jump_to_selected_on_map(self):
@@ -1350,7 +1310,7 @@ class Launcher:
         loc_id = int(selected[0])
         info = self.marker_coords.get(loc_id)
         if not info:
-            self._set_status("Esta ubicación no tiene coordenadas de mapa.", WARN)
+            self._set_status(tr("status_no_coords", self.lang), WARN)
             return
         self._map_selected_id = loc_id
         self.map_choice.set(info[3])
@@ -1515,7 +1475,7 @@ class Launcher:
             if self.locations.exists(iid):
                 self.locations.selection_set(iid)
                 self.locations.see(iid)
-            self.map_status.set(self._format_map_point(hit, prefix="Seleccionada: "))
+            self.map_status.set(self._format_map_point(hit, prefix=tr("selected_prefix", self.lang)))
             self.render_map()
 
     def _on_map_zoom(self, event):
@@ -1534,7 +1494,7 @@ class Launcher:
         selected = self.locations.selection()
         session = self.tracker_data.get("session")
         if not bridge or not selected or not isinstance(session, dict):
-            self._set_status("Conecta una partida y selecciona una ubicación.", WARN)
+            self._set_status(tr("status_need_connect_select", self.lang), WARN)
             return
         location_id = int(selected[0])
         rows = {r["id"]: r for r in self.tracker_data.get("locations", [])}
@@ -1551,9 +1511,9 @@ class Launcher:
                 json.dump({"schema_version": 1, "session": session, "checked_locations": sorted(ids),
                            "goal": False}, stream)
             os.replace(temporary, path)
-            self._set_status("Ubicación enviada al cliente AP.", OK)
+            self._set_status(tr("status_check_sent", self.lang), OK)
         except OSError as exc:
-            messagebox.showerror("Ubicación", str(exc))
+            messagebox.showerror(tr("dlg_location_title", self.lang), str(exc))
         finally:
             if temporary:
                 temporary.unlink(missing_ok=True)
@@ -1572,10 +1532,11 @@ class Launcher:
         config["auto_checks"] = True
         config["dandori_preset"] = True
         config["treasure_goal_percentage"] = int(config["treasure_goal_percentage"])
-        if not 10 <= config["treasure_goal_percentage"] <= 100:
-            raise ValueError("El porcentaje debe estar entre 10 y 100.")
+        config["area_goal_percentage"] = int(config["area_goal_percentage"])
+        if not 10 <= config["treasure_goal_percentage"] <= 100 or not 10 <= config["area_goal_percentage"] <= 100:
+            raise ValueError(tr("dlg_pct_range", self.lang))
         if not config["name"].strip() or not config["server"].strip():
-            raise ValueError("Completa el nombre y el servidor.")
+            raise ValueError(tr("dlg_need_name_server", self.lang))
         config["dandori_yaml"] = {}
         if config.get("dandori_preset"):
             config["dandori_yaml"] = yaml_options(self.randomizer_editor.collect())
@@ -1590,10 +1551,10 @@ class Launcher:
                 if key in saved:
                     self.config[key] = saved[key]
             CONFIG.write_text(json.dumps(self.config, ensure_ascii=False, indent=2), encoding="utf-8")
-            self._set_status("Configuración guardada", OK)
+            self._set_status(tr("status_saved", self.lang), OK)
             return True
         except (ValueError, OSError) as exc:
-            messagebox.showerror("Configuración", str(exc))
+            messagebox.showerror(tr("dlg_config_title", self.lang), str(exc))
             return False
 
     def export_yaml(self):
@@ -1601,52 +1562,53 @@ class Launcher:
             config = self.collect()
             slot_slug = re.sub(r"[^A-Za-z0-9_-]", "", str(config.get("name", "")).strip())[:32] or "Pikmin4"
             path = filedialog.asksaveasfilename(defaultextension=".yaml",
-                filetypes=(("YAML", "*.yaml"), ("Todos los archivos", "*.*")),
+                filetypes=(("YAML", "*.yaml"), (tr("dlg_all_files", self.lang), "*.*")),
                 initialfile=f"{slot_slug}.yaml")
             if not path:
                 return
-            keys = ("area_scope", "goal", "treasure_goal_percentage", "creature_activity", "randomizer", "area_unlocks",
-                    "include_caves", "individual_cave_keys", "story_logic", "story_components",
-                    "onion_logic", "flarlic_logic", "rescue_logic", "oatchi_logic", "include_night", "surface_treasures",
-                    "include_olimar", "include_command_post", "creaturesanity",
-                    "auto_checks", "pass_placement", "key_placement", "story_placement", "token_placement")
+            keys = ("area_scope", "goal", "treasure_goal_percentage", "area_goal_percentage", "creature_activity",
+                    "randomizer", "area_unlocks", "include_caves", "individual_cave_keys", "story_logic",
+                    "story_components", "onion_logic", "randomize_red_onion", "flarlic_logic", "rescue_logic",
+                    "oatchi_logic", "include_night", "surface_treasures", "include_olimar", "include_command_post",
+                    "creaturesanity", "auto_checks", "pass_placement", "key_placement", "story_placement",
+                    "token_placement")
             lines = [f'name: {json.dumps(config["name"], ensure_ascii=False)}', 'game: "Pikmin 4"', 'Pikmin 4:']
             lines.extend(f"  {key}: {json.dumps(config[key], ensure_ascii=False)}" for key in keys)
             lines.extend(f"  {key}: {json.dumps(value, ensure_ascii=False)}"
                          for key, value in config.get("dandori_yaml", {}).items())
             Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
-            messagebox.showinfo("YAML", "Archivo exportado para generar la partida.")
+            messagebox.showinfo(tr("dlg_yaml_title", self.lang), tr("dlg_yaml_done", self.lang))
         except (OSError, ValueError, KeyError) as exc:
-            messagebox.showerror("YAML", str(exc))
+            messagebox.showerror(tr("dlg_yaml_title", self.lang), str(exc))
 
     def open_appikmin4(self):
         if self.process and self.process.poll() is None:
-            messagebox.showinfo("Parche AP", "Detén la sesión actual antes de construir un parche .appikmin4.")
+            messagebox.showinfo(tr("dlg_patch_title", self.lang), tr("dlg_stop_before_patch", self.lang))
             return
         romfs = self.variable("romfs").get().strip()
         if not romfs or not Path(romfs).is_dir():
-            messagebox.showerror("Parche AP", "Configura primero la carpeta romfs en Ajustes.")
+            messagebox.showerror(tr("dlg_patch_title", self.lang), tr("dlg_need_romfs", self.lang))
             self.tabs.select(4)
             return
         path = filedialog.askopenfilename(
-            title="Seleccionar archivo .appikmin4",
-            filetypes=(("Pikmin 4 AP", "*.appikmin4"), ("JSON", "*.json"), ("Todos los archivos", "*.*")),
+            title=tr("dlg_select_patch", self.lang),
+            filetypes=(("Pikmin 4 AP", "*.appikmin4"), ("JSON", "*.json"), (tr("dlg_all_files", self.lang), "*.*")),
         )
         if not path:
             return
         try:
             meta = read_appikmin4_meta(path)
         except (OSError, ValueError, zipfile.BadZipFile) as exc:
-            messagebox.showerror("Parche AP", f"No se pudo leer el archivo .appikmin4:\n{exc}")
+            messagebox.showerror(tr("dlg_patch_title", self.lang), tr("dlg_patch_read_err", self.lang, err=exc))
             return
 
         detected = []
         if meta["server"]:
-            detected.append(f"Servidor: {meta['server']}")
+            detected.append(tr("meta_server", self.lang, val=meta["server"]))
         if meta["slot_name"]:
-            detected.append(f"Slot: {meta['slot_name']}")
+            detected.append(tr("meta_slot", self.lang, val=meta["slot_name"]))
         if meta["seed"]:
-            detected.append(f"Seed: {meta['seed']}")
+            detected.append(tr("meta_seed", self.lang, val=meta["seed"]))
 
         slug_seed = re.sub(r"[^A-Za-z0-9_-]", "", meta["seed"])[:16] or "patch"
         slug_slot = re.sub(r"[^A-Za-z0-9_-]", "", meta["slot_name"])[:24] or "player"
@@ -1654,14 +1616,10 @@ class Launcher:
 
         if detected:
             summary_lines = "\n".join(detected)
-            note = (
-                "\n\nSe actualizarán automáticamente el servidor y el slot en Jugar."
-                if meta["server"]
-                else "\n\nEste archivo no incluye servidor (solo seed/slot); se mantendrá el servidor actual."
-            )
+            note = tr("dlg_patch_note_server", self.lang) if meta["server"] else tr("dlg_patch_note_no_server", self.lang)
             if not messagebox.askyesno(
-                "Cargar sala desde .appikmin4",
-                f"{summary_lines}\nCarpeta: build/patches/{slug_seed}-{slug_slot}{note}\n\n¿Cargar estos datos y construir el parche?",
+                tr("dlg_load_patch_title", self.lang),
+                tr("dlg_patch_confirm", self.lang, lines=summary_lines, slug=f"{slug_seed}-{slug_slot}", note=note),
             ):
                 return
             if meta["server"]:
@@ -1675,7 +1633,7 @@ class Launcher:
                 self.save()
         else:
             out_dir = filedialog.askdirectory(
-                title="Carpeta de salida para mission.pak y mapas",
+                title=tr("dlg_patch_out_title", self.lang),
                 initialdir=str(ROOT / "build" / "patches"),
             )
             if not out_dir:
@@ -1684,46 +1642,47 @@ class Launcher:
         python = self.variable("python").get().strip() or sys.executable
         if not Path(python).is_file():
             python = sys.executable
-        self._set_status("Construyendo parche .appikmin4", WARN)
+        self._set_status(tr("status_patch_building", self.lang), WARN)
         self.tabs.select(5)
-        self.events.put(f"[.appikmin4] Construyendo parche desde {path} → {out_dir}\n")
+        self.events.put(tr("log_patch_start", self.lang, src=path, dst=out_dir))
 
         def worker():
             try:
+                env = os.environ.copy()
+                env["P4AP_LANG"] = self.lang
                 proc = subprocess.Popen(
                     [python, "-u", str(ROOT / "tools" / "ap_patch.py"),
                      path, "--romfs", romfs, "--output", out_dir],
-                    cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                    cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                     text=True, encoding="utf-8", errors="replace", **self.hidden(),
                 )
                 for line in proc.stdout:
                     self.events.put(line)
                 code = proc.wait()
                 if code == 0:
-                    self.events.put("[.appikmin4] Parche construido correctamente.\n")
+                    self.events.put(tr("log_patch_ok", self.lang))
                     ready_msg = (
-                        f"Parche generado en:\n{out_dir}\n\n"
-                        f"Sala cargada: {meta['server']} ({meta['slot_name'] or 'sin slot'}).\n"
-                        "Pulsa «Iniciar sesión» para jugar."
+                        tr("dlg_patch_done_room", self.lang, out=out_dir, server=meta["server"],
+                           slot=meta["slot_name"] or tr("dlg_patch_no_slot", self.lang))
                         if meta["server"]
-                        else f"Parche generado en:\n{out_dir}"
+                        else tr("dlg_patch_done", self.lang, out=out_dir)
                     )
                     self.root.after(0, lambda m=ready_msg: (
-                        self._set_status("Parche .appikmin4 listo", OK),
+                        self._set_status(tr("status_patch_ready", self.lang), OK),
                         self.refresh_games(),
-                        messagebox.showinfo("Parche AP", m),
+                        messagebox.showinfo(tr("dlg_patch_title", self.lang), m),
                     ))
                 else:
-                    self.events.put(f"[.appikmin4] Error (código {code}).\n")
-                    self.root.after(0, lambda: (
-                        self._set_status(f"Error .appikmin4 · código {code}", ERR),
-                        messagebox.showerror("Parche AP", f"No se pudo construir el parche (código {code}). Revisa Registro."),
+                    self.events.put(tr("log_patch_err", self.lang, code=code))
+                    self.root.after(0, lambda c=code: (
+                        self._set_status(tr("status_patch_err_code", self.lang, code=c), ERR),
+                        messagebox.showerror(tr("dlg_patch_title", self.lang), tr("dlg_patch_build_err", self.lang, code=c)),
                     ))
             except OSError as exc:
                 self.events.put(f"[.appikmin4] Error: {exc}\n")
                 self.root.after(0, lambda e=exc: (
-                    self._set_status("Error .appikmin4", ERR),
-                    messagebox.showerror("Parche AP", str(e)),
+                    self._set_status(tr("status_patch_err", self.lang), ERR),
+                    messagebox.showerror(tr("dlg_patch_title", self.lang), str(e)),
                 ))
 
         threading.Thread(target=worker, daemon=True).start()
@@ -1732,27 +1691,27 @@ class Launcher:
         try:
             ap = Path(self.variable("ap_root").get())
             if not (ap / "CommonClient.py").is_file():
-                raise ValueError("Selecciona la carpeta de Archipelago en Ajustes.")
+                raise ValueError(tr("dlg_apworld_need_ap", self.lang))
             destination = ap / "custom_worlds/pikmin4.apworld"
             python = self.variable("python").get()
             if not Path(python).is_file():
-                raise ValueError("Selecciona el Python de Archipelago en Ajustes.")
+                raise ValueError(tr("dlg_apworld_need_py", self.lang))
             subprocess.run([python, str(ROOT / "tools/build_world.py")], check=True,
                            capture_output=True, **self.hidden())
             source = ROOT / "dist/pikmin4.apworld"
             if destination.exists() and destination.read_bytes() == source.read_bytes():
                 if not silent:
-                    messagebox.showinfo("APWorld", "El APWorld ya está actualizado.")
+                    messagebox.showinfo(tr("dlg_apworld_title", self.lang), tr("dlg_apworld_uptodate", self.lang))
                 return True
-            if destination.exists() and not messagebox.askyesno("APWorld", "¿Reemplazar el APWorld instalado?"):
+            if destination.exists() and not messagebox.askyesno(tr("dlg_apworld_title", self.lang), tr("dlg_apworld_replace", self.lang)):
                 return False
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, destination)
             if not silent:
-                messagebox.showinfo("APWorld", "APWorld instalado.")
+                messagebox.showinfo(tr("dlg_apworld_title", self.lang), tr("dlg_apworld_installed", self.lang))
             return True
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
-            messagebox.showerror("APWorld", str(exc))
+            messagebox.showerror(tr("dlg_apworld_title", self.lang), str(exc))
             return False
 
     @staticmethod
@@ -1764,22 +1723,22 @@ class Launcher:
             return
         address = self.variable("server").get().strip()
         if address == "local" or "/room/" in address or address.startswith(("https://", "http://")):
-            messagebox.showerror("Servidor", "Introduce el servidor y puerto de la sala, por ejemplo archipelago.gg:38281.")
+            messagebox.showerror(tr("dlg_server_title", self.lang), tr("dlg_server_example", self.lang))
             return
         if ":" not in address:
-            messagebox.showerror("Servidor", "Añade el puerto que aparece en la página de tu sala.")
+            messagebox.showerror(tr("dlg_server_title", self.lang), tr("dlg_server_port", self.lang))
             return
         if new_seed and self.variable("server").get() != "local":
-            messagebox.showerror("Partida", "La generación local requiere servidor «local».")
+            messagebox.showerror(tr("dlg_game_title", self.lang), tr("dlg_local_only", self.lang))
             return
-        if new_seed and not messagebox.askyesno("Nueva partida", "¿Generar otra partida local y abrir el juego?"):
+        if new_seed and not messagebox.askyesno(tr("dlg_new_seed_title", self.lang), tr("dlg_new_seed_confirm", self.lang)):
             return
         if not self.save():
             return
         for key in ("game", "exefs", "romfs"):
             raw = str(self.config.get(key, "")).strip()
             if not raw or not Path(raw).exists():
-                messagebox.showerror(tr("nav_settings", self.lang), f"Path not found: {key}. Check Settings.")
+                messagebox.showerror(tr("nav_settings", self.lang), tr("dlg_path_missing", self.lang, key=key))
                 self.tabs.select(4)
                 return
         ap_root = str(self.config.get("ap_root", "")).strip()
@@ -1788,7 +1747,7 @@ class Launcher:
         if (not new_seed and self.config["server"] == "local" and self.config.get("local_multidata")
                 and Path(self.config["local_multidata"]).is_file()
                 and self.config.get("seed_signature") != seed_signature(self.config)):
-            if not messagebox.askyesno("Opciones modificadas", "¿Crear una partida con las opciones actuales?"):
+            if not messagebox.askyesno(tr("dlg_opts_changed_title", self.lang), tr("dlg_opts_changed_confirm", self.lang)):
                 return
             new_seed = True
         self.runtime = Path(tempfile.mkdtemp(prefix="p4ap-gui-"))
@@ -1810,9 +1769,9 @@ class Launcher:
                     os.environ.update(env)
                     run_launch(dict(self.config), new_seed)
                 except SystemExit as exc:
-                    self.logs.put(f"[Session] {exc}\n")
+                    self.events.put(f"[Session] {exc}\n")
                 except Exception as exc:
-                    self.logs.put(f"[Session Error] {exc}\n")
+                    self.events.put(f"[Session Error] {exc}\n")
                 finally:
                     for k in ("P4AP_LAUNCHER_STATE", "P4AP_LAUNCHER_STOP", "P4AP_SELECTED_PROFILE", "P4AP_SERVER_PASSWORD"):
                         if k in old_env:
@@ -1871,9 +1830,9 @@ class Launcher:
 
     def stop(self):
         if self.process and self.process.poll() is None and messagebox.askyesno(
-                "Detener", "¿Cerrar la sesión? Guarda el progreso en el juego antes de continuar."):
+                tr("dlg_stop_title", self.lang), tr("dlg_stop_confirm", self.lang)):
             (self.runtime / "stop").touch()
-            self._set_status("Cerrando", WARN)
+            self._set_status(tr("status_closing", self.lang), WARN)
 
     def poll(self):
         self.active_bridge = None
@@ -1888,7 +1847,7 @@ class Launcher:
                 tag = "error"
             elif line.startswith("[.appikmin4]"):
                 tag = "info"
-            elif "correctamente" in low or "ok" in low:
+            elif "correctamente" in low or "successfully" in low or "ok" in low:
                 tag = "ok"
             self.log_text.configure(state="normal")
             if tag:
@@ -1900,7 +1859,7 @@ class Launcher:
         if self.process:
             if self.process.poll() is not None:
                 code = self.process.returncode
-                self._set_status(f"Finalizado · código {code}", ERR if code else FG_DIM)
+                self._set_status(tr("status_finished", self.lang, code=code), ERR if code else FG_DIM)
                 if code:
                     self.tabs.select(self.logs)
                 self.start_button.configure(state="normal")
@@ -1927,13 +1886,13 @@ class Launcher:
                         if data != self.tracker_data:
                             self.tracker_data = data
                             areas = sorted({r["name"].split(" - ", 1)[0] for r in data.get("locations", [])})
-                            self.area_box.configure(values=("Todas las zonas", *areas))
+                            self.area_box.configure(values=(self._all_areas_label, *areas))
                             if self.area.get() not in areas:
-                                self.area.set("Todas las zonas")
+                                self.area.set(self._all_areas_label)
                         self.render_tracker()
                         self._poll_current_level(bridge)
                     elif phase == "playing" and not (self.runtime / "stop").exists():
-                        self._set_status("Juego iniciado · AP desconectado", ERR)
+                        self._set_status(tr("status_disconnected", self.lang), ERR)
         self.root.after(500, self.poll)
 
     def _poll_current_level(self, bridge: Path):
@@ -1986,9 +1945,9 @@ def main():
                             "goal": {"type": "expand_field", "item_id": 1, "required": 8}}
         app.render_tracker()
         assert len(app.locations.get_children()) == 1 and "2/8" in app.summary.get()
-        app.category.set("Tesoros")
+        app.category.set(app._cat_labels["Tesoros"])
         assert len(app.locations.get_children()) == 0
-        app.category.set("Todas las categorías")
+        app.category.set(app._all_cats_label)
         assert len(app.locations.get_children()) == 1
         with tempfile.TemporaryDirectory() as folder:
             app.active_bridge = Path(folder)
@@ -2006,12 +1965,15 @@ def main():
         root.update_idletasks()
         assert app.map_choice.get() != ""
         assert len(app._map_points) == 1
-        assert app.randomizer_editor.tabs.index("end") == 5
+        assert len(app.randomizer_editor.categories) == 9
+        for cid in app.randomizer_editor.categories:
+            app.randomizer_editor.select_category(cid)
+            root.update_idletasks()
         from tools.dandori_preset import DEFAULTS
         assert len(app.randomizer_editor.collect()) == len(DEFAULTS)
         root.update_idletasks()
         assert len(yaml_options({})) == len(DEFAULTS) + 1
-        Path(test_path).write_text(json.dumps({"ok": True, "root": str(ROOT),
+        Path(test_path).write_text(json.dumps({"ok": True, "lang": app.lang, "root": str(ROOT),
                                               "icon": app.logo is not None}), encoding="utf-8")
         root.destroy()
         return

@@ -1,4 +1,7 @@
-"""Embedded editor for AP rules and map generation."""
+"""Modern botanical studio Option Creator for Pikmin 4 Archipelago (EN / ES)."""
+
+from __future__ import annotations
+
 import json
 from pathlib import Path
 import sys
@@ -7,7 +10,27 @@ from tkinter import filedialog, messagebox, ttk
 
 from tools.dandori_dialog import AP_FIELDS
 from tools.dandori_preset import DEFAULTS, GROUPS, validate
-from tools.dandori_rules import availability, prepare_settings, warnings, CREATURE_NAMES
+from tools.dandori_rules import CREATURE_NAMES, availability, prepare_settings
+from tools.i18n_options import CATEGORIES, ap_meta, dandori_meta, disabled_reason, ot
+
+# Palette matching the main launcher
+BG_RAIL = "#0e141b"
+BG_MAIN = "#131b24"
+BG_CARD = "#192431"
+BG_ROW_ALT = "#1d2938"
+BG_INPUT = "#121a24"
+BG_BORDER = "#253547"
+BG_HOVER = "#233447"
+BG_ACTIVE = "#1d3328"
+ACCENT = "#a7e05a"
+ACCENT_DARK = "#102014"
+TEAL = "#5ec4b6"
+WARN = "#f2c14e"
+WARN_BG = "#2b2517"
+WARN_BORDER = "#5e4c21"
+FG = "#edf3f8"
+FG_MUTED = "#8ea2b8"
+FG_DIM = "#5d738a"
 
 AP_SAFE_OVERRIDES = {
     "randCreatures": True, "randEnemyDrops": False, "allCreaturesDrop": False,
@@ -37,316 +60,676 @@ VANILLA_OVERRIDES = {
     "randomiseNight": False,
 }
 
+# Category -> ordered list of ("ap" | "dandori", key)
+CATEGORY_ITEMS: dict[str, tuple[tuple[str, str], ...]] = {
+    "goal": (
+        ("ap", "goal"),
+        ("ap", "treasure_goal_percentage"),
+        ("ap", "area_goal_percentage"),
+        ("ap", "creature_activity"),
+    ),
+    "areas": (
+        ("ap", "area_scope"),
+        ("ap", "area_unlocks"),
+        ("ap", "include_caves"),
+        ("ap", "individual_cave_keys"),
+        ("ap", "include_olimar"),
+        ("ap", "include_command_post"),
+        ("ap", "include_night"),
+    ),
+    "pikmin": (
+        ("ap", "onion_logic"),
+        ("ap", "randomize_red_onion"),
+        ("ap", "flarlic_logic"),
+        ("ap", "rescue_logic"),
+        ("ap", "oatchi_logic"),
+        ("ap", "surface_treasures"),
+    ),
+    "checks": (
+        ("ap", "creaturesanity"),
+        ("ap", "exploration_checks"),
+        ("ap", "wild_pikmin_checks"),
+        ("ap", "encounter_checks"),
+        ("ap", "breakable_checks"),
+        ("ap", "mechanism_checks"),
+        ("ap", "discovery_checks"),
+    ),
+    "placement": (
+        ("ap", "pass_placement"),
+        ("ap", "key_placement"),
+        ("ap", "story_placement"),
+        ("ap", "token_placement"),
+        ("ap", "randomizer"),
+    ),
+    "dandori_creatures": tuple(("dandori", entry[0]) for entry in GROUPS["Creatures"]),
+    "dandori_treasures": tuple(("dandori", entry[0]) for entry in GROUPS["Treasures"]),
+    "dandori_objects": tuple(
+        ("dandori", entry[0]) for entry in GROUPS["Objects"] if entry[0] not in ("retainOSTOnions", "randMaterialPiles")
+    ),
+    "dandori_stats": tuple(("dandori", entry[0]) for entry in GROUPS["General"])
+    + tuple(("dandori", entry[0]) for entry in GROUPS["Stats"]),
+}
 
-class HoverHelp:
-    """Small pointer-anchored help for controls and combobox entries."""
-    def __init__(self, owner):
-        self.owner = owner
-        self.window = None
-        self.timer = None
-        self.text = ""
-        self.position = (0, 0)
+EXPERIMENTAL_KEYS = {"include_caves", "include_olimar", "surface_treasures", "encounter_checks"}
 
-    def hide(self, *_):
-        if self.timer:
-            self.owner.after_cancel(self.timer)
-            self.timer = None
-        if self.window:
-            self.window.destroy()
-            self.window = None
 
-    def move(self, x, y, description):
-        self.position = (int(x), int(y))
-        self.text = description() if callable(description) else description
-        if not self.text:
-            self.hide()
-        elif self.window:
-            self.label.configure(text=self.text)
-            self.window.update_idletasks()
-            self.place()
-        elif not self.timer:
-            self.timer = self.owner.after(450, self.show)
+def _int_bounds(kind: str, key: str) -> tuple[int, int, str]:
+    if kind == "ap":
+        return 10, 100, "%"
+    if key == "randMaterialPiles":
+        return -999, 999, ""
+    if key == "startingFlarlics":
+        return 0, 8, ""
+    if key.endswith(("MultiplierMin", "MultiplierMax")):
+        return 0, 200, "%"
+    if key in ("creatureDropChance", "bossDropChance", "asInfiniteChance", "objectDropChance"):
+        return 0, 100, "%"
+    if key in ("randGenerateNumLimit", "randBossGenerateNumLimit", "asLimit", "asIntervalLimit",
+               "randMaxDrops", "dropLimitMax"):
+        return 1, 999, ""
+    return 0, 999, ""
 
-    def show(self):
-        self.timer = None
-        if not self.text:
+
+def _uses_slider(kind: str, key: str) -> bool:
+    if kind == "ap":
+        return key in ("treasure_goal_percentage", "area_goal_percentage")
+    return (
+        key in ("creatureDropChance", "bossDropChance", "asInfiniteChance", "objectDropChance", "startingFlarlics")
+        or key.endswith(("MultiplierMin", "MultiplierMax"))
+    )
+
+
+class ToggleSwitch(tk.Canvas):
+    """Crisp pill toggle switch drawn on Canvas."""
+
+    def __init__(self, parent, variable: tk.BooleanVar, on_toggle=None, bg=BG_CARD):
+        super().__init__(parent, width=44, height=24, bg=bg, highlightthickness=0, cursor="hand2")
+        self.variable = variable
+        self.on_toggle = on_toggle
+        self._disabled = False
+        self._trace = variable.trace_add("write", lambda *_: self.redraw())
+        self.bind("<Button-1>", self._clicked)
+        self.bind("<Destroy>", self._cleanup)
+        self.redraw()
+
+    def _cleanup(self, event):
+        if event.widget is self and self._trace:
+            try:
+                self.variable.trace_remove("write", self._trace)
+            except tk.TclError:
+                pass
+            self._trace = None
+
+    def set_disabled(self, disabled: bool):
+        self._disabled = bool(disabled)
+        self.configure(cursor="arrow" if self._disabled else "hand2")
+        self.redraw()
+
+    def _clicked(self, _event=None):
+        if self._disabled:
             return
-        self.window = tk.Toplevel(self.owner)
-        self.window.wm_overrideredirect(True)
-        self.window.wm_attributes("-topmost", True)
-        self.label = tk.Label(self.window, text=self.text, background="#26374a", foreground="#e6eff8",
-                              relief="solid", borderwidth=1, font=("Segoe UI", 10), justify="left",
-                              wraplength=360, padx=10, pady=7)
-        self.label.pack()
-        self.window.update_idletasks()
-        self.place()
+        self.variable.set(not self.variable.get())
+        if self.on_toggle:
+            self.on_toggle()
 
-    def place(self):
-        x, y = self.position
-        width, height = self.window.winfo_reqwidth(), self.window.winfo_reqheight()
-        x = max(0, min(x - width // 2, self.owner.winfo_screenwidth() - width))
-        y = max(0, y - height - 12)
-        self.window.wm_geometry(f"+{x}+{y}")
+    def redraw(self):
+        self.delete("all")
+        on = bool(self.variable.get())
+        if self._disabled:
+            track = "#1e2a38"
+            border = "#283647"
+            knob = "#4b5f74"
+        elif on:
+            track = ACCENT
+            border = ACCENT
+            knob = ACCENT_DARK
+        else:
+            track = "#263547"
+            border = "#354961"
+            knob = "#cddbe8"
+        # Pill track
+        self.create_oval(1, 2, 21, 22, fill=track, outline=border, width=1)
+        self.create_oval(23, 2, 43, 22, fill=track, outline=border, width=1)
+        self.create_rectangle(11, 2, 33, 22, fill=track, outline="")
+        self.create_line(11, 2, 33, 2, fill=border)
+        self.create_line(11, 22, 33, 22, fill=border)
+        kx = 24 if on else 4
+        self.create_oval(kx, 4, kx + 16, 20, fill=knob, outline="")
 
-    def attach(self, widget, description):
-        widget.bind("<Enter>", lambda e: self.move(e.x_root, e.y_root, description), add="+")
-        widget.bind("<Motion>", lambda e: self.move(e.x_root, e.y_root, description), add="+")
-        widget.bind("<Leave>", self.hide, add="+")
-        widget.bind("<ButtonPress>", self.hide, add="+")
-        widget.bind("<Destroy>", self.hide, add="+")
 
-    def attach_choices(self, widget, choices, details, fallback):
-        # Tk creates a separate listbox for the combobox popup.
+class RandomizerEditor(tk.Frame):
+    """Ground-up Option Creator with category rail, live search, preset chips, and custom controls."""
+
+    def __init__(self, parent, launcher, root, _help_options=None):
+        super().__init__(parent, bg=BG_MAIN)
+        self.launcher = launcher
+        self.root = Path(root)
+        self.lang = getattr(launcher, "lang", "en")
+        self.categories = [c[0] for c in CATEGORIES]
+        self.active_category = self.categories[0]
+        self.active_preset = "balanced"
+        self.settings: dict[str, tk.Variable] = {}
+        self.ap_choices: dict[str, tuple | range | None] = {
+            key: choices for key, _label, choices in AP_FIELDS
+        }
+        self.dandori_meta_map: dict[str, tuple[str, str, object, str]] = {
+            key: (key, label, default, desc)
+            for entries in GROUPS.values()
+            for key, label, default, desc in entries
+        }
+        # Re-map dandori items cleanly so every key from GROUPS appears exactly once.
+        assigned = {k for items in CATEGORY_ITEMS.values() for kind, k in items if kind == "dandori"}
+        missing_d = set(DEFAULTS.keys()) - assigned
+        if missing_d:
+            CATEGORY_ITEMS["dandori_objects"] = CATEGORY_ITEMS["dandori_objects"] + tuple(
+                ("dandori", k) for k in sorted(missing_d)
+            )
+        # Ensure Dandori treasures & objects don't duplicate
+        seen_d: set[str] = set()
+        for cid in ("dandori_creatures", "dandori_treasures", "dandori_objects", "dandori_stats"):
+            cleaned = []
+            for kind, k in CATEGORY_ITEMS[cid]:
+                if kind == "dandori" and k in seen_d:
+                    continue
+                if kind == "dandori":
+                    seen_d.add(k)
+                cleaned.append((kind, k))
+            CATEGORY_ITEMS[cid] = tuple(cleaned)
+
+        self.preset_path = self.root / "build/dandori-preset.json"
         try:
-            popup = widget.tk.call("ttk::combobox::PopdownWindow", str(widget))
-            listbox = str(popup) + ".f.l"
-            def on_motion(y, x_root, y_root):
-                index = int(widget.tk.call(listbox, "nearest", y))
-                value = str(widget.tk.call(listbox, "get", index))
-                self.move(x_root, y_root, details.get(value, fallback))
-            callback = widget.register(on_motion)
-            hide = widget.register(self.hide)
-            widget.tk.call("bind", listbox, "<Motion>", f"+{callback} %y %X %Y")
-            widget.tk.call("bind", listbox, "<Leave>", f"+{hide}")
-            widget.tk.call("bind", listbox, "<ButtonPress>", f"+{hide}")
-        except tk.TclError:
-            pass
-
-
-class RandomizerEditor(ttk.Frame):
-    def __init__(self, parent, launcher, root, help_options):
-        super().__init__(parent)
-        self.launcher, self.root = launcher, root
-        self.process = None
-        self.status_file = None
-        self.settings = {}
-        self.setting_widgets = {}
-        self.scroll_pages = []
-        self.hover_help = HoverHelp(self)
-        self.preset_path = root / "build/dandori-preset.json"
-        try:
-            preset = (validate(json.loads(self.preset_path.read_text(encoding="utf-8")))
-                      if self.preset_path.exists() else DEFAULTS | AP_SAFE_OVERRIDES)
+            preset = (
+                validate(json.loads(self.preset_path.read_text(encoding="utf-8")))
+                if self.preset_path.exists()
+                else DEFAULTS | AP_SAFE_OVERRIDES
+            )
         except (OSError, ValueError):
             preset = DEFAULTS | AP_SAFE_OVERRIDES
-        style = ttk.Style(self)
-        style.configure("Randomizer.TNotebook", background="#131b24", borderwidth=0,
-                        bordercolor="#131b24", lightcolor="#131b24", darkcolor="#131b24",
-                        tabmargins=(0, 0, 0, 4))
-        style.configure("Randomizer.TNotebook.Tab", background="#1a2532", foreground="#8ea2b8",
-                        padding=(14, 8), font=("Segoe UI", 9, "bold"), borderwidth=0,
-                        bordercolor="#131b24", lightcolor="#1a2532", darkcolor="#1a2532",
-                        focuscolor="#1a2532")
-        style.map("Randomizer.TNotebook.Tab",
-                  background=[("selected", "#1f3229"), ("active", "#233345")],
-                  foreground=[("selected", "#a7e05a"), ("active", "#edf3f8")],
-                  lightcolor=[("selected", "#1f3229"), ("active", "#233345")],
-                  darkcolor=[("selected", "#1f3229"), ("active", "#233345")])
-        self.tabs = ttk.Notebook(self, style="Randomizer.TNotebook")
-        self.tabs.pack(fill="both", expand=True)
-        self.ap_widgets = {}
-        ap_fields = {key: (label, choices) for key, label, choices in AP_FIELDS}
-        rendered_ap, rendered_settings = set(), set()
 
-        def add_ap(parent, keys):
-            for row, key in enumerate(keys):
-                if key in rendered_ap:
-                    raise ValueError(f"Ajuste AP repetido: {key}")
-                rendered_ap.add(key)
-                label, choices = ap_fields[key]
-                var = launcher.variable(key, choices is None)
-                info = help_options.get(key, (label, "", {}))
-                details = info[2]
-                desc = (lambda v=var, d=details, fallback=info[1]: d.get(v.get(), fallback)) if details else info[1]
-                self.ap_widgets[key] = self.control(parent, row, label, var, choices, desc, choice_details=details)
+        for key, (_, _, default, _) in self.dandori_meta_map.items():
+            if type(default) is bool:
+                self.settings[key] = tk.BooleanVar(value=preset[key])
+            elif type(default) is dict:
+                self.settings[key] = tk.StringVar(value=json.dumps(preset[key]))
+            else:
+                self.settings[key] = tk.StringVar(value=str(preset[key]))
 
-        settings = {key: (label, default, description) for entries in GROUPS.values()
-                    for key, label, default, description in entries}
-        for key, (_, default, _) in settings.items():
-            self.settings[key] = (tk.BooleanVar(value=preset[key]) if type(default) is bool
-                                  else tk.StringVar(value=json.dumps(preset[key]) if type(default) is dict else str(preset[key])))
+        # Live row control references for dynamic disable updates
+        self._row_refs: dict[tuple[str, str], dict] = {}
+        self._nav_items: dict[str, tuple[tk.Frame, tk.Frame, tk.Label, tk.Label, tk.Label]] = {}
+        self._preset_btns: dict[str, tk.Label] = {}
+        self._search_var = tk.StringVar(value="")
+        self._match_var = tk.StringVar(value="")
+        self._summary_pills: list[tk.Label] = []
+        self._warn_label: tk.Label | None = None
+        self._warn_box: tk.Frame | None = None
+        self._refresh_pending = False
 
-        def add_settings(parent, keys):
-            for row, key in enumerate(keys):
-                if key in rendered_settings:
-                    raise ValueError(f"Ajuste de mapa repetido: {key}")
-                rendered_settings.add(key)
-                label, default, description = settings[key]
-                if key == "creatureWeights":
-                    ttk.Label(parent, text=label).grid(row=row, column=0, sticky="w", pady=4)
-                    button = ttk.Button(parent, text="Editar pesos…", command=self.edit_weights)
-                    button.grid(row=row, column=1, sticky="e", pady=4)
-                    self.hover_help.attach(button, description)
-                    self.setting_widgets[key] = [button]
-                    continue
-                choices = ("even", "lowWeighted") if key == "randIntFunction" else None
-                def explain(k=key, text=description):
-                    values = {name: var.get() for name, var in self.settings.items()}
-                    return availability(values).get(k, text)
-                self.setting_widgets[key] = self.control(parent, row, label, self.settings[key], choices, explain,
-                                                        boolean=type(default) is bool)
-
-        ap = self.page("Archipelago")
-        add_ap(self.section(ap, 0, "Objetivo y progreso", True),
-               ("goal", "treasure_goal_percentage", "creature_activity"))
-        add_ap(self.section(ap, 1, "Áreas y accesos", True),
-               ("area_scope", "area_unlocks", "include_caves", "individual_cave_keys"))
-        add_ap(self.section(ap, 2, "Distribución de objetos", True),
-               ("pass_placement", "key_placement", "story_placement", "token_placement"))
-        add_ap(self.section(ap, 3, "Contenido de historia", True),
-               ("onion_logic", "flarlic_logic", "rescue_logic", "oatchi_logic", "include_night",
-                "surface_treasures", "include_olimar", "include_command_post", "creaturesanity"))
-        ttk.Label(ap, text="Los checks se incluyen automáticamente según los ajustes del mapa.",
-                  style="Muted.TLabel", wraplength=520).grid(row=4, column=0, sticky="w", pady=6)
-
-        creatures = self.page("Criaturas")
-        add_settings(self.section(creatures, 0, "Aleatorización de criaturas", True),
-                     ("randCreatures", "retainNonBosses", "retainBosses", "allBosses",
-                      "retainWildPikmin", "noOverworldSnowfake"))
-        add_settings(self.section(creatures, 1, "Cantidades"),
-                     ("randGenerateNums", "randGenerateNumLimit",
-                      "randBossGenerateNums", "randBossGenerateNumLimit"))
-        add_settings(self.section(creatures, 2, "Caídas de enemigos"),
-                     ("randEnemyDrops", "allCreaturesDrop", "creatureDropChance",
-                      "bossesCanDrop", "bossDropChance"))
-        add_settings(self.section(creatures, 3, "Generadores (Spawners)"),
-                     ("retainSpawners", "asInfiniteChance", "asLimit", "asIntervalLimit"))
-
-        treasures = self.page("Tesoros")
-        add_settings(treasures, ("randTreasures",))
-
-        objects = self.page("Objetos")
-        add_settings(self.section(objects, 0, "Objetos y caídas", True),
-                     ("randObjects", "forceCaves", "objectsLfL", "hazardsLfL", "excludeGates",
-                      "gatesDrop", "randObjectDrops", "allObjectsDrop", "objectDropChance",
-                      "objectsKeepGenerateNum", "randMaterialPiles"))
-        add_settings(self.section(objects, 1, "Portales"), ("randPortals", "randOverworldOnly", "randDisabled", "retainExits"))
-        add_settings(self.section(objects, 2, "Cebollas y Flarlic"),
-                     ("randStartingOnion", "randAllOnions", "startingFlarlics", "retainOSTOnions"))
-
-        general = self.page("General")
-        add_settings(general, tuple(entry[0] for entry in GROUPS["General"]))
-        add_settings(self.section(general, 6, "Estadísticas y pesos"),
-                     tuple(entry[0] for entry in GROUPS["Estadísticas"]))
-        hidden_ap = {"exploration_checks", "wild_pikmin_checks", "dandori_preset"}
-        if rendered_ap != set(ap_fields) - hidden_ap or rendered_settings != set(settings):
-            raise ValueError("Faltan ajustes en la interfaz de categorías.")
-        self.dependency_message = tk.StringVar()
-        ttk.Label(self, textvariable=self.dependency_message, style="Muted.TLabel", wraplength=700).pack(
-            anchor="w", pady=(4, 0), before=self.tabs)
-        for var in self.settings.values():
-            var.trace_add("write", lambda *_: self.refresh_dependencies())
-        for key in ("onion_logic", "flarlic_logic", "rescue_logic", "oatchi_logic", "include_night",
-                    "surface_treasures", "goal", "include_caves"):
-            launcher.variable(key, key != "goal").trace_add("write", lambda *_: self.refresh_dependencies())
+        self._build_layout()
+        self._attach_traces()
+        self._render_category()
         self.refresh_dependencies()
-        for page, canvas in self.scroll_pages:
-            self.bind_page_wheel(page, canvas)
-        actions = ttk.Frame(self)
-        actions.pack(fill="x", pady=(10, 0))
-        for text, command in (("Perfil AP equilibrado", self.apply_ap_profile),
-                              ("Caótico", lambda: self.apply_preset(DEFAULTS | CHAOS_OVERRIDES)),
-                              ("Vanilla", lambda: self.apply_preset(DEFAULTS | VANILLA_OVERRIDES))):
-            ttk.Button(actions, text=text, command=command).pack(side="left", padx=(0, 6))
-        ttk.Button(actions, text="Exportar YAML", style="Primary.TButton",
-                   command=self.launcher.export_yaml).pack(side="right", padx=(6, 0))
-        slot_box = ttk.Frame(actions)
-        slot_box.pack(side="right", padx=(10, 4))
-        ttk.Label(slot_box, text="Nombre del slot:", style="Muted.TLabel").pack(side="left", padx=(0, 6))
-        ttk.Entry(slot_box, textvariable=self.launcher.variable("name"), width=18).pack(side="left")
-        for text, command in (("De sala AP", self.load_slot),
-                              ("Exportar preset", self.export_preset),
-                              ("Importar preset", self.import_preset)):
-            ttk.Button(actions, text=text, command=command).pack(side="right", padx=(6, 0))
 
-    def page(self, title):
-        page = ttk.Frame(self.tabs)
-        self.tabs.add(page, text=title)
-        canvas = tk.Canvas(page, background="#131b24", highlightthickness=0, yscrollincrement=24)
-        self.scroll_pages.append((page, canvas))
-        scroll = ttk.Scrollbar(page, orient="vertical", command=canvas.yview)
-        canvas.configure(yscrollcommand=scroll.set)
-        scroll.pack(side="right", fill="y")
-        canvas.pack(side="left", fill="both", expand=True)
-        body = ttk.Frame(canvas, padding=12)
-        item = canvas.create_window((0, 0), window=body, anchor="nw")
-        body.columnconfigure(1, weight=1)
-        body.bind("<Configure>", lambda _: canvas.configure(scrollregion=canvas.bbox("all")))
-        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(item, width=e.width))
-        return body
+    # ───────────────────────── Layout ─────────────────────────
+    def _build_layout(self):
+        # 1. Top Studio Toolbar
+        toolbar_outer = tk.Frame(self, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1)
+        toolbar_outer.pack(fill="x", pady=(0, 8))
+        toolbar = tk.Frame(toolbar_outer, bg=BG_CARD, padx=12, pady=9)
+        toolbar.pack(fill="x")
 
-    def bind_page_wheel(self, page, canvas):
-        # Bind each control so scrolling works even before it receives focus.
-        # Leave the combobox popup listboxes to Tk.
-        remainder = 0
+        # Preset pills
+        presets_frame = tk.Frame(toolbar, bg=BG_CARD)
+        presets_frame.pack(side="left")
+        for pid, pkey, action in (
+            ("balanced", "preset_balanced", self.apply_ap_profile),
+            ("chaos", "preset_chaos", lambda: self._pick_preset("chaos", DEFAULTS | CHAOS_OVERRIDES)),
+            ("vanilla", "preset_vanilla", lambda: self._pick_preset("vanilla", DEFAULTS | VANILLA_OVERRIDES)),
+            ("reset", "preset_reset", lambda: self._pick_preset("reset", dict(DEFAULTS))),
+        ):
+            lbl = tk.Label(
+                presets_frame,
+                text=ot(pkey, self.lang),
+                bg=BG_INPUT,
+                fg=FG_MUTED,
+                font=("Segoe UI", 8, "bold"),
+                padx=10,
+                pady=5,
+                cursor="hand2",
+                highlightbackground=BG_BORDER,
+                highlightthickness=1,
+            )
+            lbl.pack(side="left", padx=(0, 5))
+            lbl.bind("<Button-1>", lambda _e, fn=action: fn())
+            self._preset_btns[pid] = lbl
+        self._style_preset_pills()
 
-        def scroll(event):
-            nonlocal remainder
+        # Search input
+        search_wrap = tk.Frame(toolbar, bg=BG_INPUT, highlightbackground=BG_BORDER, highlightthickness=1)
+        search_wrap.pack(side="left", padx=(12, 8), fill="x", expand=True)
+        tk.Label(search_wrap, text="⌕", bg=BG_INPUT, fg=FG_DIM, font=("Segoe UI", 10)).pack(side="left", padx=(8, 4))
+        search_entry = tk.Entry(
+            search_wrap,
+            textvariable=self._search_var,
+            bg=BG_INPUT,
+            fg=FG,
+            insertbackground=FG,
+            relief="flat",
+            borderwidth=0,
+            font=("Segoe UI", 9),
+        )
+        search_entry.pack(side="left", fill="x", expand=True, ipady=4)
+        self._search_entry = search_entry
+        tk.Label(search_wrap, textvariable=self._match_var, bg=BG_INPUT, fg=TEAL,
+                 font=("Segoe UI", 8, "bold")).pack(side="right", padx=(4, 6))
+        clear_btn = tk.Label(search_wrap, text="✕", bg=BG_INPUT, fg=FG_DIM,
+                             font=("Segoe UI", 8, "bold"), cursor="hand2", padx=4)
+        clear_btn.pack(side="right")
+        clear_btn.bind("<Button-1>", lambda _e: self._search_var.set(""))
+
+        # Right actions
+        actions = tk.Frame(toolbar, bg=BG_CARD)
+        actions.pack(side="right")
+        tk.Label(actions, text=ot("lbl_slot", self.lang), bg=BG_CARD, fg=FG_MUTED,
+                 font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0, 4))
+        ttk.Entry(actions, textvariable=self.launcher.variable("name"), width=14).pack(side="left", padx=(0, 8))
+        ttk.Button(actions, text=ot("btn_import", self.lang), command=self.import_preset).pack(side="left", padx=(0, 4))
+        ttk.Button(actions, text=ot("btn_export", self.lang), command=self.export_preset).pack(side="left", padx=(0, 4))
+        ttk.Button(actions, text=ot("btn_from_room", self.lang), command=self.load_slot).pack(side="left", padx=(0, 6))
+        ttk.Button(actions, text=ot("btn_export_yaml", self.lang), style="Primary.TButton",
+                   command=self.launcher.export_yaml).pack(side="left")
+
+        # 2. Live Summary Strip
+        self._summary_strip = tk.Frame(self, bg=BG_MAIN)
+        self._summary_strip.pack(fill="x", pady=(0, 6))
+        self._summary_pills_row = tk.Frame(self._summary_strip, bg=BG_MAIN)
+        self._summary_pills_row.pack(fill="x")
+
+        # Warning bar (hidden when clean)
+        self._warn_box = tk.Frame(self, bg=WARN_BG, highlightbackground=WARN_BORDER, highlightthickness=1, padx=10, pady=5)
+        self._warn_label = tk.Label(
+            self._warn_box, text="", bg=WARN_BG, fg=WARN,
+            font=("Segoe UI", 8, "bold"), anchor="w", justify="left", wraplength=820,
+        )
+        self._warn_label.pack(fill="x")
+
+        # 3. Main Split Body: Left Category Rail + Right Scrollable Card Canvas
+        body = tk.Frame(self, bg=BG_MAIN)
+        body.pack(fill="both", expand=True)
+
+        rail_outer = tk.Frame(body, bg=BG_RAIL, width=212, highlightbackground=BG_BORDER, highlightthickness=1)
+        rail_outer.pack(side="left", fill="y", padx=(0, 12))
+        rail_outer.pack_propagate(False)
+
+        rail_pad = tk.Frame(rail_outer, bg=BG_RAIL, pady=6)
+        rail_pad.pack(fill="both", expand=True)
+
+        for idx, (cid, glyph, en_t, es_t, _en_s, _es_s) in enumerate(CATEGORIES):
+            if idx == 5:
+                tk.Frame(rail_pad, bg=BG_BORDER, height=1).pack(fill="x", padx=12, pady=6)
+                tk.Label(rail_pad, text=ot("badge_dandori", self.lang), bg=BG_RAIL, fg=FG_DIM,
+                         font=("Segoe UI", 7, "bold"), anchor="w").pack(fill="x", padx=14, pady=(0, 4))
+            title = es_t if self.lang == "es" else en_t
+            short_title = title.replace("Dandori · ", "")
+            count = len(CATEGORY_ITEMS[cid])
+            row = tk.Frame(rail_pad, bg=BG_RAIL, cursor="hand2")
+            row.pack(fill="x", padx=6, pady=1)
+            bar = tk.Frame(row, bg=BG_RAIL, width=3)
+            bar.pack(side="left", fill="y")
+            icon_lbl = tk.Label(row, text=glyph, bg=BG_RAIL, fg=FG_MUTED, font=("Segoe UI", 9), width=2)
+            icon_lbl.pack(side="left", padx=(6, 4), pady=7)
+            name_lbl = tk.Label(row, text=short_title, bg=BG_RAIL, fg=FG_MUTED,
+                                font=("Segoe UI", 9), anchor="w")
+            name_lbl.pack(side="left", fill="x", expand=True, pady=7)
+            cnt_lbl = tk.Label(row, text=str(count), bg=BG_INPUT, fg=FG_DIM,
+                               font=("Segoe UI", 7, "bold"), padx=6, pady=1)
+            cnt_lbl.pack(side="right", padx=(4, 8))
+            for w in (row, icon_lbl, name_lbl, cnt_lbl):
+                w.bind("<Button-1>", lambda _e, c=cid: self.select_category(c))
+            self._nav_items[cid] = (row, bar, icon_lbl, name_lbl, cnt_lbl)
+
+        # Right scrollable canvas
+        canvas_wrap = tk.Frame(body, bg=BG_MAIN)
+        canvas_wrap.pack(side="left", fill="both", expand=True)
+        self.canvas = tk.Canvas(canvas_wrap, bg=BG_MAIN, highlightthickness=0, yscrollincrement=26)
+        self.scrollbar = ttk.Scrollbar(canvas_wrap, orient="vertical", command=self.canvas.yview)
+        self.canvas.configure(yscrollcommand=self.scrollbar.set)
+        self.scrollbar.pack(side="right", fill="y")
+        self.canvas.pack(side="left", fill="both", expand=True)
+
+        self.cards_frame = tk.Frame(self.canvas, bg=BG_MAIN)
+        self._canvas_win = self.canvas.create_window((0, 0), window=self.cards_frame, anchor="nw")
+        self.cards_frame.bind("<Configure>", lambda _e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
+        self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(self._canvas_win, width=e.width))
+        self._bind_wheel_recursive(canvas_wrap)
+
+    def _style_preset_pills(self):
+        for pid, lbl in self._preset_btns.items():
+            if pid == self.active_preset:
+                lbl.configure(bg=BG_ACTIVE, fg=ACCENT, highlightbackground=ACCENT)
+            else:
+                lbl.configure(bg=BG_INPUT, fg=FG_MUTED, highlightbackground=BG_BORDER)
+
+    def _style_nav(self):
+        searching = bool(self._search_var.get().strip())
+        for cid, (row, bar, icon_lbl, name_lbl, cnt_lbl) in self._nav_items.items():
+            active = (not searching) and cid == self.active_category
+            bg = BG_ACTIVE if active else BG_RAIL
+            row.configure(bg=bg)
+            bar.configure(bg=ACCENT if active else BG_RAIL)
+            icon_lbl.configure(bg=bg, fg=ACCENT if active else FG_MUTED)
+            name_lbl.configure(
+                bg=bg,
+                fg=FG if active else FG_MUTED,
+                font=("Segoe UI", 9, "bold" if active else "normal"),
+            )
+            cnt_lbl.configure(bg="#27443d" if active else BG_INPUT, fg=ACCENT if active else FG_DIM)
+
+    def select_category(self, cid: str):
+        self.active_category = cid
+        if self._search_var.get():
+            self._search_var.set("")
+            return
+        self._render_category()
+
+    def _bind_wheel_recursive(self, widget):
+        def _scroll(event):
             if getattr(event, "num", None) in (4, 5):
                 steps = 1 if event.num == 4 else -1
             elif sys.platform == "darwin":
                 steps = int(event.delta)
             else:
-                remainder += event.delta
-                steps = int(remainder / 120)
-                remainder -= steps * 120
+                steps = int(event.delta / 120) if abs(event.delta) >= 120 else (1 if event.delta > 0 else -1)
             if steps:
-                canvas.yview_scroll(-steps * 3, "units")
+                self.canvas.yview_scroll(-steps * 3, "units")
             return "break"
 
-        def bind_widget(widget):
-            for event in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
-                widget.bind(event, scroll, add="+")
-            if isinstance(widget, ttk.Combobox):
+        def _attach(w):
+            for ev in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+                w.bind(ev, _scroll, add="+")
+            if isinstance(w, (ttk.Combobox, tk.Scale)):
                 return
-            for child in widget.winfo_children():
-                bind_widget(child)
+            for ch in w.winfo_children():
+                _attach(ch)
 
-        bind_widget(page)
+        _attach(widget)
 
-    def section(self, parent, row, title, expanded=False):
-        frame = ttk.Frame(parent)
-        frame.grid(row=row, column=0, columnspan=2, sticky="ew", pady=(0, 8))
-        frame.columnconfigure(0, weight=1)
-        body = ttk.Frame(frame, padding=(10, 4))
-        body.columnconfigure(1, weight=1)
-        body.grid(row=1, column=0, sticky="ew")
-        state = tk.BooleanVar(value=expanded)
-        button = ttk.Button(frame)
-        button.grid(row=0, column=0, sticky="ew")
-        def refresh():
-            button.configure(text=("▾  " if state.get() else "▸  ") + title)
-            if state.get():
-                body.grid()
-            else:
-                body.grid_remove()
-        def toggle():
-            state.set(not state.get())
-            refresh()
-        button.configure(command=toggle)
-        refresh()
-        return body
+    # ───────────────────────── Traces ─────────────────────────
+    def _attach_traces(self):
+        self._search_var.trace_add("write", lambda *_: self._render_category())
+        for var in self.settings.values():
+            var.trace_add("write", lambda *_: self._schedule_refresh())
+        for key, choices in self.ap_choices.items():
+            if key == "dandori_preset":
+                continue
+            self.launcher.variable(key, choices is None).trace_add("write", lambda *_: self._schedule_refresh())
 
-    def control(self, parent, row, label, var, choices, description, boolean=False, choice_details=None):
-        if boolean or isinstance(var, tk.BooleanVar):
-            widgets = [ttk.Checkbutton(parent, text=label, variable=var)]
-            widgets[0].grid(row=row, column=0, columnspan=2, sticky="w", pady=4)
+    def _schedule_refresh(self):
+        if self._refresh_pending:
+            return
+        self._refresh_pending = True
+        self.after_idle(self._run_refresh)
+
+    def _run_refresh(self):
+        self._refresh_pending = False
+        self.refresh_dependencies()
+
+    # ───────────────────────── Option Rendering ─────────────────────────
+    def _item_text(self, kind: str, key: str) -> tuple[str, str, dict]:
+        if kind == "ap":
+            return ap_meta(key, self.lang)
+        _, en_label, _, en_desc = self.dandori_meta_map[key]
+        label, desc = dandori_meta(key, en_label, en_desc, self.lang)
+        return label, desc, {}
+
+    def _render_category(self):
+        self._style_nav()
+        self._row_refs.clear()
+        for child in self.cards_frame.winfo_children():
+            child.destroy()
+
+        query = self._search_var.get().strip().casefold()
+        if query:
+            items = []
+            for cid in self.categories:
+                for kind, key in CATEGORY_ITEMS[cid]:
+                    label, desc, choices_meta = self._item_text(kind, key)
+                    hay = f"{key} {label} {desc} {' '.join(t[0] for t in choices_meta.values())}".casefold()
+                    if query in hay:
+                        items.append((kind, key))
+            self._match_var.set(ot("matches_fmt", self.lang, n=len(items)))
+            title = f"Search: \"{self._search_var.get().strip()}\"" if self.lang == "en" else f"Búsqueda: \"{self._search_var.get().strip()}\""
+            subtitle = ot("cat_header_count", self.lang, n=len(items))
         else:
-            name = ttk.Label(parent, text=label)
-            name.grid(row=row, column=0, sticky="w", pady=4)
-            control = (ttk.Combobox(parent, textvariable=var, values=tuple(choices), state="readonly", width=20)
-                       if choices else ttk.Entry(parent, textvariable=var, width=10))
-            control.grid(row=row, column=1, sticky="e", pady=4)
-            widgets = [name, control]
-        for widget in widgets:
-            self.hover_help.attach(widget, description)
-        if choices and not boolean:
-            fallback = label + " cambia este ajuste."
-            if not choice_details:
-                fallback = description() if callable(description) else description
-            self.hover_help.attach_choices(control, choices, choice_details or {}, fallback)
-        return widgets
+            self._match_var.set("")
+            cat = next(c for c in CATEGORIES if c[0] == self.active_category)
+            items = list(CATEGORY_ITEMS[self.active_category])
+            title = cat[3] if self.lang == "es" else cat[2]
+            subtitle = cat[5] if self.lang == "es" else cat[4]
 
+        # Header card
+        head_outer = tk.Frame(self.cards_frame, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1)
+        head_outer.pack(fill="x", pady=(0, 10))
+        head = tk.Frame(head_outer, bg=BG_CARD, padx=16, pady=12)
+        head.pack(fill="x")
+        left_h = tk.Frame(head, bg=BG_CARD)
+        left_h.pack(side="left", fill="x", expand=True)
+        tk.Label(left_h, text=title, bg=BG_CARD, fg=FG, font=("Segoe UI", 13, "bold")).pack(anchor="w")
+        tk.Label(left_h, text=subtitle, bg=BG_CARD, fg=FG_MUTED, font=("Segoe UI", 9)).pack(anchor="w", pady=(1, 0))
+        tk.Label(head, text=ot("cat_header_count", self.lang, n=len(items)), bg=BG_INPUT, fg=TEAL,
+                 font=("Segoe UI", 8, "bold"), padx=9, pady=3).pack(side="right")
+
+        if not items:
+            empty = tk.Frame(self.cards_frame, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1, padx=24, pady=36)
+            empty.pack(fill="x")
+            tk.Label(empty, text=ot("all_options_empty", self.lang), bg=BG_CARD, fg=FG_MUTED,
+                     font=("Segoe UI", 10)).pack()
+            self._bind_wheel_recursive(self.cards_frame)
+            return
+
+        # Options card container
+        card = tk.Frame(self.cards_frame, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1)
+        card.pack(fill="x", pady=(0, 10))
+
+        for idx, (kind, key) in enumerate(items):
+            if idx > 0:
+                tk.Frame(card, bg=BG_BORDER, height=1).pack(fill="x", padx=16)
+            self._render_option_row(card, kind, key, idx)
+
+        if self.active_category == "checks" and not query:
+            tk.Label(
+                self.cards_frame, text=ot("auto_note", self.lang),
+                bg=BG_MAIN, fg=FG_DIM, font=("Segoe UI", 8), anchor="w",
+            ).pack(fill="x", pady=(0, 6))
+
+        self.canvas.yview_moveto(0.0)
+        self._bind_wheel_recursive(self.cards_frame)
+        self.refresh_dependencies()
+
+    def _render_option_row(self, parent: tk.Frame, kind: str, key: str, idx: int):
+        bg = BG_CARD if idx % 2 == 0 else BG_ROW_ALT
+        row = tk.Frame(parent, bg=bg, padx=16, pady=11)
+        row.pack(fill="x")
+
+        label_text, desc_text, choices_meta = self._item_text(kind, key)
+        var = (
+            self.launcher.variable(key, self.ap_choices[key] is None)
+            if kind == "ap"
+            else self.settings[key]
+        )
+
+        text_col = tk.Frame(row, bg=bg)
+        text_col.pack(side="left", fill="x", expand=True, padx=(0, 16))
+        title_line = tk.Frame(text_col, bg=bg)
+        title_line.pack(anchor="w")
+        title_lbl = tk.Label(title_line, text=label_text, bg=bg, fg=FG, font=("Segoe UI", 10, "bold"))
+        title_lbl.pack(side="left")
+        if key in EXPERIMENTAL_KEYS:
+            tk.Label(title_line, text=ot("badge_experimental", self.lang), bg="#2f2a19", fg=WARN,
+                     font=("Segoe UI", 7, "bold"), padx=5, pady=1).pack(side="left", padx=(6, 0))
+        if key == "randomize_red_onion":
+            tk.Label(title_line, text="NEW", bg=BG_ACTIVE, fg=ACCENT,
+                     font=("Segoe UI", 7, "bold"), padx=5, pady=1).pack(side="left", padx=(6, 0))
+        if key == "area_goal_percentage":
+            tk.Label(title_line, text="NEW", bg=BG_ACTIVE, fg=ACCENT,
+                     font=("Segoe UI", 7, "bold"), padx=5, pady=1).pack(side="left", padx=(6, 0))
+
+        desc_lbl = tk.Label(text_col, text=desc_text, bg=bg, fg=FG_MUTED, font=("Segoe UI", 8),
+                            anchor="w", justify="left", wraplength=430)
+        desc_lbl.pack(anchor="w", pady=(2, 0))
+
+        ctrl_col = tk.Frame(row, bg=bg)
+        ctrl_col.pack(side="right", anchor="center")
+
+        ref: dict = {"title": title_lbl, "desc": desc_lbl, "base_desc": desc_text, "bg": bg, "kind": kind, "key": key}
+
+        # Special case: creatureWeights button
+        if key == "creatureWeights":
+            badge_var = tk.StringVar()
+            self._update_weight_badge(badge_var)
+            tk.Label(ctrl_col, textvariable=badge_var, bg=BG_INPUT, fg=TEAL,
+                     font=("Segoe UI", 8, "bold"), padx=8, pady=4).pack(side="left", padx=(0, 8))
+            btn = ttk.Button(ctrl_col, text=ot("weights_edit", self.lang),
+                             command=lambda bv=badge_var: self.edit_weights(bv))
+            btn.pack(side="left")
+            ref["widgets"] = [btn]
+            self._row_refs[(kind, key)] = ref
+            return
+
+        # Boolean toggle switch
+        is_bool = isinstance(var, tk.BooleanVar)
+        if is_bool:
+            sw = ToggleSwitch(ctrl_col, var, bg=bg)
+            sw.pack(side="right")
+            for w in (title_lbl, desc_lbl):
+                w.configure(cursor="hand2")
+                w.bind("<Button-1>", lambda _e, s=sw: s._clicked())
+            ref["switch"] = sw
+            self._row_refs[(kind, key)] = ref
+            return
+
+        # Choice controls (segmented pills for 2-3, combobox for 4+)
+        choices = (
+            self.ap_choices[key] if kind == "ap" else (("even", "lowWeighted") if key == "randIntFunction" else None)
+        )
+        if isinstance(choices, tuple):
+            if len(choices) <= 3:
+                pill_track = tk.Frame(ctrl_col, bg=BG_INPUT, highlightbackground=BG_BORDER, highlightthickness=1, padx=2, pady=2)
+                pill_track.pack(side="right")
+                pills: dict[str, tk.Label] = {}
+                for cval in choices:
+                    clabel = choices_meta[cval][0] if cval in choices_meta else ("Low weighted" if cval == "lowWeighted" and self.lang == "en" else ("Pesos bajos" if cval == "lowWeighted" else cval.title()))
+                    pl = tk.Label(pill_track, text=clabel, bg=BG_INPUT, fg=FG_MUTED,
+                                  font=("Segoe UI", 8, "bold"), padx=9, pady=4, cursor="hand2")
+                    pl.pack(side="left", padx=1)
+                    pl.bind("<Button-1>", lambda _e, v=var, val=cval, k=kind, ky=key: self._pick_pill(k, ky, v, val))
+                    pills[cval] = pl
+                ref["pills"] = pills
+                ref["var"] = var
+                ref["choices_meta"] = choices_meta
+                self._row_refs[(kind, key)] = ref
+                self._paint_pills(ref, disabled=False)
+                return
+            else:
+                display_by_key = {c: choices_meta[c][0] if c in choices_meta else c for c in choices}
+                key_by_display = {v: k for k, v in display_by_key.items()}
+                disp_var = tk.StringVar(value=display_by_key.get(var.get(), choices[0]))
+                combo = ttk.Combobox(ctrl_col, textvariable=disp_var, values=tuple(display_by_key.values()),
+                                     state="readonly", width=22)
+                combo.pack(side="right")
+                combo.bind("<<ComboboxSelected>>", lambda _e, dv=disp_var, v=var, km=key_by_display: v.set(km.get(dv.get(), choices[0])))
+                ref["widgets"] = [combo]
+                ref["var"] = var
+                ref["disp_var"] = disp_var
+                ref["display_by_key"] = display_by_key
+                ref["choices_meta"] = choices_meta
+                self._row_refs[(kind, key)] = ref
+                return
+
+        # Numeric stepper (+ optional slider)
+        lo, hi, suffix = _int_bounds(kind, key)
+        if _uses_slider(kind, key):
+            val_lbl = tk.Label(ctrl_col, text=f"{var.get()}{suffix}", bg=BG_INPUT, fg=ACCENT,
+                               font=("Segoe UI", 9, "bold"), width=6, pady=3)
+            val_lbl.pack(side="right", padx=(6, 0))
+            def _on_slide(val_str, v=var, vl=val_lbl, sf=suffix):
+                iv = int(round(float(val_str)))
+                if str(iv) != str(v.get()):
+                    v.set(str(iv))
+                vl.configure(text=f"{iv}{sf}")
+            scale = tk.Scale(
+                ctrl_col, from_=lo, to=hi, orient="horizontal", length=148,
+                showvalue=False, bg=bg, troughcolor=BG_INPUT, activebackground=ACCENT,
+                highlightthickness=0, bd=0, sliderrelief="flat", sliderlength=16,
+                command=_on_slide,
+            )
+            try:
+                scale.set(max(lo, min(hi, int(var.get()))))
+            except (ValueError, tk.TclError):
+                scale.set(lo)
+            scale.pack(side="right")
+            def _sync_scale(*_, s=scale, vl=val_lbl, v=var, sf=suffix):
+                try:
+                    iv = max(lo, min(hi, int(v.get())))
+                    s.set(iv)
+                    vl.configure(text=f"{iv}{sf}")
+                except (ValueError, tk.TclError):
+                    pass
+            ref["scale"] = scale
+            ref["val_lbl"] = val_lbl
+            ref["sync_fn"] = _sync_scale
+            ref["widgets"] = [scale]
+            self._row_refs[(kind, key)] = ref
+            return
+
+        # Compact integer stepper
+        def _step(delta, v=var, mn=lo, mx=hi):
+            try:
+                cur = int(v.get())
+            except (ValueError, tk.TclError):
+                cur = mn
+            v.set(str(max(mn, min(mx, cur + delta))))
+
+        minus_b = tk.Label(ctrl_col, text="−", bg=BG_INPUT, fg=FG, font=("Segoe UI", 10, "bold"),
+                           width=3, pady=3, cursor="hand2", highlightbackground=BG_BORDER, highlightthickness=1)
+        minus_b.pack(side="left")
+        entry = ttk.Entry(ctrl_col, textvariable=var, width=6, justify="center")
+        entry.pack(side="left", padx=4)
+        plus_b = tk.Label(ctrl_col, text="+", bg=BG_INPUT, fg=FG, font=("Segoe UI", 10, "bold"),
+                          width=3, pady=3, cursor="hand2", highlightbackground=BG_BORDER, highlightthickness=1)
+        plus_b.pack(side="left")
+        minus_b.bind("<Button-1>", lambda _e: _step(-1))
+        plus_b.bind("<Button-1>", lambda _e: _step(1))
+        ref["widgets"] = [entry]
+        ref["steppers"] = (minus_b, plus_b)
+        self._row_refs[(kind, key)] = ref
+
+    def _pick_pill(self, kind: str, key: str, var: tk.Variable, value: str):
+        ref = self._row_refs.get((kind, key))
+        if ref and ref.get("disabled"):
+            return
+        var.set(value)
+
+    def _paint_pills(self, ref: dict, disabled: bool):
+        current = ref["var"].get()
+        for cval, pl in ref["pills"].items():
+            active = (cval == current)
+            if disabled:
+                pl.configure(bg=BG_INPUT, fg="#485a6f", cursor="arrow")
+            elif active:
+                pl.configure(bg=BG_ACTIVE, fg=ACCENT, cursor="hand2")
+            else:
+                pl.configure(bg=BG_INPUT, fg=FG_MUTED, cursor="hand2")
+
+    def _update_weight_badge(self, badge_var: tk.StringVar):
+        try:
+            w = json.loads(self.settings["creatureWeights"].get())
+            n = len(w) if isinstance(w, dict) else 0
+        except (ValueError, TypeError):
+            n = 0
+        badge_var.set(f"{n} custom" if self.lang == "en" else f"{n} ajust.")
+
+    # ───────────────────────── Dependencies & Summary ─────────────────────────
     def refresh_dependencies(self):
         values = {}
         for key, var in self.settings.items():
@@ -354,103 +737,158 @@ class RandomizerEditor(ttk.Frame):
                 values[key] = var.get()
             except tk.TclError:
                 values[key] = DEFAULTS[key]
-        inactive = availability(values)
-        for key, widgets in self.setting_widgets.items():
-            for widget in widgets:
-                if isinstance(widget, (ttk.Checkbutton, ttk.Entry, ttk.Combobox)):
-                    widget.state(["disabled"] if key in inactive else ["!disabled"])
+
+        inactive_d = availability(values)
         goal = self.launcher.variable("goal").get()
-        for key, required in (("flarlic_logic", goal == "expand_field"),
-                              ("rescue_logic", self.launcher.variable("include_night", True).get())):
-            if required and not self.launcher.variable(key, True).get():
-                self.launcher.variable(key, True).set(True)
-        story_active = any(self.launcher.variable(key, True).get() for key in
-                           ("onion_logic", "flarlic_logic", "rescue_logic", "oatchi_logic"))
+        if goal == "expand_field" and not self.launcher.variable("flarlic_logic", True).get():
+            self.launcher.variable("flarlic_logic", True).set(True)
+        if self.launcher.variable("include_night", True).get() and not self.launcher.variable("rescue_logic", True).get():
+            self.launcher.variable("rescue_logic", True).set(True)
+        if not self.launcher.variable("onion_logic", True).get() and self.launcher.variable("randomize_red_onion", True).get():
+            self.launcher.variable("randomize_red_onion", True).set(False)
+
+        story_active = any(
+            self.launcher.variable(k, True).get()
+            for k in ("onion_logic", "flarlic_logic", "rescue_logic", "oatchi_logic")
+        )
         ap_disabled = {
-            "treasure_goal_percentage": goal != "treasure_hunt",
-            "individual_cave_keys": not self.launcher.variable("include_caves", True).get(),
-            "flarlic_logic": goal == "expand_field",
-            "rescue_logic": self.launcher.variable("include_night", True).get(),
-            "key_placement": not self.launcher.variable("include_caves", True).get(),
-            "story_placement": not story_active,
-            "token_placement": goal != "treasure_hunt",
+            "treasure_goal_percentage": (goal != "treasure_hunt", "Available for Treasure Hunt goal." if self.lang == "en" else "Disponible solo con Caza de tesoros."),
+            "area_goal_percentage": (goal != "unlock_areas", "Available for Unlock Areas goal." if self.lang == "en" else "Disponible solo con Desbloquear áreas."),
+            "individual_cave_keys": (not self.launcher.variable("include_caves", True).get(), "Enable Include Caves first." if self.lang == "en" else "Activa Incluir cuevas primero."),
+            "randomize_red_onion": (not self.launcher.variable("onion_logic", True).get(), "Enable Onion Logic first." if self.lang == "en" else "Activa Lógica de cebollas primero."),
+            "flarlic_logic": (goal == "expand_field", "Required by Expand Field goal." if self.lang == "en" else "Obligatorio en Ampliar escuadrón."),
+            "rescue_logic": (self.launcher.variable("include_night", True).get(), "Required by Night Expeditions." if self.lang == "en" else "Obligatorio en Expediciones nocturnas."),
+            "key_placement": (not self.launcher.variable("include_caves", True).get(), "Enable Include Caves first." if self.lang == "en" else "Activa Incluir cuevas primero."),
+            "story_placement": (not story_active, "Enable at least one story option first." if self.lang == "en" else "Activa una opción de historia primero."),
+            "token_placement": (goal != "treasure_hunt", "Available for Treasure Hunt goal." if self.lang == "en" else "Disponible solo con Caza de tesoros."),
         }
-        for key, disabled in ap_disabled.items():
-            for widget in self.ap_widgets.get(key, ()):
-                if isinstance(widget, (ttk.Checkbutton, ttk.Entry, ttk.Combobox)):
-                    widget.state(["disabled"] if disabled else ["!disabled"])
-        messages = warnings(values, story_active)
+
+        for (kind, key), ref in self._row_refs.items():
+            dis = False
+            reason = ""
+            if kind == "ap" and key in ap_disabled:
+                dis, reason = ap_disabled[key]
+            elif kind == "dandori" and key in inactive_d:
+                dis = True
+                reason = disabled_reason(key, inactive_d[key], values, self.lang)
+            ref["disabled"] = dis
+            ref["title"].configure(fg=FG_DIM if dis else FG)
+
+            desc = ref["base_desc"]
+            if dis and reason:
+                desc = reason
+            elif "choices_meta" in ref and "var" in ref:
+                cm = ref["choices_meta"].get(ref["var"].get())
+                if cm:
+                    desc = cm[1]
+            ref["desc"].configure(text=desc, fg=WARN if (dis and kind == "ap" and goal in ("expand_field",) and key == "flarlic_logic") else (FG_DIM if dis else FG_MUTED))
+
+            if "switch" in ref:
+                ref["switch"].set_disabled(dis)
+            if "pills" in ref:
+                self._paint_pills(ref, disabled=dis)
+            if "disp_var" in ref and "display_by_key" in ref:
+                ref["disp_var"].set(ref["display_by_key"].get(ref["var"].get(), ref["var"].get()))
+            if "sync_fn" in ref:
+                ref["sync_fn"]()
+            if "val_lbl" in ref:
+                ref["val_lbl"].configure(fg=FG_DIM if dis else ACCENT)
+            for w in ref.get("widgets", ()):
+                if isinstance(w, tk.Scale):
+                    w.configure(state="disabled" if dis else "normal")
+                elif isinstance(w, (ttk.Checkbutton, ttk.Entry, ttk.Combobox, ttk.Button)):
+                    w.state(["disabled"] if dis else ["!disabled"])
+
+        self._render_summary(values, story_active)
+
+    def _render_summary(self, values: dict, story_active: bool):
+        for w in self._summary_pills_row.winfo_children():
+            w.destroy()
+
+        goal = self.launcher.variable("goal").get()
+        _, _, goal_choices = ap_meta("goal", self.lang)
+        goal_lbl = goal_choices.get(goal, (goal, ""))[0]
+        if goal == "treasure_hunt":
+            goal_lbl += f" · {self.launcher.variable('treasure_goal_percentage').get()}%"
+        elif goal == "unlock_areas":
+            goal_lbl += f" · {self.launcher.variable('area_goal_percentage').get()}%"
+
+        scope = self.launcher.variable("area_scope").get()
+        _, _, scope_choices = ap_meta("area_scope", self.lang)
+        scope_lbl = scope_choices.get(scope, (scope, ""))[0]
+
+        caves_on = self.launcher.variable("include_caves", True).get()
+        red_rand = self.launcher.variable("randomize_red_onion", True).get() and self.launcher.variable("onion_logic", True).get()
+        cs_on = self.launcher.variable("creaturesanity", True).get()
+        d_on = bool(values.get("randCreatures") or values.get("randTreasures") or values.get("randObjects"))
+
+        chips = [
+            (f"{ot('summary_goal', self.lang)}: {goal_lbl}", ACCENT, BG_ACTIVE),
+            (f"{ot('summary_areas', self.lang)}: {scope_lbl}", TEAL, BG_CARD),
+            (f"{ot('summary_caves', self.lang)}: {ot('summary_on', self.lang) if caves_on else ot('summary_off', self.lang)}", FG if caves_on else FG_DIM, BG_CARD),
+            (f"{ot('summary_red', self.lang)}: {ot('summary_rand', self.lang) if red_rand else ot('summary_start', self.lang)}", WARN if red_rand else FG_MUTED, BG_CARD),
+            (f"Creaturesanity: {ot('summary_on', self.lang) if cs_on else ot('summary_off', self.lang)}", ACCENT if cs_on else FG_DIM, BG_CARD),
+            (f"{ot('summary_dandori', self.lang)}: {ot('summary_on', self.lang) if d_on else ot('summary_off', self.lang)}", TEAL if d_on else FG_DIM, BG_CARD),
+        ]
+        for text, fg, bg in chips:
+            tk.Label(self._summary_pills_row, text=text, bg=bg, fg=fg,
+                     font=("Segoe UI", 8, "bold"), padx=9, pady=3,
+                     highlightbackground=BG_BORDER, highlightthickness=1).pack(side="left", padx=(0, 6))
+
+        msgs = []
+        if values.get("randPortals"):
+            msgs.append(ot("warn_portals", self.lang))
+        if values.get("randDisabled"):
+            msgs.append(ot("warn_disabled", self.lang))
+        if values.get("forceCaves"):
+            msgs.append(ot("warn_force_caves", self.lang))
+        if values.get("gatesDrop"):
+            msgs.append(ot("warn_gates_drop", self.lang))
+        try:
+            sf = int(values.get("startingFlarlics", 0))
+        except (ValueError, TypeError):
+            sf = 0
+        if story_active and (values.get("randStartingOnion") or values.get("randAllOnions") or sf > 0):
+            msgs.append(ot("warn_starting", self.lang))
         if values.get("randCreatures"):
             if not values.get("retainNonBosses"):
-                messages.append("Comunes pueden convertirse en jefes (activa Separar enemigos comunes para evitarlo).")
+                msgs.append(ot("warn_common_boss", self.lang))
             if values.get("randGenerateNums"):
-                messages.append(f"Cantidades aleatorias activas (límite {values.get('randGenerateNumLimit', 1)}).")
+                msgs.append(ot("warn_rand_qty", self.lang, n=values.get("randGenerateNumLimit", 1)))
             if values.get("randBossGenerateNums"):
-                messages.append(f"Jefes pueden multiplicarse (límite {values.get('randBossGenerateNumLimit', 1)}).")
-        self.dependency_message.set("  ·  ".join(messages) if messages else
-                                    "Configuración equilibrada y lista para generar.")
+                msgs.append(ot("warn_boss_qty", self.lang, n=values.get("randBossGenerateNumLimit", 1)))
+
+        if msgs:
+            self._warn_label.configure(text="⚠  " + "  ·  ".join(msgs))
+            if not self._warn_box.winfo_ismapped():
+                self._warn_box.pack(fill="x", pady=(0, 8), after=self._summary_strip)
+        else:
+            if self._warn_box.winfo_ismapped():
+                self._warn_box.pack_forget()
+
+    # ───────────────────────── Presets & Weights ─────────────────────────
+    def _pick_preset(self, pid: str, values: dict):
+        self.active_preset = pid
+        self._style_preset_pills()
+        self.apply_preset(values)
+
+    def apply_ap_profile(self):
+        self._pick_preset("balanced", DEFAULTS | AP_SAFE_OVERRIDES)
 
     def collect(self):
         values = {key: var.get() for key, var in self.settings.items()}
         inactive = availability(values)
         for key in inactive:
             values[key] = DEFAULTS[key]
-        values = {key: int(value) if type(DEFAULTS[key]) is int else
-                  json.loads(value) if type(DEFAULTS[key]) is dict else value for key, value in values.items()}
-        return prepare_settings(validate(values), DEFAULTS)
-
-    def apply_ap_profile(self):
-        self.apply_preset(DEFAULTS | AP_SAFE_OVERRIDES)
-
-    def edit_weights(self):
-        try:
-            weights = json.loads(self.settings["creatureWeights"].get())
-            prepare_settings(DEFAULTS | {"creatureWeights": weights}, DEFAULTS)
-        except (ValueError, TypeError) as exc:
-            messagebox.showerror("Pesos", str(exc))
-            return
-        window = tk.Toplevel(self)
-        window.title("Pesos de criaturas")
-        window.transient(self.winfo_toplevel())
-        window.geometry("460x480")
-        ttk.Label(window, text="Peso 0 excluye la criatura. El valor inicial es 1.").pack(anchor="w", padx=12, pady=10)
-        tree = ttk.Treeview(window, columns=("weight",), show="tree headings", selectmode="browse")
-        tree.heading("#0", text="Criatura")
-        tree.heading("weight", text="Peso")
-        tree.column("#0", width=290)
-        tree.column("weight", width=75, anchor="center")
-        tree.pack(fill="both", expand=True, padx=12)
-        for name in CREATURE_NAMES:
-            tree.insert("", "end", iid=name, text=name, values=(weights.get(name, 1),))
-        value = tk.StringVar(value="1")
-        tree.bind("<<TreeviewSelect>>", lambda _: value.set(str(tree.item(tree.selection()[0], "values")[0]))
-                  if tree.selection() else None)
-        bar = ttk.Frame(window)
-        bar.pack(fill="x", padx=12, pady=10)
-        ttk.Spinbox(bar, from_=0, to=100, textvariable=value, width=6).pack(side="left")
-        def update():
-            try:
-                number = int(value.get())
-                if not 0 <= number <= 100 or not tree.selection():
-                    raise ValueError()
-                tree.item(tree.selection()[0], values=(number,))
-            except ValueError:
-                messagebox.showerror("Pesos", "Selecciona una criatura y un valor entre 0 y 100.", parent=window)
-        ttk.Button(bar, text="Aplicar", command=update).pack(side="left", padx=5)
-        ttk.Button(bar, text="Restablecer", command=lambda: [
-            tree.item(name, values=(1,)) for name in CREATURE_NAMES]).pack(side="left")
-        def save():
-            result = {name: int(tree.item(name, "values")[0]) for name in CREATURE_NAMES
-                      if int(tree.item(name, "values")[0]) != 1}
-            try:
-                prepare_settings(DEFAULTS | {"creatureWeights": result}, DEFAULTS)
-            except ValueError as exc:
-                messagebox.showerror("Pesos", str(exc), parent=window)
-                return
-            self.settings["creatureWeights"].set(json.dumps(result))
-            window.destroy()
-        ttk.Button(bar, text="Guardar", command=save).pack(side="right")
-        window.grab_set()
+        converted = {}
+        for key, value in values.items():
+            if type(DEFAULTS[key]) is int:
+                converted[key] = int(value)
+            elif type(DEFAULTS[key]) is dict:
+                converted[key] = json.loads(value)
+            else:
+                converted[key] = value
+        return prepare_settings(validate(converted), DEFAULTS)
 
     def save_preset(self):
         self.preset_path.parent.mkdir(parents=True, exist_ok=True)
@@ -459,14 +897,17 @@ class RandomizerEditor(ttk.Frame):
     def apply_preset(self, values):
         for key, value in validate(values).items():
             self.settings[key].set(json.dumps(value) if type(value) is dict else value)
+        self.refresh_dependencies()
 
     def import_preset(self):
         path = filedialog.askopenfilename(filetypes=(("JSON", "*.json"),))
         if path:
             try:
+                self.active_preset = ""
+                self._style_preset_pills()
                 self.apply_preset(json.loads(Path(path).read_text(encoding="utf-8")))
             except (OSError, ValueError) as exc:
-                messagebox.showerror("Preset", str(exc))
+                messagebox.showerror(ot("preset_err_title", self.lang), str(exc))
 
     def export_preset(self):
         try:
@@ -475,13 +916,77 @@ class RandomizerEditor(ttk.Frame):
             if path:
                 Path(path).write_text(json.dumps(values, indent=2), encoding="utf-8")
         except (OSError, ValueError) as exc:
-            messagebox.showerror("Preset", str(exc))
+            messagebox.showerror(ot("preset_err_title", self.lang), str(exc))
 
     def load_slot(self):
         bridge = getattr(self.launcher, "active_bridge", None)
         try:
             if not bridge:
-                raise ValueError("Conecta una sala AP primero.")
+                raise ValueError(ot("room_need_conn", self.lang))
             self.apply_preset(json.loads((bridge / "dandori-slot-preset.json").read_text(encoding="utf-8")))
         except (OSError, ValueError) as exc:
-            messagebox.showerror("Configuración de sala", str(exc))
+            messagebox.showerror(ot("room_err_title", self.lang), str(exc))
+
+    def edit_weights(self, badge_var: tk.StringVar | None = None):
+        try:
+            weights = json.loads(self.settings["creatureWeights"].get())
+            prepare_settings(DEFAULTS | {"creatureWeights": weights}, DEFAULTS)
+        except (ValueError, TypeError) as exc:
+            messagebox.showerror(ot("weights_err_title", self.lang), str(exc))
+            return
+        win = tk.Toplevel(self)
+        win.title(ot("weights_title", self.lang))
+        win.configure(bg=BG_MAIN)
+        win.transient(self.winfo_toplevel())
+        win.geometry("480x500")
+        tk.Label(win, text=ot("weights_hint", self.lang), bg=BG_MAIN, fg=FG_MUTED,
+                 font=("Segoe UI", 9)).pack(anchor="w", padx=14, pady=(12, 8))
+        tree_wrap = tk.Frame(win, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1)
+        tree_wrap.pack(fill="both", expand=True, padx=14)
+        tree = ttk.Treeview(tree_wrap, columns=("weight",), show="tree headings", selectmode="browse")
+        tree.heading("#0", text=ot("weights_col_creature", self.lang))
+        tree.heading("weight", text=ot("weights_col_weight", self.lang))
+        tree.column("#0", width=310)
+        tree.column("weight", width=85, anchor="center")
+        tree.pack(side="left", fill="both", expand=True)
+        sc = ttk.Scrollbar(tree_wrap, orient="vertical", command=tree.yview)
+        sc.pack(side="right", fill="y")
+        tree.configure(yscrollcommand=sc.set)
+        for name in CREATURE_NAMES:
+            tree.insert("", "end", iid=name, text=name, values=(weights.get(name, 1),))
+        val_var = tk.StringVar(value="1")
+        tree.bind(
+            "<<TreeviewSelect>>",
+            lambda _e: val_var.set(str(tree.item(tree.selection()[0], "values")[0])) if tree.selection() else None,
+        )
+        bar = tk.Frame(win, bg=BG_MAIN, pady=12)
+        bar.pack(fill="x", padx=14)
+        ttk.Spinbox(bar, from_=0, to=100, textvariable=val_var, width=6).pack(side="left")
+
+        def apply_one():
+            try:
+                num = int(val_var.get())
+                if not 0 <= num <= 100 or not tree.selection():
+                    raise ValueError()
+                tree.item(tree.selection()[0], values=(num,))
+            except ValueError:
+                messagebox.showerror(ot("weights_err_title", self.lang), ot("weights_err_range", self.lang), parent=win)
+
+        ttk.Button(bar, text=ot("weights_apply", self.lang), command=apply_one).pack(side="left", padx=6)
+        ttk.Button(bar, text=ot("weights_reset", self.lang),
+                   command=lambda: [tree.item(n, values=(1,)) for n in CREATURE_NAMES]).pack(side="left")
+
+        def save_weights():
+            result = {n: int(tree.item(n, "values")[0]) for n in CREATURE_NAMES if int(tree.item(n, "values")[0]) != 1}
+            try:
+                prepare_settings(DEFAULTS | {"creatureWeights": result}, DEFAULTS)
+            except ValueError as exc:
+                messagebox.showerror(ot("weights_err_title", self.lang), str(exc), parent=win)
+                return
+            self.settings["creatureWeights"].set(json.dumps(result))
+            if badge_var is not None:
+                self._update_weight_badge(badge_var)
+            win.destroy()
+
+        ttk.Button(bar, text=ot("weights_save", self.lang), style="Primary.TButton", command=save_weights).pack(side="right")
+        win.grab_set()

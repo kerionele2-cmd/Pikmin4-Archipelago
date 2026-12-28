@@ -7,65 +7,65 @@ except ImportError:
     from dandori_rules import prepare_settings, STAT_RANGES
 
 GROUPS = {
-    "Criaturas": (
-        ("randCreatures", "Aleatorizar enemigos", True, "Sustituye criaturas por otras."),
-        ("randEnemyDrops", "Aleatorizar caídas de enemigos", True, "Cambia los objetos que dejan los enemigos."),
-        ("allCreaturesDrop", "Todos dejan algo", True, "Añade caídas a criaturas que no las tenían."),
-        ("creatureDropChance", "Probabilidad de caída (%)", 100, "Probabilidad al añadir caídas."),
-        ("randGenerateNums", "Aleatorizar cantidades", True, "Cambia la cantidad generada por actor."),
-        ("randGenerateNumLimit", "Límite de cantidad", 4, "Máximo de entidades generadas por actor."),
-        ("randBossGenerateNums", "Aleatorizar cantidad de jefes", True, "Permite variar las cantidades de jefes."),
-        ("randBossGenerateNumLimit", "Límite de jefes", 2, "Máximo de jefes por actor."),
-        ("retainSpawners", "Conservar generadores", True, "Conserva los generadores y cambia su contenido."),
-        ("retainNonBosses", "Separar enemigos comunes", False, "Los comunes se sustituyen por comunes."),
-        ("retainBosses", "Separar jefes", True, "Los jefes se sustituyen por jefes."),
-        ("allBosses", "Solo jefes", False, "Usa jefes como candidatos de criaturas."),
-        ("retainWildPikmin", "Conservar Pikmin salvajes", True, "Mantiene sus tipos originales."),
-        ("bossesCanDrop", "Permitir jefes en caídas", True, "Incluye jefes en el conjunto de caídas."),
-        ("bossDropChance", "Probabilidad de jefes (%)", 25, "Probabilidad de incluir jefes en ese conjunto."),
-        ("noOverworldSnowfake", "Excluir Snowfake de superficie", True, "Evita su aparición al aire libre."),
-        ("asInfiniteChance", "Generadores infinitos (%)", 40, "Probabilidad de generación infinita."),
-        ("asLimit", "Límite de generador", 5, "Cantidad máxima del generador."),
-        ("asIntervalLimit", "Intervalo máximo", 30, "Segundos máximos entre generaciones."),
+    "Creatures": (
+        ("randCreatures", "Randomize enemies", True, "Replaces creatures with other creatures."),
+        ("randEnemyDrops", "Randomize enemy drops", True, "Changes the items dropped by enemies."),
+        ("allCreaturesDrop", "All creatures drop", True, "Adds drops to creatures that normally drop nothing."),
+        ("creatureDropChance", "Creature drop chance (%)", 100, "Chance of adding a drop when enabled."),
+        ("randGenerateNums", "Randomize spawn counts", True, "Varies the number of entities spawned per actor."),
+        ("randGenerateNumLimit", "Spawn count limit", 4, "Maximum entities spawned per actor."),
+        ("randBossGenerateNums", "Randomize boss counts", True, "Allows boss spawn counts to vary."),
+        ("randBossGenerateNumLimit", "Boss count limit", 2, "Maximum bosses spawned per actor."),
+        ("retainSpawners", "Retain spawners", True, "Keeps spawner actors and shuffles what they spawn."),
+        ("retainNonBosses", "Separate common enemies", False, "Replaces common enemies only with common enemies."),
+        ("retainBosses", "Separate bosses", True, "Replaces bosses only with other bosses."),
+        ("allBosses", "Bosses only", False, "Uses bosses as candidates for all creature slots."),
+        ("retainWildPikmin", "Retain wild Pikmin", True, "Keeps wild Pikmin as their original types."),
+        ("bossesCanDrop", "Allow bosses in drops", True, "Includes bosses inside the drop candidate pool."),
+        ("bossDropChance", "Boss drop chance (%)", 25, "Chance of picking a boss inside that pool."),
+        ("noOverworldSnowfake", "No overworld Snowfake", True, "Prevents Snowfake Fluttertails from spawning outdoors."),
+        ("asInfiniteChance", "Infinite spawner chance (%)", 40, "Chance a spawner becomes infinite."),
+        ("asLimit", "Spawner limit", 5, "Maximum active entities from a spawner."),
+        ("asIntervalLimit", "Max spawner interval", 30, "Maximum seconds between spawns."),
     ),
-    "Tesoros": (
-        ("randTreasures", "Aleatorizar tesoros", True, "Sustituye tesoros por otros."),
-        ("retainOSTOnions", "Conservar cebollas de Olimar", True, "Mantiene las primeras cebollas amarilla y azul de Olimar."),
-        ("randMaterialPiles", "Material extra", 0, "Variación máxima del material de cada pila. Admite valores negativos."),
+    "Treasures": (
+        ("randTreasures", "Randomize treasures", True, "Replaces treasures with other treasures."),
+        ("retainOSTOnions", "Retain Olimar onions", True, "Keeps Olimar's initial yellow and blue onions intact."),
+        ("randMaterialPiles", "Extra raw materials", 0, "Max variation per material pile (negative values allowed)."),
     ),
-    "Objetos": (
-        ("randPortals", "Aleatorizar portales", True, "Cambia los destinos de las entradas."),
-        ("randOverworldOnly", "Solo portales exteriores", True, "Limita los cambios de portal a la superficie."),
-        ("randDisabled", "Aleatorizar Pikmin excluidos", False, "Cambia los tipos permitidos en las cuevas."),
-        ("retainExits", "Conservar salidas", True, "La salida vuelve a la entrada correspondiente."),
-        ("randObjects", "Aleatorizar objetos secundarios", True, "Cambia objetos no esenciales."),
-        ("forceCaves", "Forzar cambios en cuevas", False, "Incluye objetos de cuevas. Puede afectar las rutas."),
-        ("objectsLfL", "Objetos por objetos", True, "Conserva la categoría de objeto al sustituir."),
-        ("hazardsLfL", "Riesgos por riesgos", False, "Restringe los cambios entre riesgos del suelo."),
-        ("excludeGates", "Excluir puertas", True, "Conserva las puertas."),
-        ("gatesDrop", "Puertas con caídas", False, "Permite caídas de puertas. Dandori advierte de posibles fallos."),
-        ("randObjectDrops", "Aleatorizar caídas de objetos", True, "Cambia caídas existentes."),
-        ("allObjectsDrop", "Todos los objetos dejan algo", True, "Añade caídas a objetos sin ellas."),
-        ("objectDropChance", "Probabilidad de caída (%)", 100, "Probabilidad al añadir caídas de objetos."),
-        ("objectsKeepGenerateNum", "Conservar cantidades de objetos", True, "Mantiene la cantidad al convertir objetos en criaturas."),
-        ("randStartingOnion", "Aleatorizar cebolla inicial", True, "Cambia el tipo inicial de Pikmin."),
-        ("randAllOnions", "Aleatorizar otras cebollas", True, "Cambia otros tipos de cebolla en su posición."),
-        ("startingFlarlics", "Flarlic iniciales", 3, "Cantidad de Flarlic iniciales en el puesto."),
+    "Objects": (
+        ("randPortals", "Randomize portals", True, "Shuffles cave and area portal destinations."),
+        ("randOverworldOnly", "Overworld portals only", True, "Limits portal shuffling to surface entrances."),
+        ("randDisabled", "Randomize banned Pikmin", False, "Changes which Pikmin types are allowed in caves."),
+        ("retainExits", "Retain exits", True, "Exits return to their matching entrance."),
+        ("randObjects", "Randomize objects", True, "Shuffles non-essential map objects."),
+        ("forceCaves", "Force cave object changes", False, "Includes cave objects; may affect navigation."),
+        ("objectsLfL", "Objects like-for-like", True, "Preserves object category when replacing."),
+        ("hazardsLfL", "Hazards like-for-like", False, "Restricts ground hazard swaps to other hazards."),
+        ("excludeGates", "Exclude gates", True, "Leaves gates untouched."),
+        ("gatesDrop", "Gates can drop items", False, "Allows gates to drop items; may glitch in Dandori."),
+        ("randObjectDrops", "Randomize object drops", True, "Shuffles existing object drops."),
+        ("allObjectsDrop", "All objects drop", True, "Adds drops to objects that normally drop nothing."),
+        ("objectDropChance", "Object drop chance (%)", 100, "Chance of adding a drop to objects."),
+        ("objectsKeepGenerateNum", "Keep object counts", True, "Keeps spawn count when turning an object into a creature."),
+        ("randStartingOnion", "Randomize starting onion", True, "Changes the starting Pikmin type."),
+        ("randAllOnions", "Randomize other onions", True, "Swaps other onion types at their positions."),
+        ("startingFlarlics", "Starting Flarlics", 3, "Number of starting Flarlics at camp."),
     ),
     "General": (
-        ("randMaxDrops", "Cantidad máxima por caída", 3, "Máximo de unidades de cada tipo por caída."),
-        ("dropLimitMax", "Tipos máximos por caída", 2, "Máximo de tipos diferentes por caída."),
-        ("randomiseNight", "Aleatorizar noche", True, "Usa el conjunto nocturno para las entidades nocturnas."),
-        ("rebirthInterval", "Intervalo de reaparición", 5, "Días hasta que reaparecen grupos."),
-        ("randIntFunction", "Función aleatoria", "even", "Even distribuye uniformemente. LowWeighted favorece cantidades bajas."),
+        ("randMaxDrops", "Max units per drop", 3, "Maximum units of each dropped item type."),
+        ("dropLimitMax", "Max drop types", 2, "Maximum distinct item types per drop."),
+        ("randomiseNight", "Randomize night", True, "Uses the night enemy pool during night expeditions."),
+        ("rebirthInterval", "Respawn interval (days)", 5, "Days until defeated enemy groups respawn."),
+        ("randIntFunction", "Random distribution", "even", "Even is uniform; LowWeighted favors lower numbers."),
     ),
 }
 
-GROUPS["Estadísticas"] = tuple(
-    (key + bound, label + " · " + caption, 100, "Límite del porcentaje aleatorio aplicado por entidad.")
+GROUPS["Stats"] = tuple(
+    (key + bound, f"{label} ({caption})", 100, f"{caption.capitalize()} random multiplier percent applied per entity.")
     for key, label in STAT_RANGES.items()
-    for bound, caption in (("Min", "mín."), ("Max", "máx."))
-) + (("creatureWeights", "Pesos de criaturas", {}, "Frecuencia relativa por criatura. Un peso de cero la excluye."),)
+    for bound, caption in (("Min", "min"), ("Max", "max"))
+) + (("creatureWeights", "Creature weights", {}, "Relative frequency per creature. Weight 0 excludes it."),)
 
 DEFAULTS = {key: default for entries in GROUPS.values() for key, _, default, _ in entries}
 
@@ -85,21 +85,21 @@ def yaml_options(values):
 
 def validate(values):
     if not isinstance(values, dict):
-        raise ValueError("El preset debe ser un objeto JSON.")
+        raise ValueError("Preset must be a JSON object.")
     result = dict(DEFAULTS)
     for key, value in values.items():
         if key not in DEFAULTS:
             continue
         default = DEFAULTS[key]
         if type(value) is not type(default):
-            raise ValueError(f"Valor incorrecto para {key}.")
+            raise ValueError(f"Invalid value type for {key}.")
         if type(value) is int:
             low = -999 if key == "randMaterialPiles" else 0
             high = (200 if key.endswith(("MultiplierMin", "MultiplierMax")) else
                     100 if key in ("creatureDropChance", "bossDropChance", "asInfiniteChance", "objectDropChance") else 999)
             if not low <= value <= high:
-                raise ValueError(f"{key} debe estar entre {low} y {high}.")
+                raise ValueError(f"{key} must be between {low} and {high}.")
         if key == "randIntFunction" and value not in ("even", "lowWeighted"):
-            raise ValueError("Función aleatoria desconocida.")
+            raise ValueError("Unknown random distribution function.")
         result[key] = value
     return result

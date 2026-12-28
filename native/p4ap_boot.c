@@ -593,11 +593,13 @@ void p4ap_toast_paint(uint8_t *pixels, int w, int h, int bgra) {
             }
         }
         char line1[80], line2[64];
+        const char *p4_lang = getenv("P4AP_LANG");
+        int is_es = p4_lang && (p4_lang[0] == 'e' || p4_lang[0] == 'E') && (p4_lang[1] == 's' || p4_lang[1] == 'S');
         snprintf(line1, sizeof line1, "%s", t->item);
         if (t->sender[0])
-            snprintf(line2, sizeof line2, "Enviado por %s", t->sender);
+            snprintf(line2, sizeof line2, is_es ? "Enviado por %s" : "Sent by %s", t->sender);
         else
-            snprintf(line2, sizeof line2, "Encontrado en tu partida");
+            snprintf(line2, sizeof line2, is_es ? "Encontrado en tu partida" : "Found in your world");
         float base_y = (float)(i * P4AP_TOAST_PH) + 4.5f;
         float x_shift = (float)slide / p4ap_toast_scale;
         float w1 = ui_text_wf(line1, UI_FONT_SMALL_BOLD);

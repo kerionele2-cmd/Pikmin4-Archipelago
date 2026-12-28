@@ -2,537 +2,537 @@
   {
     "key": "randCreatures",
     "option": "dandori_rand_creatures",
-    "group": "Criaturas",
-    "label": "Aleatorizar enemigos",
+    "group": "Creatures",
+    "label": "Randomize enemies",
     "default": true,
-    "description": "Sustituye criaturas por otras."
+    "description": "Replaces creatures with other creatures."
   },
   {
     "key": "randEnemyDrops",
     "option": "dandori_rand_enemy_drops",
-    "group": "Criaturas",
-    "label": "Aleatorizar caídas de enemigos",
+    "group": "Creatures",
+    "label": "Randomize enemy drops",
     "default": true,
-    "description": "Cambia los objetos que dejan los enemigos."
+    "description": "Changes the items dropped by enemies."
   },
   {
     "key": "allCreaturesDrop",
     "option": "dandori_all_creatures_drop",
-    "group": "Criaturas",
-    "label": "Todos dejan algo",
+    "group": "Creatures",
+    "label": "All creatures drop",
     "default": true,
-    "description": "Añade caídas a criaturas que no las tenían."
+    "description": "Adds drops to creatures that normally drop nothing."
   },
   {
     "key": "creatureDropChance",
     "option": "dandori_creature_drop_chance",
-    "group": "Criaturas",
-    "label": "Probabilidad de caída (%)",
+    "group": "Creatures",
+    "label": "Creature drop chance (%)",
     "default": 100,
-    "description": "Probabilidad al añadir caídas."
+    "description": "Chance of adding a drop when enabled."
   },
   {
     "key": "randGenerateNums",
     "option": "dandori_rand_generate_nums",
-    "group": "Criaturas",
-    "label": "Aleatorizar cantidades",
+    "group": "Creatures",
+    "label": "Randomize spawn counts",
     "default": true,
-    "description": "Cambia la cantidad generada por actor."
+    "description": "Varies the number of entities spawned per actor."
   },
   {
     "key": "randGenerateNumLimit",
     "option": "dandori_rand_generate_num_limit",
-    "group": "Criaturas",
-    "label": "Límite de cantidad",
+    "group": "Creatures",
+    "label": "Spawn count limit",
     "default": 4,
-    "description": "Máximo de entidades generadas por actor."
+    "description": "Maximum entities spawned per actor."
   },
   {
     "key": "randBossGenerateNums",
     "option": "dandori_rand_boss_generate_nums",
-    "group": "Criaturas",
-    "label": "Aleatorizar cantidad de jefes",
+    "group": "Creatures",
+    "label": "Randomize boss counts",
     "default": true,
-    "description": "Permite variar las cantidades de jefes."
+    "description": "Allows boss spawn counts to vary."
   },
   {
     "key": "randBossGenerateNumLimit",
     "option": "dandori_rand_boss_generate_num_limit",
-    "group": "Criaturas",
-    "label": "Límite de jefes",
+    "group": "Creatures",
+    "label": "Boss count limit",
     "default": 2,
-    "description": "Máximo de jefes por actor."
+    "description": "Maximum bosses spawned per actor."
   },
   {
     "key": "retainSpawners",
     "option": "dandori_retain_spawners",
-    "group": "Criaturas",
-    "label": "Conservar generadores",
+    "group": "Creatures",
+    "label": "Retain spawners",
     "default": true,
-    "description": "Conserva los generadores y cambia su contenido."
+    "description": "Keeps spawner actors and shuffles what they spawn."
   },
   {
     "key": "retainNonBosses",
     "option": "dandori_retain_non_bosses",
-    "group": "Criaturas",
-    "label": "Separar enemigos comunes",
+    "group": "Creatures",
+    "label": "Separate common enemies",
     "default": false,
-    "description": "Los comunes se sustituyen por comunes."
+    "description": "Replaces common enemies only with common enemies."
   },
   {
     "key": "retainBosses",
     "option": "dandori_retain_bosses",
-    "group": "Criaturas",
-    "label": "Separar jefes",
+    "group": "Creatures",
+    "label": "Separate bosses",
     "default": true,
-    "description": "Los jefes se sustituyen por jefes."
+    "description": "Replaces bosses only with other bosses."
   },
   {
     "key": "allBosses",
     "option": "dandori_all_bosses",
-    "group": "Criaturas",
-    "label": "Solo jefes",
+    "group": "Creatures",
+    "label": "Bosses only",
     "default": false,
-    "description": "Usa jefes como candidatos de criaturas."
+    "description": "Uses bosses as candidates for all creature slots."
   },
   {
     "key": "retainWildPikmin",
     "option": "dandori_retain_wild_pikmin",
-    "group": "Criaturas",
-    "label": "Conservar Pikmin salvajes",
+    "group": "Creatures",
+    "label": "Retain wild Pikmin",
     "default": true,
-    "description": "Mantiene sus tipos originales."
+    "description": "Keeps wild Pikmin as their original types."
   },
   {
     "key": "bossesCanDrop",
     "option": "dandori_bosses_can_drop",
-    "group": "Criaturas",
-    "label": "Permitir jefes en caídas",
+    "group": "Creatures",
+    "label": "Allow bosses in drops",
     "default": true,
-    "description": "Incluye jefes en el conjunto de caídas."
+    "description": "Includes bosses inside the drop candidate pool."
   },
   {
     "key": "bossDropChance",
     "option": "dandori_boss_drop_chance",
-    "group": "Criaturas",
-    "label": "Probabilidad de jefes (%)",
+    "group": "Creatures",
+    "label": "Boss drop chance (%)",
     "default": 25,
-    "description": "Probabilidad de incluir jefes en ese conjunto."
+    "description": "Chance of picking a boss inside that pool."
   },
   {
     "key": "noOverworldSnowfake",
     "option": "dandori_no_overworld_snowfake",
-    "group": "Criaturas",
-    "label": "Excluir Snowfake de superficie",
+    "group": "Creatures",
+    "label": "No overworld Snowfake",
     "default": true,
-    "description": "Evita su aparición al aire libre."
+    "description": "Prevents Snowfake Fluttertails from spawning outdoors."
   },
   {
     "key": "asInfiniteChance",
     "option": "dandori_as_infinite_chance",
-    "group": "Criaturas",
-    "label": "Generadores infinitos (%)",
+    "group": "Creatures",
+    "label": "Infinite spawner chance (%)",
     "default": 40,
-    "description": "Probabilidad de generación infinita."
+    "description": "Chance a spawner becomes infinite."
   },
   {
     "key": "asLimit",
     "option": "dandori_as_limit",
-    "group": "Criaturas",
-    "label": "Límite de generador",
+    "group": "Creatures",
+    "label": "Spawner limit",
     "default": 5,
-    "description": "Cantidad máxima del generador."
+    "description": "Maximum active entities from a spawner."
   },
   {
     "key": "asIntervalLimit",
     "option": "dandori_as_interval_limit",
-    "group": "Criaturas",
-    "label": "Intervalo máximo",
+    "group": "Creatures",
+    "label": "Max spawner interval",
     "default": 30,
-    "description": "Segundos máximos entre generaciones."
+    "description": "Maximum seconds between spawns."
   },
   {
     "key": "randTreasures",
     "option": "dandori_rand_treasures",
-    "group": "Tesoros",
-    "label": "Aleatorizar tesoros",
+    "group": "Treasures",
+    "label": "Randomize treasures",
     "default": true,
-    "description": "Sustituye tesoros por otros."
+    "description": "Replaces treasures with other treasures."
   },
   {
     "key": "retainOSTOnions",
     "option": "dandori_retain_o_s_t_onions",
-    "group": "Tesoros",
-    "label": "Conservar cebollas de Olimar",
+    "group": "Treasures",
+    "label": "Retain Olimar onions",
     "default": true,
-    "description": "Mantiene las primeras cebollas amarilla y azul de Olimar."
+    "description": "Keeps Olimar's initial yellow and blue onions intact."
   },
   {
     "key": "randMaterialPiles",
     "option": "dandori_rand_material_piles",
-    "group": "Tesoros",
-    "label": "Material extra",
+    "group": "Treasures",
+    "label": "Extra raw materials",
     "default": 0,
-    "description": "Variación máxima del material de cada pila. Admite valores negativos."
+    "description": "Max variation per material pile (negative values allowed)."
   },
   {
     "key": "randPortals",
     "option": "dandori_rand_portals",
-    "group": "Objetos",
-    "label": "Aleatorizar portales",
+    "group": "Objects",
+    "label": "Randomize portals",
     "default": true,
-    "description": "Cambia los destinos de las entradas."
+    "description": "Shuffles cave and area portal destinations."
   },
   {
     "key": "randOverworldOnly",
     "option": "dandori_rand_overworld_only",
-    "group": "Objetos",
-    "label": "Solo portales exteriores",
+    "group": "Objects",
+    "label": "Overworld portals only",
     "default": true,
-    "description": "Limita los cambios de portal a la superficie."
+    "description": "Limits portal shuffling to surface entrances."
   },
   {
     "key": "randDisabled",
     "option": "dandori_rand_disabled",
-    "group": "Objetos",
-    "label": "Aleatorizar Pikmin excluidos",
+    "group": "Objects",
+    "label": "Randomize banned Pikmin",
     "default": false,
-    "description": "Cambia los tipos permitidos en las cuevas."
+    "description": "Changes which Pikmin types are allowed in caves."
   },
   {
     "key": "retainExits",
     "option": "dandori_retain_exits",
-    "group": "Objetos",
-    "label": "Conservar salidas",
+    "group": "Objects",
+    "label": "Retain exits",
     "default": true,
-    "description": "La salida vuelve a la entrada correspondiente."
+    "description": "Exits return to their matching entrance."
   },
   {
     "key": "randObjects",
     "option": "dandori_rand_objects",
-    "group": "Objetos",
-    "label": "Aleatorizar objetos secundarios",
+    "group": "Objects",
+    "label": "Randomize objects",
     "default": true,
-    "description": "Cambia objetos no esenciales."
+    "description": "Shuffles non-essential map objects."
   },
   {
     "key": "forceCaves",
     "option": "dandori_force_caves",
-    "group": "Objetos",
-    "label": "Forzar cambios en cuevas",
+    "group": "Objects",
+    "label": "Force cave object changes",
     "default": false,
-    "description": "Incluye objetos de cuevas. Puede afectar las rutas."
+    "description": "Includes cave objects; may affect navigation."
   },
   {
     "key": "objectsLfL",
     "option": "dandori_objects_lf_l",
-    "group": "Objetos",
-    "label": "Objetos por objetos",
+    "group": "Objects",
+    "label": "Objects like-for-like",
     "default": true,
-    "description": "Conserva la categoría de objeto al sustituir."
+    "description": "Preserves object category when replacing."
   },
   {
     "key": "hazardsLfL",
     "option": "dandori_hazards_lf_l",
-    "group": "Objetos",
-    "label": "Riesgos por riesgos",
+    "group": "Objects",
+    "label": "Hazards like-for-like",
     "default": false,
-    "description": "Restringe los cambios entre riesgos del suelo."
+    "description": "Restricts ground hazard swaps to other hazards."
   },
   {
     "key": "excludeGates",
     "option": "dandori_exclude_gates",
-    "group": "Objetos",
-    "label": "Excluir puertas",
+    "group": "Objects",
+    "label": "Exclude gates",
     "default": true,
-    "description": "Conserva las puertas."
+    "description": "Leaves gates untouched."
   },
   {
     "key": "gatesDrop",
     "option": "dandori_gates_drop",
-    "group": "Objetos",
-    "label": "Puertas con caídas",
+    "group": "Objects",
+    "label": "Gates can drop items",
     "default": false,
-    "description": "Permite caídas de puertas. Dandori advierte de posibles fallos."
+    "description": "Allows gates to drop items; may glitch in Dandori."
   },
   {
     "key": "randObjectDrops",
     "option": "dandori_rand_object_drops",
-    "group": "Objetos",
-    "label": "Aleatorizar caídas de objetos",
+    "group": "Objects",
+    "label": "Randomize object drops",
     "default": true,
-    "description": "Cambia caídas existentes."
+    "description": "Shuffles existing object drops."
   },
   {
     "key": "allObjectsDrop",
     "option": "dandori_all_objects_drop",
-    "group": "Objetos",
-    "label": "Todos los objetos dejan algo",
+    "group": "Objects",
+    "label": "All objects drop",
     "default": true,
-    "description": "Añade caídas a objetos sin ellas."
+    "description": "Adds drops to objects that normally drop nothing."
   },
   {
     "key": "objectDropChance",
     "option": "dandori_object_drop_chance",
-    "group": "Objetos",
-    "label": "Probabilidad de caída (%)",
+    "group": "Objects",
+    "label": "Object drop chance (%)",
     "default": 100,
-    "description": "Probabilidad al añadir caídas de objetos."
+    "description": "Chance of adding a drop to objects."
   },
   {
     "key": "objectsKeepGenerateNum",
     "option": "dandori_objects_keep_generate_num",
-    "group": "Objetos",
-    "label": "Conservar cantidades de objetos",
+    "group": "Objects",
+    "label": "Keep object counts",
     "default": true,
-    "description": "Mantiene la cantidad al convertir objetos en criaturas."
+    "description": "Keeps spawn count when turning an object into a creature."
   },
   {
     "key": "randStartingOnion",
     "option": "dandori_rand_starting_onion",
-    "group": "Objetos",
-    "label": "Aleatorizar cebolla inicial",
+    "group": "Objects",
+    "label": "Randomize starting onion",
     "default": true,
-    "description": "Cambia el tipo inicial de Pikmin."
+    "description": "Changes the starting Pikmin type."
   },
   {
     "key": "randAllOnions",
     "option": "dandori_rand_all_onions",
-    "group": "Objetos",
-    "label": "Aleatorizar otras cebollas",
+    "group": "Objects",
+    "label": "Randomize other onions",
     "default": true,
-    "description": "Cambia otros tipos de cebolla en su posición."
+    "description": "Swaps other onion types at their positions."
   },
   {
     "key": "startingFlarlics",
     "option": "dandori_starting_flarlics",
-    "group": "Objetos",
-    "label": "Flarlic iniciales",
+    "group": "Objects",
+    "label": "Starting Flarlics",
     "default": 3,
-    "description": "Cantidad de Flarlic iniciales en el puesto."
+    "description": "Number of starting Flarlics at camp."
   },
   {
     "key": "randMaxDrops",
     "option": "dandori_rand_max_drops",
     "group": "General",
-    "label": "Cantidad máxima por caída",
+    "label": "Max units per drop",
     "default": 3,
-    "description": "Máximo de unidades de cada tipo por caída."
+    "description": "Maximum units of each dropped item type."
   },
   {
     "key": "dropLimitMax",
     "option": "dandori_drop_limit_max",
     "group": "General",
-    "label": "Tipos máximos por caída",
+    "label": "Max drop types",
     "default": 2,
-    "description": "Máximo de tipos diferentes por caída."
+    "description": "Maximum distinct item types per drop."
   },
   {
     "key": "randomiseNight",
     "option": "dandori_randomise_night",
     "group": "General",
-    "label": "Aleatorizar noche",
+    "label": "Randomize night",
     "default": true,
-    "description": "Usa el conjunto nocturno para las entidades nocturnas."
+    "description": "Uses the night enemy pool during night expeditions."
   },
   {
     "key": "rebirthInterval",
     "option": "dandori_rebirth_interval",
     "group": "General",
-    "label": "Intervalo de reaparición",
+    "label": "Respawn interval (days)",
     "default": 5,
-    "description": "Días hasta que reaparecen grupos."
+    "description": "Days until defeated enemy groups respawn."
   },
   {
     "key": "randIntFunction",
     "option": "dandori_rand_int_function",
     "group": "General",
-    "label": "Función aleatoria",
+    "label": "Random distribution",
     "default": "even",
-    "description": "Even distribuye uniformemente. LowWeighted favorece cantidades bajas."
+    "description": "Even is uniform; LowWeighted favors lower numbers."
   },
   {
     "key": "creatureWeightMultiplierMin",
     "option": "dandori_creature_weight_multiplier_min",
-    "group": "Estadísticas",
-    "label": "Peso de criaturas · mín.",
+    "group": "Stats",
+    "label": "Creature weight (min)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Min random multiplier percent applied per entity."
   },
   {
     "key": "creatureWeightMultiplierMax",
     "option": "dandori_creature_weight_multiplier_max",
-    "group": "Estadísticas",
-    "label": "Peso de criaturas · máx.",
+    "group": "Stats",
+    "label": "Creature weight (max)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Max random multiplier percent applied per entity."
   },
   {
     "key": "healthMultiplierMin",
     "option": "dandori_health_multiplier_min",
-    "group": "Estadísticas",
-    "label": "Salud de criaturas · mín.",
+    "group": "Stats",
+    "label": "Creature health (min)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Min random multiplier percent applied per entity."
   },
   {
     "key": "healthMultiplierMax",
     "option": "dandori_health_multiplier_max",
-    "group": "Estadísticas",
-    "label": "Salud de criaturas · máx.",
+    "group": "Stats",
+    "label": "Creature health (max)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Max random multiplier percent applied per entity."
   },
   {
     "key": "creatureSparkliumMultiplierMin",
     "option": "dandori_creature_sparklium_multiplier_min",
-    "group": "Estadísticas",
-    "label": "Sparklium de criaturas · mín.",
+    "group": "Stats",
+    "label": "Creature Sparklium (min)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Min random multiplier percent applied per entity."
   },
   {
     "key": "creatureSparkliumMultiplierMax",
     "option": "dandori_creature_sparklium_multiplier_max",
-    "group": "Estadísticas",
-    "label": "Sparklium de criaturas · máx.",
+    "group": "Stats",
+    "label": "Creature Sparklium (max)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Max random multiplier percent applied per entity."
   },
   {
     "key": "treasureWeightMultiplierMin",
     "option": "dandori_treasure_weight_multiplier_min",
-    "group": "Estadísticas",
-    "label": "Peso de tesoros · mín.",
+    "group": "Stats",
+    "label": "Treasure weight (min)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Min random multiplier percent applied per entity."
   },
   {
     "key": "treasureWeightMultiplierMax",
     "option": "dandori_treasure_weight_multiplier_max",
-    "group": "Estadísticas",
-    "label": "Peso de tesoros · máx.",
+    "group": "Stats",
+    "label": "Treasure weight (max)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Max random multiplier percent applied per entity."
   },
   {
     "key": "sproutMultiplierMin",
     "option": "dandori_sprout_multiplier_min",
-    "group": "Estadísticas",
-    "label": "Brotes · mín.",
+    "group": "Stats",
+    "label": "Sprout yield (min)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Min random multiplier percent applied per entity."
   },
   {
     "key": "sproutMultiplierMax",
     "option": "dandori_sprout_multiplier_max",
-    "group": "Estadísticas",
-    "label": "Brotes · máx.",
+    "group": "Stats",
+    "label": "Sprout yield (max)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Max random multiplier percent applied per entity."
   },
   {
     "key": "shopMultiplierMin",
     "option": "dandori_shop_multiplier_min",
-    "group": "Estadísticas",
-    "label": "Precios de tienda · mín.",
+    "group": "Stats",
+    "label": "Shop prices (min)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Min random multiplier percent applied per entity."
   },
   {
     "key": "shopMultiplierMax",
     "option": "dandori_shop_multiplier_max",
-    "group": "Estadísticas",
-    "label": "Precios de tienda · máx.",
+    "group": "Stats",
+    "label": "Shop prices (max)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Max random multiplier percent applied per entity."
   },
   {
     "key": "shopUnlockMultiplierMin",
     "option": "dandori_shop_unlock_multiplier_min",
-    "group": "Estadísticas",
-    "label": "Requisitos de tienda · mín.",
+    "group": "Stats",
+    "label": "Shop unlock requirements (min)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Min random multiplier percent applied per entity."
   },
   {
     "key": "shopUnlockMultiplierMax",
     "option": "dandori_shop_unlock_multiplier_max",
-    "group": "Estadísticas",
-    "label": "Requisitos de tienda · máx.",
+    "group": "Stats",
+    "label": "Shop unlock requirements (max)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Max random multiplier percent applied per entity."
   },
   {
     "key": "freezeMultiplierMin",
     "option": "dandori_freeze_multiplier_min",
-    "group": "Estadísticas",
-    "label": "Acumulación de hielo · mín.",
+    "group": "Stats",
+    "label": "Freeze buildup (min)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Min random multiplier percent applied per entity."
   },
   {
     "key": "freezeMultiplierMax",
     "option": "dandori_freeze_multiplier_max",
-    "group": "Estadísticas",
-    "label": "Acumulación de hielo · máx.",
+    "group": "Stats",
+    "label": "Freeze buildup (max)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Max random multiplier percent applied per entity."
   },
   {
     "key": "freezeDamageMultiplierMin",
     "option": "dandori_freeze_damage_multiplier_min",
-    "group": "Estadísticas",
-    "label": "Daño al congelar · mín.",
+    "group": "Stats",
+    "label": "Freeze damage (min)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Min random multiplier percent applied per entity."
   },
   {
     "key": "freezeDamageMultiplierMax",
     "option": "dandori_freeze_damage_multiplier_max",
-    "group": "Estadísticas",
-    "label": "Daño al congelar · máx.",
+    "group": "Stats",
+    "label": "Freeze damage (max)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Max random multiplier percent applied per entity."
   },
   {
     "key": "purpleDirectHitMultiplierMin",
     "option": "dandori_purple_direct_hit_multiplier_min",
-    "group": "Estadísticas",
-    "label": "Impacto púrpura · mín.",
+    "group": "Stats",
+    "label": "Purple direct hit (min)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Min random multiplier percent applied per entity."
   },
   {
     "key": "purpleDirectHitMultiplierMax",
     "option": "dandori_purple_direct_hit_multiplier_max",
-    "group": "Estadísticas",
-    "label": "Impacto púrpura · máx.",
+    "group": "Stats",
+    "label": "Purple direct hit (max)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Max random multiplier percent applied per entity."
   },
   {
     "key": "poisonDamageMultiplierMin",
     "option": "dandori_poison_damage_multiplier_min",
-    "group": "Estadísticas",
-    "label": "Daño de veneno · mín.",
+    "group": "Stats",
+    "label": "Poison damage (min)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Min random multiplier percent applied per entity."
   },
   {
     "key": "poisonDamageMultiplierMax",
     "option": "dandori_poison_damage_multiplier_max",
-    "group": "Estadísticas",
-    "label": "Daño de veneno · máx.",
+    "group": "Stats",
+    "label": "Poison damage (max)",
     "default": 100,
-    "description": "Límite del porcentaje aleatorio aplicado por entidad."
+    "description": "Max random multiplier percent applied per entity."
   },
   {
     "key": "creatureWeights",
     "option": "dandori_creature_weights",
-    "group": "Estadísticas",
-    "label": "Pesos de criaturas",
+    "group": "Stats",
+    "label": "Creature weights",
     "default": {},
-    "description": "Frecuencia relativa por criatura. Un peso de cero la excluye."
+    "description": "Relative frequency per creature. Weight 0 excludes it."
   }
 ]

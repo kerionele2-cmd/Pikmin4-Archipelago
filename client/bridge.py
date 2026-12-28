@@ -38,38 +38,75 @@ def _wrap_mission_text(text: str, width: int = 36) -> str:
     return "\r\n".join(textwrap.wrap(text, width=width))
 
 
-def goal_message(goal: dict) -> str:
-    """Spanish objective text wrapped for the in-game first-mission card."""
+def goal_message(goal: dict, lang: str = "es") -> str:
+    """Objective text (EN or ES) wrapped for the in-game first-mission card."""
+    en = str(lang or "es").lower().startswith("en")
     if not isinstance(goal, dict):
-        return _wrap_mission_text("Conecta con Archipelago para cargar el objetivo de esta partida.")
+        return _wrap_mission_text(
+            "Connect to Archipelago to load this seed's goal." if en
+            else "Conecta con Archipelago para cargar el objetivo de esta partida."
+        )
     kind = goal.get("type")
     if kind == "treasure_hunt":
         count = goal.get("required")
         if type(count) is int and count > 0:
-            return _wrap_mission_text(f"Objetivo AP: reúne {count} tesoros (Treasure Token) para completar la partida.")
+            return _wrap_mission_text(
+                f"AP Goal: collect {count} Treasure Tokens to complete the seed." if en
+                else f"Objetivo AP: reúne {count} tesoros (Treasure Token) para completar la partida."
+            )
     if kind == "unlock_areas":
         ids = goal.get("item_ids", []) if isinstance(goal.get("item_ids"), list) else []
         req = goal.get("required")
         count = req if (type(req) is int and req > 0) else len(ids)
         if count and len(ids) and count < len(ids):
-            return _wrap_mission_text(f"Objetivo AP: desbloquea {count} de las {len(ids)} áreas de la partida para ganar.")
+            return _wrap_mission_text(
+                f"AP Goal: unlock {count} of {len(ids)} areas to win." if en
+                else f"Objetivo AP: desbloquea {count} de las {len(ids)} áreas de la partida para ganar."
+            )
         if count:
-            return _wrap_mission_text(f"Objetivo AP: desbloquea las {count} áreas de la partida para completar el objetivo.")
-        return _wrap_mission_text("Objetivo AP: desbloquea todas las áreas de la partida para completar el objetivo.")
+            return _wrap_mission_text(
+                f"AP Goal: unlock all {count} areas to complete the seed." if en
+                else f"Objetivo AP: desbloquea las {count} áreas de la partida para completar el objetivo."
+            )
+        return _wrap_mission_text(
+            "AP Goal: unlock every area pass to complete the seed." if en
+            else "Objetivo AP: desbloquea todas las áreas de la partida para completar el objetivo."
+        )
     if kind == "progressive_areas":
         count = goal.get("required", 1)
         if type(count) is int and count > 1:
-            return _wrap_mission_text(f"Objetivo AP: consigue {count} Pases de área para desbloquear las zonas y ganar.")
-        return _wrap_mission_text("Objetivo AP: consigue 1 Pase de área para desbloquear la siguiente zona y ganar.")
+            return _wrap_mission_text(
+                f"AP Goal: collect {count} Area Passes to unlock zones and win." if en
+                else f"Objetivo AP: consigue {count} Pases de área para desbloquear las zonas y ganar."
+            )
+        return _wrap_mission_text(
+            "AP Goal: collect 1 Area Pass to unlock the next zone and win." if en
+            else "Objetivo AP: consigue 1 Pase de área para desbloquear la siguiente zona y ganar."
+        )
     if kind == "expand_field":
-        return _wrap_mission_text("Objetivo AP: consigue 8 Flarlic para ampliar tu escuadrón a 100 y completar la partida.")
+        return _wrap_mission_text(
+            "AP Goal: collect 8 Flarlic to raise your squad cap to 100." if en
+            else "Objetivo AP: consigue 8 Flarlic para ampliar tu escuadrón a 100 y completar la partida."
+        )
     if kind == "rescue_olimar":
-        return _wrap_mission_text("Objetivo AP: rescata al Capitán Olimar en Refugio del héroe para ganar.")
+        return _wrap_mission_text(
+            "AP Goal: rescue Captain Olimar in Hero's Hideaway to win." if en
+            else "Objetivo AP: rescata al Capitán Olimar en Refugio del héroe para ganar."
+        )
     if kind == "olimar_shipwreck":
-        return _wrap_mission_text("Objetivo AP: completa La odisea de Olimar (15 días) para ganar.")
+        return _wrap_mission_text(
+            "AP Goal: complete Olimar's Shipwreck Tale (15 days) to win." if en
+            else "Objetivo AP: completa La odisea de Olimar (15 días) para ganar."
+        )
     if kind == "defeat_louie":
-        return _wrap_mission_text("Objetivo AP: derrota a Louie en Caverna del Rey para ganar.")
-    return _wrap_mission_text("Completa el objetivo configurado para esta partida de Archipelago.")
+        return _wrap_mission_text(
+            "AP Goal: defeat Louie in Cavern for a King to win." if en
+            else "Objetivo AP: derrota a Louie en Caverna del Rey para ganar."
+        )
+    return _wrap_mission_text(
+        "Complete the configured Archipelago goal for this seed." if en
+        else "Completa el objetivo configurado para esta partida de Archipelago."
+    )
 
 
 def write_snapshot(path: Path, data: dict) -> None:

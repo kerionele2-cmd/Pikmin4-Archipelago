@@ -51,9 +51,9 @@ def shader_translator(config: dict) -> Path:
 
 
 def seed_signature(config: dict) -> str:
-    keys = ("name", "area_scope", "goal", "treasure_goal_percentage", "creature_activity", "randomizer", "area_unlocks",
+    keys = ("name", "area_scope", "goal", "treasure_goal_percentage", "area_goal_percentage", "creature_activity", "randomizer", "area_unlocks",
             "include_olimar", "include_caves", "include_command_post", "creaturesanity", "individual_cave_keys", "story_logic",
-            "story_components", "onion_logic", "flarlic_logic", "rescue_logic", "oatchi_logic", "include_night", "surface_treasures",
+            "story_components", "onion_logic", "randomize_red_onion", "flarlic_logic", "rescue_logic", "oatchi_logic", "include_night", "surface_treasures",
             "pass_placement", "key_placement", "story_placement", "token_placement",
             "auto_checks", "exploration_checks", "wild_pikmin_checks", "dandori_preset", "dandori_yaml")
     return hashlib.sha256(json.dumps({key: config.get(key) for key in keys}, sort_keys=True).encode()).hexdigest()
@@ -146,13 +146,14 @@ def local_seed(config: dict, new_seed: bool) -> Path:
                      "goal": config.get("goal", "treasure_hunt"),
                      "creature_activity": config.get("creature_activity", "normal"),
                      "treasure_goal_percentage": config.get("treasure_goal_percentage", 50),
+                     "area_goal_percentage": config.get("area_goal_percentage", 100),
                      "randomizer": config.get("randomizer", "multiworld"),
                       "area_unlocks": config.get("area_unlocks", "individual"),
                       **{key: config.get(key, False) for key in
                          ("include_olimar", "include_caves", "include_command_post", "creaturesanity", "individual_cave_keys", "story_logic",
                           "exploration_checks", "wild_pikmin_checks")},
                      **({key: config.get(key, False) for key in
-                         ("story_components", "onion_logic", "flarlic_logic", "rescue_logic",
+                         ("story_components", "onion_logic", "randomize_red_onion", "flarlic_logic", "rescue_logic",
                           "oatchi_logic", "include_night", "surface_treasures")} if config.get("story_components") else {}),
                      **{key: config[key] for key in ("pass_placement", "key_placement",
                                                       "story_placement", "token_placement") if key in config},
@@ -230,6 +231,11 @@ def launch(config: dict, new_seed: bool = False) -> None:
     env["PYTHONPATH"] = config.get("ap_root", "")
     env["SKIP_REQUIREMENTS_UPDATE"] = "1"
     env["P4AP_BRIDGE_DIR"] = str(bridge)
+    try:
+        from tools.i18n import resolve_lang
+    except ImportError:
+        from i18n import resolve_lang
+    env["P4AP_LANG"] = resolve_lang(config.get("language", "auto"))
     if os.environ.get("P4AP_LAUNCHER_STATE"):
         env["P4AP_HEADLESS_CLIENT"] = "1"
     use_standalone = (

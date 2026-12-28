@@ -78,7 +78,7 @@ def build_from_appikmin4(
     """Generate mission.pak (and maps.utoc/maps.ucas when configured) from .appikmin4."""
     data = load_appikmin4(patch_file, check_version=check_version)
     output_dir.mkdir(parents=True, exist_ok=True)
-    goal_text = goal_message(data["goal"])
+    goal_text = goal_message(data["goal"], lang=os.environ.get("P4AP_LANG", "en"))
     pak_path = build_mission_pak(romfs, output_dir, goal_text)
 
     maps_built = False

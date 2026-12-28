@@ -109,7 +109,7 @@ def evaluate_location(
             missing.append("Blue Onion")
 
     # 5. Creaturesanity / encounter combat logic (mirrors worlds/pikmin4/__init__.py)
-    if category == "Criaturas" and "Defeat encounter" in name:
+    if category in ("Criaturas", "Creatures") and "Defeat encounter" in name:
         tier = AREA_TIERS.get(area, 2)
         if comps.get("oatchi_logic") and counts.get("Oatchi Rush", 0) < 1:
             missing.append("Oatchi Rush")
@@ -168,6 +168,12 @@ KEY_ITEM_BADGES = (
     ("Yonny Rescued", "Yonny", "#63e6be"),
     ("Leafling Rescued", "Leaf.", "#63e6be"),
 )
+
+
+def badge_label(item_name: str, fallback: str, lang: str = "en") -> str:
+    """Return localized compact badge text for an inventory item."""
+    from tools.i18n import BADGE_LABELS
+    return BADGE_LABELS.get(lang, BADGE_LABELS["en"]).get(item_name, fallback)
 
 
 def field_cap_from_counts(counts: dict[str, int]) -> int:

@@ -7,17 +7,17 @@ BOSS_NAMES = ('BigFrog', 'BigKingChappy', 'BokeNameko', 'DamagumoCannon', 'Demej
 NIGHT_NAMES = ('Arikui', 'Baby', 'BigChappy', 'BigKingChappy', 'Chappy', 'Dodoro', 'DodoroEgg', 'HageDamagumo', 'IceChappy', 'IceKochappy', 'IceMar', 'Kajiokoshi', 'KareHambo', 'Kemekuji', 'KingChappy', 'KinoKajiokoshi', 'KinoKochappy', 'Kochappy', 'KumaChappy', 'KumaKochappy', 'Namazu', 'NightBaby', 'NightChappy', 'NightFireChappy', 'NightFrog', 'NightKaburi', 'NightKareHambo', 'NightKochappy', 'NightMar', 'NightTobiKaburi', 'NightTobinko', 'Rusher', 'TenKochappy', 'TentenChappy', 'UjinkoB')
 
 STAT_RANGES = {
-    "creatureWeightMultiplier": "Peso de criaturas",
-    "healthMultiplier": "Salud de criaturas",
-    "creatureSparkliumMultiplier": "Sparklium de criaturas",
-    "treasureWeightMultiplier": "Peso de tesoros",
-    "sproutMultiplier": "Brotes",
-    "shopMultiplier": "Precios de tienda",
-    "shopUnlockMultiplier": "Requisitos de tienda",
-    "freezeMultiplier": "Acumulación de hielo",
-    "freezeDamageMultiplier": "Daño al congelar",
-    "purpleDirectHitMultiplier": "Impacto púrpura",
-    "poisonDamageMultiplier": "Daño de veneno",
+    "creatureWeightMultiplier": "Creature weight",
+    "healthMultiplier": "Creature health",
+    "creatureSparkliumMultiplier": "Creature Sparklium",
+    "treasureWeightMultiplier": "Treasure weight",
+    "sproutMultiplier": "Sprout yield",
+    "shopMultiplier": "Shop prices",
+    "shopUnlockMultiplier": "Shop unlock requirements",
+    "freezeMultiplier": "Freeze buildup",
+    "freezeDamageMultiplier": "Freeze damage",
+    "purpleDirectHitMultiplier": "Purple direct hit",
+    "poisonDamageMultiplier": "Poison damage",
 }
 
 
@@ -43,31 +43,31 @@ def availability(values):
                 reasons[key] = reason
 
     require(("randOverworldOnly", "randDisabled", "retainExits"), ("randPortals",),
-            "Activa Aleatorizar portales para usar este ajuste.")
+            "Enable Randomize Portals to use this setting.")
     require(("forceCaves", "objectsLfL", "hazardsLfL", "excludeGates", "gatesDrop",
              "randObjectDrops", "allObjectsDrop", "objectsKeepGenerateNum", "randMaterialPiles"),
-            ("randObjects",), "Activa Aleatorizar objetos para usar este ajuste.")
+            ("randObjects",), "Enable Randomize Objects to use this setting.")
     require(("objectDropChance",), ("allObjectsDrop",),
-            "Activa Todos los objetos dejan algo para usar este ajuste.")
+            "Enable All Objects Drop to use this setting.")
     require(("retainOSTOnions",), ("randAllOnions",),
-            "Activa Aleatorizar otras cebollas para usar este ajuste.")
+            "Enable Randomize Other Onions to use this setting.")
     changes = ("randCreatures", "randObjects")
     require(("randEnemyDrops", "allCreaturesDrop", "randGenerateNums", "randBossGenerateNums",
              "retainSpawners", "retainNonBosses", "retainBosses", "allBosses",
              "retainWildPikmin", "bossesCanDrop", "noOverworldSnowfake",
              "asInfiniteChance", "asLimit", "asIntervalLimit"), changes,
-            "Activa la aleatorización de criaturas u objetos para usar este ajuste.")
+            "Enable Randomize Creatures or Objects to use this setting.")
     require(("creatureDropChance",), ("allCreaturesDrop",),
-            "Activa Todos dejan algo para usar este ajuste.")
+            "Enable All Creatures Drop to use this setting.")
     require(("randGenerateNumLimit",), ("randGenerateNums",),
-            "Activa Aleatorizar cantidades para usar este límite.")
+            "Enable Randomize Spawn Counts to use this limit.")
     require(("randBossGenerateNumLimit",), ("randBossGenerateNums",),
-            "Activa Aleatorizar cantidad de jefes para usar este límite.")
+            "Enable Randomize Boss Counts to use this limit.")
     require(("bossDropChance",), ("bossesCanDrop",),
-            "Activa Permitir jefes en caídas para usar esta probabilidad.")
+            "Enable Allow Bosses in Drops to use this chance.")
     if enabled("allBosses"):
-        reasons["retainNonBosses"] = "Se ignora cuando Solo jefes está activado."
-        reasons["retainBosses"] = "Se ignora cuando Solo jefes está activado."
+        reasons["retainNonBosses"] = "Ignored when Bosses Only is enabled."
+        reasons["retainBosses"] = "Ignored when Bosses Only is enabled."
     return reasons
 
 
@@ -81,47 +81,47 @@ def prepare_settings(values, defaults):
                 "randMaxDrops", "dropLimitMax")
     for key in positive:
         if key not in inactive and result[key] < 1:
-            raise ValueError(f"{key} debe ser al menos 1.")
+            raise ValueError(f"{key} must be at least 1.")
     if not 0 <= result["startingFlarlics"] <= 8:
-        raise ValueError("Flarlic iniciales debe estar entre 0 y 8.")
+        raise ValueError("startingFlarlics must be between 0 and 8.")
     for key, label in STAT_RANGES.items():
         low, high = result[key + "Min"], result[key + "Max"]
         if not 0 <= low <= high <= 200:
-            raise ValueError(f"{label} requiere límites entre 0 y 200, de menor a mayor.")
+            raise ValueError(f"{label} requires bounds between 0 and 200, min <= max.")
     weights = result["creatureWeights"]
     if not isinstance(weights, dict) or any(
         not isinstance(key, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", key)
         or type(value) is not int or not 0 <= value <= 100
         for key, value in weights.items()
     ):
-        raise ValueError("Los pesos requieren nombres internos y valores enteros entre 0 y 100.")
+        raise ValueError("Creature weights require internal names and integer values from 0 to 100.")
     if any(key not in CREATURE_NAMES for key in weights):
-        raise ValueError("Hay nombres de criaturas desconocidos.")
+        raise ValueError("Unknown creature names in weights.")
     if not any(weights.get(key, 1) for key in CREATURE_NAMES):
-        raise ValueError("Debe quedar al menos una criatura con peso positivo.")
+        raise ValueError("At least one creature must have a positive weight.")
     if result["randCreatures"] and (result["allBosses"] or result["retainBosses"]):
         if not any(weights.get(key, 1) for key in BOSS_NAMES):
-            raise ValueError("La configuración de jefes requiere al menos un jefe con peso positivo.")
+            raise ValueError("Boss settings require at least one boss with a positive weight.")
     if result["randomiseNight"] and (result["randCreatures"] or result["randObjects"]):
         if not any(weights.get(key, 1) for key in NIGHT_NAMES):
-            raise ValueError("La noche requiere al menos una criatura nocturna con peso positivo.")
+            raise ValueError("Night expeditions require at least one night creature with a positive weight.")
     return result
 
 
 def warnings(values, story_logic):
     messages = []
     if values["randPortals"]:
-        messages.append("Los portales aleatorios pueden romper las rutas de la lógica AP.")
+        messages.append("Random portals can break AP logic routes.")
     if values["randDisabled"]:
-        messages.append("Cambiar los Pikmin permitidos en cuevas puede bloquear rutas.")
+        messages.append("Shuffling allowed cave Pikmin can softlock routes.")
     if values["forceCaves"]:
-        messages.append("Los cambios forzados en cuevas pueden bloquear rutas.")
+        messages.append("Forced cave object changes can softlock routes.")
     if values["gatesDrop"]:
-        messages.append("Las caídas de puertas pueden causar fallos del generador.")
+        messages.append("Gate drops may cause generator glitches.")
     try:
         starting_flarlics = int(values["startingFlarlics"])
     except (ValueError, TypeError):
         starting_flarlics = 0
     if story_logic and (values["randStartingOnion"] or values["randAllOnions"] or starting_flarlics > 0):
-        messages.append("Las cebollas o Flarlic iniciales aleatorios pueden diferir de la progresión AP.")
+        messages.append("Random starting Onions or Flarlic may conflict with AP progression.")
     return messages

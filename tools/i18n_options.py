@@ -1,0 +1,471 @@
+"""Bilingual (EN / ES) metadata for the Option Creator (AP + Dandori options)."""
+
+from __future__ import annotations
+
+UI_TEXT = {
+    "en": {
+        "preset_balanced": "Balanced AP",
+        "preset_chaos": "Chaos",
+        "preset_vanilla": "Vanilla",
+        "preset_reset": "Reset",
+        "search_ph": "Filter options…",
+        "matches_fmt": "{n} shown",
+        "btn_import": "Import JSON",
+        "btn_export": "Export JSON",
+        "btn_from_room": "From AP room",
+        "btn_export_yaml": "Export YAML",
+        "lbl_slot": "Slot:",
+        "summary_ok": "Balanced configuration ready to export.",
+        "summary_goal": "Goal",
+        "summary_areas": "Areas",
+        "summary_caves": "Caves",
+        "summary_red": "Red Onion",
+        "summary_dandori": "Dandori",
+        "summary_on": "ON",
+        "summary_off": "OFF",
+        "summary_rand": "Rand",
+        "summary_start": "Start",
+        "weights_edit": "Edit weights…",
+        "weights_title": "Creature Weights",
+        "weights_hint": "Weight 0 excludes a creature. Default weight is 1.",
+        "weights_col_creature": "Creature",
+        "weights_col_weight": "Weight",
+        "weights_apply": "Apply",
+        "weights_reset": "Reset all",
+        "weights_save": "Save",
+        "weights_err_title": "Weights",
+        "weights_err_range": "Select a creature and enter a value between 0 and 100.",
+        "preset_err_title": "Preset",
+        "room_err_title": "Room preset",
+        "room_need_conn": "Connect to an AP room first.",
+        "warn_common_boss": "Common enemies can become bosses (enable Separate common enemies to prevent it).",
+        "warn_rand_qty": "Random spawn counts active (limit {n}).",
+        "warn_boss_qty": "Bosses can multiply (limit {n}).",
+        "warn_portals": "Random portals can break AP logic routes.",
+        "warn_disabled": "Shuffling allowed cave Pikmin can softlock routes.",
+        "warn_force_caves": "Forced cave object changes can softlock routes.",
+        "warn_gates_drop": "Gate drops may cause generator glitches.",
+        "warn_starting": "Random starting Onions or Flarlic may conflict with AP progression.",
+        "all_options_empty": "No options match your search filter.",
+        "cat_header_count": "{n} options",
+        "badge_experimental": "EXP",
+        "badge_dandori": "DANDORI",
+        "auto_note": "Note: map-based checks are synced automatically with your YAML on generation.",
+    },
+    "es": {
+        "preset_balanced": "AP Equilibrado",
+        "preset_chaos": "Caótico",
+        "preset_vanilla": "Vanilla",
+        "preset_reset": "Restablecer",
+        "search_ph": "Filtrar opciones…",
+        "matches_fmt": "{n} visibles",
+        "btn_import": "Importar JSON",
+        "btn_export": "Exportar JSON",
+        "btn_from_room": "De sala AP",
+        "btn_export_yaml": "Exportar YAML",
+        "lbl_slot": "Slot:",
+        "summary_ok": "Configuración equilibrada y lista para exportar.",
+        "summary_goal": "Meta",
+        "summary_areas": "Áreas",
+        "summary_caves": "Cuevas",
+        "summary_red": "Cebolla roja",
+        "summary_dandori": "Dandori",
+        "summary_on": "SÍ",
+        "summary_off": "NO",
+        "summary_rand": "Rand",
+        "summary_start": "Inicial",
+        "weights_edit": "Editar pesos…",
+        "weights_title": "Pesos de criaturas",
+        "weights_hint": "Peso 0 excluye la criatura. El valor inicial es 1.",
+        "weights_col_creature": "Criatura",
+        "weights_col_weight": "Peso",
+        "weights_apply": "Aplicar",
+        "weights_reset": "Restablecer",
+        "weights_save": "Guardar",
+        "weights_err_title": "Pesos",
+        "weights_err_range": "Selecciona una criatura y un valor entre 0 y 100.",
+        "preset_err_title": "Preset",
+        "room_err_title": "Configuración de sala",
+        "room_need_conn": "Conecta una sala AP primero.",
+        "warn_common_boss": "Comunes pueden convertirse en jefes (activa Separar enemigos comunes).",
+        "warn_rand_qty": "Cantidades aleatorias activas (límite {n}).",
+        "warn_boss_qty": "Jefes pueden multiplicarse (límite {n}).",
+        "warn_portals": "Los portales aleatorios pueden romper la lógica AP.",
+        "warn_disabled": "Cambiar Pikmin permitidos en cuevas puede bloquear rutas.",
+        "warn_force_caves": "Cambios forzados en cuevas pueden bloquear rutas.",
+        "warn_gates_drop": "Las caídas de puertas pueden causar fallos del generador.",
+        "warn_starting": "Cebollas o Flarlic iniciales aleatorios pueden chocar con la progresión AP.",
+        "all_options_empty": "Ninguna opción coincide con tu búsqueda.",
+        "cat_header_count": "{n} opciones",
+        "badge_experimental": "EXP",
+        "badge_dandori": "DANDORI",
+        "auto_note": "Nota: los checks de mapa se sincronizan automáticamente con tu YAML al generar.",
+    },
+}
+
+# (id, glyph, en_title, es_title, en_subtitle, es_subtitle)
+CATEGORIES = (
+    ("goal", "★", "Goal & Difficulty", "Objetivo y dificultad",
+     "Win condition, percentages, and enemy aggression.", "Condición de victoria, porcentajes y agresividad."),
+    ("areas", "⌖", "Areas & Access", "Áreas y accesos",
+     "Choose regions, cave keys, Olimar, and night expeditions.", "Elige regiones, llaves de cuevas, Olimar y noche."),
+    ("pikmin", "✿", "Pikmin & Story", "Pikmin e historia",
+     "Onions, Red Onion shuffle, Flarlic, rescues, and Oatchi.", "Cebollas, cebolla roja, Flarlic, rescates y Oatchi."),
+    ("checks", "◈", "Extra Checks", "Checks extra",
+     "Expand your location pool with creatures and world checks.", "Amplía el pool con criaturas y checks del mapa."),
+    ("placement", "⇄", "Item Placement", "Distribución",
+     "Control whether key families stay local or go multiworld.", "Controla si cada familia sale local o en otros mundos."),
+    ("dandori_creatures", "●", "Dandori · Creatures", "Dandori · Criaturas",
+     "Randomize enemy swaps, counts, drops, and spawners.", "Aleatoriza enemigos, cantidades, caídas y generadores."),
+    ("dandori_treasures", "◆", "Dandori · Treasures", "Dandori · Tesoros",
+     "Shuffle treasures, Olimar onions, and raw materials.", "Aleatoriza tesoros, cebollas de Olimar y materiales."),
+    ("dandori_objects", "⬡", "Dandori · Objects", "Dandori · Objetos",
+     "Randomize portals, objects, gates, and starting onions.", "Aleatoriza portales, objetos, puertas y cebollas iniciales."),
+    ("dandori_stats", "⚙", "Dandori · Stats & Misc", "Dandori · Stats y más",
+     "Global drop caps, multipliers, and creature weights.", "Límites globales, multiplicadores y pesos de criaturas."),
+)
+
+AP_OPTIONS_META = {
+    "goal": (
+        ("Goal", "Choose how you win this Pikmin 4 Archipelago seed."),
+        ("Objetivo", "Elige cómo se completa esta partida de Pikmin 4."),
+        {
+            "treasure_hunt": ("Treasure Hunt", "Caza de tesoros",
+                              "Collect the required Treasure Tokens from your world or multiworld.",
+                              "Consigue los Treasure Token requeridos en tu mundo o multiworld."),
+            "unlock_areas": ("Unlock Areas", "Desbloquear áreas",
+                             "Unlock the selected percentage of Area Passes to win.",
+                             "Desbloquea el porcentaje elegido de pases de área para ganar."),
+            "expand_field": ("Expand Field (100)", "Ampliar escuadrón (100)",
+                             "Collect all 8 Flarlic items to raise your field cap from 20 to 100.",
+                             "Consigue los 8 Flarlic para subir tu escuadrón de 20 a 100."),
+            "rescue_olimar": ("Rescue Olimar", "Rescatar a Olimar",
+                              "Rescue Captain Olimar inside Hero's Hideaway (in-game event).",
+                              "Rescata al Capitán Olimar en Refugio del héroe (evento del juego)."),
+            "olimar_shipwreck": ("Olimar's Shipwreck", "La odisea de Olimar",
+                                 "Finish Olimar's 15-day Shipwreck Tale campaign to win.",
+                                 "Completa La odisea de Olimar (15 días) para ganar."),
+            "defeat_louie": ("Defeat Louie", "Derrotar a Louie",
+                             "Defeat Louie (Ancient Sirehound) in Cavern for a King.",
+                             "Derrota a Louie (Ancient Sirehound) en Caverna del Rey."),
+        },
+    ),
+    "treasure_goal_percentage": (
+        ("Treasure Goal %", "Percent of free slots used for Treasure Tokens (Treasure Hunt only)."),
+        ("Porcentaje de tesoros", "Porcentaje de plazas libres usadas para Treasure Token."),
+        {},
+    ),
+    "area_goal_percentage": (
+        ("Area Goal %", "Percent of active Area Passes required to win (Unlock Areas only)."),
+        ("Porcentaje de áreas", "Porcentaje de pases de área necesarios para ganar."),
+        {},
+    ),
+    "creature_activity": (
+        ("Creature Activity", "Adjust how aggressively enemies behave across the game."),
+        ("Actividad de criaturas", "Ajusta qué tan agresivos son los enemigos."),
+        {
+            "easy": ("Calm", "Apacible", "Enemies stay calmer until provoked.", "Las criaturas están tranquilas hasta que las molestes."),
+            "normal": ("Normal", "Normal", "Standard Pikmin 4 creature activity.", "Actividad estándar de Pikmin 4."),
+            "hard": ("Fierce", "Feroz", "Enemies react faster and more aggressively.", "Las criaturas son más activas y agresivas."),
+        },
+    ),
+    "area_scope": (
+        ("Area Scope", "Select which main surface regions enter the Archipelago pool."),
+        ("Áreas incluidas", "Selecciona qué regiones principales entran en la partida."),
+        {
+            "first_two": ("First 2", "Primeras 2", "Sun-Speckled Terrace and Blossoming Arcadia.", "Patio soleado y Jardín de recreo."),
+            "first_three": ("First 3", "Primeras 3", "Adds Serene Shores to the first two areas.", "Añade Orillas serenas a las dos primeras."),
+            "all_areas": ("All 6", "Las 6 áreas", "All six main areas up to Primordial Thicket.", "Las seis áreas principales hasta Matorral primordial."),
+        },
+    ),
+    "area_unlocks": (
+        ("Area Access Mode", "Choose how areas unlock after Sun-Speckled Terrace."),
+        ("Acceso a áreas", "Elige cómo se desbloquean las zonas después de la primera."),
+        {
+            "individual": ("Individual", "Individual", "Each area has its own named pass.", "Cada área tiene su propio pase."),
+            "progressive": ("Progressive", "Progresivo", "Progressive Area Passes unlock regions in order.", "Cada pase progresivo abre la siguiente área en orden."),
+        },
+    ),
+    "include_caves": (
+        ("Include Caves", "Add experimental cave treasure checks from the catalog."),
+        ("Incluir cuevas", "Añade marcadores experimentales de tesoros en cuevas."),
+        {},
+    ),
+    "individual_cave_keys": (
+        ("Individual Cave Keys", "Place one unique key per cave instead of a shared cave access item."),
+        ("Llaves individuales", "Coloca una llave distinta por cueva en vez de un acceso común."),
+        {},
+    ),
+    "include_olimar": (
+        ("Olimar's Tale Treasures", "Add experimental treasure checks from Olimar's Shipwreck Tale."),
+        ("Tesoros de Olimar", "Añade marcadores experimentales del relato de Olimar."),
+        {},
+    ),
+    "include_command_post": (
+        ("Rescue Command Post", "Add the three Rescue Command Post treasure markers."),
+        ("Puesto de rescate", "Añade los tres marcadores del Puesto de rescate."),
+        {},
+    ),
+    "include_night": (
+        ("Night Expeditions", "Add night expedition checks (automatically enables Rescues)."),
+        ("Expediciones nocturnas", "Añade checks nocturnos (activa Rescates automáticamente)."),
+        {},
+    ),
+    "onion_logic": (
+        ("Onion Logic", "Add Onion unlocks and require matching Pikmin types in logic."),
+        ("Lógica de cebollas", "Añade cebollas y exige los tipos de Pikmin en la lógica."),
+        {},
+    ),
+    "randomize_red_onion": (
+        ("Randomize Red Onion", "Shuffle Red Onion into AP too. Wild Pikmin are removed; you get 5 per Onion."),
+        ("Randomizar cebolla roja", "Mezcla también la cebolla roja en AP. Sin Pikmin salvajes; 5 por cebolla."),
+        {},
+    ),
+    "flarlic_logic": (
+        ("Flarlic Logic", "Add eight Flarlic progression items (always on for Expand Field)."),
+        ("Lógica de Flarlic", "Añade ocho Flarlic de progreso (obligatorio en Ampliar escuadrón)."),
+        {},
+    ),
+    "rescue_logic": (
+        ("Rescue Logic", "Add Russ, Dingo, Yonny, and Leafling rescues as AP progression."),
+        ("Lógica de rescates", "Añade a Russ, Dingo, Yonny y un Leaf. como progreso en AP."),
+        {},
+    ),
+    "oatchi_logic": (
+        ("Oatchi Abilities", "Add Oatchi Rush and require it for Temporal Mechanism and combat."),
+        ("Habilidades de Oatchi", "Añade Oatchi Rush y lo exige para mecanismos y combate."),
+        {},
+    ),
+    "surface_treasures": (
+        ("Extra Surface Treasures", "Add 14 supplemental Sun-Speckled Terrace treasures."),
+        ("Tesoros de superficie extra", "Añade 14 marcadores extra de Patio soleado."),
+        {},
+    ),
+    "creaturesanity": (
+        ("Creaturesanity", "Turn every hostile creature encounter in active areas into an AP check."),
+        ("Creaturesanity", "Convierte cada encuentro hostil de las áreas activas en un check AP."),
+        {},
+    ),
+    "encounter_checks": (
+        ("Encounter Slots", "Add one check per raw creature encounter slot (legacy)."),
+        ("Encuentros de criaturas", "Añade un check por cada ranura de encuentro (clásico)."),
+        {},
+    ),
+    "exploration_checks": (
+        ("Exploration Checks", "Add daytime discovery checks for entrances, routes, and materials."),
+        ("Exploración", "Añade descubrimientos de entradas, rutas y materiales."),
+        {},
+    ),
+    "wild_pikmin_checks": (
+        ("Wild Pikmin Checks", "Add wild Pikmin discovery checks in caves and Olimar maps."),
+        ("Pikmin salvajes", "Añade hallazgos de Pikmin salvajes en cuevas y Olimar."),
+        {},
+    ),
+    "breakable_checks": (
+        ("Breakables & Piles", "Add checks for breakable objects and collectible pellet piles."),
+        ("Rompibles y pilas", "Añade checks para objetos rompibles y pilas de pellets."),
+        {},
+    ),
+    "mechanism_checks": (
+        ("Mechanisms & Routes", "Add checks for gates, switches, and interactive mechanisms."),
+        ("Mecanismos y rutas", "Añade checks para puertas, interruptores y mecanismos."),
+        {},
+    ),
+    "discovery_checks": (
+        ("World Discoveries", "Add discovery checks for environmental features and bases."),
+        ("Entorno y bases", "Añade descubrimientos de elementos del entorno y bases."),
+        {},
+    ),
+    "pass_placement": (
+        ("Area Pass Placement", "Where Area Passes may be placed across the multiworld."),
+        ("Ubicación de pases", "Dónde pueden aparecer los pases de área."),
+        {
+            "anywhere": ("Anywhere", "Cualquiera", "Any player's world.", "Tu mundo o el de otro jugador."),
+            "local": ("Local", "Local", "Only inside your Pikmin 4 world.", "Solo en tu mundo de Pikmin 4."),
+            "other": ("Other world", "Otro mundo", "Only in another player's world (multiworld).", "Solo en el mundo de otro jugador."),
+        },
+    ),
+    "key_placement": (
+        ("Cave Key Placement", "Where Cave Keys / Cave Access may be placed."),
+        ("Ubicación de llaves", "Dónde pueden aparecer las llaves de cuevas."),
+        {
+            "anywhere": ("Anywhere", "Cualquiera", "Any player's world.", "Tu mundo o el de otro jugador."),
+            "local": ("Local", "Local", "Only inside your Pikmin 4 world.", "Solo en tu mundo de Pikmin 4."),
+            "other": ("Other world", "Otro mundo", "Only in another player's world (multiworld).", "Solo en el mundo de otro jugador."),
+        },
+    ),
+    "story_placement": (
+        ("Story Item Placement", "Where Onions, Flarlic, rescues, and Oatchi may be placed."),
+        ("Objetos de historia", "Dónde aparecen cebollas, Flarlic, rescates y Oatchi."),
+        {
+            "anywhere": ("Anywhere", "Cualquiera", "Any player's world.", "Tu mundo o el de otro jugador."),
+            "local": ("Local", "Local", "Only inside your Pikmin 4 world.", "Solo en tu mundo de Pikmin 4."),
+            "other": ("Other world", "Otro mundo", "Only in another player's world (multiworld).", "Solo en el mundo de otro jugador."),
+        },
+    ),
+    "token_placement": (
+        ("Treasure Token Placement", "Where Treasure Tokens may be placed (Treasure Hunt only)."),
+        ("Ubicación de tokens", "Dónde aparecen los Treasure Token."),
+        {
+            "anywhere": ("Anywhere", "Cualquiera", "Any player's world.", "Tu mundo o el de otro jugador."),
+            "local": ("Local", "Local", "Only inside your Pikmin 4 world.", "Solo en tu mundo de Pikmin 4."),
+            "other": ("Other world", "Otro mundo", "Only in another player's world (multiworld).", "Solo en el mundo de otro jugador."),
+        },
+    ),
+    "randomizer": (
+        ("Legacy Randomizer Mode", "Fallback placement rule for older YAML configs."),
+        ("Modo clásico", "Regla de respaldo para YAML antiguos."),
+        {
+            "multiworld": ("Multiworld", "Multiworld", "Progression items can go to other worlds.", "Los objetos de progreso pueden viajar a otros mundos."),
+            "local_progression": ("Local", "Local", "Keep progression inside Pikmin 4.", "Mantiene el progreso dentro de Pikmin 4."),
+        },
+    ),
+}
+
+# Spanish labels/descriptions for Dandori keys (English is canonical in dandori_preset.py).
+DANDORI_ES = {
+    "randCreatures": ("Aleatorizar enemigos", "Sustituye criaturas por otras."),
+    "randEnemyDrops": ("Aleatorizar caídas de enemigos", "Cambia los objetos que dejan los enemigos."),
+    "allCreaturesDrop": ("Todos dejan algo", "Añade caídas a criaturas que no las tenían."),
+    "creatureDropChance": ("Probabilidad de caída (%)", "Probabilidad al añadir caídas."),
+    "randGenerateNums": ("Aleatorizar cantidades", "Cambia la cantidad generada por actor."),
+    "randGenerateNumLimit": ("Límite de cantidad", "Máximo de entidades generadas por actor."),
+    "randBossGenerateNums": ("Aleatorizar cantidad de jefes", "Permite variar las cantidades de jefes."),
+    "randBossGenerateNumLimit": ("Límite de jefes", "Máximo de jefes por actor."),
+    "retainSpawners": ("Conservar generadores", "Conserva los generadores y cambia su contenido."),
+    "retainNonBosses": ("Separar enemigos comunes", "Los comunes se sustituyen por comunes."),
+    "retainBosses": ("Separar jefes", "Los jefes se sustituyen por jefes."),
+    "allBosses": ("Solo jefes", "Usa jefes como candidatos de criaturas."),
+    "retainWildPikmin": ("Conservar Pikmin salvajes", "Mantiene sus tipos originales."),
+    "bossesCanDrop": ("Permitir jefes en caídas", "Incluye jefes en el conjunto de caídas."),
+    "bossDropChance": ("Probabilidad de jefes (%)", "Probabilidad de incluir jefes en ese conjunto."),
+    "noOverworldSnowfake": ("Excluir Snowfake de superficie", "Evita su aparición al aire libre."),
+    "asInfiniteChance": ("Generadores infinitos (%)", "Probabilidad de generación infinita."),
+    "asLimit": ("Límite de generador", "Cantidad máxima del generador."),
+    "asIntervalLimit": ("Intervalo máximo", "Segundos máximos entre generaciones."),
+    "randTreasures": ("Aleatorizar tesoros", "Sustituye tesoros por otros."),
+    "retainOSTOnions": ("Conservar cebollas de Olimar", "Mantiene las cebollas amarilla y azul de Olimar."),
+    "randMaterialPiles": ("Material extra", "Variación máxima por pila. Admite negativos."),
+    "randPortals": ("Aleatorizar portales", "Cambia los destinos de las entradas."),
+    "randOverworldOnly": ("Solo portales exteriores", "Limita los cambios de portal a la superficie."),
+    "randDisabled": ("Aleatorizar Pikmin excluidos", "Cambia los tipos permitidos en las cuevas."),
+    "retainExits": ("Conservar salidas", "La salida vuelve a la entrada correspondiente."),
+    "randObjects": ("Aleatorizar objetos secundarios", "Cambia objetos no esenciales."),
+    "forceCaves": ("Forzar cambios en cuevas", "Incluye objetos de cuevas. Puede afectar rutas."),
+    "objectsLfL": ("Objetos por objetos", "Conserva la categoría de objeto al sustituir."),
+    "hazardsLfL": ("Riesgos por riesgos", "Restringe los cambios entre riesgos del suelo."),
+    "excludeGates": ("Excluir puertas", "Conserva las puertas intactas."),
+    "gatesDrop": ("Puertas con caídas", "Permite caídas de puertas. Puede causar fallos."),
+    "randObjectDrops": ("Aleatorizar caídas de objetos", "Cambia caídas existentes."),
+    "allObjectsDrop": ("Todos los objetos dejan algo", "Añade caídas a objetos sin ellas."),
+    "objectDropChance": ("Probabilidad de caída (%)", "Probabilidad al añadir caídas de objetos."),
+    "objectsKeepGenerateNum": ("Conservar cantidades de objetos", "Mantiene la cantidad al convertir en criatura."),
+    "randStartingOnion": ("Aleatorizar cebolla inicial", "Cambia el tipo inicial de Pikmin."),
+    "randAllOnions": ("Aleatorizar otras cebollas", "Cambia otros tipos de cebolla en su posición."),
+    "startingFlarlics": ("Flarlic iniciales", "Cantidad de Flarlic iniciales en el puesto."),
+    "randMaxDrops": ("Máximo por caída", "Máximo de unidades de cada tipo por caída."),
+    "dropLimitMax": ("Tipos máximos por caída", "Máximo de tipos diferentes por caída."),
+    "randomiseNight": ("Aleatorizar noche", "Usa el conjunto nocturno en expediciones."),
+    "rebirthInterval": ("Intervalo de reaparición", "Días hasta que reaparecen grupos."),
+    "randIntFunction": ("Función aleatoria", "Even distribuye igual. LowWeighted favorece valores bajos."),
+    "creatureWeights": ("Pesos de criaturas", "Frecuencia relativa por criatura. 0 la excluye."),
+}
+
+STAT_LABELS_ES = {
+    "creatureWeightMultiplier": "Peso de criaturas",
+    "healthMultiplier": "Salud de criaturas",
+    "creatureSparkliumMultiplier": "Sparklium de criaturas",
+    "treasureWeightMultiplier": "Peso de tesoros",
+    "sproutMultiplier": "Brotes",
+    "shopMultiplier": "Precios de tienda",
+    "shopUnlockMultiplier": "Requisitos de tienda",
+    "freezeMultiplier": "Acumulación de hielo",
+    "freezeDamageMultiplier": "Daño al congelar",
+    "purpleDirectHitMultiplier": "Impacto púrpura",
+    "poisonDamageMultiplier": "Daño de veneno",
+}
+
+for _base_key, _es_label in STAT_LABELS_ES.items():
+    DANDORI_ES[_base_key + "Min"] = (f"{_es_label} · mín.", "Límite mínimo del porcentaje aleatorio.")
+    DANDORI_ES[_base_key + "Max"] = (f"{_es_label} · máx.", "Límite máximo del porcentaje aleatorio.")
+
+
+DANDORI_DISABLED_ES = {
+    "randPortals": "Activa Aleatorizar portales para usar este ajuste.",
+    "randObjects": "Activa Aleatorizar objetos secundarios para usar este ajuste.",
+    "allObjectsDrop": "Activa Todos los objetos dejan algo para usar este ajuste.",
+    "randAllOnions": "Activa Aleatorizar otras cebollas para usar este ajuste.",
+    "randCreaturesOrObjects": "Activa aleatorizar criaturas u objetos para usar este ajuste.",
+    "allCreaturesDrop": "Activa Todos dejan algo para usar este ajuste.",
+    "randGenerateNums": "Activa Aleatorizar cantidades para usar este límite.",
+    "randBossGenerateNums": "Activa Aleatorizar cantidad de jefes para usar este límite.",
+    "bossesCanDrop": "Activa Permitir jefes en caídas para usar esta probabilidad.",
+    "allBosses": "Se ignora cuando Solo jefes está activado.",
+}
+
+DISABLED_REASON_KEYS = {
+    "randOverworldOnly": "randPortals",
+    "randDisabled": "randPortals",
+    "retainExits": "randPortals",
+    "forceCaves": "randObjects",
+    "objectsLfL": "randObjects",
+    "hazardsLfL": "randObjects",
+    "excludeGates": "randObjects",
+    "gatesDrop": "randObjects",
+    "randObjectDrops": "randObjects",
+    "allObjectsDrop": "randObjects",
+    "objectsKeepGenerateNum": "randObjects",
+    "randMaterialPiles": "randObjects",
+    "objectDropChance": "allObjectsDrop",
+    "retainOSTOnions": "randAllOnions",
+    "randEnemyDrops": "randCreaturesOrObjects",
+    "allCreaturesDrop": "randCreaturesOrObjects",
+    "randGenerateNums": "randCreaturesOrObjects",
+    "randBossGenerateNums": "randCreaturesOrObjects",
+    "retainSpawners": "randCreaturesOrObjects",
+    "retainNonBosses": "allBosses",
+    "retainBosses": "allBosses",
+    "allBosses": "randCreaturesOrObjects",
+    "retainWildPikmin": "randCreaturesOrObjects",
+    "bossesCanDrop": "randCreaturesOrObjects",
+    "noOverworldSnowfake": "randCreaturesOrObjects",
+    "asInfiniteChance": "randCreaturesOrObjects",
+    "asLimit": "randCreaturesOrObjects",
+    "asIntervalLimit": "randCreaturesOrObjects",
+    "creatureDropChance": "allCreaturesDrop",
+    "randGenerateNumLimit": "randGenerateNums",
+    "randBossGenerateNumLimit": "randBossGenerateNums",
+    "bossDropChance": "bossesCanDrop",
+}
+
+
+def ot(key: str, lang: str = "en", **kwargs) -> str:
+    table = UI_TEXT.get(lang, UI_TEXT["en"])
+    text = table.get(key, UI_TEXT["en"].get(key, key))
+    return text.format(**kwargs) if kwargs else text
+
+
+def ap_meta(key: str, lang: str = "en") -> tuple[str, str, dict]:
+    en_pair, es_pair, raw_choices = AP_OPTIONS_META[key]
+    label, desc = es_pair if lang == "es" else en_pair
+    choices = {}
+    for ck, (cen, ces, den, des) in raw_choices.items():
+        choices[ck] = (ces, des) if lang == "es" else (cen, den)
+    return label, desc, choices
+
+
+def dandori_meta(key: str, en_label: str, en_desc: str, lang: str = "en") -> tuple[str, str]:
+    if lang == "es" and key in DANDORI_ES:
+        return DANDORI_ES[key]
+    return en_label, en_desc
+
+
+def disabled_reason(key: str, en_reason: str, values: dict, lang: str = "en") -> str:
+    if lang != "es":
+        return en_reason
+    if key in ("retainNonBosses", "retainBosses") and values.get("allBosses"):
+        return DANDORI_DISABLED_ES["allBosses"]
+    if key in ("retainNonBosses", "retainBosses"):
+        return DANDORI_DISABLED_ES["randCreaturesOrObjects"]
+    reason_key = DISABLED_REASON_KEYS.get(key)
+    return DANDORI_DISABLED_ES.get(reason_key, en_reason)

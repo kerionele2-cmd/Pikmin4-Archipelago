@@ -106,7 +106,7 @@ async def watch_game(ctx: Pikmin4Context) -> None:
                     write_text_atomic(ctx.bridge_dir / "onion-mode.native", f"P4OM1\n{rand_red}\n")
                     catalog = {"session": session, **ctx.catalog}
                     write_text_atomic(ctx.bridge_dir / "mission-goal.native",
-                                      goal_message(catalog.get("goal")) + "\n")
+                                      goal_message(catalog.get("goal"), lang=os.environ.get("P4AP_LANG", "en")) + "\n")
                     gtype = catalog.get("goal", {}).get("type", "") if isinstance(catalog.get("goal"), dict) else ""
                     write_text_atomic(ctx.bridge_dir / "goal-type.native", f"{gtype}\n")
                     if "world_check_ids" in catalog:

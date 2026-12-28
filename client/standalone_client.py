@@ -7,6 +7,7 @@ from collections import Counter
 import importlib.util
 import json
 import logging
+import os
 from pathlib import Path
 import ssl
 import sys
@@ -222,7 +223,10 @@ class StandaloneAPClient:
                 comps = self.catalog.get("story_components") or {}
                 rand_red = 1 if isinstance(comps, dict) and comps.get("randomize_red_onion") else 0
                 write_text_atomic(self.bridge_dir / "onion-mode.native", f"P4OM1\n{rand_red}\n")
-                write_text_atomic(self.bridge_dir / "mission-goal.native", goal_message(self.catalog.get("goal")) + "\n")
+                write_text_atomic(
+                    self.bridge_dir / "mission-goal.native",
+                    goal_message(self.catalog.get("goal"), lang=os.environ.get("P4AP_LANG", "en")) + "\n",
+                )
                 gtype = self.catalog.get("goal", {}).get("type", "") if isinstance(self.catalog.get("goal"), dict) else ""
                 write_text_atomic(self.bridge_dir / "goal-type.native", f"{gtype}\n")
                 catalog_out = {"session": session, **self.catalog}
