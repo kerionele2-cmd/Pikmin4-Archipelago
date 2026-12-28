@@ -89,9 +89,9 @@ The Option Creator marks every option with live status badges (**`NEW`**, **`PAR
 
 | Status | Features |
 | --- | --- |
-| **Implemented in-game** | Area Pass locks/unlocks (`save+0xb00`), `area_goal_percentage`, `creature_activity` (`easy/normal/hard`), 7 extra Onions + optional `randomize_red_onion` (live **5 Pikmin** each in `save+0x290`), progressive **Flarlic** (`20 → 100` cap in `save+0x368`), all 6 goal triggers (`treasure_hunt`, `unlock_areas`, `expand_field`, `rescue_olimar`, `olimar_shipwreck`, `defeat_louie`), `GiveTreasure` + instant HUD Sparklium (`AddSparklium(..., 1)`), 10 randomized toast chimes (`P4NT1`), item placement rules. |
+| **Implemented in-game** | Area Pass locks/unlocks (`save+0xb00`), `area_goal_percentage`, `creature_activity` (`easy/normal/hard`), 7 extra Onions + optional `randomize_red_onion` (live **5 Pikmin** each in `save+0x290`), progressive **Flarlic** (`20 → 100` cap in `save+0x368`), **`oatchi_logic` (`Oatchi Rush` live lock/unlock in `owner+0x14d0` & `save+0x0100`)**, all 6 goal triggers (`treasure_hunt`, `unlock_areas`, `expand_field`, `rescue_olimar`, `olimar_shipwreck`, `defeat_louie`), `GiveTreasure` + instant HUD Sparklium (`AddSparklium(..., 1)`), 10 randomized toast chimes (`P4NT1`), item placement rules. |
 | **Partial (`PARTIAL`)** | `include_caves` / `individual_cave_keys` (checks work; cave entrances not physically locked yet), `rescue_logic` (checks detected; camp unlocks not blocked yet), `creaturesanity` / `encounter_checks` (awards a free check per level rather than exact instance), `include_olimar`, `include_command_post`, `surface_treasures`. |
-| **Logic / Tracker only (`LOGIC ONLY`)** | `oatchi_logic` (`Oatchi Rush`), `include_night` & `Glow Pikmin`, `exploration_checks`, `wild_pikmin_checks`, `breakable_checks`, `mechanism_checks`, `discovery_checks`. |
+| **Logic / Tracker only (`LOGIC ONLY`)** | `include_night` & `Glow Pikmin`, `exploration_checks`, `wild_pikmin_checks`, `breakable_checks`, `mechanism_checks`, `discovery_checks`. |
 | **Map Randomizer (`WIP`)** | All 69 **Dandori** options require `build/p4asset-work/P4UassetEditor` + `Node.js` when building `.appikmin4`; without them, `maps.utoc`/`maps.ucas` are skipped and only `mission.pak` is generated. |
 
 ---

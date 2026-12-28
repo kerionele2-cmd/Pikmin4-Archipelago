@@ -244,8 +244,8 @@ AP_OPTIONS_META = {
         {},
     ),
     "oatchi_logic": (
-        ("Oatchi Abilities", "Add Oatchi Rush and require it for Temporal Mechanism and combat."),
-        ("Habilidades de Oatchi", "Añade Oatchi Rush y lo exige para mecanismos y combate."),
+        ("Oatchi Abilities", "Locks Oatchi Rush in-game until you receive Oatchi Rush from AP."),
+        ("Habilidades de Oatchi", "Bloquea la embestida de Oatchi en el juego hasta recibir Oatchi Rush de AP."),
         {},
     ),
     "surface_treasures": (

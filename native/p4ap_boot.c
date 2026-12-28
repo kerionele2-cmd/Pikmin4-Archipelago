@@ -1400,7 +1400,14 @@ static void p4ap_observe_collect_history(uint64_t controller) {
 #define P4_ADD_SPARKLIUM 0x1ca96e0u
 #define P4_SPARK_MGR_ROOT 0x93c1090u
 #define P4_ITEM_FLARLIC 0x504B4207
+#define P4_ITEM_OATCHI_RUSH 0x504B420C
 #define P4_GOAL_LOCATION 0x504B4100
+#define P4_GET_HAPPY_OWNER 0xd9a2d0u
+#define P4_OWNER_GROWUP_OFF 0x14b8u
+#define P4_SAVE_GROWUP_OFF 0x00e8u
+#define P4_GROWUP_SKILLSTATE_OFF 0x18u
+#define P4_SKILL_RUSH_FIRST 30u /* EGC_GrowSkill::Rush */
+#define P4_SKILL_RUSH_LAST 35u  /* EGC_GrowSkill::RushLv6 */
 
 static char p4ap_goal_type[32];
 static int p4ap_goal_type_loaded;
@@ -1442,6 +1449,138 @@ static int p4ap_read_onion_mode(const char *directory) {
     fclose(f);
     cached_mode = mode;
     return mode;
+}
+
+static int p4ap_read_oatchi_mode(const char *directory) {
+    static int cached_mode = 0, have_sig = 0;
+    static uint64_t last_mtime = 0, last_size = 0;
+    char path[1024], line[32];
+    if (!directory || !*directory) return 0;
+    if (snprintf(path, sizeof path, "%s/oatchi-mode.native", directory) >= (int)sizeof path) return 0;
+    uint64_t mtime = 0, size = 0;
+    if (!p4ap_file_sig(path, &mtime, &size)) return cached_mode;
+    if (have_sig && mtime == last_mtime && size == last_size) return cached_mode;
+    have_sig = 1;
+    last_mtime = mtime;
+    last_size = size;
+    int mode = 0;
+    FILE *f = fopen(path, "r");
+    if (!f) return cached_mode;
+    if (fgets(line, sizeof line, f) && strncmp(line, "P4OT1", 5) == 0 && fgets(line, sizeof line, f))
+        mode = (atoi(line) != 0) ? 1 : 0;
+    fclose(f);
+    cached_mode = mode;
+    return mode;
+}
+
+/* Locate entry (stride 12 bytes) in a UE4.27 TMap<EGC_GrowSkill, FGrowSkillState> via its hash buckets. */
+static uint8_t *p4ap_find_skill_entry(uint64_t tmap_addr, uint8_t skill_id) {
+    if (!tmap_addr || !mem_guest_readable(tmap_addr, 0x50u)) return NULL;
+    uint64_t data = p4_read64(tmap_addr + 0x00u);
+    int32_t num = *(const int32_t *)(uintptr_t)(tmap_addr + 0x08u);
+    int32_t hash_size = *(const int32_t *)(uintptr_t)(tmap_addr + 0x48u);
+    uint64_t hash_ptr = p4_read64(tmap_addr + 0x40u);
+    if (!hash_ptr) hash_ptr = tmap_addr + 0x38u;
+    if (!data || num <= 0 || num > 256 || hash_size <= 0 || hash_size > 256) return NULL;
+    if ((hash_size & (hash_size - 1)) != 0) return NULL;
+    if (!mem_guest_readable(data, (uint64_t)num * 12u)) return NULL;
+    if (!mem_guest_readable(hash_ptr, (uint64_t)hash_size * 4u)) return NULL;
+    int32_t idx = *(const int32_t *)(uintptr_t)(hash_ptr + (uint64_t)((uint32_t)skill_id & (uint32_t)(hash_size - 1)) * 4u);
+    for (int hops = 0; hops < 64 && idx >= 0 && idx < num; ++hops) {
+        uint8_t *entry = (uint8_t *)(uintptr_t)(data + (uint64_t)idx * 12u);
+        if (entry[0] == skill_id) return entry;
+        idx = *(const int32_t *)(uintptr_t)(entry + 4u);
+    }
+    return NULL;
+}
+
+static void p4ap_apply_oatchi_rush(Cpu *c, uint64_t save, const char *directory, const P4APItem *items, size_t count) {
+    if (!p4ap_read_oatchi_mode(directory)) return;
+    int has_rush = 0;
+    for (size_t i = 0; i < count; ++i) {
+        if (items[i].item == P4_ITEM_OATCHI_RUSH) { has_rush = 1; break; }
+    }
+    uint64_t owner = 0;
+    uint64_t gmgr = (p4_main && mem_guest_readable(p4_main + 0x93d1bc8u, 8))
+        ? p4_read64(p4_main + 0x93d1bc8u) : 0;
+    if (gmgr && mem_guest_readable(gmgr, 0xfb0u) && c && p4_main) {
+        uint64_t saved_x[9];
+        __uint128_t saved_v[8];
+        memcpy(saved_x, c->x, sizeof saved_x);
+        memcpy(saved_v, c->v, sizeof saved_v);
+        owner = rt_call(c, p4_main + P4_GET_HAPPY_OWNER, 0);
+        memcpy(c->x, saved_x, sizeof saved_x);
+        memcpy(c->v, saved_v, sizeof saved_v);
+    }
+    /* Remember original (b2, b3) bytes per map & Rush tier so save flags never leak into live. */
+    static uint8_t saved_b2[2][6];
+    static uint8_t saved_b3[2][6];
+    static uint8_t have_saved[2][6];
+    static int probed_once;
+    uint64_t maps[2] = {
+        (owner && mem_guest_readable(owner, P4_OWNER_GROWUP_OFF + 0x70u))
+            ? (owner + P4_OWNER_GROWUP_OFF + P4_GROWUP_SKILLSTATE_OFF) : 0,
+        (save && mem_guest_readable(save, P4_SAVE_GROWUP_OFF + 0x70u))
+            ? (save + P4_SAVE_GROWUP_OFF + P4_GROWUP_SKILLSTATE_OFF) : 0,
+    };
+    const char *map_names[2] = {"live", "save"};
+    const char *probe = getenv("P4AP_OATCHI_PROBE");
+    if (!probed_once && probe && !strcmp(probe, "1")) {
+        probed_once = 1;
+        for (int m = 0; m < 2; ++m) {
+            uint64_t tm = maps[m];
+            if (!tm || !mem_guest_readable(tm, 0x50u)) {
+                rt_log("p4ap-oatchi: %s tmap=0x%llx unavailable", map_names[m], (unsigned long long)tm);
+                continue;
+            }
+            uint64_t data = p4_read64(tm);
+            int32_t num = *(const int32_t *)(uintptr_t)(tm + 0x08u);
+            int32_t hsz = *(const int32_t *)(uintptr_t)(tm + 0x48u);
+            rt_log("p4ap-oatchi: %s tmap=0x%llx data=0x%llx num=%d hash_size=%d",
+                   map_names[m], (unsigned long long)tm, (unsigned long long)data, num, hsz);
+            if (data && num > 0 && num <= 256 && mem_guest_readable(data, (uint64_t)num * 12u)) {
+                for (int32_t i = 0; i < num && i < 80; ++i) {
+                    const uint8_t *e = (const uint8_t *)(uintptr_t)(data + (uint64_t)i * 12u);
+                    if (e[0] >= P4_SKILL_RUSH_FIRST && e[0] <= P4_SKILL_RUSH_LAST)
+                        rt_log("p4ap-oatchi: %s[%d] skill=%u bytes=%u,%u,%u next=%d",
+                               map_names[m], i, e[0], e[1], e[2], e[3],
+                               *(const int32_t *)(uintptr_t)(e + 4u));
+                }
+            }
+        }
+    }
+    for (int m = 0; m < 2; ++m) {
+        if (!maps[m]) continue;
+        for (unsigned s = P4_SKILL_RUSH_FIRST; s <= P4_SKILL_RUSH_LAST; ++s) {
+            unsigned slot = s - P4_SKILL_RUSH_FIRST;
+            uint8_t *e = p4ap_find_skill_entry(maps[m], (uint8_t)s);
+            if (!e) continue;
+            if (!have_saved[m][slot] && (e[2] || e[3])) {
+                saved_b2[m][slot] = e[2];
+                saved_b3[m][slot] = e[3];
+                have_saved[m][slot] = 1;
+            }
+            if (has_rush) {
+                uint8_t want_b2 = (s == P4_SKILL_RUSH_FIRST)
+                    ? (have_saved[m][slot] ? saved_b2[m][slot] : 1)
+                    : (have_saved[m][slot] ? saved_b2[m][slot] : e[2]);
+                uint8_t want_b3 = have_saved[m][slot] ? saved_b3[m][slot] : e[3];
+                if (e[2] != want_b2 || e[3] != want_b3) {
+                    rt_log("p4ap-oatchi: UNLOCK %s skill=%u (%u,%u)->(%u,%u)",
+                           map_names[m], s, e[2], e[3], want_b2, want_b3);
+                    e[2] = want_b2;
+                    e[3] = want_b3;
+                }
+            } else {
+                if (e[2] != 0 || e[3] != 0) {
+                    rt_log("p4ap-oatchi: LOCK %s skill=%u (%u,%u)->(0,0) (awaiting AP Oatchi Rush)",
+                           map_names[m], s, e[2], e[3]);
+                    e[2] = 0;
+                    e[3] = 0;
+                }
+            }
+        }
+    }
 }
 
 static int p4ap_onion_color_for_item(int64_t item_id) {
@@ -1582,6 +1721,10 @@ static void p4_apply_area_passes(Cpu *c) {
                 }
             }
         }
+    }
+    /* Enforce Oatchi Rush (0x504B420C) when oatchi-mode.native is 1. */
+    if (save_ready) {
+        p4ap_apply_oatchi_rush(c, save, directory, p4_items, count);
     }
     /* Automatic story goal triggers: rescue_olimar (0x1268) and olimar_shipwreck (0x1269). */
     if (save_ready && !p4ap_goal_sent && mem_guest_readable(save, 0x126cu)) {

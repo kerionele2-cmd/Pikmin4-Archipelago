@@ -104,6 +104,8 @@ async def watch_game(ctx: Pikmin4Context) -> None:
                     comps = ctx.catalog.get("story_components") or {}
                     rand_red = 1 if isinstance(comps, dict) and comps.get("randomize_red_onion") else 0
                     write_text_atomic(ctx.bridge_dir / "onion-mode.native", f"P4OM1\n{rand_red}\n")
+                    oatchi_on = 1 if isinstance(comps, dict) and comps.get("oatchi_logic") else 0
+                    write_text_atomic(ctx.bridge_dir / "oatchi-mode.native", f"P4OT1\n{oatchi_on}\n")
                     catalog = {"session": session, **ctx.catalog}
                     write_text_atomic(ctx.bridge_dir / "mission-goal.native",
                                       goal_message(catalog.get("goal"), lang=os.environ.get("P4AP_LANG", "en")) + "\n")

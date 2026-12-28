@@ -111,7 +111,6 @@ CATEGORY_ITEMS: dict[str, tuple[tuple[str, str], ...]] = {
 }
 
 LOGIC_ONLY_KEYS = {
-    "oatchi_logic",
     "include_night",
     "exploration_checks",
     "wild_pikmin_checks",

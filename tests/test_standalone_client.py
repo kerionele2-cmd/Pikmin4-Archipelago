@@ -24,7 +24,7 @@ class TestStandaloneClient(unittest.TestCase):
                 "cmd": "Connected",
                 "team": 0,
                 "slot": 1,
-                "slot_data": {"schema_version": 1, "goal": {"type": "expand_field", "item_id": 0x504B4207, "required": 8}, "story_components": {"randomize_red_onion": True}},
+                "slot_data": {"schema_version": 1, "goal": {"type": "expand_field", "item_id": 0x504B4207, "required": 8}, "story_components": {"randomize_red_onion": True, "oatchi_logic": True}},
                 "checked_locations": [],
                 "missing_locations": [0x504B4100],
                 "players": [{"slot": 1, "alias": "Tester"}],
@@ -40,6 +40,8 @@ class TestStandaloneClient(unittest.TestCase):
             self.assertTrue((bridge / "notifications.native").is_file())
             self.assertTrue((bridge / "onion-mode.native").is_file())
             self.assertIn("P4OM1\n1", (bridge / "onion-mode.native").read_text(encoding="utf-8"))
+            self.assertTrue((bridge / "oatchi-mode.native").is_file())
+            self.assertIn("P4OT1\n1", (bridge / "oatchi-mode.native").read_text(encoding="utf-8"))
             self.assertTrue((bridge / "tracker.json").is_file())
 
 

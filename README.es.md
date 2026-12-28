@@ -89,9 +89,9 @@ El Option Creator marca cada opción con etiquetas (**`NUEVO`**, **`PARCIAL`**, 
 
 | Estado | Funciones |
 | --- | --- |
-| **Implementado en el juego** | Pases de área (`save+0xb00`), `area_goal_percentage`, `creature_activity` (`easy/normal/hard`), 7 cebollas extra + `randomize_red_onion` opcional (**5 Pikmin** cada una en `save+0x290`), **Flarlic** progresivo (`20 → 100` en `save+0x368`), los 6 objetivos (`treasure_hunt`, `unlock_areas`, `expand_field`, `rescue_olimar`, `olimar_shipwreck`, `defeat_louie`), `GiveTreasure` + Lustronio instantáneo en el HUD (`AddSparklium(..., 1)`), 10 sonidos aleatorios (`P4NT1`), reglas de distribución de ítems. |
+| **Implementado en el juego** | Pases de área (`save+0xb00`), `area_goal_percentage`, `creature_activity` (`easy/normal/hard`), 7 cebollas extra + `randomize_red_onion` opcional (**5 Pikmin** cada una en `save+0x290`), **Flarlic** progresivo (`20 → 100` en `save+0x368`), **`oatchi_logic` (`Oatchi Rush` bloqueado/desbloqueado en vivo en `owner+0x14d0` y `save+0x0100`)**, los 6 objetivos (`treasure_hunt`, `unlock_areas`, `expand_field`, `rescue_olimar`, `olimar_shipwreck`, `defeat_louie`), `GiveTreasure` + Lustronio instantáneo en el HUD (`AddSparklium(..., 1)`), 10 sonidos aleatorios (`P4NT1`), reglas de distribución de ítems. |
 | **Parcial (`PARCIAL`)** | `include_caves` / `individual_cave_keys` (los checks funcionan; la entrada a cuevas aún no se bloquea), `rescue_logic` (detecta rescates; aún no bloquea funciones del campamento), `creaturesanity` / `encounter_checks` (asigna un check libre del nivel en vez de instancia exacta), `include_olimar`, `include_command_post`, `surface_treasures`. |
-| **Solo lógica / Tracker (`SOLO LÓGICA`)** | `oatchi_logic` (`Oatchi Rush`), `include_night` y `Glow Pikmin`, `exploration_checks`, `wild_pikmin_checks`, `breakable_checks`, `mechanism_checks`, `discovery_checks`. |
+| **Solo lógica / Tracker (`SOLO LÓGICA`)** | `include_night` y `Glow Pikmin`, `exploration_checks`, `wild_pikmin_checks`, `breakable_checks`, `mechanism_checks`, `discovery_checks`. |
 | **Randomizador de mapas (`WIP`)** | Las 69 opciones de **Dandori** requieren `build/p4asset-work/P4UassetEditor` + `Node.js` al construir `.appikmin4`; sin ellos se omite `maps.utoc`/`maps.ucas` y solo se genera `mission.pak`. |
 
 ---
