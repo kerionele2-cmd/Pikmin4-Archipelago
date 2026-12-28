@@ -177,7 +177,37 @@ def install_slot_nickname() -> None:
     path.write_text(patched, encoding="utf-8", newline="\n")
 
 
+def ensure_pluckomp_checkout() -> None:
+    if (PLUCKOMP / ".git").exists():
+        return
+    if PLUCKOMP.exists() and any(PLUCKOMP.iterdir()):
+        raise SystemExit(
+            f"{PLUCKOMP} exists but is not a git checkout. Remove it or clone Pluckomp v0.4.0 there."
+        )
+    if not shutil.which("git"):
+        raise SystemExit(
+            "Git is required to download Pluckomp v0.4.0 source automatically. "
+            "Install git and retry."
+        )
+    PLUCKOMP.parent.mkdir(parents=True, exist_ok=True)
+    print(f"Cloning Pluckomp v0.4.0 into {PLUCKOMP}...", flush=True)
+    subprocess.run(
+        [
+            "git",
+            "clone",
+            "--branch",
+            "v0.4.0",
+            "--depth",
+            "1",
+            "https://github.com/TheDemandingNinja/Pluckomp.git",
+            str(PLUCKOMP),
+        ],
+        check=True,
+    )
+
+
 def main() -> None:
+    ensure_pluckomp_checkout()
     head = subprocess.check_output(["git", "-C", str(PLUCKOMP), "rev-parse", "HEAD"], text=True).strip()
     if head != COMMIT:
         raise SystemExit("Pluckomp checkout does not match v0.4.0")
