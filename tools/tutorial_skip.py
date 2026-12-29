@@ -13,6 +13,8 @@ from __future__ import annotations
 
 ANNOUNCE_TABLE = "Core/Quest/DT_QuestAnnounceTrigger.uasset"
 DEMO_TABLE = "Core/Quest/DT_QuestDemoTrigger.uasset"
+TUTORIAL_TABLE = "Core/Quest/DT_QuestTutorial.uasset"
+ETC_TABLE = "Core/Quest/DT_QuestEtc.uasset"
 
 SKIP_DEMO_PREFIXES = (
     "Quest_Demo_Collect_OnyonCarryBoost",
@@ -30,35 +32,59 @@ SKIP_DEMO_EXACT = frozenset({
     "Quest_Demo_Area010_Discovery_Chaser",
 })
 
+SKIP_TUTORIAL_PREFIXES = (
+    "Tutorial_Announce_",
+)
+
+SKIP_TUTORIAL_EXACT = frozenset({
+    "Main_01_Join_Announce_DoFastTravel",
+})
+
+SKIP_ETC_PREFIXES = (
+    "Check_Areaguide_",
+    "Quest_Generator_Areaguide_",
+    "HighlightControlGuide_",
+)
+
 
 def should_skip_demo(row_name: str) -> bool:
     return row_name in SKIP_DEMO_EXACT or row_name.startswith(SKIP_DEMO_PREFIXES)
 
 
+def should_skip_tutorial(row_name: str) -> bool:
+    return row_name in SKIP_TUTORIAL_EXACT or row_name.startswith(SKIP_TUTORIAL_PREFIXES)
+
+
+def should_skip_etc(row_name: str) -> bool:
+    return row_name.startswith(SKIP_ETC_PREFIXES)
+
+
+def _disable_matching(store, codec, table_path: str, predicate) -> tuple[str, bytes] | None:
+    if table_path not in store.files:
+        return None
+    dec = codec.decode(table_path, store.read(store.files[table_path]))
+    rows = dec["Content"][1]["Rows"]
+    changed = False
+    for name, row in rows.items():
+        if row.get("bEnable") and predicate(name):
+            row["bEnable"] = False
+            changed = True
+    if not changed:
+        return None
+    return (table_path, codec.encode(table_path, dec))
+
+
 def build_tutorial_skip_changes(store, codec) -> list[tuple[str, bytes]]:
     """Return encoded (uasset_path, bytes) patches for tutorial/demo skipping."""
+    specs = (
+        (ANNOUNCE_TABLE, lambda _name: True),
+        (DEMO_TABLE, should_skip_demo),
+        (TUTORIAL_TABLE, should_skip_tutorial),
+        (ETC_TABLE, should_skip_etc),
+    )
     changes: list[tuple[str, bytes]] = []
-
-    if ANNOUNCE_TABLE in store.files:
-        dec = codec.decode(ANNOUNCE_TABLE, store.read(store.files[ANNOUNCE_TABLE]))
-        rows = dec["Content"][1]["Rows"]
-        changed = False
-        for row in rows.values():
-            if row.get("bEnable"):
-                row["bEnable"] = False
-                changed = True
-        if changed:
-            changes.append((ANNOUNCE_TABLE, codec.encode(ANNOUNCE_TABLE, dec)))
-
-    if DEMO_TABLE in store.files:
-        dec = codec.decode(DEMO_TABLE, store.read(store.files[DEMO_TABLE]))
-        rows = dec["Content"][1]["Rows"]
-        changed = False
-        for name, row in rows.items():
-            if row.get("bEnable") and should_skip_demo(name):
-                row["bEnable"] = False
-                changed = True
-        if changed:
-            changes.append((DEMO_TABLE, codec.encode(DEMO_TABLE, dec)))
-
+    for table_path, predicate in specs:
+        patch = _disable_matching(store, codec, table_path, predicate)
+        if patch is not None:
+            changes.append(patch)
     return changes

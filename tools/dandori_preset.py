@@ -31,7 +31,7 @@ GROUPS = {
     "Treasures": (
         ("randTreasures", "Randomize treasures", True, "Replaces treasures with other treasures."),
         ("retainOSTOnions", "Retain Olimar onions", True, "Keeps Olimar's initial yellow and blue onions intact."),
-        ("randMaterialPiles", "Extra raw materials", 0, "Max variation per material pile (negative values allowed)."),
+        ("randMaterialPiles", "Extra raw materials", 0, "Max variation per material pile (-999 to 999; negative values allowed)."),
     ),
     "Objects": (
         ("randPortals", "Randomize portals", True, "Shuffles cave and area portal destinations."),

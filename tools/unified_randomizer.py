@@ -80,8 +80,7 @@ CATEGORY_ITEMS: dict[str, tuple[tuple[str, str], ...]] = {
         ("ap", "include_night"),
     ),
     "pikmin": (
-        ("ap", "onion_logic"),
-        ("ap", "randomize_red_onion"),
+        ("ap", "randomize_onions"),
         ("ap", "flarlic_logic"),
         ("ap", "rescue_logic"),
         ("ap", "oatchi_logic"),
@@ -104,9 +103,27 @@ CATEGORY_ITEMS: dict[str, tuple[tuple[str, str], ...]] = {
         ("ap", "randomizer"),
     ),
     "dandori_creatures": tuple(("dandori", entry[0]) for entry in GROUPS["Creatures"]),
-    "dandori_treasures": tuple(("dandori", entry[0]) for entry in GROUPS["Treasures"]),
-    "dandori_objects": tuple(
-        ("dandori", entry[0]) for entry in GROUPS["Objects"] if entry[0] not in ("retainOSTOnions", "randMaterialPiles")
+    "dandori_objects": (
+        ("dandori", "randTreasures"),
+        ("dandori", "randPortals"),
+        ("dandori", "randOverworldOnly"),
+        ("dandori", "randDisabled"),
+        ("dandori", "retainExits"),
+        ("dandori", "randObjects"),
+        ("dandori", "forceCaves"),
+        ("dandori", "objectsLfL"),
+        ("dandori", "hazardsLfL"),
+        ("dandori", "excludeGates"),
+        ("dandori", "gatesDrop"),
+        ("dandori", "randObjectDrops"),
+        ("dandori", "allObjectsDrop"),
+        ("dandori", "objectDropChance"),
+        ("dandori", "objectsKeepGenerateNum"),
+        ("dandori", "randMaterialPiles"),
+        ("dandori", "randStartingOnion"),
+        ("dandori", "randAllOnions"),
+        ("dandori", "retainOSTOnions"),
+        ("dandori", "startingFlarlics"),
     ),
     "dandori_stats": tuple(("dandori", entry[0]) for entry in GROUPS["General"])
     + tuple(("dandori", entry[0]) for entry in GROUPS["Stats"]),
@@ -130,8 +147,8 @@ PARTIAL_KEYS = {
     "include_command_post",
     "surface_treasures",
 }
-NEW_KEYS = {"randomize_red_onion", "area_goal_percentage", "area_sparklium_requirement", "area_order"}
-DANDORI_CATEGORIES = {"dandori_creatures", "dandori_treasures", "dandori_objects", "dandori_stats"}
+NEW_KEYS = {"randomize_onions", "area_goal_percentage", "area_sparklium_requirement", "area_order"}
+DANDORI_CATEGORIES = {"dandori_creatures", "dandori_objects", "dandori_stats"}
 
 
 def _int_bounds(kind: str, key: str) -> tuple[int, int, str]:
@@ -245,9 +262,9 @@ class RandomizerEditor(tk.Frame):
             CATEGORY_ITEMS["dandori_objects"] = CATEGORY_ITEMS["dandori_objects"] + tuple(
                 ("dandori", k) for k in sorted(missing_d)
             )
-        # Ensure Dandori treasures & objects don't duplicate
+        # Ensure Dandori categories don't duplicate
         seen_d: set[str] = set()
-        for cid in ("dandori_creatures", "dandori_treasures", "dandori_objects", "dandori_stats"):
+        for cid in ("dandori_creatures", "dandori_objects", "dandori_stats"):
             cleaned = []
             for kind, k in CATEGORY_ITEMS[cid]:
                 if kind == "dandori" and k in seen_d:
@@ -288,19 +305,24 @@ class RandomizerEditor(tk.Frame):
 
         self._build_layout()
         self._attach_traces()
+        self._refresh_pending = False
+        self._refreshing = False
         self._render_category()
         self.refresh_dependencies()
 
     # ───────────────────────── Layout ─────────────────────────
     def _build_layout(self):
-        # 1. Top Studio Toolbar
+        # 1. Top Studio Toolbar (2 compact rows so buttons never clip in smaller windows)
         toolbar_outer = tk.Frame(self, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1)
         toolbar_outer.pack(fill="x", pady=(0, 8))
-        toolbar = tk.Frame(toolbar_outer, bg=BG_CARD, padx=12, pady=9)
+        toolbar = tk.Frame(toolbar_outer, bg=BG_CARD, padx=12, pady=8)
         toolbar.pack(fill="x")
 
+        row1 = tk.Frame(toolbar, bg=BG_CARD)
+        row1.pack(fill="x")
+
         # Preset pills
-        presets_frame = tk.Frame(toolbar, bg=BG_CARD)
+        presets_frame = tk.Frame(row1, bg=BG_CARD)
         presets_frame.pack(side="left")
         for pid, pkey, action in (
             ("balanced", "preset_balanced", self.apply_ap_profile),
@@ -326,8 +348,8 @@ class RandomizerEditor(tk.Frame):
         self._style_preset_pills()
 
         # Search input
-        search_wrap = tk.Frame(toolbar, bg=BG_INPUT, highlightbackground=BG_BORDER, highlightthickness=1)
-        search_wrap.pack(side="left", padx=(12, 8), fill="x", expand=True)
+        search_wrap = tk.Frame(row1, bg=BG_INPUT, highlightbackground=BG_BORDER, highlightthickness=1)
+        search_wrap.pack(side="left", padx=(12, 0), fill="x", expand=True)
         tk.Label(search_wrap, text="⌕", bg=BG_INPUT, fg=FG_DIM, font=("Segoe UI", 10)).pack(side="left", padx=(8, 4))
         search_entry = tk.Entry(
             search_wrap,
@@ -348,14 +370,19 @@ class RandomizerEditor(tk.Frame):
         clear_btn.pack(side="right")
         clear_btn.bind("<Button-1>", lambda _e: self._search_var.set(""))
 
-        # Right actions
-        actions = tk.Frame(toolbar, bg=BG_CARD)
+        # Row 2: Slot on left, action buttons on right
+        row2 = tk.Frame(toolbar, bg=BG_CARD)
+        row2.pack(fill="x", pady=(7, 0))
+        slot_wrap = tk.Frame(row2, bg=BG_CARD)
+        slot_wrap.pack(side="left")
+        tk.Label(slot_wrap, text=ot("lbl_slot", self.lang), bg=BG_CARD, fg=FG_MUTED,
+                 font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0, 6))
+        ttk.Entry(slot_wrap, textvariable=self.launcher.variable("name"), width=18).pack(side="left")
+
+        actions = tk.Frame(row2, bg=BG_CARD)
         actions.pack(side="right")
-        tk.Label(actions, text=ot("lbl_slot", self.lang), bg=BG_CARD, fg=FG_MUTED,
-                 font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0, 4))
-        ttk.Entry(actions, textvariable=self.launcher.variable("name"), width=14).pack(side="left", padx=(0, 8))
-        ttk.Button(actions, text=ot("btn_import", self.lang), command=self.import_preset).pack(side="left", padx=(0, 4))
-        ttk.Button(actions, text=ot("btn_export", self.lang), command=self.export_preset).pack(side="left", padx=(0, 4))
+        ttk.Button(actions, text=ot("btn_import", self.lang), command=self.import_preset).pack(side="left", padx=(0, 5))
+        ttk.Button(actions, text=ot("btn_export", self.lang), command=self.export_preset).pack(side="left", padx=(0, 5))
         ttk.Button(actions, text=ot("btn_from_room", self.lang), command=self.load_slot).pack(side="left", padx=(0, 6))
         ttk.Button(actions, text=ot("btn_export_yaml", self.lang), style="Primary.TButton",
                    command=self.launcher.export_yaml).pack(side="left")
@@ -370,9 +397,13 @@ class RandomizerEditor(tk.Frame):
         self._warn_box = tk.Frame(self, bg=WARN_BG, highlightbackground=WARN_BORDER, highlightthickness=1, padx=10, pady=5)
         self._warn_label = tk.Label(
             self._warn_box, text="", bg=WARN_BG, fg=WARN,
-            font=("Segoe UI", 8, "bold"), anchor="w", justify="left", wraplength=820,
+            font=("Segoe UI", 8, "bold"), anchor="w", justify="left", wraplength=600,
         )
         self._warn_label.pack(fill="x")
+        self._warn_box.bind(
+            "<Configure>",
+            lambda e, lbl=self._warn_label: lbl.configure(wraplength=max(200, e.width - 24)),
+        )
 
         # 3. Main Split Body: Left Category Rail + Right Scrollable Card Canvas
         body = tk.Frame(self, bg=BG_MAIN)
@@ -467,6 +498,8 @@ class RandomizerEditor(tk.Frame):
         if self._search_var.get():
             self._search_var.set("")
             return
+        self._refresh_pending = False
+        self._refreshing = False
         self._render_category()
 
     def _bind_wheel_recursive(self, widget):
@@ -512,7 +545,7 @@ class RandomizerEditor(tk.Frame):
             self.launcher.variable(key, choices is None).trace_add("write", lambda *_: self._schedule_refresh())
 
     def _schedule_refresh(self):
-        if self._refresh_pending:
+        if getattr(self, "_refreshing", False) or self._refresh_pending:
             return
         self._refresh_pending = True
         self.after_idle(self._run_refresh)
@@ -580,8 +613,15 @@ class RandomizerEditor(tk.Frame):
         if any(kind == "ap" and (k in LOGIC_ONLY_KEYS or k in PARTIAL_KEYS or k in NEW_KEYS) for kind, k in items):
             legend = tk.Frame(self.cards_frame, bg=BG_INPUT, highlightbackground=BG_BORDER, highlightthickness=1, padx=12, pady=6)
             legend.pack(fill="x", pady=(0, 10))
-            tk.Label(legend, text=ot("badge_legend", self.lang), bg=BG_INPUT, fg=FG_MUTED,
-                     font=("Segoe UI", 8), anchor="w", justify="left", wraplength=680).pack(fill="x")
+            legend_lbl = tk.Label(
+                legend, text=ot("badge_legend", self.lang), bg=BG_INPUT, fg=FG_MUTED,
+                font=("Segoe UI", 8), anchor="w", justify="left", wraplength=480,
+            )
+            legend_lbl.pack(fill="x")
+            legend.bind(
+                "<Configure>",
+                lambda e, lbl=legend_lbl: lbl.configure(wraplength=max(200, e.width - 28)),
+            )
 
         # Options card container
         card = tk.Frame(self.cards_frame, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1)
@@ -717,8 +757,8 @@ class RandomizerEditor(tk.Frame):
                 vl.configure(text=f"{iv}{sf}")
             scale = tk.Scale(
                 ctrl_col, from_=lo, to=hi, orient="horizontal", length=148,
-                showvalue=False, bg=bg, troughcolor=BG_INPUT, activebackground=ACCENT,
-                highlightthickness=0, bd=0, sliderrelief="flat", sliderlength=16,
+                showvalue=False, bg=bg, troughcolor=BG_BORDER, activebackground=ACCENT,
+                highlightthickness=0, bd=0, sliderrelief="flat", sliderlength=14, width=6,
                 command=_on_slide,
             )
             try:
@@ -740,12 +780,24 @@ class RandomizerEditor(tk.Frame):
             self._row_refs[(kind, key)] = ref
             return
 
-        # Compact integer stepper
-        def _step(delta, v=var, mn=lo, mx=hi):
+        # Compact integer stepper (auto-clamps typed values to [lo, hi])
+        def _clamp(v=var, mn=lo, mx=hi):
+            raw = str(v.get()).strip()
             try:
-                cur = int(v.get())
+                cur = int(raw)
             except (ValueError, tk.TclError):
-                cur = mn
+                fallback = DEFAULTS.get(key, mn) if kind == "dandori" else mn
+                try:
+                    cur = int(fallback)
+                except (ValueError, TypeError):
+                    cur = mn
+            clamped = max(mn, min(mx, cur))
+            if str(clamped) != raw:
+                v.set(str(clamped))
+            return clamped
+
+        def _step(delta, v=var, mn=lo, mx=hi, cl=_clamp):
+            cur = cl()
             v.set(str(max(mn, min(mx, cur + delta))))
 
         minus_b = tk.Label(ctrl_col, text="−", bg=BG_INPUT, fg=FG, font=("Segoe UI", 10, "bold"),
@@ -753,6 +805,8 @@ class RandomizerEditor(tk.Frame):
         minus_b.pack(side="left")
         entry = ttk.Entry(ctrl_col, textvariable=var, width=6, justify="center")
         entry.pack(side="left", padx=4)
+        entry.bind("<FocusOut>", lambda _e, cl=_clamp: cl())
+        entry.bind("<Return>", lambda _e, cl=_clamp: cl())
         plus_b = tk.Label(ctrl_col, text="+", bg=BG_INPUT, fg=FG, font=("Segoe UI", 10, "bold"),
                           width=3, pady=3, cursor="hand2", highlightbackground=BG_BORDER, highlightthickness=1)
         plus_b.pack(side="left")
@@ -760,6 +814,7 @@ class RandomizerEditor(tk.Frame):
         plus_b.bind("<Button-1>", lambda _e: _step(1))
         ref["widgets"] = [entry]
         ref["steppers"] = (minus_b, plus_b)
+        ref["clamp"] = _clamp
         self._row_refs[(kind, key)] = ref
 
     def _pick_pill(self, kind: str, key: str, var: tk.Variable, value: str):
@@ -789,6 +844,15 @@ class RandomizerEditor(tk.Frame):
 
     # ───────────────────────── Dependencies & Summary ─────────────────────────
     def refresh_dependencies(self):
+        if getattr(self, "_refreshing", False):
+            return
+        self._refreshing = True
+        try:
+            self._refresh_dependencies_impl()
+        finally:
+            self._refreshing = False
+
+    def _refresh_dependencies_impl(self):
         values = {}
         for key, var in self.settings.items():
             try:
@@ -802,8 +866,19 @@ class RandomizerEditor(tk.Frame):
             self.launcher.variable("flarlic_logic", True).set(True)
         if self.launcher.variable("include_night", True).get() and not self.launcher.variable("rescue_logic", True).get():
             self.launcher.variable("rescue_logic", True).set(True)
-        if not self.launcher.variable("onion_logic", True).get() and self.launcher.variable("randomize_red_onion", True).get():
-            self.launcher.variable("randomize_red_onion", True).set(False)
+        onion_var = self.launcher.variable("randomize_onions")
+        onion_mode = onion_var.get()
+        if onion_mode not in ("all", "all_except_red", "local"):
+            onion_mode = "all_except_red"
+            onion_var.set(onion_mode)
+        want_onion_logic = (onion_mode != "local")
+        want_red = (onion_mode == "all")
+        ol_var = self.launcher.variable("onion_logic", True)
+        if ol_var.get() != want_onion_logic:
+            ol_var.set(want_onion_logic)
+        rr_var = self.launcher.variable("randomize_red_onion", True)
+        if rr_var.get() != want_red:
+            rr_var.set(want_red)
 
         story_active = any(
             self.launcher.variable(k, True).get()
@@ -821,11 +896,23 @@ class RandomizerEditor(tk.Frame):
             "token_placement": (goal != "treasure_hunt", "Available for Treasure Hunt goal." if self.lang == "en" else "Disponible solo con Caza de tesoros."),
         }
 
+        onions_local = (onion_mode == "local")
+        if not onions_local and self.settings["randAllOnions"].get():
+            self.settings["randAllOnions"].set(False)
+            values["randAllOnions"] = False
+        onion_vanilla_reason = (
+            "Only available when Randomize Pikmin Onions is set to Local."
+            if self.lang == "en"
+            else "Solo disponible cuando Randomizar cebollas Pikmin está en Local."
+        )
         for (kind, key), ref in self._row_refs.items():
             dis = False
             reason = ""
             if kind == "ap" and key in ap_disabled:
                 dis, reason = ap_disabled[key]
+            elif kind == "dandori" and key in ("randAllOnions", "retainOSTOnions") and not onions_local:
+                dis = True
+                reason = onion_vanilla_reason
             elif kind == "dandori" and key in inactive_d:
                 dis = True
                 reason = disabled_reason(key, inactive_d[key], values, self.lang)
@@ -876,7 +963,12 @@ class RandomizerEditor(tk.Frame):
         scope_lbl = scope_choices.get(scope, (scope, ""))[0]
 
         caves_on = self.launcher.variable("include_caves", True).get()
-        red_rand = self.launcher.variable("randomize_red_onion", True).get() and self.launcher.variable("onion_logic", True).get()
+        onion_mode = self.launcher.variable("randomize_onions").get()
+        onion_lbl = {
+            "all": ot("summary_all", self.lang),
+            "all_except_red": ot("summary_no_red", self.lang),
+            "local": ot("summary_local", self.lang),
+        }.get(onion_mode, onion_mode)
         cs_on = self.launcher.variable("creaturesanity", True).get()
         d_on = bool(values.get("randCreatures") or values.get("randTreasures") or values.get("randObjects"))
 
@@ -884,7 +976,7 @@ class RandomizerEditor(tk.Frame):
             (f"{ot('summary_goal', self.lang)}: {goal_lbl}", ACCENT, BG_ACTIVE),
             (f"{ot('summary_areas', self.lang)}: {scope_lbl}", TEAL, BG_CARD),
             (f"{ot('summary_caves', self.lang)}: {ot('summary_on', self.lang) if caves_on else ot('summary_off', self.lang)}", FG if caves_on else FG_DIM, BG_CARD),
-            (f"{ot('summary_red', self.lang)}: {ot('summary_rand', self.lang) if red_rand else ot('summary_start', self.lang)}", WARN if red_rand else FG_MUTED, BG_CARD),
+            (f"{ot('summary_onions', self.lang)}: {onion_lbl}", WARN if onion_mode == "all" else (TEAL if onion_mode == "all_except_red" else FG_DIM), BG_CARD),
             (f"Creaturesanity: {ot('summary_on', self.lang) if cs_on else ot('summary_off', self.lang)}", ACCENT if cs_on else FG_DIM, BG_CARD),
             (f"{ot('summary_dandori', self.lang)}: {ot('summary_on', self.lang) if d_on else ot('summary_off', self.lang)}", TEAL if d_on else FG_DIM, BG_CARD),
         ]

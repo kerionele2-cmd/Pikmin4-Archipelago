@@ -70,6 +70,19 @@ class Pikmin4World(World):
             for name in ("onion_logic", "flarlic_logic", "rescue_logic", "oatchi_logic",
                          "include_night", "surface_treasures"):
                 getattr(self.options, name).value = self.options.story_logic.value
+        # Keep randomize_onions synced with legacy onion_logic / randomize_red_onion flags.
+        if self.options.randomize_onions.value == 1 or self.options.randomize_red_onion.value:
+            self.options.randomize_onions.value = 1
+            self.options.onion_logic.value = 1
+            self.options.randomize_red_onion.value = 1
+        elif self.options.randomize_onions.value == 2 or not self.options.onion_logic.value:
+            self.options.randomize_onions.value = 2
+            self.options.onion_logic.value = 0
+            self.options.randomize_red_onion.value = 0
+        else:
+            self.options.randomize_onions.value = 0
+            self.options.onion_logic.value = 1
+            self.options.randomize_red_onion.value = 0
         if self.options.goal.value == 2:
             self.options.flarlic_logic.value = 1
         if self.options.include_night.value:
@@ -469,6 +482,7 @@ class Pikmin4World(World):
                 "areas": [area.name for area in self.active_areas()],
                 "area_order": self.area_order_indices(),
                 "area_sparklium_requirement": int(self.options.area_sparklium_requirement.value),
+                "randomize_onions": ("all_except_red", "all", "local")[self.options.randomize_onions.value],
                 "treasures": self.active_treasures(),
                 "story_markers": self.active_story_markers(),
                 "exploration": self.active_exploration(),
@@ -503,7 +517,7 @@ class Pikmin4World(World):
         payload = {
             "schema_version": 1,
             "game": self.game,
-            "world_version": manifest.get("world_version", "1.3.0"),
+            "world_version": manifest.get("world_version", "1.4.0"),
             "seed": str(self.multiworld.seed_name),
             "player": self.player,
             "slot_name": self.multiworld.get_player_name(self.player),

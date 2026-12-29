@@ -11,6 +11,8 @@ import tempfile
 import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
+import urllib.error
+import urllib.request
 import zipfile
 
 from tools.dandori_preset import yaml_options
@@ -122,8 +124,9 @@ def defaults():
             "pass_placement": "anywhere", "key_placement": "anywhere",
             "story_placement": "anywhere", "token_placement": "anywhere",
             "randomizer": "multiworld", "area_unlocks": "individual",
+            "area_sparklium_requirement": "vanilla", "area_order": "vanilla",
             "include_caves": True, "individual_cave_keys": True, "story_logic": True,
-            "story_components": True, "onion_logic": True, "randomize_red_onion": False, "flarlic_logic": True,
+            "story_components": True, "randomize_onions": "all_except_red", "onion_logic": True, "randomize_red_onion": False, "flarlic_logic": True,
             "rescue_logic": True, "oatchi_logic": True, "include_night": True, "surface_treasures": True,
             "include_olimar": False, "include_command_post": False, "creaturesanity": False,
             "exploration_checks": False, "wild_pikmin_checks": False, "encounter_checks": False, "breakable_checks": False,
@@ -140,6 +143,13 @@ class Launcher:
         if not saved.get("story_components", False) and "story_logic" in saved:
             for key in ("onion_logic", "flarlic_logic", "rescue_logic", "oatchi_logic", "include_night", "surface_treasures"):
                 self.config[key] = saved["story_logic"]
+        if "randomize_onions" not in saved:
+            if saved.get("randomize_red_onion"):
+                self.config["randomize_onions"] = "all"
+            elif saved.get("onion_logic") is False:
+                self.config["randomize_onions"] = "local"
+            else:
+                self.config["randomize_onions"] = "all_except_red"
         for key in ("pass_placement", "key_placement", "story_placement", "token_placement"):
             if key not in saved or saved[key] == "inherit":
                 legacy_local = saved.get("randomizer") == "local_progression" and key != "token_placement"
@@ -818,9 +828,13 @@ class Launcher:
                    command=self.save).pack(side="left")
         ttk.Button(btn_row, text=tr("prep_pluckomp", self.lang), style="Secondary.TButton",
                    command=self.prepare_pluckomp_ap).pack(side="left", padx=(8, 0))
-        ttk.Button(btn_row, text=tr("open_diag", self.lang),
-                   command=self.open_diagnostics).pack(side="left", padx=(8, 0))
-        ttk.Button(btn_row, text=tr("open_patches", self.lang),
+        ttk.Button(btn_row, text=tr("dl_apworld", self.lang), style="Secondary.TButton",
+                   command=self.download_latest_apworld).pack(side="left", padx=(8, 0))
+        btn_row2 = tk.Frame(tools_inner, bg=BG_CARD)
+        btn_row2.pack(fill="x", pady=(8, 0))
+        ttk.Button(btn_row2, text=tr("open_diag", self.lang),
+                   command=self.open_diagnostics).pack(side="left")
+        ttk.Button(btn_row2, text=tr("open_patches", self.lang),
                    command=self.open_patches_dir).pack(side="left", padx=(8, 0))
 
     # ───────────────────────── Page 5: Log ─────────────────────────
@@ -952,6 +966,108 @@ class Launcher:
                 self.root.after(0, lambda e=exc: (
                     self._set_status(tr("status_pluckomp_err", self.lang), ERR),
                     messagebox.showerror(tr("dlg_pluckomp_title", self.lang), str(e)),
+                ))
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def download_latest_apworld(self):
+        """Fetch the newest pikmin4.apworld from GitHub Releases (including pre-releases)."""
+        import hashlib
+        import io
+
+        ap_dir = self.variable("archipelago").get().strip()
+        destination = None
+        if ap_dir:
+            ap_path = Path(ap_dir)
+            if (ap_path / "custom_worlds").is_dir() or (ap_path / "CommonClient.py").is_file():
+                destination = ap_path / "custom_worlds" / "pikmin4.apworld"
+        if destination is None:
+            chosen = filedialog.asksaveasfilename(
+                title=tr("dl_apworld_save_title", self.lang),
+                initialdir=str(ROOT),
+                initialfile="pikmin4.apworld",
+                defaultextension=".apworld",
+                filetypes=[("APWorld", "*.apworld"), (tr("dlg_all_files", self.lang), "*.*")],
+            )
+            if not chosen:
+                return
+            destination = Path(chosen)
+
+        api_url = "https://api.github.com/repos/kerionele2-cmd/Pikmin4-Archipelago/releases?per_page=10"
+        self._set_status(tr("status_dl_apworld", self.lang), WARN)
+        self.tabs.select(5)
+        self.events.put(tr("dl_apworld_checking", self.lang))
+
+        def worker():
+            try:
+                req = urllib.request.Request(
+                    api_url,
+                    headers={
+                        "User-Agent": "Pikmin4-Archipelago-Launcher",
+                        "Accept": "application/vnd.github+json",
+                    },
+                )
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    releases = json.loads(resp.read().decode("utf-8"))
+                chosen_tag = None
+                chosen_url = None
+                chosen_size = 0
+                for rel in releases if isinstance(releases, list) else ():
+                    if rel.get("draft"):
+                        continue
+                    for asset in rel.get("assets") or ():
+                        if asset.get("name") == "pikmin4.apworld":
+                            chosen_tag = str(rel.get("tag_name") or "latest")
+                            chosen_url = str(asset.get("browser_download_url") or "")
+                            chosen_size = int(asset.get("size") or 0)
+                            break
+                    if chosen_url:
+                        break
+                if not chosen_url or not chosen_url.startswith("https://github.com/"):
+                    raise RuntimeError(tr("dl_apworld_none", self.lang))
+
+                self.events.put(tr("dl_apworld_downloading", self.lang, tag=chosen_tag, size=chosen_size))
+                dl_req = urllib.request.Request(
+                    chosen_url,
+                    headers={"User-Agent": "Pikmin4-Archipelago-Launcher"},
+                )
+                with urllib.request.urlopen(dl_req, timeout=30) as resp:
+                    payload = resp.read()
+
+                # Validate zip integrity and read embedded world_version.
+                world_ver = "?"
+                with zipfile.ZipFile(io.BytesIO(payload), "r") as zf:
+                    manifest_name = next((n for n in zf.namelist() if n.endswith("archipelago.json")), None)
+                    if manifest_name is None:
+                        raise RuntimeError("Downloaded file is not a valid pikmin4.apworld archive.")
+                    meta = json.loads(zf.read(manifest_name).decode("utf-8"))
+                    world_ver = str(meta.get("world_version") or "?")
+
+                if destination.is_file() and hashlib.sha256(destination.read_bytes()).digest() == hashlib.sha256(payload).digest():
+                    msg = tr("dl_apworld_uptodate", self.lang, tag=chosen_tag, ver=world_ver, path=destination)
+                    self.events.put(f"[APWorld] {msg}\n")
+                    self.root.after(0, lambda m=msg: (
+                        self._set_status(tr("status_apworld_ok", self.lang), OK),
+                        messagebox.showinfo(tr("dlg_apworld_title", self.lang), m),
+                    ))
+                    return
+
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                tmp = destination.with_suffix(".apworld.tmp")
+                tmp.write_bytes(payload)
+                os.replace(tmp, destination)
+                msg = tr("dl_apworld_done", self.lang, tag=chosen_tag, ver=world_ver, path=destination)
+                self.events.put(f"[APWorld] {msg}\n")
+                self.root.after(0, lambda m=msg: (
+                    self._set_status(tr("status_apworld_ok", self.lang), OK),
+                    messagebox.showinfo(tr("dlg_apworld_title", self.lang), m),
+                ))
+            except (OSError, ValueError, RuntimeError, zipfile.BadZipFile, urllib.error.URLError) as exc:
+                err_msg = tr("dl_apworld_err", self.lang, err=exc)
+                self.events.put(f"[APWorld] Error: {exc}\n")
+                self.root.after(0, lambda m=err_msg: (
+                    self._set_status(tr("status_apworld_err", self.lang), ERR),
+                    messagebox.showerror(tr("dlg_apworld_title", self.lang), m),
                 ))
 
         threading.Thread(target=worker, daemon=True).start()
@@ -1505,6 +1621,14 @@ class Launcher:
             if required:
                 self.variable(key, True).set(True)
                 config[key] = True
+        onion_mode = config.get("randomize_onions", "all_except_red")
+        if onion_mode not in ("all", "all_except_red", "local"):
+            onion_mode = "all_except_red"
+        config["randomize_onions"] = onion_mode
+        config["onion_logic"] = onion_mode != "local"
+        config["randomize_red_onion"] = onion_mode == "all"
+        self.variable("onion_logic", True).set(config["onion_logic"])
+        self.variable("randomize_red_onion", True).set(config["randomize_red_onion"])
         config["story_components"] = True
         config["story_logic"] = any(config.get(key, False) for key in
             ("onion_logic", "flarlic_logic", "rescue_logic", "oatchi_logic", "include_night", "surface_treasures"))
@@ -1547,7 +1671,7 @@ class Launcher:
                 return
             keys = ("area_scope", "goal", "treasure_goal_percentage", "area_goal_percentage", "creature_activity",
                     "randomizer", "area_unlocks", "include_caves", "individual_cave_keys", "story_logic",
-                    "story_components", "onion_logic", "randomize_red_onion", "flarlic_logic", "rescue_logic",
+                    "story_components", "randomize_onions", "onion_logic", "randomize_red_onion", "flarlic_logic", "rescue_logic",
                     "oatchi_logic", "include_night", "surface_treasures", "include_olimar", "include_command_post",
                     "creaturesanity", "auto_checks", "pass_placement", "key_placement", "story_placement",
                     "token_placement")

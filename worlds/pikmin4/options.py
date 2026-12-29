@@ -50,6 +50,15 @@ class OnionLogic(Toggle):
     """Include onion unlocks and onion-based access rules."""
 
 
+class RandomizeOnions(Choice):
+    """Choose how Pikmin Onions are randomized: all (including Red), all_except_red, or local (vanilla/unrandomized)."""
+    display_name = "Randomize Pikmin Onions"
+    option_all_except_red = 0
+    option_all = 1
+    option_local = 2
+    default = 0
+
+
 class RandomizeRedOnion(Toggle):
     """Include Red Onion in the AP item pool. Disables wild Pikmin in Dandori presets and requires receiving Onions."""
     display_name = "Randomize Red Onion"
@@ -225,6 +234,7 @@ class BasePikmin4Options(PerGameCommonOptions):
     include_night: NightChecks
 
     # 3. Pikmin & Story
+    randomize_onions: RandomizeOnions
     onion_logic: OnionLogic
     randomize_red_onion: RandomizeRedOnion
     flarlic_logic: FlarlicLogic

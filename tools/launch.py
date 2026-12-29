@@ -57,7 +57,7 @@ def shader_translator(config: dict) -> Path:
 def seed_signature(config: dict) -> str:
     keys = ("name", "area_scope", "goal", "treasure_goal_percentage", "area_goal_percentage", "creature_activity", "randomizer", "area_unlocks",
             "include_olimar", "include_caves", "include_command_post", "creaturesanity", "individual_cave_keys", "story_logic",
-            "story_components", "onion_logic", "randomize_red_onion", "flarlic_logic", "rescue_logic", "oatchi_logic", "include_night", "surface_treasures",
+            "story_components", "randomize_onions", "onion_logic", "randomize_red_onion", "flarlic_logic", "rescue_logic", "oatchi_logic", "include_night", "surface_treasures",
             "pass_placement", "key_placement", "story_placement", "token_placement",
             "auto_checks", "exploration_checks", "wild_pikmin_checks", "dandori_preset", "dandori_yaml")
     return hashlib.sha256(json.dumps({key: config.get(key) for key in keys}, sort_keys=True).encode()).hexdigest()
@@ -158,7 +158,9 @@ def local_seed(config: dict, new_seed: bool) -> Path:
                           "exploration_checks", "wild_pikmin_checks")},
                      **({key: config.get(key, False) for key in
                          ("story_components", "onion_logic", "randomize_red_onion", "flarlic_logic", "rescue_logic",
-                          "oatchi_logic", "include_night", "surface_treasures")} if config.get("story_components") else {}),
+                          "oatchi_logic", "include_night", "surface_treasures")}
+                        | {"randomize_onions": config.get("randomize_onions", "all_except_red")}
+                        if config.get("story_components") else {}),
                      **{key: config[key] for key in ("pass_placement", "key_placement",
                                                       "story_placement", "token_placement") if key in config},
                      **({"auto_checks": True} if config.get("auto_checks") else {}), **dandori}}), encoding="utf-8")
@@ -244,6 +246,8 @@ def launch(config: dict, new_seed: bool = False) -> None:
         env["P4AP_HEADLESS_CLIENT"] = "1"
     use_standalone = (
         server_address != "127.0.0.1:38281"
+        or getattr(sys, "frozen", False)
+        or not (ROOT / "client" / "pikmin4_client.py").is_file()
         or not config.get("ap_root")
         or not Path(config["ap_root"]).joinpath("CommonClient.py").is_file()
         or not config.get("python")
