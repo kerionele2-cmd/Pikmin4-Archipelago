@@ -25,9 +25,14 @@ def main():
         cmd.extend(["--add-data", f"{ROOT / 'worlds/pikmin4' / name};worlds/pikmin4"])
     for name in ("bridge.py", "standalone_client.py"):
         cmd.extend(["--add-data", f"{ROOT / 'client' / name};client"])
+    for name in ("p4ap_bridge.c", "p4ap_bridge.h", "p4ap_boot.c", "p4ap_boot.h",
+                 "p4ap_area.h", "p4ap_title_sprite.h", "p4ap_logo_icon.h",
+                 "p4ap_title_menu.inc", "p4ap_maps.h"):
+        cmd.extend(["--add-data", f"{ROOT / 'native' / name};native"])
     cmd.extend(["--hidden-import", "standalone_client",
                 "--hidden-import", "bridge",
                 "--hidden-import", "tools.build_pak_patch",
+                "--hidden-import", "tools.build_pluckomp_ap",
                 "--hidden-import", "tools.ap_patch",
                 "--hidden-import", "tools.build_seed_maps",
                 "--hidden-import", "tools.p4_cityhash",

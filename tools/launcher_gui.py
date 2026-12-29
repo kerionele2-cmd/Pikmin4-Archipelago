@@ -910,14 +910,6 @@ class Launcher:
         if self.process and self.process.poll() is None:
             messagebox.showinfo(tr("dlg_pluckomp_title", self.lang), tr("dlg_stop_before_prep", self.lang))
             return
-        install_script = ROOT / "tools" / "install_native_bridge.py"
-        link_script = ROOT / "tools" / "link_local_test.py"
-        if not install_script.is_file() or not link_script.is_file():
-            messagebox.showerror(
-                tr("dlg_pluckomp_title", self.lang),
-                tr("dlg_missing_scripts", self.lang),
-            )
-            return
         install_dir = None
         exefs = self.variable("exefs").get().strip()
         if exefs:
@@ -931,41 +923,22 @@ class Launcher:
                 return
             install_dir = Path(chosen)
         exe_name = "pluckomp-ap.exe" if os.name == "nt" else "pluckomp-ap"
-        python = self.variable("python").get().strip()
-        if not python or not Path(python).is_file():
-            if getattr(sys, "frozen", False):
-                python = self._find_compatible_ap_python() or shutil.which("python3") or shutil.which("python") or ""
-            else:
-                python = sys.executable
-        if not python or not Path(python).is_file():
-            messagebox.showerror(tr("dlg_bad_python_title", self.lang), tr("dlg_bad_python", self.lang))
-            return
         self._set_status(tr("status_prep_pluckomp", self.lang), WARN)
         self.tabs.select(5)
         self.events.put(tr("log_pluckomp_start", self.lang, dir=install_dir))
 
         def worker():
             try:
-                steps = [
-                    [python, "-u", str(install_script)],
-                    [python, "-u", str(link_script), "--install", str(install_dir), "--output-name", exe_name],
-                ]
-                for cmd in steps:
-                    proc = subprocess.Popen(
-                        cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                        text=True, encoding="utf-8", errors="replace", **self.hidden(),
+                from tools.build_pluckomp_ap import build_pluckomp_ap
+                target = str(
+                    build_pluckomp_ap(
+                        install_dir,
+                        ROOT,
+                        output_name=exe_name,
+                        native_dir=RESOURCES / "native",
+                        log=self.events.put,
                     )
-                    for line in proc.stdout:
-                        self.events.put(line)
-                    code = proc.wait()
-                    if code != 0:
-                        self.events.put(tr("log_pluckomp_err", self.lang, code=code))
-                        self.root.after(0, lambda c=code: (
-                            self._set_status(tr("status_pluckomp_err_code", self.lang, code=c), ERR),
-                            messagebox.showerror(tr("dlg_pluckomp_title", self.lang), tr("dlg_build_failed", self.lang, code=c)),
-                        ))
-                        return
-                target = str(ROOT / "build/pluckomp-ap-test" / exe_name)
+                )
                 self.events.put(tr("log_pluckomp_ok", self.lang, target=target))
                 self.root.after(0, lambda t=target: (
                     self.variable("game").set(t),
@@ -974,7 +947,7 @@ class Launcher:
                     self._set_status(tr("status_pluckomp_ready", self.lang), OK),
                     messagebox.showinfo(tr("dlg_pluckomp_title", self.lang), tr("dlg_build_done", self.lang, path=t)),
                 ))
-            except OSError as exc:
+            except (OSError, RuntimeError) as exc:
                 self.events.put(f"[Pluckomp AP] Error: {exc}\n")
                 self.root.after(0, lambda e=exc: (
                     self._set_status(tr("status_pluckomp_err", self.lang), ERR),

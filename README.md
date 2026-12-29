@@ -37,14 +37,13 @@
 
 ### Windows Setup
 
-1. **Get the launcher & tools:**
-   - **Recommended for testers who also need to link `pluckomp-ap.exe`:** Clone or download the repository source (`git clone https://github.com/kerionele2-cmd/Pikmin4-Archipelago.git`), and place `Pikmin 4 Launcher.exe` inside that folder (so `tools/` scripts are present for **Prepare Pluckomp AP**).
-   - If you already have your compiled `pluckomp-ap.exe`, `Pikmin 4 Launcher.exe` runs standalone on its own.
+1. **Get the launcher:**
+   - Just download `Pikmin 4 Launcher.exe` from **[Releases](https://github.com/kerionele2-cmd/Pikmin4-Archipelago/releases/latest)** and place it in its own folder. You do **not** need to clone the repository, install Python, or install Git.
 2. **Open `Pikmin 4 Launcher.exe`.**
    - It automatically selects **English** on non-Spanish OS locales and **Español** on Spanish locales. You can switch anytime in **Settings → Language**, click **Save settings**, and restart.
 3. **Configure the 3 required paths in Settings:**
    - Click **Detect from Pluckomp folder…** and choose your **Pluckomp 0.4.0** root folder (this auto-fills `exefs` and `romfs`).
-   - If `Pluckomp AP` (`build/pluckomp-ap-test/pluckomp-ap.exe`) is not built yet, click **Prepare Pluckomp AP** under **Tools** (requires `tools/` from the repository and a C compiler toolchain used by Pluckomp).
+   - Click **Prepare Pluckomp AP** under **Tools** — the launcher automatically builds `build/pluckomp-ap-test/pluckomp-ap.exe` using your installed Pluckomp 0.4.0 toolchain (no extra downloads needed).
    - Verify all 3 paths (`Pluckomp AP`, `exefs`, `romfs`) show green (`✓`). *(You do **not** need an `Archipelago` or `AP Python` path — the WebSocket client is built in.)*
    - *(Optional)* Select your **in-game controller icons** (**Nintendo / PS5 / PS4 / Xbox**).
    - Click **Save settings**.
