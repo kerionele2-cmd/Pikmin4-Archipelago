@@ -89,6 +89,27 @@ def read_appikmin4_meta(path):
     }
 
 
+def read_appikmin4_version(path):
+    """Extract world_version string from a .appikmin4 file (empty if missing)."""
+    path = Path(path)
+    data = {}
+    if zipfile.is_zipfile(path):
+        with zipfile.ZipFile(path, "r") as zf:
+            if "patch.json" in zf.namelist():
+                data = json.loads(zf.read("patch.json").decode("utf-8"))
+    else:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    return str(data.get("world_version") or "").strip() if isinstance(data, dict) else ""
+
+
+def _parse_semver(text):
+    parts = str(text or "").strip().split(".")
+    if len(parts) < 2 or not all(p.isdigit() for p in parts[:3]):
+        return None
+    nums = tuple(int(p) for p in parts[:3])
+    return nums + (0,) * (3 - len(nums))
+
+
 def open_path(path):
     """Open a folder in the OS file manager (Windows, Linux, macOS)."""
     target = str(path)
@@ -1670,13 +1691,17 @@ class Launcher:
             if not path:
                 return
             keys = ("area_scope", "goal", "treasure_goal_percentage", "area_goal_percentage", "creature_activity",
-                    "randomizer", "area_unlocks", "include_caves", "individual_cave_keys", "story_logic",
-                    "story_components", "randomize_onions", "onion_logic", "randomize_red_onion", "flarlic_logic", "rescue_logic",
-                    "oatchi_logic", "include_night", "surface_treasures", "include_olimar", "include_command_post",
-                    "creaturesanity", "auto_checks", "pass_placement", "key_placement", "story_placement",
-                    "token_placement")
+                    "area_sparklium_requirement", "area_order", "randomizer", "area_unlocks", "include_caves",
+                    "individual_cave_keys", "story_logic", "story_components", "randomize_onions", "onion_logic",
+                    "randomize_red_onion", "flarlic_logic", "rescue_logic", "oatchi_logic", "include_night",
+                    "surface_treasures", "include_olimar", "include_command_post", "creaturesanity",
+                    "encounter_checks", "exploration_checks", "wild_pikmin_checks", "breakable_checks",
+                    "mechanism_checks", "discovery_checks", "auto_checks", "pass_placement", "key_placement",
+                    "story_placement", "token_placement")
+            from tools.ap_patch import expected_world_version
             lines = [f'name: {json.dumps(config["name"], ensure_ascii=False)}', 'game: "Pikmin 4"', 'Pikmin 4:']
-            lines.extend(f"  {key}: {json.dumps(config[key], ensure_ascii=False)}" for key in keys)
+            lines.append(f"  world_version: {json.dumps(expected_world_version(), ensure_ascii=False)}")
+            lines.extend(f"  {key}: {json.dumps(config[key], ensure_ascii=False)}" for key in keys if key in config)
             lines.extend(f"  {key}: {json.dumps(value, ensure_ascii=False)}"
                          for key, value in config.get("dandori_yaml", {}).items())
             Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -1701,8 +1726,32 @@ class Launcher:
             return
         try:
             meta = read_appikmin4_meta(path)
+            actual_ver = read_appikmin4_version(path)
         except (OSError, ValueError, zipfile.BadZipFile) as exc:
             messagebox.showerror(tr("dlg_patch_title", self.lang), tr("dlg_patch_read_err", self.lang, err=exc))
+            return
+
+        from tools.ap_patch import expected_world_version
+        expected_ver = expected_world_version()
+        if expected_ver and actual_ver != expected_ver:
+            a_sem = _parse_semver(actual_ver)
+            e_sem = _parse_semver(expected_ver)
+            if a_sem and e_sem and a_sem < e_sem:
+                if messagebox.askyesno(
+                    tr("dlg_patch_title", self.lang),
+                    tr("dlg_patch_ver_old", self.lang, actual=actual_ver or "?", expected=expected_ver),
+                ):
+                    self.download_latest_apworld()
+            elif a_sem and e_sem and a_sem > e_sem:
+                messagebox.showerror(
+                    tr("dlg_patch_title", self.lang),
+                    tr("dlg_patch_ver_new", self.lang, actual=actual_ver, expected=expected_ver),
+                )
+            else:
+                messagebox.showerror(
+                    tr("dlg_patch_title", self.lang),
+                    tr("dlg_patch_ver_mismatch", self.lang, actual=actual_ver or "?", expected=expected_ver),
+                )
             return
 
         detected = []

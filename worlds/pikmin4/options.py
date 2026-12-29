@@ -2,9 +2,15 @@ from dataclasses import dataclass, make_dataclass
 import json
 from pkgutil import get_data
 
-from Options import Choice, OptionDict, OptionGroup, PerGameCommonOptions, Range, Toggle
+from Options import Choice, FreeText, OptionDict, OptionGroup, PerGameCommonOptions, Range, Toggle
 
 from .settings_rules import prepare_settings
+
+
+class WorldVersion(FreeText):
+    """Expected pikmin4.apworld version. Leave empty to skip version check during generation."""
+    display_name = "World Version"
+    default = ""
 
 
 class CreatureActivity(Choice):
@@ -263,6 +269,9 @@ class BasePikmin4Options(PerGameCommonOptions):
     # 6. Map Randomizer (Dandori)
     dandori_preset: DandoriPreset
     auto_checks: AutoChecks
+
+    # Compatibility
+    world_version: WorldVersion
 
 
 PIKMIN4_OPTION_GROUPS = [

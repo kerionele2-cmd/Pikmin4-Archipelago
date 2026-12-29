@@ -62,6 +62,15 @@ class Pikmin4World(World):
     options_dataclass = Pikmin4Options
 
     def generate_early(self) -> None:
+        manifest = json.loads(get_data(__package__, "archipelago.json").decode("utf-8"))
+        expected_ver = str(manifest.get("world_version", "")).strip()
+        yaml_ver = str(self.options.world_version.value or "").strip()
+        if yaml_ver and expected_ver and yaml_ver != expected_ver:
+            raise ValueError(
+                f"Incompatible Pikmin 4 YAML/APWorld version: YAML specifies {yaml_ver!r}, "
+                f"but installed pikmin4.apworld is {expected_ver!r}. "
+                "Update pikmin4.apworld or re-export your YAML from the matching launcher."
+            )
         if self.options.auto_checks.value:
             self.options.dandori_preset.value = 1
             for name, enabled in automatic_checks(dandori_values(self.options)).items():

@@ -5,7 +5,7 @@ import unittest
 import zipfile
 
 from tools.ap_patch import expected_world_version, load_appikmin4
-from tools.launcher_gui import read_appikmin4_meta
+from tools.launcher_gui import _parse_semver, read_appikmin4_meta, read_appikmin4_version
 
 
 class TestAppikmin4(unittest.TestCase):
@@ -73,6 +73,10 @@ class TestAppikmin4(unittest.TestCase):
                 "slot_name": "WebTester",
                 "seed": "99999",
             })
+            self.assertEqual(read_appikmin4_version(path), version)
+            self.assertLess(_parse_semver("1.2.0"), _parse_semver("1.4.0"))
+            self.assertGreater(_parse_semver("1.5.0"), _parse_semver("1.4.0"))
+            self.assertIsNone(_parse_semver("unknown"))
 
     def test_rejects_wrong_game(self):
         with tempfile.TemporaryDirectory() as tmp:
