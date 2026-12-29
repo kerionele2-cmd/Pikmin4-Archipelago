@@ -22,7 +22,9 @@ int p4ap_read_items(const char *directory, char *session, size_t session_capacit
     if (!make_path(path, sizeof path, directory, "items.native")) return 0;
     file = fopen(path, "rb");
     if (!file) return 0;
-    if (!fgets(line, sizeof line, file) || strcmp(line, "P4AP1\n")) goto done;
+    if (!fgets(line, sizeof line, file)) goto done;
+    line[strcspn(line, "\r\n")] = 0;
+    if (strcmp(line, "P4AP1")) goto done;
     if (!fgets(line, sizeof line, file)) goto done;
     line[strcspn(line, "\r\n")] = 0;
     if (strlen(line) + 1 > session_capacity || line[0] != '{') goto done;

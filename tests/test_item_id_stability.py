@@ -32,6 +32,8 @@ class TestItemIdStability(unittest.TestCase):
                 "Oatchi Rush",
                 "Glow Pikmin",
                 "Red Onion",
+                "Oatchi Ride",
+                "Progressive Oatchi",
             ),
         )
 

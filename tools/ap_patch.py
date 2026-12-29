@@ -94,59 +94,28 @@ def build_from_appikmin4(
     maps_built = False
     maps_skipped_reason = None
     preset = data.get("dandori_preset")
-    editor_dir = ROOT / "build" / "p4asset-work" / "P4UassetEditor"
     if include_maps and isinstance(preset, dict):
-        if not editor_dir.is_dir():
-            maps_skipped_reason = (
-                "Falta build/p4asset-work/P4UassetEditor (necesario para generar maps.utoc/maps.ucas). "
-                "Se generó mission.pak igualmente."
-            )
-            print(f"[.appikmin4] Aviso: {maps_skipped_reason}", flush=True)
-        elif not shutil.which("node"):
-            maps_skipped_reason = (
-                "No se encontró Node.js en PATH (necesario para generar maps.utoc/maps.ucas). "
-                "Se generó mission.pak igualmente."
-            )
-            print(f"[.appikmin4] Aviso: {maps_skipped_reason}", flush=True)
-        else:
-            venv = Path(os.environ["VIRTUAL_ENV"]) if os.environ.get("VIRTUAL_ENV") else None
-            map_python = next(
-                (p for p in (
-                    *((venv / "Scripts" / "python.exe", venv / "bin" / "python") if venv else ()),
-                    ROOT / "build" / "launcher-venv" / "Scripts" / "python.exe",
-                    ROOT / "build" / "launcher-venv" / "bin" / "python",
-                ) if p.is_file()),
-                None,
-            )
-            if map_python is None:
-                if getattr(sys, "frozen", False):
-                    found_py = shutil.which("python3") or shutil.which("python")
-                    map_python = Path(found_py) if found_py else None
-                else:
-                    map_python = Path(sys.executable)
-            seed_maps_script = ROOT / "tools" / "build_seed_maps.py"
-            if map_python is None or not seed_maps_script.is_file():
-                maps_skipped_reason = (
-                    "No se encontró Python/build_seed_maps.py (necesario para generar maps.utoc/maps.ucas). "
-                    "Se generó mission.pak igualmente."
+        try:
+            try:
+                from tools.build_seed_maps import build_seed_maps
+            except ImportError:
+                from build_seed_maps import build_seed_maps
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".json", delete=False) as tmp:
+                preset_path = Path(tmp.name)
+                json.dump(preset, tmp)
+            try:
+                build_seed_maps(
+                    romfs=Path(romfs),
+                    preset_path=preset_path,
+                    seed=str(data["seed"]),
+                    output_dir=Path(output_dir),
                 )
-                print(f"[.appikmin4] Aviso: {maps_skipped_reason}", flush=True)
-            else:
-                with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".json", delete=False) as tmp:
-                    preset_path = Path(tmp.name)
-                    json.dump(preset, tmp)
-                try:
-                    subprocess.run(
-                        [str(map_python), str(seed_maps_script),
-                         "--romfs", str(romfs),
-                         "--preset", str(preset_path),
-                         "--seed", str(data["seed"]),
-                         "--output", str(output_dir)],
-                        cwd=ROOT, check=True,
-                    )
-                    maps_built = (output_dir / "maps.utoc").is_file() and (output_dir / "maps.ucas").is_file()
-                finally:
-                    preset_path.unlink(missing_ok=True)
+                maps_built = (output_dir / "maps.utoc").is_file() and (output_dir / "maps.ucas").is_file()
+            finally:
+                preset_path.unlink(missing_ok=True)
+        except Exception as exc:
+            maps_skipped_reason = f"No se pudieron generar maps.utoc/maps.ucas ({exc}). Se generó mission.pak igualmente."
+            print(f"[.appikmin4] Aviso: {maps_skipped_reason}", flush=True)
 
     summary = {
         "schema_version": SCHEMA_VERSION,

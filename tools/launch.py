@@ -332,42 +332,26 @@ def launch(config: dict, new_seed: bool = False) -> None:
         button_style = str(config.get("button_style", "nintendo")).strip().lower()
         if button_style not in ("nintendo", "ps5", "ps4", "xbox"):
             button_style = "nintendo"
-        use_maps = slot_preset.is_file() and bool(shutil.which("node"))
+        use_maps = slot_preset.is_file()
         maps_ready = False
         if use_maps or button_style != "nintendo":
-            venv = Path(os.environ["VIRTUAL_ENV"]) if os.environ.get("VIRTUAL_ENV") else None
-            candidates = [
-                *((venv / "Scripts" / "python.exe", venv / "bin" / "python") if venv else ()),
-                build / "launcher-venv" / "Scripts" / "python.exe",
-                build / "launcher-venv" / "bin" / "python",
-            ]
-            map_python = next((p for p in candidates if p.is_file()), None)
-            if map_python is None:
-                if getattr(sys, "frozen", False):
-                    found_py = shutil.which("python3") or shutil.which("python")
-                    map_python = Path(found_py) if found_py else None
-                else:
-                    map_python = Path(sys.executable)
-            seed_maps_script = ROOT / "tools" / "build_seed_maps.py"
-            if map_python is None or not seed_maps_script.is_file():
-                print("Aviso: Python/build_seed_maps.py no disponible para generar mapas/botones. Se usarán los originales.", flush=True)
-            else:
-                seed_name = str(session.get("seed", "")) or "buttons"
-                cmd = [
-                    str(map_python), str(seed_maps_script),
-                    "--romfs", config["romfs"],
-                    "--seed", seed_name,
-                    "--output", str(map_dir),
-                    "--button-style", button_style,
-                ]
-                if use_maps:
-                    cmd.extend(["--preset", str(slot_preset)])
+            try:
+                launcher_state("preparing", bridge)
                 try:
-                    launcher_state("preparing", bridge)
-                    subprocess.run(cmd, cwd=ROOT, check=True, **background_flags())
-                    maps_ready = (map_dir / "maps.utoc").is_file() and (map_dir / "maps.ucas").is_file()
-                except (OSError, subprocess.SubprocessError) as exc:
-                    print(f"Aviso: no se pudieron generar los mapas/botones ({exc}). Se usarán los originales.", flush=True)
+                    from tools.build_seed_maps import build_seed_maps
+                except ImportError:
+                    from build_seed_maps import build_seed_maps
+                seed_name = str(session.get("seed", "")) or "buttons"
+                build_seed_maps(
+                    romfs=Path(config["romfs"]),
+                    preset_path=slot_preset if use_maps else None,
+                    seed=seed_name,
+                    output_dir=map_dir,
+                    button_style=button_style,
+                )
+                maps_ready = (map_dir / "maps.utoc").is_file() and (map_dir / "maps.ucas").is_file()
+            except Exception as exc:
+                print(f"Aviso: no se pudieron generar los mapas/botones ({exc}). Se usarán los originales.", flush=True)
         if pak_ready or maps_ready:
             game_env["P4AP_MAP_DIR"] = str(map_dir)
         if pak_ready:

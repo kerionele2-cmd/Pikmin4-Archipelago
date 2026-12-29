@@ -1460,14 +1460,28 @@ static void p4ap_observe_collect_history(uint64_t controller) {
 #define P4_ADD_SPARKLIUM 0x1ca96e0u
 #define P4_SPARK_MGR_ROOT 0x93c1090u
 #define P4_ITEM_FLARLIC 0x504B4207
+#define P4_ITEM_RUSS_RESCUED 0x504B4208
+#define P4_ITEM_DINGO_RESCUED 0x504B4209
+#define P4_ITEM_YONNY_RESCUED 0x504B420A
 #define P4_ITEM_OATCHI_RUSH 0x504B420C
+#define P4_ITEM_OATCHI_RIDE 0x504B420F
+#define P4_ITEM_PROGRESSIVE_OATCHI 0x504B4210
 #define P4_GOAL_LOCATION 0x504B4100
 #define P4_GET_HAPPY_OWNER 0xd9a2d0u
+#define P4_HAPPY_APPLY_GROW 0x142c330u
 #define P4_OWNER_GROWUP_OFF 0x14b8u
+#define P4_OWNER_GROW_GROUP_OFF 0x152cu
+#define P4_OWNER_GROW_MAX_OFF 0x1538u
+#define P4_OWNER_GROW_PARAM_OFF 0x1638u
+#define P4_OWNER_ACTOR_OFF 0x0208u
 #define P4_SAVE_GROWUP_OFF 0x00e8u
 #define P4_GROWUP_SKILLSTATE_OFF 0x18u
 #define P4_SKILL_RUSH_FIRST 30u /* EGC_GrowSkill::Rush */
 #define P4_SKILL_RUSH_LAST 35u  /* EGC_GrowSkill::RushLv6 */
+#define P4_SKILL_RIDE_FIRST 39u /* EGC_GrowSkill::CarryAvatar */
+#define P4_SKILL_RIDE_LAST 40u  /* EGC_GrowSkill::CarryAvatarLv2 */
+#define P4_HAPPY_GROUP_BABY 1   /* DT_HappySkillGroup row 1: Scale=0.4015, Size=1 */
+#define P4_HAPPY_GROUP_ADULT 2  /* DT_HappySkillGroup row 2: Scale=0.73,   Size=2 */
 
 static char p4ap_goal_type[32];
 static int p4ap_goal_type_loaded;
@@ -1554,11 +1568,77 @@ static uint8_t *p4ap_find_skill_entry(uint64_t tmap_addr, uint8_t skill_id) {
     return NULL;
 }
 
+static void p4ap_apply_oatchi_group(
+    uint64_t maps[2],
+    int owned,
+    unsigned first_skill,
+    unsigned last_skill,
+    const char *label,
+    uint8_t saved_b2[2][6],
+    uint8_t saved_b3[2][6],
+    uint8_t have_saved[2][6]
+) {
+    const char *map_names[2] = {"live", "save"};
+    for (int m = 0; m < 2; ++m) {
+        if (!maps[m]) continue;
+        for (unsigned s = first_skill; s <= last_skill; ++s) {
+            unsigned slot = s - first_skill;
+            uint8_t *e = p4ap_find_skill_entry(maps[m], (uint8_t)s);
+            if (!e) continue;
+            if (!have_saved[m][slot] && (e[2] || e[3])) {
+                saved_b2[m][slot] = e[2];
+                saved_b3[m][slot] = e[3];
+                have_saved[m][slot] = 1;
+            }
+            if (owned) {
+                uint8_t want_b1 = (s == first_skill) ? 1u : e[1];
+                uint8_t want_b2 = (s == first_skill) ? 1u : (have_saved[m][slot] ? saved_b2[m][slot] : e[2]);
+                uint8_t want_b3 = (s == first_skill) ? 0u : (have_saved[m][slot] ? saved_b3[m][slot] : e[3]);
+                if (e[1] != want_b1 || e[2] != want_b2 || e[3] != want_b3) {
+                    rt_log("p4ap-oatchi: UNLOCK %s %s skill=%u (%u,%u,%u)->(%u,%u,%u)",
+                           map_names[m], label, s, e[1], e[2], e[3], want_b1, want_b2, want_b3);
+                    e[1] = want_b1;
+                    e[2] = want_b2;
+                    e[3] = want_b3;
+                }
+            } else {
+                if (e[2] != 0 || e[3] != 0) {
+                    rt_log("p4ap-oatchi: LOCK %s %s skill=%u (%u,%u,%u)->(%u,0,0) (awaiting AP %s)",
+                           map_names[m], label, s, e[1], e[2], e[3], e[1], label);
+                    e[2] = 0;
+                    e[3] = 0;
+                }
+            }
+        }
+    }
+}
+
 static void p4ap_apply_oatchi_rush(Cpu *c, uint64_t save, const char *directory, const P4APItem *items, size_t count) {
     if (!p4ap_read_oatchi_mode(directory)) return;
-    int has_rush = 0;
+    int prog_oatchi = 0;
+    int legacy_rush = 0;
+    int legacy_ride = 0;
     for (size_t i = 0; i < count; ++i) {
-        if (items[i].item == P4_ITEM_OATCHI_RUSH) { has_rush = 1; break; }
+        if (items[i].item == P4_ITEM_PROGRESSIVE_OATCHI) ++prog_oatchi;
+        else if (items[i].item == P4_ITEM_OATCHI_RUSH) legacy_rush = 1;
+        else if (items[i].item == P4_ITEM_OATCHI_RIDE) legacy_ride = 1;
+    }
+    /* Progressive Oatchi (3 tiers):
+     *   0: Baby (Adult/Rush/Ride locked)
+     *   1: Oatchi Adult (Ride Lv2 unlocked / growth tier)
+     *   2: Oatchi Rush (30..35 unlocked)
+     *   3: Oatchi Ride (CarryAvatar 39 unlocked)
+     * Keeps backward compatibility with legacy Oatchi Rush / Oatchi Ride items.
+     */
+    int has_adult = (prog_oatchi >= 1);
+    int has_rush = legacy_rush || (prog_oatchi >= 2);
+    int has_ride = legacy_ride || (prog_oatchi >= 3);
+    static int last_prog_tier = -1;
+    int cur_tier = (prog_oatchi >= 3 ? 3 : (prog_oatchi == 2 ? 2 : (prog_oatchi == 1 ? 1 : 0)));
+    if (cur_tier != last_prog_tier) {
+        rt_log("p4ap-oatchi: Progressive Oatchi tier=%d (prog=%d adult=%d rush=%d ride=%d)",
+               cur_tier, prog_oatchi, has_adult, has_rush, has_ride);
+        last_prog_tier = cur_tier;
     }
     uint64_t owner = 0;
     uint64_t gmgr = (p4_main && mem_guest_readable(p4_main + 0x93d1bc8u, 8))
@@ -1572,10 +1652,10 @@ static void p4ap_apply_oatchi_rush(Cpu *c, uint64_t save, const char *directory,
         memcpy(c->x, saved_x, sizeof saved_x);
         memcpy(c->v, saved_v, sizeof saved_v);
     }
-    /* Remember original (b2, b3) bytes per map & Rush tier so save flags never leak into live. */
-    static uint8_t saved_b2[2][6];
-    static uint8_t saved_b3[2][6];
-    static uint8_t have_saved[2][6];
+    /* Remember original (b2, b3) bytes per map & skill tier so save flags never leak into live. */
+    static uint8_t rush_b2[2][6], rush_b3[2][6], rush_have[2][6];
+    static uint8_t ride_b2[2][6], ride_b3[2][6], ride_have[2][6];
+    static uint8_t ride2_b2[2][6], ride2_b3[2][6], ride2_have[2][6];
     static int probed_once;
     uint64_t maps[2] = {
         (owner && mem_guest_readable(owner, P4_OWNER_GROWUP_OFF + 0x70u))
@@ -1585,8 +1665,42 @@ static void p4ap_apply_oatchi_rush(Cpu *c, uint64_t save, const char *directory,
     };
     const char *map_names[2] = {"live", "save"};
     const char *probe = getenv("P4AP_OATCHI_PROBE");
-    if (!probed_once && probe && !strcmp(probe, "1")) {
+    if (!probed_once && probe && !strcmp(probe, "1") && owner) {
         probed_once = 1;
+        /* Dump first 32 bytes of owner+0x14b8 and save+0xe8 (before SkillState TMap at +0x18) */
+        if (mem_guest_readable(owner + P4_OWNER_GROWUP_OFF, 0x20u)) {
+            const uint32_t *u = (const uint32_t *)(uintptr_t)(owner + P4_OWNER_GROWUP_OFF);
+            const float *f = (const float *)(uintptr_t)(owner + P4_OWNER_GROWUP_OFF);
+            rt_log("p4ap-oatchi: owner=0x%llx grow[0..5] u32=%u,%u,%u,%u,%u,%u f=%.3f,%.3f,%.3f,%.3f",
+                   (unsigned long long)owner, u[0], u[1], u[2], u[3], u[4], u[5], f[0], f[1], f[2], f[3]);
+        }
+        if (save && mem_guest_readable(save + P4_SAVE_GROWUP_OFF, 0x20u)) {
+            const uint32_t *u = (const uint32_t *)(uintptr_t)(save + P4_SAVE_GROWUP_OFF);
+            const float *f = (const float *)(uintptr_t)(save + P4_SAVE_GROWUP_OFF);
+            rt_log("p4ap-oatchi: save=0x%llx grow[0..5] u32=%u,%u,%u,%u,%u,%u f=%.3f,%.3f,%.3f,%.3f",
+                   (unsigned long long)save, u[0], u[1], u[2], u[3], u[4], u[5], f[0], f[1], f[2], f[3]);
+        }
+        /* Dump matching FProperty names on owner UClass for Grow/Happy/Scale/Size/Group */
+        uint64_t cls = mem_guest_readable(owner + 0x10u, 8u) ? p4_read64(owner + 0x10u) : 0;
+        for (unsigned depth = 0; cls && depth < 12; ++depth) {
+            if (!mem_guest_readable(cls, 0x58u)) break;
+            char cname[128] = {0};
+            if (!p4_name(*(const uint32_t *)(uintptr_t)(cls + 0x18u), cname, sizeof cname)) break;
+            uint64_t fld = p4_read64(cls + 0x50u);
+            for (unsigned i = 0; fld && i < 512; ++i) {
+                if (!mem_guest_readable(fld, 0x58u)) break;
+                char fn[128] = {0};
+                if (!p4_name(*(const uint32_t *)(uintptr_t)(fld + 0x28u), fn, sizeof fn)) break;
+                if (strstr(fn, "Grow") || strstr(fn, "Scale") || strstr(fn, "Size") ||
+                    strstr(fn, "Group") || strstr(fn, "Rank") || strstr(fn, "RootComponent") ||
+                    strstr(fn, "Happy") || strstr(fn, "Mesh")) {
+                    int32_t off = *(const int32_t *)(uintptr_t)(fld + 0x4cu);
+                    rt_log("p4ap-oatchi: prop %s.%s +0x%x", cname, fn, off);
+                }
+                fld = p4_read64(fld + 0x20u);
+            }
+            cls = p4_read64(cls + 0x40u);
+        }
         for (int m = 0; m < 2; ++m) {
             uint64_t tm = maps[m];
             if (!tm || !mem_guest_readable(tm, 0x50u)) {
@@ -1601,7 +1715,8 @@ static void p4ap_apply_oatchi_rush(Cpu *c, uint64_t save, const char *directory,
             if (data && num > 0 && num <= 256 && mem_guest_readable(data, (uint64_t)num * 12u)) {
                 for (int32_t i = 0; i < num && i < 80; ++i) {
                     const uint8_t *e = (const uint8_t *)(uintptr_t)(data + (uint64_t)i * 12u);
-                    if (e[0] >= P4_SKILL_RUSH_FIRST && e[0] <= P4_SKILL_RUSH_LAST)
+                    if ((e[0] >= P4_SKILL_RUSH_FIRST && e[0] <= P4_SKILL_RUSH_LAST) ||
+                        (e[0] >= P4_SKILL_RIDE_FIRST && e[0] <= P4_SKILL_RIDE_LAST))
                         rt_log("p4ap-oatchi: %s[%d] skill=%u bytes=%u,%u,%u next=%d",
                                map_names[m], i, e[0], e[1], e[2], e[3],
                                *(const int32_t *)(uintptr_t)(e + 4u));
@@ -1609,35 +1724,64 @@ static void p4ap_apply_oatchi_rush(Cpu *c, uint64_t save, const char *directory,
             }
         }
     }
-    for (int m = 0; m < 2; ++m) {
-        if (!maps[m]) continue;
-        for (unsigned s = P4_SKILL_RUSH_FIRST; s <= P4_SKILL_RUSH_LAST; ++s) {
-            unsigned slot = s - P4_SKILL_RUSH_FIRST;
-            uint8_t *e = p4ap_find_skill_entry(maps[m], (uint8_t)s);
-            if (!e) continue;
-            if (!have_saved[m][slot] && (e[2] || e[3])) {
-                saved_b2[m][slot] = e[2];
-                saved_b3[m][slot] = e[3];
-                have_saved[m][slot] = 1;
-            }
-            if (has_rush) {
-                uint8_t want_b2 = (s == P4_SKILL_RUSH_FIRST)
-                    ? (have_saved[m][slot] ? saved_b2[m][slot] : 1)
-                    : (have_saved[m][slot] ? saved_b2[m][slot] : e[2]);
-                uint8_t want_b3 = have_saved[m][slot] ? saved_b3[m][slot] : e[3];
-                if (e[2] != want_b2 || e[3] != want_b3) {
-                    rt_log("p4ap-oatchi: UNLOCK %s skill=%u (%u,%u)->(%u,%u)",
-                           map_names[m], s, e[2], e[3], want_b2, want_b3);
-                    e[2] = want_b2;
-                    e[3] = want_b3;
-                }
-            } else {
-                if (e[2] != 0 || e[3] != 0) {
-                    rt_log("p4ap-oatchi: LOCK %s skill=%u (%u,%u)->(0,0) (awaiting AP Oatchi Rush)",
-                           map_names[m], s, e[2], e[3]);
-                    e[2] = 0;
-                    e[3] = 0;
-                }
+    p4ap_apply_oatchi_group(maps, has_rush, P4_SKILL_RUSH_FIRST, P4_SKILL_RUSH_LAST,
+                            "Oatchi Rush", rush_b2, rush_b3, rush_have);
+    p4ap_apply_oatchi_group(maps, has_ride, P4_SKILL_RIDE_FIRST, P4_SKILL_RIDE_FIRST,
+                            "Oatchi Ride", ride_b2, ride_b3, ride_have);
+    p4ap_apply_oatchi_group(maps, has_adult, P4_SKILL_RIDE_LAST, P4_SKILL_RIDE_LAST,
+                            "Oatchi Ride Lv2", ride2_b2, ride2_b3, ride2_have);
+
+    /* Force Oatchi physical/visual size live via UGenseiControlComponent::ApplyGrowScale (0x142c330),
+     * independently of RescuerRank: group 1 = Baby (0.4015), group 2 = Adult (0.73). */
+    if (owner && c && p4_main &&
+        mem_guest_readable(owner, P4_OWNER_GROW_PARAM_OFF + 0xb4u)) {
+        static uint64_t last_sized_owner;
+        static int32_t last_applied_group = -1;
+        static uint64_t last_size_try_frame;
+        int32_t want_group = has_adult ? P4_HAPPY_GROUP_ADULT : P4_HAPPY_GROUP_BABY;
+        float want_scale = has_adult ? 0.73f : 0.4015f;
+        int32_t cur_group = *(const int32_t *)(uintptr_t)(owner + P4_OWNER_GROW_GROUP_OFF);
+        int32_t max_group = *(const int32_t *)(uintptr_t)(owner + P4_OWNER_GROW_MAX_OFF);
+        int32_t dt_max = *(const int32_t *)(uintptr_t)(owner + P4_OWNER_GROW_PARAM_OFF + 0xb0u);
+        uint64_t dt_ptr = p4_read64(owner + P4_OWNER_GROW_PARAM_OFF + 0x18u);
+        uint64_t actor = p4_read64(owner + P4_OWNER_ACTOR_OFF);
+        uint64_t cap = (actor && mem_guest_readable(actor + 0x338u, 8u)) ? p4_read64(actor + 0x338u) : 0;
+        uint64_t comp2 = (actor && mem_guest_readable(actor + 0x2e8u, 8u)) ? p4_read64(actor + 0x2e8u) : 0;
+        uint64_t sub = (comp2 && mem_guest_readable(comp2 + 0x238u, 8u)) ? p4_read64(comp2 + 0x238u) : 0;
+        float cur_scale = (actor && mem_guest_readable(actor + 0x1784u, 4u))
+            ? *(const float *)(uintptr_t)(actor + 0x1784u) : want_scale;
+        float scale_diff = cur_scale - want_scale;
+        if (scale_diff < 0.0f) scale_diff = -scale_diff;
+        int group_dirty = (owner != last_sized_owner) || (cur_group != want_group) || (last_applied_group != want_group);
+        int scale_drift = (actor && scale_diff > 0.005f);
+        if ((group_dirty || scale_drift) && dt_ptr && actor && cap && comp2 && sub &&
+            mem_guest_readable(actor, 0x1dc8u) &&
+            mem_guest_readable(cap, 0x3e0u) &&
+            mem_guest_readable(sub, 0xc0u) &&
+            rt_dispatch_lookup(p4_main + P4_HAPPY_APPLY_GROW)) {
+            uint64_t cur_frame = rt_presents();
+            int allow_drift = scale_drift && (cur_frame >= last_size_try_frame + 15u);
+            if (group_dirty || allow_drift) {
+                last_size_try_frame = cur_frame;
+                int32_t prev_group = cur_group;
+                float prev_scale = cur_scale;
+                *(int32_t *)(uintptr_t)(owner + P4_OWNER_GROW_GROUP_OFF) = want_group;
+                uint64_t saved_x[19];
+                __uint128_t saved_v[16];
+                uint32_t saved_nzcv = c->nzcv;
+                memcpy(saved_x, c->x, sizeof saved_x);
+                memcpy(saved_v, c->v, sizeof saved_v);
+                rt_call(c, p4_main + P4_HAPPY_APPLY_GROW, 1, owner);
+                memcpy(c->x, saved_x, sizeof saved_x);
+                memcpy(c->v, saved_v, sizeof saved_v);
+                c->nzcv = saved_nzcv;
+                float new_scale = *(const float *)(uintptr_t)(actor + 0x1784u);
+                rt_log("p4ap-oatchi: APPLY SIZE group %d -> %d (max=%d dt_max=%d scale %.4f -> %.4f owner=0x%llx actor=0x%llx%s)",
+                       prev_group, want_group, max_group, dt_max, prev_scale, new_scale,
+                       (unsigned long long)owner, (unsigned long long)actor,
+                       group_dirty ? "" : " drift");
+                last_sized_owner = owner;
+                last_applied_group = want_group;
             }
         }
     }
@@ -1652,6 +1796,39 @@ static int p4ap_onion_color_for_item(int64_t item_id) {
     if (item_id == 0x504B420E)
         return 0;
     return -1;
+}
+
+/* Forward declarations for Rescue receiver (defined below). */
+static void p4ap_apply_rescues(Cpu *c, uint64_t root, uint64_t save, const P4APItem *items, size_t count);
+
+/* Read-only observer for Oatchi Training skill changes (active when P4AP_OATCHI_PROBE=1). */
+static void p4ap_observe_oatchi_skills(uint64_t save) {
+    static uint8_t prev_b2[256];
+    static uint8_t prev_b3[256];
+    static uint8_t initialized;
+    const char *probe = getenv("P4AP_OATCHI_PROBE");
+    if (!probe || strcmp(probe, "1") != 0) return;
+    if (!save || !mem_guest_readable(save, P4_SAVE_GROWUP_OFF + 0x70u)) return;
+    uint64_t tm = save + P4_SAVE_GROWUP_OFF + P4_GROWUP_SKILLSTATE_OFF;
+    if (!mem_guest_readable(tm, 0x50u)) return;
+    uint64_t data = p4_read64(tm);
+    int32_t num = *(const int32_t *)(uintptr_t)(tm + 0x08u);
+    if (!data || num <= 0 || num > 256 || !mem_guest_readable(data, (uint64_t)num * 12u)) return;
+    for (int32_t i = 0; i < num; ++i) {
+        const uint8_t *e = (const uint8_t *)(uintptr_t)(data + (uint64_t)i * 12u);
+        uint8_t id = e[0];
+        if (!initialized) {
+            prev_b2[id] = e[2];
+            prev_b3[id] = e[3];
+            rt_log("p4ap-training: init skill=%u bytes=%u,%u,%u", id, e[1], e[2], e[3]);
+        } else if (prev_b2[id] != e[2] || prev_b3[id] != e[3]) {
+            rt_log("p4ap-training: CHANGE skill=%u (%u,%u -> %u,%u)",
+                   id, prev_b2[id], prev_b3[id], e[2], e[3]);
+            prev_b2[id] = e[2];
+            prev_b3[id] = e[3];
+        }
+    }
+    initialized = 1;
 }
 
 /* Forward declarations for Area Select helpers (defined below). */
@@ -1806,6 +1983,8 @@ static void p4_apply_area_passes(Cpu *c) {
     /* Enforce Oatchi Rush (0x504B420C) when oatchi-mode.native is 1. */
     if (save_ready) {
         p4ap_apply_oatchi_rush(c, save, directory, p4_items, count);
+        p4ap_observe_oatchi_skills(save);
+        p4ap_apply_rescues(c, root, save, p4_items, count);
     }
     /* Automatic story goal triggers: rescue_olimar (0x1268) and olimar_shipwreck (0x1269). */
     if (save_ready && !p4ap_goal_sent && mem_guest_readable(save, 0x126cu)) {
@@ -2696,6 +2875,186 @@ static void p4ap_give_rescue_hook(Cpu *c) {
         }
     }
     p4_give_rescue_original(c);
+}
+
+static uint32_t p4_find_fname(const char *target) {
+    if (!p4_main || !target || !*target) return 0;
+    size_t tlen = strlen(target);
+    uint64_t blocks = p4_main + 0x98bd640u + 0x28u;
+    for (uint32_t b = 0; b < 64u; ++b) {
+        if (!mem_guest_readable(blocks + (uint64_t)b * 8u, 8u)) break;
+        uint64_t block = p4_read64(blocks + (uint64_t)b * 8u);
+        if (!block) break;
+        uint32_t off = 0;
+        while (off < 0x10000u) {
+            uint64_t entry = block + (uint64_t)off * 2u;
+            if (!mem_guest_readable(entry, 2u)) break;
+            const uint8_t *bytes = (const uint8_t *)(uintptr_t)entry;
+            unsigned hdr = bytes[0] | ((unsigned)bytes[1] << 8);
+            unsigned len = hdr >> 6;
+            if (!len) break;
+            unsigned is_wide = hdr & 1u;
+            size_t blen = is_wide ? (size_t)len * 2u : (size_t)len;
+            if (!mem_guest_readable(entry + 2u, blen)) break;
+            if (!is_wide && len == tlen && memcmp(bytes + 2u, target, tlen) == 0)
+                return (b << 16) | off;
+            uint32_t stride_units = (uint32_t)((2u + blen + 1u) / 2u);
+            off += stride_units ? stride_units : 1u;
+        }
+    }
+    return 0;
+}
+
+static int p4ap_save_has_rescue_fname(uint64_t save, uint32_t fname_idx) {
+    /* Scan rescue history TMap/TArray at save + 0x878 to avoid double-rescuing on reload. */
+    if (!save || !mem_guest_readable(save + 0x878u, 0x18u)) return 0;
+    uint64_t data = p4_read64(save + 0x878u);
+    int32_t num = *(const int32_t *)(uintptr_t)(save + 0x880u);
+    if (!data || num <= 0 || num > 512) return 0;
+    /* Check common UE4 TMap element stride (24 bytes: uint64 fname, int32 day, int32 hash_next, int32 hash_idx, pad)
+       and compact 16-byte stride just in case. */
+    if (mem_guest_readable(data, (uint64_t)num * 16u)) {
+        const uint8_t *raw = (const uint8_t *)(uintptr_t)data;
+        size_t total = (size_t)num * (mem_guest_readable(data, (uint64_t)num * 24u) ? 24u : 16u);
+        for (size_t off = 0; off + 4u <= total; off += 4u) {
+            uint32_t v;
+            memcpy(&v, raw + off, 4u);
+            if (v == fname_idx) return 1;
+        }
+    }
+    return 0;
+}
+
+static int p4ap_save_has_npc_rescue(uint64_t save, uint32_t fname_idx) {
+    /* Scan RescuerNpcZukan (TMap<uint32, {FName, uint32}>, stride 0x1c) at save + 0x968. */
+    if (!save || !mem_guest_readable(save + 0x968u, 0x18u)) return 0;
+    uint64_t data = p4_read64(save + 0x968u);
+    int32_t num = *(const int32_t *)(uintptr_t)(save + 0x970u);
+    if (!data || num <= 0 || num > 64) return 0;
+    if (!mem_guest_readable(data, (uint64_t)num * 0x1cu)) return 0;
+    for (int32_t i = 0; i < num; ++i) {
+        const uint8_t *e = (const uint8_t *)(uintptr_t)(data + (uint64_t)i * 0x1cu);
+        uint32_t fidx = 0;
+        memcpy(&fidx, e + 4u, 4u);
+        if (fidx == fname_idx) return 1;
+    }
+    return 0;
+}
+
+static void p4ap_dump_npc_zukan(const char *tag, uint64_t save) {
+    if (!save || !mem_guest_readable(save + 0x968u, 0x18u)) return;
+    uint64_t data = p4_read64(save + 0x968u);
+    int32_t num = *(const int32_t *)(uintptr_t)(save + 0x970u);
+    int32_t npc_num = mem_guest_readable(save + 0xa14u, 4u)
+        ? *(const int32_t *)(uintptr_t)(save + 0xa14u) : -1;
+    rt_log("p4ap-rescue: %s RescuerNpcZukan data=0x%llx num=%d RescuerNpcNum=%d",
+           tag, (unsigned long long)data, num, npc_num);
+    if (!data || num <= 0 || num > 32 || !mem_guest_readable(data, (uint64_t)num * 0x1cu)) return;
+    for (int32_t i = 0; i < num; ++i) {
+        const uint8_t *e = (const uint8_t *)(uintptr_t)(data + (uint64_t)i * 0x1cu);
+        uint32_t key = 0, fidx = 0, day = 0;
+        memcpy(&key, e + 0u, 4u);
+        memcpy(&fidx, e + 4u, 4u);
+        memcpy(&day, e + 12u, 4u);
+        char name[64] = {0};
+        if (!p4_name(fidx, name, sizeof name)) strcpy(name, "?");
+        rt_log("p4ap-rescue:   [%d] key=%u fname=0x%x (%s) day=%u", i, key, fidx, name, day);
+    }
+}
+
+static void p4ap_apply_rescues(Cpu *c, uint64_t root, uint64_t save, const P4APItem *items, size_t count) {
+    static const struct {
+        int64_t item_id;
+        const char *code;
+        const char *label;
+        uint32_t npc_key; /* Matches DT_NpcRescueTeamIcon / main_0284.c RescuerNpcZukan keys */
+    } kRescues[] = {
+        {P4_ITEM_RUSS_RESCUED,  "SV002", "Russ",  2u},
+        {P4_ITEM_YONNY_RESCUED, "SV005", "Yonny", 3u},
+        {P4_ITEM_DINGO_RESCUED, "SV008", "Dingo", 4u},
+    };
+    static uint32_t fnames[3];
+    static uint8_t resolved[3];
+    static uint8_t applied_mask;
+    static int probed_map;
+    if (!c || !root || !save || !p4_give_rescue_original) return;
+    if (!mem_guest_readable(root, 0x478u)) return;
+    uint64_t ui_mgr = p4_read64(root + 0x470u);
+    if (!ui_mgr || !mem_guest_readable(ui_mgr, 0xb18u)) return;
+    if (!mem_guest_readable(save, 0xfa0u)) return;
+    uint64_t spark_mgr = (p4_main && mem_guest_readable(p4_main + 0x93c1090u, 8u))
+        ? p4_read64(p4_main + 0x93c1090u) : 0;
+    if (!spark_mgr) return;
+    uint64_t gmgr = (p4_main && mem_guest_readable(p4_main + 0x93d1bc8u, 8u))
+        ? p4_read64(p4_main + 0x93d1bc8u) : 0;
+    if (!gmgr || !mem_guest_readable(gmgr + 0x560u, 8u) || !p4_read64(gmgr + 0x560u)) return;
+    if (!mem_guest_readable(root + 0x430u, 8u) || !p4_read64(root + 0x430u)) return;
+
+    for (size_t r = 0; r < sizeof kRescues / sizeof kRescues[0]; ++r) {
+        if (applied_mask & (1u << (unsigned)r)) continue;
+        int owned = 0;
+        for (size_t i = 0; i < count; ++i) {
+            if (items[i].item == kRescues[r].item_id) { owned = 1; break; }
+        }
+        if (!owned) continue;
+        if (!resolved[r]) {
+            fnames[r] = p4_find_fname(kRescues[r].code);
+            resolved[r] = 1;
+            rt_log("p4ap-rescue: resolved %s (%s) -> fname=0x%x npc_key=%u",
+                   kRescues[r].label, kRescues[r].code, fnames[r], kRescues[r].npc_key);
+        }
+        if (!fnames[r]) {
+            applied_mask |= (1u << (unsigned)r);
+            continue;
+        }
+        if (!probed_map) {
+            probed_map = 1;
+            p4ap_dump_npc_zukan("pre", save);
+        }
+        int in_zukan = p4ap_save_has_rescue_fname(save, fnames[r]);
+        int in_npc = p4ap_save_has_npc_rescue(save, fnames[r]);
+        if (in_zukan && in_npc) {
+            applied_mask |= (1u << (unsigned)r);
+            rt_log("p4ap-rescue: %s (%s) already in both RescuerZukan & RescuerNpcZukan",
+                   kRescues[r].label, kRescues[r].code);
+            continue;
+        }
+        uint64_t saved_x[24];
+        __uint128_t saved_v[8];
+        uint64_t saved_sp = c->sp;
+        memcpy(saved_x, c->x, sizeof saved_x);
+        memcpy(saved_v, c->v, sizeof saved_v);
+        if (!in_zukan) {
+            c->x[0] = (uint64_t)fnames[r];
+            p4_give_rescue_original(c);
+            memcpy(c->x, saved_x, sizeof saved_x);
+            memcpy(c->v, saved_v, sizeof saved_v);
+            c->sp = saved_sp;
+            rt_log("p4ap-rescue: added %s (%s) to RescuerZukan", kRescues[r].label, kRescues[r].code);
+        }
+        if (!in_npc) {
+            uint64_t key_sp = (saved_sp - 16u) & ~15ull;
+            if (mem_guest_readable(key_sp, 16u)) {
+                uint32_t k = kRescues[r].npc_key;
+                *(uint32_t *)(uintptr_t)key_sp = k;
+                c->sp = key_sp;
+                uint64_t elem = rt_call(c, p4_main + 0x215caf0u, 3, save + 0x968u, (uint64_t)k, key_sp);
+                if (elem && mem_guest_readable(elem, 12u)) {
+                    *(uint64_t *)(uintptr_t)(elem + 0u) = (uint64_t)fnames[r];
+                    *(uint32_t *)(uintptr_t)(elem + 8u) = k;
+                    *(uint8_t *)(uintptr_t)(ui_mgr + 0xb11u) = 1u;
+                    rt_call(c, p4_main + 0x1cab1f0u, 2, spark_mgr, 1ull);
+                    rt_log("p4ap-rescue: added %s (%s) to RescuerNpcZukan (key=%u)",
+                           kRescues[r].label, kRescues[r].code, k);
+                }
+                c->sp = saved_sp;
+            }
+            memcpy(c->x, saved_x, sizeof saved_x);
+            memcpy(c->v, saved_v, sizeof saved_v);
+        }
+        applied_mask |= (1u << (unsigned)r);
+        p4ap_dump_npc_zukan("post", save);
+    }
 }
 
 static void p4ap_install_give_rescue(const RtLoaded *module) {

@@ -55,7 +55,7 @@ UI_TEXT = {
         "badge_new": "NEW",
         "badge_dandori": "DANDORI",
         "badge_legend": "Badges:  NEW = recently added  ·  PARTIAL = limited in-game hook  ·  LOGIC ONLY = YAML/Tracker only (not enforced in-game yet)",
-        "dandori_maps_notice": "WIP · Requires build/p4asset-work/P4UassetEditor + Node.js when building .appikmin4. Without them, map changes (maps.utoc/maps.ucas) are skipped and only mission.pak is generated.",
+        "dandori_maps_notice": "Built-in pure-Python patcher (no Node.js or external tools needed). Applies creature swaps, spawn counts, stat multipliers, shop prices, onions, and tutorial skips. Drops/portals/hazards/object swaps are not yet ported.",
         "auto_note": "Note: map-based checks are synced automatically with your YAML on generation.",
     },
     "es": {
@@ -110,7 +110,7 @@ UI_TEXT = {
         "badge_new": "NUEVO",
         "badge_dandori": "DANDORI",
         "badge_legend": "Etiquetas:  NUEVO = reciente  ·  PARCIAL = efecto in-game limitado  ·  SOLO LÓGICA = solo YAML/Tracker (sin efecto in-game aún)",
-        "dandori_maps_notice": "WIP · Requiere build/p4asset-work/P4UassetEditor + Node.js al construir el .appikmin4. Sin ellos se omite maps.utoc/maps.ucas y solo se genera mission.pak.",
+        "dandori_maps_notice": "Parcheador puro en Python integrado (sin Node.js ni herramientas externas). Aplica intercambio de criaturas, cantidades, multiplicadores, tienda, cebollas y omisión de tutoriales. Drops/portales/objetos aún no están portados.",
         "auto_note": "Nota: los checks de mapa se sincronizan automáticamente con tu YAML al generar.",
     },
 }
@@ -261,8 +261,8 @@ AP_OPTIONS_META = {
         {},
     ),
     "oatchi_logic": (
-        ("Oatchi Abilities", "Locks Oatchi Rush in-game until you receive Oatchi Rush from AP."),
-        ("Habilidades de Oatchi", "Bloquea la embestida de Oatchi en el juego hasta recibir Oatchi Rush de AP."),
+        ("Oatchi Progression", "Locks Oatchi's size, Rush, and Ride in-game until you receive 3 Progressive Oatchi copies (Adult -> Rush -> Ride)."),
+        ("Progresión de Oatchi", "Bloquea el tamaño, la embestida y la montura de Oatchi en vivo hasta recibir 3 copias de Progressive Oatchi (Adulto -> Rush -> Ride)."),
         {},
     ),
     "surface_treasures": (

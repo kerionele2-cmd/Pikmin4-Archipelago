@@ -148,7 +148,7 @@ class Pikmin4World(World):
         if self.options.include_night.value:
             passes += ("Glow Pikmin",)
         if self.options.oatchi_logic.value:
-            passes += ("Oatchi Rush",)
+            passes += ("Progressive Oatchi",) * 3
         if not self.options.include_caves.value:
             return passes
         if self.options.individual_cave_keys.value:
@@ -314,7 +314,9 @@ class Pikmin4World(World):
             name = treasure_location_name(treasure)
             location = Pikmin4Location(self.player, name, treasure["id"], region)
             if self.options.oatchi_logic.value and treasure["area"] == "Sun-Speckled Terrace" and treasure["name"] == "Temporal Mechanism":
-                location.access_rule = lambda state: state.has("Oatchi Rush", self.player)
+                location.access_rule = lambda state: (
+                    state.has("Oatchi Rush", self.player) or state.has("Progressive Oatchi", self.player, 2)
+                )
             if self.options.onion_logic.value and treasure["name"] == "Unfloatable Boat" and kind == "overworld":
                 location.access_rule = lambda state: state.has("Blue Onion", self.player)
             region.locations.append(location)
@@ -346,6 +348,7 @@ class Pikmin4World(World):
             location = Pikmin4Location(self.player, world_check_name(marker), marker["id"], region)
             req_items: set[str] = set()
             req_flarlic = 0
+            req_oatchi = 0
             if mode == "night":
                 req_items.update(night_reqs)
             if marker["category"] == "encounters":
@@ -353,7 +356,7 @@ class Pikmin4World(World):
                 eff_area = marker["area"] or CAVE_PARENT.get(marker["group"])
                 tier = area_tiers.get(eff_area, 2)
                 if self.options.oatchi_logic.value:
-                    req_items.add("Oatchi Rush")
+                    req_oatchi = 2
                 if self.options.flarlic_logic.value:
                     req_flarlic = min(6, tier + (1 if mode in ("cave", "night") else 0))
                 if self.options.onion_logic.value:
@@ -370,12 +373,13 @@ class Pikmin4World(World):
                 required = {"gate-electric": "Yellow Onion", "gate-ice": "Ice Onion"}.get(marker["type"])
                 if required:
                     req_items.add(required)
-            if req_items or req_flarlic:
+            if req_items or req_flarlic or req_oatchi:
                 reqs_tuple = tuple(sorted(req_items))
                 location.access_rule = (
-                    lambda state, reqs=reqs_tuple, fl=req_flarlic: (
+                    lambda state, reqs=reqs_tuple, fl=req_flarlic, oa=req_oatchi: (
                         (not reqs or state.has_all(reqs, self.player))
                         and (not fl or state.has("Flarlic", self.player, fl))
+                        and (not oa or state.has("Progressive Oatchi", self.player, oa))
                     )
                 )
             region.locations.append(location)
@@ -499,7 +503,7 @@ class Pikmin4World(World):
         payload = {
             "schema_version": 1,
             "game": self.game,
-            "world_version": manifest.get("world_version", "1.2.0"),
+            "world_version": manifest.get("world_version", "1.3.0"),
             "seed": str(self.multiworld.seed_name),
             "player": self.player,
             "slot_name": self.multiworld.get_player_name(self.player),

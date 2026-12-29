@@ -420,9 +420,25 @@ class RandomizerEditor(tk.Frame):
 
         self.cards_frame = tk.Frame(self.canvas, bg=BG_MAIN)
         self._canvas_win = self.canvas.create_window((0, 0), window=self.cards_frame, anchor="nw")
-        self.cards_frame.bind("<Configure>", lambda _e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
-        self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(self._canvas_win, width=e.width))
+        self.cards_frame.bind("<Configure>", lambda _e: self._sync_scrollregion())
+        self.canvas.bind("<Configure>", self._on_canvas_configure)
         self._bind_wheel_recursive(canvas_wrap)
+
+    def _on_canvas_configure(self, event):
+        self.canvas.itemconfigure(self._canvas_win, width=event.width)
+        self._sync_scrollregion()
+
+    def _sync_scrollregion(self):
+        h = max(self.cards_frame.winfo_reqheight(), 1)
+        w = max(self.canvas.winfo_width(), self.cards_frame.winfo_reqwidth(), 1)
+        self.canvas.configure(scrollregion=(0, 0, w, h))
+        ch = self.canvas.winfo_height()
+        if ch > 1 and h <= ch:
+            self.canvas.yview_moveto(0.0)
+
+    def _reset_scroll(self):
+        self._sync_scrollregion()
+        self.canvas.yview_moveto(0.0)
 
     def _style_preset_pills(self):
         for pid, lbl in self._preset_btns.items():
@@ -455,14 +471,24 @@ class RandomizerEditor(tk.Frame):
 
     def _bind_wheel_recursive(self, widget):
         def _scroll(event):
+            first, last = self.canvas.yview()
+            if first <= 0.0 and last >= 1.0:
+                self.canvas.yview_moveto(0.0)
+                return "break"
             if getattr(event, "num", None) in (4, 5):
                 steps = 1 if event.num == 4 else -1
             elif sys.platform == "darwin":
                 steps = int(event.delta)
             else:
                 steps = int(event.delta / 120) if abs(event.delta) >= 120 else (1 if event.delta > 0 else -1)
-            if steps:
-                self.canvas.yview_scroll(-steps * 3, "units")
+            if not steps:
+                return "break"
+            if steps > 0 and first <= 0.0:
+                self.canvas.yview_moveto(0.0)
+                return "break"
+            if steps < 0 and last >= 1.0:
+                return "break"
+            self.canvas.yview_scroll(-steps * 3, "units")
             return "break"
 
         def _attach(w):
@@ -546,15 +572,12 @@ class RandomizerEditor(tk.Frame):
             tk.Label(empty, text=ot("all_options_empty", self.lang), bg=BG_CARD, fg=FG_MUTED,
                      font=("Segoe UI", 10)).pack()
             self._bind_wheel_recursive(self.cards_frame)
+            self._reset_scroll()
+            self.after_idle(self._reset_scroll)
             return
 
-        # Notice banner for Dandori categories or legend for AP categories
-        if not query and self.active_category in DANDORI_CATEGORIES:
-            notice = tk.Frame(self.cards_frame, bg=WARN_BG, highlightbackground=WARN_BORDER, highlightthickness=1, padx=12, pady=8)
-            notice.pack(fill="x", pady=(0, 10))
-            tk.Label(notice, text="⚠  " + ot("dandori_maps_notice", self.lang), bg=WARN_BG, fg=WARN,
-                     font=("Segoe UI", 8, "bold"), anchor="w", justify="left", wraplength=680).pack(fill="x")
-        elif any(kind == "ap" and (k in LOGIC_ONLY_KEYS or k in PARTIAL_KEYS or k in NEW_KEYS) for kind, k in items):
+        # Legend for AP categories
+        if any(kind == "ap" and (k in LOGIC_ONLY_KEYS or k in PARTIAL_KEYS or k in NEW_KEYS) for kind, k in items):
             legend = tk.Frame(self.cards_frame, bg=BG_INPUT, highlightbackground=BG_BORDER, highlightthickness=1, padx=12, pady=6)
             legend.pack(fill="x", pady=(0, 10))
             tk.Label(legend, text=ot("badge_legend", self.lang), bg=BG_INPUT, fg=FG_MUTED,
@@ -575,9 +598,11 @@ class RandomizerEditor(tk.Frame):
                 bg=BG_MAIN, fg=FG_DIM, font=("Segoe UI", 8), anchor="w",
             ).pack(fill="x", pady=(0, 6))
 
-        self.canvas.yview_moveto(0.0)
         self._bind_wheel_recursive(self.cards_frame)
         self.refresh_dependencies()
+        self.cards_frame.update_idletasks()
+        self._reset_scroll()
+        self.after_idle(self._reset_scroll)
 
     def _render_option_row(self, parent: tk.Frame, kind: str, key: str, idx: int):
         bg = BG_CARD if idx % 2 == 0 else BG_ROW_ALT

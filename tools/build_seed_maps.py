@@ -1,9 +1,10 @@
 """Build deterministic per-seed IoStore map patches (maps.utoc + maps.ucas).
 
-Reads the original RomFS strictly read-only, runs the headless DandoriDesktop
-randomiser (tools/seed_maps.cjs) on cached decoded JSONs (build/map-sources),
-re-encodes only modified .uasset files, and writes a split tail patch that
-runtime/romfs.c (native/p4ap_maps.h) mounts via P4AP_MAP_DIR.
+100% pure Python — reads the original RomFS strictly read-only, runs the
+built-in Dandori-compatible patcher (tools/p4_dandori_seed.py), tutorial/demo
+skipper (tools/tutorial_skip.py), and optional controller button prompt patcher
+(tools/button_prompts.py), and writes a split tail patch that runtime/romfs.c
+(native/p4ap_maps.h) mounts via P4AP_MAP_DIR.
 """
 
 from __future__ import annotations
@@ -12,30 +13,39 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import shutil
-import subprocess
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
-
-from dandori_preset import DEFAULTS, validate
-from dandori_rules import prepare_settings, runner_settings
-from p4_iostore import Store
-from p4_maps import Codec, prepare_inputs
-from tutorial_skip import build_tutorial_skip_changes
-from button_prompts import ASSET_PATH as BUTTON_ATLAS_PATH, VALID_STYLES as BUTTON_STYLES, build_button_atlas_uasset
-
-DEFAULT_MAPS = (
-    "Area001", "Area002", "Area003", "Area004", "Area006", "Area010",
-    "Area500", "Night001", "Night002",
+ROOT = (
+    Path(sys.executable).resolve().parent
+    if getattr(sys, "frozen", False)
+    else Path(__file__).resolve().parents[1]
 )
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
+
+try:
+    from tools.dandori_preset import DEFAULTS, validate
+    from tools.dandori_rules import prepare_settings, runner_settings
+    from tools.p4_iostore import Store
+    from tools.p4_maps import Codec
+    from tools.p4_dandori_seed import build_pure_dandori_changes
+    from tools.tutorial_skip import build_tutorial_skip_changes
+except ImportError:
+    from dandori_preset import DEFAULTS, validate
+    from dandori_rules import prepare_settings, runner_settings
+    from p4_iostore import Store
+    from p4_maps import Codec
+    from p4_dandori_seed import build_pure_dandori_changes
+    from tutorial_skip import build_tutorial_skip_changes
+
+BUTTON_STYLES = ("nintendo", "ps5", "ps4", "xbox")
 
 
 def _preset_signature(romfs: Path, seed: str, settings: dict | None, button_style: str) -> str:
     payload = {
-        "v": 3,
+        "v": 4,
+        "engine": "pure-python",
         "romfs": str(romfs.resolve()),
         "seed": seed,
         "settings": settings,
@@ -45,28 +55,8 @@ def _preset_signature(romfs: Path, seed: str, settings: dict | None, button_styl
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
 
 
-def _source_cache(store: Store) -> Path:
-    key = hashlib.sha256(f"{store.size}:{store.blocks}:{store.n}".encode()).hexdigest()[:16]
-    return ROOT / "build" / "map-sources" / key
-
-
-def _node_exe() -> str:
-    node = shutil.which("node")
-    if not node:
-        raise RuntimeError("Node.js is required to generate randomized seed maps.")
-    return node
-
-
 def _normalize_settings(preset_data: dict) -> dict:
-    clean = runner_settings(prepare_settings(validate(preset_data), DEFAULTS))
-    defaults = {
-        "weights": {},
-        "creaturesLfL": True,
-        "treasuresLfL": True,
-        "randPileAmounts": False,
-        "retainMaterials": True,
-    }
-    return defaults | clean
+    return runner_settings(prepare_settings(validate(preset_data), DEFAULTS))
 
 
 def build_seed_maps(
@@ -80,14 +70,12 @@ def build_seed_maps(
     """Generate (or reuse cached) maps.utoc + maps.ucas for a seed, preset, and button style."""
     button_style = (button_style or "nintendo").strip().lower()
     if button_style not in BUTTON_STYLES:
-        raise ValueError(f"Estilo de botones no soportado: {button_style!r}")
+        raise ValueError(f"Unsupported button style: {button_style!r}")
 
     settings: dict | None = None
     if preset_path is not None:
         preset_data = json.loads(preset_path.read_text(encoding="utf-8"))
         settings = _normalize_settings(preset_data)
-        if areas:
-            settings["maps"] = areas
 
     sig = _preset_signature(romfs, seed, settings, button_style)
     manifest_path = output_dir / "manifest.json"
@@ -105,103 +93,56 @@ def build_seed_maps(
             pass
 
     store = Store(romfs)
-    cache = _source_cache(store)
     codec = Codec(store)
     output_dir.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="p4ap-maps-", dir=ROOT / "build") as tmp:
-        tmp_path = Path(tmp)
-        changes: list[tuple[str, bytes]] = []
+    changes: list[tuple[str, bytes]] = []
 
-        if settings is not None:
-            prepare_inputs(store, codec, cache)
-            if "maps" not in settings:
-                maps = []
-                area_dir = cache / "Maps" / "Main" / "Area"
-                if area_dir.is_dir():
-                    for p in sorted(area_dir.iterdir()):
-                        if p.is_dir() and p.name != "Area011":
-                            maps.append(p.name)
-                cave_dir = cache / "Maps" / "Madori" / "Cave"
-                if cave_dir.is_dir():
-                    for p in sorted(cave_dir.iterdir()):
-                        if p.is_dir():
-                            for floor in sorted(p.iterdir()):
-                                if floor.is_dir():
-                                    maps.append(floor.name)
-                settings["maps"] = maps
+    if settings is not None:
+        print(f"Generating randomized maps & tables for seed {seed}…", flush=True)
+        dandori_changes = build_pure_dandori_changes(store, codec, seed, settings, areas=areas)
+        changes.extend(dandori_changes)
 
-            node = _node_exe()
-            json_out = tmp_path / "out"
-            json_out.mkdir()
-            job_path = tmp_path / "job.json"
-            job_path.write_text(
-                json.dumps({
-                    "source": str(cache),
-                    "output": str(json_out),
-                    "seed": seed,
-                    "settings": settings,
-                }),
-                encoding="utf-8",
-            )
-            print(f"Generating randomized maps for seed {seed}…", flush=True)
-            subprocess.run(
-                [node, str(ROOT / "tools" / "seed_maps.cjs"), str(job_path)],
-                cwd=ROOT,
-                check=True,
-            )
+    tutorial_changes = build_tutorial_skip_changes(store, codec)
+    if tutorial_changes:
+        print(f"Applying tutorial/demo skip patches ({len(tutorial_changes)} table(s))…", flush=True)
+        changes.extend(tutorial_changes)
 
-            # Re-encode only the JSON files that Dandori actually changed.
-            for path in sorted(json_out.rglob("*.json")):
-                rel = path.relative_to(json_out).as_posix()
-                uasset_rel = rel[:-5] + ".uasset"
-                if uasset_rel not in store.files:
-                    continue
-                modified = json.loads(path.read_text(encoding="utf-8"))
-                orig = json.loads((cache / rel).read_text(encoding="utf-8"))
-                if "Extra" in modified and "Content" in modified:
-                    reduced = modified
-                elif isinstance(modified, list):
-                    orig["Content"][0]["ActorGeneratorList"] = modified
-                    reduced = orig
-                elif isinstance(modified, dict) and len(orig.get("Content", [])) > 1 and "Rows" in orig["Content"][1]:
-                    orig["Content"][1]["Rows"] = modified
-                    reduced = orig
-                else:
-                    raise ValueError(f"Formato modificado inesperado para {rel}")
-                encoded = codec.encode(uasset_rel, reduced)
-                changes.append((uasset_rel, encoded))
+    if button_style != "nintendo":
+        try:
+            try:
+                from tools.button_prompts import ASSET_PATH as BUTTON_ATLAS_PATH, build_button_atlas_uasset
+            except ImportError:
+                from button_prompts import ASSET_PATH as BUTTON_ATLAS_PATH, build_button_atlas_uasset
+            if BUTTON_ATLAS_PATH in store.files:
+                print(f"Generating {button_style.upper()} button prompts…", flush=True)
+                raw_atlas = store.read(store.files[BUTTON_ATLAS_PATH])
+                patched_atlas, _ = build_button_atlas_uasset(raw_atlas, button_style)
+                changes.append((BUTTON_ATLAS_PATH, patched_atlas))
+        except ImportError as exc:
+            print(f"Warning: button prompts unavailable ({exc}). Using Nintendo icons.", flush=True)
 
-        tutorial_changes = build_tutorial_skip_changes(store, codec)
-        if tutorial_changes:
-            print(f"Applying tutorial/demo skip patches ({len(tutorial_changes)} table(s))…", flush=True)
-            changes.extend(tutorial_changes)
+    if not changes:
+        print("No map changes produced for this preset.", flush=True)
+        return None
 
-        if button_style != "nintendo" and BUTTON_ATLAS_PATH in store.files:
-            print(f"Generating {button_style.upper()} button prompts…", flush=True)
-            raw_atlas = store.read(store.files[BUTTON_ATLAS_PATH])
-            patched_atlas, _ = build_button_atlas_uasset(raw_atlas, button_style)
-            changes.append((BUTTON_ATLAS_PATH, patched_atlas))
-
-        if not changes:
-            print("No map changes produced for this preset.", flush=True)
-            return None
-
-        tmp_patch = tmp_path / "patch"
+    with tempfile.TemporaryDirectory(prefix="p4ap-maps-", dir=output_dir) as tmp:
+        tmp_patch = Path(tmp) / "patch"
         tmp_patch.mkdir()
         print(f"Encoding {len(changes)} changed asset(s) into IoStore tail patch…", flush=True)
         store.write_patch(tmp_patch, changes)
-
         for name in ("maps.utoc", "maps.ucas"):
             (tmp_patch / name).replace(output_dir / name)
-        manifest_path.write_text(
-            json.dumps({
-                "signature": sig,
-                "seed": seed,
-                "button_style": button_style,
-                "changed_assets": [p for p, _ in changes],
-            }, indent=2),
-            encoding="utf-8",
-        )
+
+    manifest_path.write_text(
+        json.dumps({
+            "signature": sig,
+            "seed": seed,
+            "engine": "pure-python",
+            "button_style": button_style,
+            "changed_assets": [p for p, _ in changes],
+        }, indent=2),
+        encoding="utf-8",
+    )
     print(f"Seed maps ready: {output_dir} ({len(changes)} assets)", flush=True)
     return output_dir
 

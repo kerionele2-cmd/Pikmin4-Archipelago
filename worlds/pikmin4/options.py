@@ -64,7 +64,7 @@ class RescueLogic(Toggle):
 
 
 class OatchiLogic(Toggle):
-    """Include Oatchi Rush and its associated access rule."""
+    """Add 3 Progressive Oatchi items (Adult size, Rush, Ride) and lock them live in-game until received."""
 
 
 class NightChecks(Toggle):

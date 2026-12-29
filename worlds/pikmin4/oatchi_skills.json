@@ -1,0 +1,33 @@
+{
+  "source": "Characters/Buddy/DT_HappySkill.uasset",
+  "skills": [
+    {"enum_id": 43, "skill": "NukuLv1", "name_en": "Pluck Lv. 1", "name_es": "Arrancar Nv. 1", "cost": 1, "level": 1},
+    {"enum_id": 44, "skill": "NukuLv2", "name_en": "Pluck Lv. 2", "name_es": "Arrancar Nv. 2", "cost": 1, "level": 2},
+    {"enum_id": 45, "skill": "NukuLv3", "name_en": "Pluck Lv. 3", "name_es": "Arrancar Nv. 3", "cost": 1, "level": 3},
+    {"enum_id": 1,  "skill": "PushLv2", "name_en": "Buff Lv. 2", "name_es": "Fuerza Nv. 2", "cost": 1, "level": 2},
+    {"enum_id": 2,  "skill": "PushLv3", "name_en": "Buff Lv. 3", "name_es": "Fuerza Nv. 3", "cost": 1, "level": 3, "unlocks": ["PushLv4"]},
+    {"enum_id": 3,  "skill": "PushLv4", "name_en": "Super Buff Lv. 1", "name_es": "Superfuerza Nv. 1", "cost": 2, "level": 1},
+    {"enum_id": 4,  "skill": "PushLv5", "name_en": "Super Buff Lv. 2", "name_es": "Superfuerza Nv. 2", "cost": 2, "level": 2},
+    {"enum_id": 5,  "skill": "PushLv6", "name_en": "Super Buff Lv. 3", "name_es": "Superfuerza Nv. 3", "cost": 2, "level": 3},
+    {"enum_id": 20, "skill": "AttackLv2", "name_en": "Chomp Lv. 2", "name_es": "Mordisco Nv. 2", "cost": 2, "level": 2},
+    {"enum_id": 21, "skill": "AttackLv3", "name_en": "Chomp Lv. 3", "name_es": "Mordisco Nv. 3", "cost": 2, "level": 3, "unlocks": ["AttackLv4"]},
+    {"enum_id": 22, "skill": "AttackLv4", "name_en": "Super Chomp Lv. 1", "name_es": "Supermordisco Nv. 1", "cost": 3, "level": 1},
+    {"enum_id": 23, "skill": "AttackLv5", "name_en": "Super Chomp Lv. 2", "name_es": "Supermordisco Nv. 2", "cost": 3, "level": 2},
+    {"enum_id": 24, "skill": "AttackLv6", "name_en": "Super Chomp Lv. 3", "name_es": "Supermordisco Nv. 3", "cost": 3, "level": 3},
+    {"enum_id": 31, "skill": "RushLv2", "name_en": "Rush Lv. 2", "name_es": "Embestida Nv. 2", "cost": 3, "level": 2},
+    {"enum_id": 32, "skill": "RushLv3", "name_en": "Rush Lv. 3", "name_es": "Embestida Nv. 3", "cost": 3, "level": 3, "unlocks": ["RushLv4"]},
+    {"enum_id": 33, "skill": "RushLv4", "name_en": "Mega Rush Lv. 1", "name_es": "Megaembestida Nv. 1", "cost": 4, "level": 1},
+    {"enum_id": 34, "skill": "RushLv5", "name_en": "Mega Rush Lv. 2", "name_es": "Megaembestida Nv. 2", "cost": 4, "level": 2},
+    {"enum_id": 35, "skill": "RushLv6", "name_en": "Mega Rush Lv. 3", "name_es": "Megaembestida Nv. 3", "cost": 4, "level": 3},
+    {"enum_id": 47, "skill": "DiggingLv2", "name_en": "Dig Lv. 2", "name_es": "Excavar Nv. 2", "cost": 1, "level": 2},
+    {"enum_id": 48, "skill": "DiggingLv3", "name_en": "Dig Lv. 3", "name_es": "Excavar Nv. 3", "cost": 1, "level": 3},
+    {"enum_id": 37, "skill": "SwimLv2", "name_en": "Doggy-Paddle Lv. 2", "name_es": "Nado Nv. 2", "cost": 2, "level": 2, "unlocks": ["Dive"]},
+    {"enum_id": 38, "skill": "Dive", "name_en": "Doggy-Paddle Lv. 3 (Dive)", "name_es": "Buceo", "cost": 2, "level": 3},
+    {"enum_id": 54, "skill": "Come", "name_en": "Command Lv. 2 (Go Here)", "name_es": "Orden Nv. 2 (Ven)", "cost": 3, "level": 2, "unlocks": ["CollectPikmin"]},
+    {"enum_id": 55, "skill": "CollectPikmin", "name_en": "Command Lv. 3 (Gather)", "name_es": "Orden Nv. 3 (Reunir)", "cost": 3, "level": 3},
+    {"enum_id": 49, "skill": "RegenerationLv1", "name_en": "Heal Lv. 1", "name_es": "Curación Nv. 1", "cost": 3, "level": 1},
+    {"enum_id": 50, "skill": "RegenerationLv2", "name_en": "Heal Lv. 2", "name_es": "Curación Nv. 2", "cost": 3, "level": 2},
+    {"enum_id": 51, "skill": "RegenerationLv3", "name_en": "Heal Lv. 3", "name_es": "Curación Nv. 3", "cost": 3, "level": 3},
+    {"enum_id": 62, "skill": "LastSkill", "name_en": "Swallow (Infinite Rush)", "name_es": "Tragar (Embestida infinita)", "cost": 8, "level": 1}
+  ]
+}
