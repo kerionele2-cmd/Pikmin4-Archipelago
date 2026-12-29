@@ -996,7 +996,7 @@ class Launcher:
         import hashlib
         import io
 
-        ap_dir = self.variable("archipelago").get().strip()
+        ap_dir = self.variable("ap_root").get().strip()
         destination = None
         if ap_dir:
             ap_path = Path(ap_dir)
@@ -1859,6 +1859,11 @@ class Launcher:
 
     def install(self, silent=False):
         try:
+            if getattr(sys, "frozen", False) or not (ROOT / "tools/build_world.py").is_file():
+                if silent:
+                    return True
+                self.download_latest_apworld()
+                return True
             ap = Path(self.variable("ap_root").get())
             if not (ap / "CommonClient.py").is_file():
                 raise ValueError(tr("dlg_apworld_need_ap", self.lang))
