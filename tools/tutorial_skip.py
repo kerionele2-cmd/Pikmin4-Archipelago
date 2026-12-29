@@ -15,6 +15,18 @@ ANNOUNCE_TABLE = "Core/Quest/DT_QuestAnnounceTrigger.uasset"
 DEMO_TABLE = "Core/Quest/DT_QuestDemoTrigger.uasset"
 TUTORIAL_TABLE = "Core/Quest/DT_QuestTutorial.uasset"
 ETC_TABLE = "Core/Quest/DT_QuestEtc.uasset"
+HAPPY_SKILL_TABLE = "Core/Quest/DT_QuestHappySkill.uasset"
+UD_ETC_TABLE = "Core/Quest/DT_QuestUDEtc.uasset"
+
+SKIP_UD_ETC_EXACT = frozenset({
+    "UD_Unlock_DecoPikmin_Demo",
+})
+
+HAPPY_SKILL_CLEAR_DEMO = frozenset({
+    "UnlockHappySkill_Ride_Demo",
+    "UnlockHappySkill_SNIFF",
+    "UnlockHappySkill_SWIM",
+})
 
 SKIP_DEMO_PREFIXES = (
     "Quest_Demo_Collect_OnyonCarryBoost",
@@ -61,6 +73,32 @@ SKIP_ETC_PREFIXES = (
     "Quest_Generator_Areaguide_",
     "HighlightControlGuide_",
 )
+
+SKIP_DPP_PREFIXES = (
+    "Demo/PlayParam/Common/DPP_StateHappy",
+    "Demo/PlayParam/Common/DPP_StatePikmin",
+    "Demo/PlayParam/Common/DPP_StateAvatar",
+    "Demo/PlayParam/Common/DPP_StateGenseiFreeze",
+    "Demo/PlayParam/Common/DPP_StateWaterBoxFreeze",
+    "Demo/PlayParam/Common/DPP_DiscoveryBuildSlope",
+    "Demo/PlayParam/Common/DPP_DiscoveryBridgeFlexible",
+    "Demo/PlayParam/Common/DPP_DiscoveryWallFlexible",
+    "Demo/PlayParam/Common/DPP_DiscoveryPiecePick",
+    "Demo/PlayParam/Common/DPP_DiscoveryTanebiStation",
+    "Demo/PlayParam/Common/DPP_CompleteBuild",
+    "Demo/PlayParam/Common/DPP_HappySkill_",
+    "Demo/PlayParam/Common/DPP_Night_HowTo",
+    "Demo/PlayParam/Common/DPP_LectureCamera",
+    "Demo/PlayParam/Common/DPP_LectureDecoPikmin",
+    "Demo/PlayParam/Common/DPP_PodTalk_FirstExitCave",
+    "Demo/PlayParam/Common/DPP_PodTalk_NightStart2nd",
+    "Demo/PlayParam/Common/DPP_PodTalk_NightStart3rd",
+    "Demo/PlayParam/Common/DPP_PodTalk_StartSeparation",
+)
+
+SKIP_DPP_UNSAFE = frozenset({
+    "Demo/PlayParam/Common/DPP_StatePikminChaser.uasset",
+})
 
 _UNSAFE_QUEST_TOKENS = (
     "Unlock",
@@ -116,6 +154,49 @@ def _disable_matching(store, codec, table_path: str, predicate, check_demos: boo
     return (table_path, codec.encode(table_path, dec))
 
 
+def _disable_dpp_assets(store, codec) -> list[tuple[str, bytes]]:
+    changes: list[tuple[str, bytes]] = []
+    for path in sorted(store.files):
+        if not path.endswith(".uasset") or path in SKIP_DPP_UNSAFE:
+            continue
+        if not path.startswith(SKIP_DPP_PREFIXES):
+            continue
+        dec = codec.decode(path, store.read(store.files[path]))
+        content = dec.get("Content")
+        if not content or not isinstance(content[0], dict):
+            continue
+        props = content[0]
+        seq = props.get("SequenceAsset")
+        if not isinstance(seq, dict) or str(seq.get("AssetPathName", "None")) == "None":
+            continue
+        seq["AssetPathName"] = "None"
+        for fade_key in ("StartFadeOutTime", "StartFadeInTime", "EndFadeOutTime", "EndFadeInTime"):
+            if fade_key in props:
+                props[fade_key] = 0.0
+        changes.append((path, codec.encode(path, dec)))
+    return changes
+
+
+def _clear_quest_demos(store, codec, table_path: str, row_names: frozenset[str]) -> tuple[str, bytes] | None:
+    if table_path not in store.files:
+        return None
+    dec = codec.decode(table_path, store.read(store.files[table_path]))
+    rows = dec["Content"][1]["Rows"]
+    changed = False
+    for name in row_names:
+        row = rows.get(name)
+        if not row:
+            continue
+        for key in ("BeginDemoPlayParam", "EndDemoPlayParam"):
+            param = row.get(key)
+            if isinstance(param, dict) and str(param.get("AssetPathName", "None")) != "None":
+                param["AssetPathName"] = "None"
+                changed = True
+    if not changed:
+        return None
+    return (table_path, codec.encode(table_path, dec))
+
+
 def build_tutorial_skip_changes(store, codec) -> list[tuple[str, bytes]]:
     """Return encoded (uasset_path, bytes) patches for tutorial/demo skipping."""
     specs = (
@@ -123,10 +204,15 @@ def build_tutorial_skip_changes(store, codec) -> list[tuple[str, bytes]]:
         (DEMO_TABLE, should_skip_demo, False),
         (TUTORIAL_TABLE, should_skip_tutorial, True),
         (ETC_TABLE, should_skip_etc, False),
+        (UD_ETC_TABLE, lambda name: name in SKIP_UD_ETC_EXACT, False),
     )
     changes: list[tuple[str, bytes]] = []
     for table_path, predicate, check_demos in specs:
         patch = _disable_matching(store, codec, table_path, predicate, check_demos=check_demos)
         if patch is not None:
             changes.append(patch)
+    happy_patch = _clear_quest_demos(store, codec, HAPPY_SKILL_TABLE, HAPPY_SKILL_CLEAR_DEMO)
+    if happy_patch is not None:
+        changes.append(happy_patch)
+    changes.extend(_disable_dpp_assets(store, codec))
     return changes
