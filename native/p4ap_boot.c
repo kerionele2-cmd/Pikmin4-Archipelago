@@ -1376,7 +1376,7 @@ static void p4ap_publish_level(const char *dir, const char *level) {
 
 static void p4ap_observe_collect_history(uint64_t controller) {
     static uint64_t last_save;
-    static int last_count = -1;
+    static int32_t last_total = -1;
     static char last_level[32], last_session[4096];
     static int log_collect = -1;
     if (log_collect < 0) {
@@ -1387,27 +1387,35 @@ static void p4ap_observe_collect_history(uint64_t controller) {
     char session[4096] = {0}, level[32] = {0};
     size_t item_count = 0;
     uint64_t root, save, entries;
-    int32_t count, start;
+    int32_t count, total, start, delta;
     if (!dir || !journal) return;
     if (!p4ap_read_items_cached(dir, session, sizeof session, NULL, 0, &item_count) && !item_count) return;
     if (!session[0] || !p4ap_load_locations(dir, session)) return;
     root = p4_read64(p4_main + P4_SAVE_ROOT);
     if (!root || !mem_guest_readable(root, P4_SAVE_AT + 8)) return;
     save = p4_read64(root + P4_SAVE_AT);
-    if (!save || !mem_guest_readable(save, 0xf98)) return;
+    if (!save || !mem_guest_readable(save, 0xf9cu)) return;
     entries = p4_read64(save + 0xf88);
     count = *(const int32_t *)(uintptr_t)(save + 0xf90);
-    if (count < 0 || count > 16384 || (count && (!entries ||
+    total = *(const int32_t *)(uintptr_t)(save + 0xf98);
+    if (count < 0 || count > 16384 || total < 0 || (count && (!entries ||
         !mem_guest_readable(entries, (uint64_t)count * 12)))) return;
     p4ap_level_name(controller, level, sizeof level);
     if (level[0]) {
         memcpy(p4_current_level, level, strlen(level) + 1);
         p4ap_publish_level(dir, level);
     }
-    int same_save = save == last_save && !strcmp(session, last_session) && count >= last_count;
+    /* CollectHistory (save+0xf88) is capped at 10 entries via RemoveAt(0, 1).
+     * save+0xf98 is the monotonic total push count, so track deltas via total
+     * rather than count (otherwise observation permanently stalls at count=10). */
+    int same_save = save == last_save && !strcmp(session, last_session) &&
+                    last_total >= 0 && total >= last_total;
     int same_level = same_save && level[0] && !strcmp(level, last_level);
     int prev_level_ok = same_save && last_level[0];
-    start = same_save && last_count >= 0 ? last_count : 0;
+    delta = same_save ? (total - last_total) : count;
+    if (delta < 0) delta = 0;
+    if (delta > count) delta = count;
+    start = count - delta;
     for (int32_t i = start; i < count; ++i) {
         uint64_t entry = entries + (uint64_t)i * 12;
         unsigned type = *(const uint8_t *)(uintptr_t)entry;
@@ -1430,7 +1438,8 @@ static void p4ap_observe_collect_history(uint64_t controller) {
                 if (kind == 'C' && p4ap_has_check(journal, session, row->id)) continue;
                 if (!p4ap_record_check(dir, journal, session, row->id, 0)) return;
                 matched_loc = row->id;
-                rt_log("p4ap: observed %c %s in %s (prev %s) -> %lld", kind, name, level, last_level, (long long)row->id);
+                rt_log("p4ap: observed %c %s in %s (prev %s total=%d count=%d) -> %lld",
+                       kind, name, level, last_level, total, count, (long long)row->id);
                 break;
             }
         }
@@ -1438,7 +1447,8 @@ static void p4ap_observe_collect_history(uint64_t controller) {
             static unsigned unmatched_log_n;
             if (unmatched_log_n < 64) {
                 ++unmatched_log_n;
-                rt_log("p4ap: collect unmatched type=%u name=%s level=%s prev=%s", type, name, level, last_level);
+                rt_log("p4ap: collect unmatched type=%u name=%s level=%s prev=%s total=%d count=%d",
+                       type, name, level, last_level, total, count);
             }
         }
         if (log_collect && journal && *journal && (type == 0 || type == 1 || type == 3)) {
@@ -1447,15 +1457,15 @@ static void p4ap_observe_collect_history(uint64_t controller) {
             if (ln > 0 && (size_t)ln < sizeof lpath) {
                 FILE *lf = fopen(lpath, "ab");
                 if (lf) {
-                    fprintf(lf, "idx=%d type=%u name=%s level=%s prev=%s loc=%lld\n",
-                            i, type, name, level, last_level, (long long)matched_loc);
+                    fprintf(lf, "idx=%d type=%u name=%s level=%s prev=%s total=%d count=%d loc=%lld\n",
+                            i, type, name, level, last_level, total, count, (long long)matched_loc);
                     fclose(lf);
                 }
             }
         }
     }
     last_save = save;
-    last_count = count;
+    last_total = total;
     memcpy(last_session, session, strlen(session) + 1);
     memcpy(last_level, level, strlen(level) + 1);
 }
@@ -2650,6 +2660,196 @@ static void p4ap_grant_received_treasures(Cpu *c) {
     }
 }
 
+#define P4_SAVE_PHOTON_BALL_NUM 0xad4u
+#define P4_SAVE_PIECES_NUM      0xad8u
+#define P4_SAVE_TSUYU_NUM       0xae8u
+#define P4_ADD_PIECES           0x212af00u
+#define P4_GET_BAG_ITEM         0x212d790u
+#define P4_SET_BAG_ITEM         0x212d770u
+#define P4_ITEM_FILLER_BASE     0x504B4400
+
+static int64_t p4_last_filler_idx = -1;
+static char p4_filler_session[4096];
+
+static void p4ap_load_filler_cursor(const char *journal, const char *session) {
+    if (!strcmp(p4_filler_session, session)) return;
+    memcpy(p4_filler_session, session, strlen(session) + 1);
+    p4_last_filler_idx = -1;
+    if (!journal || !*journal) return;
+    char path[4096], line[4096];
+    int n = snprintf(path, sizeof path, "%s/granted-fillers.txt", journal);
+    FILE *file;
+    if (n < 0 || (size_t)n >= sizeof path || !(file = fopen(path, "rb"))) return;
+    if (fgets(line, sizeof line, file)) {
+        line[strcspn(line, "\r\n")] = 0;
+        if (!strcmp(line, session) && fgets(line, sizeof line, file)) {
+            long long v = -1;
+            if (sscanf(line, "%lld", &v) == 1 && v >= -1)
+                p4_last_filler_idx = v;
+        }
+    }
+    fclose(file);
+}
+
+static void p4ap_save_filler_cursor(const char *journal, const char *session, int64_t idx) {
+    p4_last_filler_idx = idx;
+    if (!journal || !*journal) return;
+    char path[4096];
+    int n = snprintf(path, sizeof path, "%s/granted-fillers.txt", journal);
+    FILE *file;
+    if (n < 0 || (size_t)n >= sizeof path || !(file = fopen(path, "wb"))) return;
+    fprintf(file, "%s\n%lld\n", session, (long long)idx);
+    fclose(file);
+}
+
+static int32_t p4ap_find_prop_offset(uint64_t obj, const char *prop_name);
+
+static int p4ap_in_live_gameplay(uint64_t controller) {
+    static int32_t off_pawn = -2, off_pcm = -2, off_vt = -2;
+    if (!controller || __atomic_load_n(&p4ap_title_visible, __ATOMIC_RELAXED)) return 0;
+    if (!p4_current_level[0]) return 0;
+    if (strncmp(p4_current_level, "AREA", 4) != 0 && strncmp(p4_current_level, "CAVE", 4) != 0) return 0;
+    if (off_pawn == -2) {
+        off_pawn = p4ap_find_prop_offset(controller, "AcknowledgedPawn");
+        if (off_pawn < 0) off_pawn = p4ap_find_prop_offset(controller, "Pawn");
+    }
+    uint64_t pawn = 0;
+    if (off_pawn >= 0 && mem_guest_readable(controller + (uint64_t)off_pawn, 8u)) {
+        pawn = p4_read64(controller + (uint64_t)off_pawn);
+    }
+    uint64_t vt = 0;
+    if (off_pcm == -2) off_pcm = p4ap_find_prop_offset(controller, "PlayerCameraManager");
+    if (off_pcm >= 0 && mem_guest_readable(controller + (uint64_t)off_pcm, 8u)) {
+        uint64_t pcm = p4_read64(controller + (uint64_t)off_pcm);
+        if (pcm) {
+            if (off_vt == -2) off_vt = p4ap_find_prop_offset(pcm, "ViewTarget");
+            if (off_vt >= 0 && mem_guest_readable(pcm + (uint64_t)off_vt, 8u)) {
+                vt = p4_read64(pcm + (uint64_t)off_vt);
+            }
+        }
+    }
+    if (!pawn && !vt) return 0;
+    if (vt) {
+        char cls[96] = {0};
+        if (p4ap_object_class_name(vt, cls, sizeof cls) && strstr(cls, "CharaEdit")) return 0;
+    }
+    if (pawn) {
+        char cls[96] = {0};
+        if (p4ap_object_class_name(pawn, cls, sizeof cls) && strstr(cls, "CharaEdit")) return 0;
+    }
+    return 1;
+}
+
+static void p4ap_grant_received_fillers(Cpu *c, uint64_t controller) {
+    static const struct {
+        int64_t item_id;
+        uint8_t bag_id;      /* 0 for Raw Material (EPiecesType::Copper = 1) */
+        int32_t amount;
+        int32_t max_count;
+        const char *label;
+    } kFillers[] = {
+        {P4_ITEM_FILLER_BASE + 0x0,  0u, 10, 9999, "Raw Material x10"},
+        {P4_ITEM_FILLER_BASE + 0x1,  0u, 20, 9999, "Raw Material x20"},
+        {P4_ITEM_FILLER_BASE + 0x2,  0u, 30, 9999, "Raw Material x30"},
+        {P4_ITEM_FILLER_BASE + 0x3,  7u,  1,   99, "Bomb Rock"},
+        {P4_ITEM_FILLER_BASE + 0x4,  9u,  1,   99, "Ice Blast"},
+        {P4_ITEM_FILLER_BASE + 0x5,  4u,  1,   99, "Mine"},
+        {P4_ITEM_FILLER_BASE + 0x6,  8u,  1,   99, "Trackonator"},
+        {P4_ITEM_FILLER_BASE + 0x7, 10u,  1,   99, "Lightning Shock"},
+        {P4_ITEM_FILLER_BASE + 0x8, 11u,  1,   99, "Pikpik Carrot"},
+        {P4_ITEM_FILLER_BASE + 0x9, 12u,  1,   99, "Scrummy Bone"},
+        {P4_ITEM_FILLER_BASE + 0xa, 13u,  1,   99, "Emergency Kit"},
+        {P4_ITEM_FILLER_BASE + 0xb,  2u,  1,   99, "Ultra-Spicy Spray"},
+        {P4_ITEM_FILLER_BASE + 0xc, 14u,  1,  999, "Glow Seed"},
+    };
+    const char *dir = getenv("P4AP_BRIDGE_DIR");
+    const char *journal = getenv("P4AP_JOURNAL_DIR");
+    char session[4096] = {0};
+    size_t count = 0;
+    uint64_t root, save;
+    static int live_ticks;
+    static uint64_t live_save;
+    if (!c || !dir || !journal || !p4ap_in_live_gameplay(controller)) {
+        live_ticks = 0;
+        return;
+    }
+    root = p4_read64(p4_main + P4_SAVE_ROOT);
+    if (!root || !mem_guest_readable(root, P4_SAVE_AT + 8)) {
+        live_ticks = 0;
+        return;
+    }
+    save = p4_read64(root + P4_SAVE_AT);
+    if (!save || !mem_guest_readable(save, 0xf9cu) || *(const int32_t *)(uintptr_t)(save + 0x88u) <= 0) {
+        live_ticks = 0;
+        return;
+    }
+    if (save != live_save) {
+        live_save = save;
+        live_ticks = 0;
+    }
+    /* Wait ~2-3 s in real playable AREA/CAVE so New Game / CharaEdit resets
+     * (ClearPieces/ClearBag) finish before granting queued filler items. */
+    if (++live_ticks < 6) return;
+    if (!p4ap_read_items_cached(dir, session, sizeof session, p4_items, P4_ITEM_LIMIT, &count) || !session[0]) return;
+    p4ap_load_filler_cursor(journal, session);
+    int granted = 0;
+    for (size_t i = 0; i < count && granted < 4; ++i) {
+        if (p4_items[i].index <= p4_last_filler_idx) continue;
+        int64_t iid = p4_items[i].item;
+        if (iid < P4_ITEM_FILLER_BASE || iid > P4_ITEM_FILLER_BASE + 0xc) continue;
+        size_t fi = (size_t)(iid - P4_ITEM_FILLER_BASE);
+        if (kFillers[fi].item_id != iid) continue;
+        if (kFillers[fi].bag_id == 0u) {
+            uint64_t pdata = p4_read64(save + P4_SAVE_PIECES_NUM);
+            int32_t pnum = *(const int32_t *)(uintptr_t)(save + P4_SAVE_PIECES_NUM + 8u);
+            if (pdata && pnum >= 2 && pnum <= 16 && mem_guest_readable(pdata, 8u)) {
+                int32_t prev = *(const int32_t *)(uintptr_t)(pdata + 4u);
+                uint64_t saved_x[9];
+                __uint128_t saved_v[8];
+                memcpy(saved_x, c->x, sizeof saved_x);
+                memcpy(saved_v, c->v, sizeof saved_v);
+                int32_t next = (int32_t)rt_call(c, p4_main + P4_ADD_PIECES, 4, save,
+                                                (uint64_t)(uint32_t)kFillers[fi].amount,
+                                                1ull, (uint64_t)(uint32_t)kFillers[fi].max_count);
+                memcpy(c->x, saved_x, sizeof saved_x);
+                memcpy(c->v, saved_v, sizeof saved_v);
+                rt_log("p4ap: granted filler %s -> Raw Material=%d->%d (copper idx=%lld)",
+                       kFillers[fi].label, prev, next, (long long)p4_items[i].index);
+            } else {
+                break;
+            }
+        } else {
+            uint64_t saved_x[9];
+            __uint128_t saved_v[8];
+            memcpy(saved_x, c->x, sizeof saved_x);
+            memcpy(saved_v, c->v, sizeof saved_v);
+            int32_t cur = (int32_t)rt_call(c, p4_main + P4_GET_BAG_ITEM, 2, save, (uint64_t)kFillers[fi].bag_id);
+            int32_t next = cur + kFillers[fi].amount;
+            if (next < 0) next = 0;
+            if (next > kFillers[fi].max_count) next = kFillers[fi].max_count;
+            rt_call(c, p4_main + P4_SET_BAG_ITEM, 4, save, (uint64_t)kFillers[fi].bag_id,
+                    (uint64_t)(uint32_t)next, (uint64_t)(uint32_t)kFillers[fi].max_count);
+            memcpy(c->x, saved_x, sizeof saved_x);
+            memcpy(c->v, saved_v, sizeof saved_v);
+            if (kFillers[fi].bag_id == 2u) {
+                int32_t *tsuyu = (int32_t *)(uintptr_t)(save + P4_SAVE_TSUYU_NUM);
+                int32_t tv = *tsuyu + kFillers[fi].amount;
+                if (tv > kFillers[fi].max_count) tv = kFillers[fi].max_count;
+                *tsuyu = tv;
+            } else if (kFillers[fi].bag_id == 14u) {
+                int32_t *pb = (int32_t *)(uintptr_t)(save + P4_SAVE_PHOTON_BALL_NUM);
+                int32_t pv = *pb + kFillers[fi].amount;
+                if (pv > kFillers[fi].max_count) pv = kFillers[fi].max_count;
+                *pb = pv;
+            }
+            rt_log("p4ap: granted filler %s (bag=%u %d -> %d idx=%lld)",
+                   kFillers[fi].label, (unsigned)kFillers[fi].bag_id, cur, next, (long long)p4_items[i].index);
+        }
+        p4ap_save_filler_cursor(journal, session, p4_items[i].index);
+        ++granted;
+    }
+}
+
 /* Forward declarations for helpers invoked from p4_controller_tick. */
 static void p4ap_area_flush_dirty(Cpu *c);
 static void p4ap_mark_creatures_for_pod(uint64_t controller);
@@ -2800,6 +3000,7 @@ static void p4_controller_tick(Cpu *c) {
         p4ap_observe_collect_history(c->x[0]);
         p4_apply_area_passes(c);
         p4ap_grant_received_treasures(c);
+        p4ap_grant_received_fillers(c, c->x[0]);
     }
     __attribute__((musttail)) return p4_tick_original(c);
 }

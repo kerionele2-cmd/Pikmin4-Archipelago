@@ -27,6 +27,26 @@ ITEM_IDS = {name: ITEM_BASE + index for index, name in enumerate(PASS_NAMES)}
 FILLER = "Supply Cache"
 ITEM_IDS[FILLER] = ITEM_BASE + 5
 
+FILLER_ITEMS = (
+    "Raw Material x10",
+    "Raw Material x20",
+    "Raw Material x30",
+    "Bomb Rock",
+    "Ice Blast",
+    "Mine",
+    "Trackonator",
+    "Lightning Shock",
+    "Pikpik Carrot",
+    "Scrummy Bone",
+    "Emergency Kit",
+    "Ultra-Spicy Spray",
+    "Glow Seed",
+)
+FILLER_ITEM_WEIGHTS = (18, 12, 6, 10, 10, 6, 5, 4, 8, 8, 5, 7, 7)
+for _filler_idx, _filler_name in enumerate(FILLER_ITEMS):
+    ITEM_IDS[_filler_name] = ITEM_BASE + 0x400 + _filler_idx
+FILLER_ITEM_NAMES = frozenset(FILLER_ITEMS) | {FILLER}
+
 _catalog = json.loads(get_data(__package__, "treasures.json").decode("utf-8"))
 TREASURES = tuple(_catalog["treasures"])
 CANDIDATES = tuple(json.loads(get_data(__package__, "treasure_candidates.json").decode("utf-8"))["treasures"])

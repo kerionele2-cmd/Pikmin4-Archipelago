@@ -17,6 +17,14 @@ TUTORIAL_TABLE = "Core/Quest/DT_QuestTutorial.uasset"
 ETC_TABLE = "Core/Quest/DT_QuestEtc.uasset"
 HAPPY_SKILL_TABLE = "Core/Quest/DT_QuestHappySkill.uasset"
 UD_ETC_TABLE = "Core/Quest/DT_QuestUDEtc.uasset"
+ANNOUNCE_PRIORITY_TABLE = "Core/UI/DT_AnnouncePriority.uasset"
+
+KEEP_ANNOUNCE_PRIORITY_PREFIXES = (
+    "Night_HurryUp",
+    "Night_HalfTime",
+    "Challenge_Start",
+    "Challenge_LastOneMin",
+)
 
 SKIP_UD_ETC_EXACT = frozenset({
     "UD_Unlock_DecoPikmin_Demo",
@@ -101,6 +109,13 @@ SKIP_DPP_PREFIXES = (
     "Demo/PlayParam/Common/DPP_CollectTeki_PikminLimitOver",
     "Demo/PlayParam/Common/DPP_Cave_OverPikmin",
     "Demo/PlayParam/Cave/DPP_Cave_OverPikminInCave",
+    "Demo/PlayParam/Common/DPP_CollectTekiPod",
+    "Demo/PlayParam/Common/DPP_CrushJellyFreeze",
+    "Demo/PlayParam/Common/DPP_SuckNectar",
+    "Demo/PlayParam/Common/DPP_DiscoveryOnyonCarryBoost",
+    "Demo/PlayParam/Common/DPP_CollectOnyonCarryBoost",
+    "Demo/PlayParam/Common/DPP_DiscoverySurvivor",
+    "Demo/PlayParam/Area/Area500/DPP_Area500_CombineOnyon",
 )
 
 SKIP_DPP_UNSAFE = frozenset({
@@ -210,11 +225,15 @@ CAMERA_FIX_DPP_ASSETS = (
     "Demo/PlayParam/Area/Area004/DPP_Area004_PodTalk_Louie.uasset",
     "Demo/PlayParam/Area/Area006/DPP_Area006_CourseIn.uasset",
     "Demo/PlayParam/Area/Area006/DPP_Area006_PodTalk_Louie.uasset",
+    "Demo/PlayParam/Common/DPP_ExitCave.uasset",
+    "Demo/PlayParam/Common/DPP_DDB_ExitCave.uasset",
+    "Demo/PlayParam/Common/DPP_ExCave_ExitCave.uasset",
+    "Demo/PlayParam/Common/DPP_GameoverExitCave.uasset",
 )
 
 
 def _fix_coursein_camera_assets(store, codec) -> list[tuple[str, bytes]]:
-    """Release fixed camera angle / continue-fade flags on Area004/006 landing & PodTalk demos.
+    """Release fixed camera angle / continue-fade flags on Area004/006 landing, PodTalk, and ExitCave demos.
 
     SequenceAsset, StartDemoGenerateActorId, EndDemoGenerateActorId, and
     ForcedSuccessQuestNames are preserved so area progression stays intact.
@@ -235,12 +254,37 @@ def _fix_coursein_camera_assets(store, codec) -> list[tuple[str, bytes]]:
         if "bIsContinueFadeOutWhenSkip" in props and props.get("bIsContinueFadeOutWhenSkip") is not False:
             props["bIsContinueFadeOutWhenSkip"] = False
             changed = True
+        if "bDemoEndCameraChangeDisable" in props and props.get("bDemoEndCameraChangeDisable") is not False:
+            props["bDemoEndCameraChangeDisable"] = False
+            changed = True
         if props.get("bIsDemoEndPlayerCameraReset") is not True:
             props["bIsDemoEndPlayerCameraReset"] = True
+            changed = True
+        if props.get("ResetPlayerCameraDirType") == "EResetPlayerCameraDirType::ApplySeqCamRot":
+            props["ResetPlayerCameraDirType"] = "EResetPlayerCameraDirType::BackPlayerOffset"
             changed = True
         if changed:
             changes.append((path, codec.encode(path, dec)))
     return changes
+
+
+def _silence_announce_priority(store, codec) -> tuple[str, bytes] | None:
+    """Defer repetitive in-field announcement bubbles in DT_AnnouncePriority."""
+    if ANNOUNCE_PRIORITY_TABLE not in store.files:
+        return None
+    dec = codec.decode(ANNOUNCE_PRIORITY_TABLE, store.read(store.files[ANNOUNCE_PRIORITY_TABLE]))
+    rows = dec["Content"][1]["Rows"]
+    changed = False
+    for name, row in rows.items():
+        if name.startswith(KEEP_ANNOUNCE_PRIORITY_PREFIXES):
+            continue
+        if row.get("Priority") != 0 or row.get("DelayFrame", 0.0) < 1.0e16:
+            row["Priority"] = 0
+            row["DelayFrame"] = 1.0e17
+            changed = True
+    if not changed:
+        return None
+    return (ANNOUNCE_PRIORITY_TABLE, codec.encode(ANNOUNCE_PRIORITY_TABLE, dec))
 
 
 def build_tutorial_skip_changes(store, codec) -> list[tuple[str, bytes]]:
@@ -262,4 +306,7 @@ def build_tutorial_skip_changes(store, codec) -> list[tuple[str, bytes]]:
         changes.append(happy_patch)
     changes.extend(_disable_dpp_assets(store, codec))
     changes.extend(_fix_coursein_camera_assets(store, codec))
+    priority_patch = _silence_announce_priority(store, codec)
+    if priority_patch is not None:
+        changes.append(priority_patch)
     return changes

@@ -10,7 +10,8 @@ from BaseClasses import Item, ItemClassification, Location, Region
 from worlds.AutoWorld import WebWorld, World
 from worlds.Files import APPatch
 
-from .data import (AREAS, CANDIDATES, CAVES, CAVE_ACCESS, CAVE_PARENT, EXPLORATION, FILLER, GOAL_LOCATION,
+from .data import (AREAS, CANDIDATES, CAVES, CAVE_ACCESS, CAVE_PARENT, EXPLORATION, FILLER, FILLER_ITEMS,
+                   FILLER_ITEM_NAMES, FILLER_ITEM_WEIGHTS, GOAL_LOCATION,
                    ITEM_IDS, LOCATION_IDS, NIGHT_CHECKS, OLIMAR_RESCUED, PROGRESSIVE_AREA, REAL_CODE_BY_NAME,
                    SPARKLIUM_AREA_THRESHOLDS, SPARKLIUM_MILESTONES,
                    SST_STORY, STORY_EXTRA, STORY_ITEMS, STORY_MARKERS, TITLE_LOCATION, TREASURES,
@@ -296,7 +297,7 @@ class Pikmin4World(World):
                 + (len(NIGHT_CHECKS) if self.options.include_night.value else 0))
 
     def create_item(self, name: str) -> Pikmin4Item:
-        if name == FILLER:
+        if name in FILLER_ITEM_NAMES:
             classification = ItemClassification.filler
         elif name in TREASURE_ITEM_NAMES:
             classification = ItemClassification.useful
@@ -305,7 +306,7 @@ class Pikmin4World(World):
         return Pikmin4Item(name, classification, ITEM_IDS[name], self.player)
 
     def get_filler_item_name(self) -> str:
-        return FILLER
+        return self.random.choices(FILLER_ITEMS, weights=FILLER_ITEM_WEIGHTS, k=1)[0]
 
     def create_regions(self) -> None:
         menu = Region("Menu", self.player, self.multiworld)
@@ -410,9 +411,11 @@ class Pikmin4World(World):
                 eff_area = marker["area"] or CAVE_PARENT.get(marker["group"])
                 tier = area_tiers.get(eff_area, 2)
                 if self.options.oatchi_logic.value:
-                    req_oatchi = 2
+                    if tier >= 3 or (tier >= 2 and mode == "cave"):
+                        req_oatchi = 2
                 if self.options.flarlic_logic.value:
-                    req_flarlic = min(6, tier + (1 if mode in ("cave", "night") else 0))
+                    if tier >= 2 or mode in ("cave", "night"):
+                        req_flarlic = min(6, max(1, tier - 1) + (1 if mode in ("cave", "night") else 0))
                 if self.options.onion_logic.value:
                     if self.options.randomize_red_onion.value:
                         req_items.add("Red Onion")
@@ -482,21 +485,9 @@ class Pikmin4World(World):
         items.extend(self.create_item(TREASURE_TOKEN) for _ in range(self.goal_token_count()))
         location_count = self.location_count()
         # Add real named treasure items for the active areas (strictly respecting area_scope,
-        # include_caves, and include_command_post) before filling remaining slots with Supply Cache.
+        # include_caves, and include_command_post) before filling remaining slots with concrete
+        # Raw Material / consumable item packs.
         remaining = max(0, location_count - len(items))
-        for amount in self.active_sparklium_milestones():
-            loc = Pikmin4Location(self.player, sparklium_location_name(amount), sparklium_location_id(amount), menu)
-            # Gate higher Sparklium milestones behind area access so AP never puts unreachable totals in Sphere 1.
-            needed_slot = (0 if amount <= 1500 else 1 if amount <= 4000 else 2 if amount <= 7000
-                           else 3 if amount <= 11000 else 4)
-            needed_slot = min(needed_slot, max(0, len(active) - 1))
-            if needed_slot > 0:
-                if self.options.area_unlocks.value == 1:
-                    loc.access_rule = lambda state, count=needed_slot: state.has(PROGRESSIVE_AREA, self.player, count)
-                else:
-                    pass_name = PASS_NAMES[needed_slot - 1]
-                    loc.access_rule = lambda state, name=pass_name: state.has(name, self.player)
-            menu.locations.append(loc)
         for treasure in self.active_treasures():
             if remaining <= 0:
                 break
@@ -507,7 +498,7 @@ class Pikmin4World(World):
             if item_name:
                 items.append(self.create_item(item_name))
                 remaining -= 1
-        items.extend(self.create_item(FILLER) for _ in range(location_count - len(items)))
+        items.extend(self.create_item(self.get_filler_item_name()) for _ in range(location_count - len(items)))
         self.multiworld.itempool.extend(items)
 
     def set_rules(self) -> None:

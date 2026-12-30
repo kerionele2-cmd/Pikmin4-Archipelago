@@ -44,7 +44,7 @@ BUTTON_STYLES = ("nintendo", "ps5", "ps4", "xbox")
 
 def _preset_signature(romfs: Path, seed: str, settings: dict | None, button_style: str) -> str:
     payload = {
-        "v": 12,
+        "v": 15,
         "engine": "pure-python",
         "romfs": str(romfs.resolve()),
         "seed": seed,

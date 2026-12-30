@@ -225,6 +225,10 @@ def build_mission_pak(
             f"Carrot4/Content/Localization/AreaSelectDay/{lang}/AreaSelectDay.locres"
             for lang in ("es-419", "es", "en-US", "en-GB")
         }
+        idcard_targets = {
+            f"Carrot4/Content/Localization/IDCard/{lang}/IDCard.locres"
+            for lang in ("es-419", "es", "en-US", "en-GB")
+        }
         target_entries: dict[str, int] = {}
         doff = 0
         num_dirs, = struct.unpack_from("<i", fd, doff)
@@ -238,7 +242,7 @@ def build_mission_pak(
                 eoff, = struct.unpack_from("<i", fd, doff)
                 doff += 4
                 full = dname + fname
-                if full in mission_targets or full in npc_targets or full in area_targets:
+                if full in mission_targets or full in npc_targets or full in area_targets or full in idcard_targets:
                     target_entries[full] = eoff
 
         tail = bytearray()
@@ -264,6 +268,17 @@ def build_mission_pak(
                 hint = "Requires AP Area Pass" if is_en else "Requiere Pase AP"
                 repl = {
                     ("AreaSelectDay", "AreaUnlockHint"): hint,
+                }
+            elif rel in idcard_targets:
+                is_en = "/en-" in rel
+                bio = (
+                    "An average Archipelago player\r\nand Pikmin 4 enjoyer."
+                    if is_en
+                    else "Un jugador promedio de Archipelago\r\ny gustador de Pikmin 4."
+                )
+                repl = {
+                    ("IDCard", "Player_Planet"): "Archipelago",
+                    ("IDCard", "Player_Info"): bio,
                 }
             else:
                 repl = {
