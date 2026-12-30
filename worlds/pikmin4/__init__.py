@@ -340,9 +340,23 @@ class Pikmin4World(World):
                 source = regions.get(parent, menu) if (
                     self.options.individual_cave_keys.value or self.story_enabled()) else menu
                 entrance = source.connect(region, f"Travel to {region_name}")
-                needs_jump = self.options.rescue_logic.value and group in ("Cave004", "Cave005")
-                entrance.access_rule = lambda state, name=key, jump=needs_jump: (
-                    state.has(name, self.player) and (not jump or state.has("Russ Rescued", self.player)))
+                req_entry_items: list[str] = [key]
+                # Verified Pikmin 4 cave entrance requirements (Pikipedia):
+                # - Cave004 (Aquiferous Summit), Cave005 (Industrial Maze), Cave033 (Hectic Hollows):
+                #   high ledges requiring Oatchi Jump (unlocked the day after Russ is rescued).
+                # - Cave014 (Engulfed Castle): submerged undrainable water (Blue Pikmin only; F5 has Purple Candypops).
+                # - Cave022 (Frozen Inferno): burning stovetop (Red Pikmin + Scorch Guard from Russ's Lab).
+                if self.options.rescue_logic.value and group in ("Cave004", "Cave005", "Cave033"):
+                    req_entry_items.append("Russ Rescued")
+                if self.options.onion_logic.value and group == "Cave014":
+                    req_entry_items.append("Blue Onion")
+                if group == "Cave022":
+                    if self.options.onion_logic.value and self.options.randomize_red_onion.value:
+                        req_entry_items.append("Red Onion")
+                    if self.options.rescue_logic.value:
+                        req_entry_items.append("Russ Rescued")
+                req_tuple = tuple(dict.fromkeys(req_entry_items))
+                entrance.access_rule = lambda state, reqs=req_tuple: state.has_all(reqs, self.player)
             return regions[region_name]
 
         for amount in self.active_sparklium_milestones():
@@ -358,6 +372,14 @@ class Pikmin4World(World):
                     pass_name = PASS_NAMES[needed_slot - 1]
                     loc.access_rule = lambda state, name=pass_name: state.has(name, self.player)
             menu.locations.append(loc)
+        heavy_weights = {
+            "Golden Vaulting Table": 1000,
+            "Crimson Banquet": 100,
+            "Wayward Moon": 50,
+            "Contemplation Station": 50,
+            "Mysterious Carriage": 30,
+            "Unfinished Statue": 30,
+        }
         for treasure in self.active_treasures():
             kind = treasure.get("kind", "overworld")
             if kind == "cave":
@@ -368,12 +390,40 @@ class Pikmin4World(World):
                 region = regions[treasure["area"]]
             name = treasure_location_name(treasure)
             location = Pikmin4Location(self.player, name, treasure["id"], region)
+            t_reqs: list[str] = []
+            t_oatchi = 0
+            t_flarlic = 0
+            t_carry_weight = 0
             if self.options.oatchi_logic.value and treasure["area"] == "Sun-Speckled Terrace" and treasure["name"] == "Temporal Mechanism":
-                location.access_rule = lambda state: (
-                    state.has("Oatchi Rush", self.player) or state.has("Progressive Oatchi", self.player, 2)
-                )
+                t_oatchi = 2
             if self.options.onion_logic.value and treasure["name"] == "Unfloatable Boat" and kind == "overworld":
-                location.access_rule = lambda state: state.has("Blue Onion", self.player)
+                t_reqs.append("Blue Onion")
+            w = heavy_weights.get(treasure["name"], 0)
+            if w >= 1000:
+                if self.options.onion_logic.value:
+                    t_reqs.append("Purple Onion")
+                if self.options.flarlic_logic.value:
+                    t_flarlic = max(t_flarlic, 8)
+            elif w > 20 and self.options.flarlic_logic.value:
+                t_carry_weight = w
+            if t_reqs or t_oatchi or t_flarlic or t_carry_weight:
+                reqs_t = tuple(dict.fromkeys(t_reqs))
+                fl_min = t_flarlic
+                oa_min = t_oatchi
+                cw = t_carry_weight
+                need_fl = min(8, (cw - 20 + 9) // 10) if cw else 0
+                has_onion_opt = bool(self.options.onion_logic.value)
+                has_oatchi_opt = bool(self.options.oatchi_logic.value)
+                location.access_rule = (
+                    lambda state, reqs=reqs_t, fl=fl_min, oa=oa_min, nfl=need_fl, oo=has_onion_opt, oao=has_oatchi_opt: (
+                        (not reqs or state.has_all(reqs, self.player))
+                        and (not fl or state.has("Flarlic", self.player, fl))
+                        and (not oa or state.has("Oatchi Rush", self.player) or state.has("Progressive Oatchi", self.player, oa))
+                        and (not nfl or state.has("Flarlic", self.player, nfl)
+                             or (oo and state.has("Purple Onion", self.player))
+                             or (oao and state.has("Progressive Oatchi", self.player, 1)))
+                    )
+                )
             region.locations.append(location)
 
         for marker in self.active_story_markers():
@@ -426,17 +476,40 @@ class Pikmin4World(World):
             gates_preserved = (not self.options.dandori_preset.value
                                or not self.options.dandori_rand_objects.value
                                or self.options.dandori_exclude_gates.value)
+            # Verified from worlds/pikmin4/world_checks.json (candypop-* markers per cave).
+            cave_candypops = {
+                "Cave002": ("red",), "Cave004": ("ice", "red"), "Cave006": ("ice",),
+                "Cave007": ("yellow",), "Cave010": ("red", "rock"), "Cave011": ("blue",),
+                "Cave012": ("ice", "white"), "Cave013": ("red", "wing", "yellow"),
+                "Cave014": ("purple",), "Cave016": ("blue", "ice", "purple", "red", "white", "yellow"),
+                "Cave017": ("white",), "Cave018": ("wing",), "Cave019": ("purple", "white"),
+                "Cave021": ("white",), "Cave022": ("ice", "red"), "Cave023": ("purple",),
+                "Cave024": ("white", "wing"), "Cave025": ("purple", "wing"), "Cave026": ("purple",),
+                "Cave027": ("wing",), "Cave031": ("purple",), "Cave032": ("purple",),
+                "Cave034": ("ice",), "Cave035": ("purple",),
+            }
+            req_any_of: tuple[str, ...] = ()
             if self.options.onion_logic.value and gates_preserved:
-                required = {"gate-electric": "Yellow Onion", "gate-ice": "Ice Onion"}.get(marker["type"])
-                if required:
-                    req_items.add(required)
-            if req_items or req_flarlic or req_oatchi:
+                cp = cave_candypops.get(marker["group"], ()) if mode == "cave" else ()
+                mtype = marker["type"]
+                if mtype == "gate-electric" and "yellow" not in cp:
+                    req_items.add("Yellow Onion")
+                elif mtype in ("gate-ice", "breakable-hydrojelly") and "ice" not in cp:
+                    req_items.add("Ice Onion")
+                elif mtype in ("gate-crystal", "breakable-crystal") and "rock" not in cp:
+                    req_items.add("Rock Onion")
+                elif mtype in ("hazardspout-poison", "breakable-spotcappoison", "breakable-kingcappoison") and "white" not in cp:
+                    req_items.add("White Onion")
+                elif mtype == "water-swamp" and "ice" not in cp and "wing" not in cp:
+                    req_any_of = ("Ice Onion", "Wing Onion")
+            if req_items or req_flarlic or req_oatchi or req_any_of:
                 reqs_tuple = tuple(sorted(req_items))
                 location.access_rule = (
-                    lambda state, reqs=reqs_tuple, fl=req_flarlic, oa=req_oatchi: (
+                    lambda state, reqs=reqs_tuple, fl=req_flarlic, oa=req_oatchi, any_of=req_any_of: (
                         (not reqs or state.has_all(reqs, self.player))
                         and (not fl or state.has("Flarlic", self.player, fl))
                         and (not oa or state.has("Progressive Oatchi", self.player, oa))
+                        and (not any_of or any(state.has(it, self.player) for it in any_of))
                     )
                 )
             region.locations.append(location)

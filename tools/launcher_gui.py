@@ -22,11 +22,13 @@ from tools.radar_maps import RadarMapProvider, extract_scene_code
 from tools.tracker_logic import (
     KEY_ITEM_BADGES,
     badge_label,
+    describe_location_notes,
     evaluate_location,
     field_cap_from_counts,
     format_map_label,
     inventory_counts,
     match_map_for_level,
+    oatchi_tier,
     parse_current_level,
     parse_player_pos,
     tracker_stats,
@@ -1337,6 +1339,8 @@ class Launcher:
         self._update_item_badges(inv_counts)
         story_comps = self.tracker_data.get("story_components")
         goal_cfg = self.tracker_data.get("goal")
+        active_areas = self.tracker_data.get("areas")
+        dandori_preset = self.tracker_data.get("dandori_preset")
         visible = []
         for r in rows:
             loc_id = r["id"]
@@ -1355,6 +1359,8 @@ class Launcher:
                 name, cat_raw, checked, inv_counts,
                 goal=goal_cfg, story_components=story_comps,
                 coord_map=coord_info[3] if coord_info else "",
+                active_areas=active_areas,
+                dandori_preset=dandori_preset,
             )
             if mode_key == "done" and state != "done":
                 continue
@@ -1425,7 +1431,12 @@ class Launcher:
         if not hasattr(self, "item_badges"):
             return
         for item_name, (lbl, active_color) in self.item_badges.items():
-            owned = counts.get(item_name, 0) > 0
+            if item_name == "Progressive Oatchi":
+                tier = oatchi_tier(counts)
+                lbl.configure(text=f"Oatchi {tier}/3" if tier > 0 else "Oatchi")
+                owned = tier > 0
+            else:
+                owned = counts.get(item_name, 0) > 0
             if owned:
                 lbl.configure(bg=active_color, fg="#0e141b")
             else:
@@ -1634,7 +1645,10 @@ class Launcher:
             "blocked": tr("state_blocked", self.lang),
         }.get(hit[4], "")
         extra = f" · {tr('missing_prefix', self.lang)}: {', '.join(hit[5])}" if hit[5] else ""
-        return f"{prefix}[{hit[3]} · {state_label}] {hit[1]}{extra}"
+        coord_info = self.marker_coords.get(hit[0])
+        notes = describe_location_notes(hit[1], coord_info[3] if coord_info else "", lang=self.lang)
+        note_str = f" · {notes}" if notes else ""
+        return f"{prefix}[{hit[3]} · {state_label}] {hit[1]}{note_str}{extra}"
 
     def _on_map_motion(self, event):
         hit = self._hit_test_map(event)
