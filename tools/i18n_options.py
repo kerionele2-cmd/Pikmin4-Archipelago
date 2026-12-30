@@ -335,6 +335,42 @@ AP_OPTIONS_META = {
         ("Entorno y bases", "Añade descubrimientos de elementos del entorno y bases."),
         {},
     ),
+    "sparklium_checks": (
+        ("Sparklium Milestone Checks", "Add live checks when reaching Sparklium milestones (capped to active areas)."),
+        ("Checks de Sparklium", "Añade checks en vivo al alcanzar hitos de Sparklium (limitado a las áreas activas)."),
+        {
+            "off": (
+                "Off",
+                "Desactivado",
+                "No Sparklium milestone checks.",
+                "Sin checks por hitos de Sparklium.",
+            ),
+            "every_100": (
+                "Every 100",
+                "Cada 100",
+                "One check every 100 Sparklium (100..13,000; up to 130 checks).",
+                "Un check cada 100 de Sparklium (100..13,000; hasta 130 checks).",
+            ),
+            "every_500": (
+                "Every 500",
+                "Cada 500",
+                "One check every 500 Sparklium (500..13,000; up to 26 checks).",
+                "Un check cada 500 de Sparklium (500..13,000; hasta 26 checks).",
+            ),
+            "every_1000": (
+                "Every 1000",
+                "Cada 1000",
+                "One check every 1000 Sparklium (1000..13,000; up to 13 checks).",
+                "Un check cada 1000 de Sparklium (1000..13,000; hasta 13 checks).",
+            ),
+            "area_thresholds": (
+                "Area Thresholds",
+                "Umbrales de área",
+                "Checks at the 5 vanilla area thresholds (1500, 4000, 7000, 11000, 13000).",
+                "Checks en los 5 umbrales de área vanilla (1500, 4000, 7000, 11000, 13000).",
+            ),
+        },
+    ),
     "pass_placement": (
         ("Area Pass Placement", "Where Area Passes may be placed across the multiworld."),
         ("Ubicación de pases", "Dónde pueden aparecer los pases de área."),

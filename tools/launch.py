@@ -59,7 +59,7 @@ def seed_signature(config: dict) -> str:
             "include_olimar", "include_caves", "include_command_post", "creaturesanity", "individual_cave_keys", "story_logic",
             "story_components", "randomize_onions", "onion_logic", "randomize_red_onion", "flarlic_logic", "rescue_logic", "oatchi_logic", "include_night", "surface_treasures",
             "pass_placement", "key_placement", "story_placement", "token_placement",
-            "auto_checks", "exploration_checks", "wild_pikmin_checks", "dandori_preset", "dandori_yaml")
+            "auto_checks", "exploration_checks", "wild_pikmin_checks", "sparklium_checks", "dandori_preset", "dandori_yaml")
     return hashlib.sha256(json.dumps({key: config.get(key) for key in keys}, sort_keys=True).encode()).hexdigest()
 
 
@@ -338,24 +338,23 @@ def launch(config: dict, new_seed: bool = False) -> None:
             button_style = "nintendo"
         use_maps = slot_preset.is_file()
         maps_ready = False
-        if use_maps or button_style != "nintendo":
+        try:
+            launcher_state("preparing", bridge)
             try:
-                launcher_state("preparing", bridge)
-                try:
-                    from tools.build_seed_maps import build_seed_maps
-                except ImportError:
-                    from build_seed_maps import build_seed_maps
-                seed_name = str(session.get("seed", "")) or "buttons"
-                build_seed_maps(
-                    romfs=Path(config["romfs"]),
-                    preset_path=slot_preset if use_maps else None,
-                    seed=seed_name,
-                    output_dir=map_dir,
-                    button_style=button_style,
-                )
-                maps_ready = (map_dir / "maps.utoc").is_file() and (map_dir / "maps.ucas").is_file()
-            except Exception as exc:
-                print(f"Aviso: no se pudieron generar los mapas/botones ({exc}). Se usarán los originales.", flush=True)
+                from tools.build_seed_maps import build_seed_maps
+            except ImportError:
+                from build_seed_maps import build_seed_maps
+            seed_name = str(session.get("seed", "")) or "buttons"
+            build_seed_maps(
+                romfs=Path(config["romfs"]),
+                preset_path=slot_preset if use_maps else None,
+                seed=seed_name,
+                output_dir=map_dir,
+                button_style=button_style,
+            )
+            maps_ready = (map_dir / "maps.utoc").is_file() and (map_dir / "maps.ucas").is_file()
+        except Exception as exc:
+            print(f"Aviso: no se pudieron generar los mapas/botones ({exc}). Se usarán los originales.", flush=True)
         if pak_ready or maps_ready:
             game_env["P4AP_MAP_DIR"] = str(map_dir)
         if pak_ready:

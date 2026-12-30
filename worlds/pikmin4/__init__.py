@@ -12,9 +12,11 @@ from worlds.Files import APPatch
 
 from .data import (AREAS, CANDIDATES, CAVES, CAVE_ACCESS, CAVE_PARENT, EXPLORATION, FILLER, GOAL_LOCATION,
                    ITEM_IDS, LOCATION_IDS, NIGHT_CHECKS, OLIMAR_RESCUED, PROGRESSIVE_AREA, REAL_CODE_BY_NAME,
+                   SPARKLIUM_AREA_THRESHOLDS, SPARKLIUM_MILESTONES,
                    SST_STORY, STORY_EXTRA, STORY_ITEMS, STORY_MARKERS, TITLE_LOCATION, TREASURES,
                    TREASURE_ITEM_BY_CODE, TREASURE_ITEM_NAMES, TREASURE_TOKEN, VICTORY, WORLD_CHECKS, PASS_NAMES,
-                   cave_key, exploration_location_name, story_location_name, treasure_location_name, world_check_name)
+                   cave_key, exploration_location_name, sparklium_location_id, sparklium_location_name,
+                   story_location_name, treasure_location_name, world_check_name)
 from .options import PIKMIN4_OPTION_GROUPS, Pikmin4Options, dandori_values
 from .check_policy import automatic_checks
 
@@ -272,9 +274,26 @@ class Pikmin4World(World):
             selected.append(marker)
         return tuple(selected)
 
+    def active_sparklium_milestones(self):
+        mode = self.options.sparklium_checks.value
+        if mode == 0:
+            return ()
+        max_spark = (4000, 7000, 13000)[self.options.area_scope.value]
+        if mode == 1:
+            pool = SPARKLIUM_MILESTONES
+        elif mode == 2:
+            pool = tuple(m for m in SPARKLIUM_MILESTONES if m % 500 == 0)
+        elif mode == 3:
+            pool = tuple(m for m in SPARKLIUM_MILESTONES if m % 1000 == 0)
+        else:
+            pool = SPARKLIUM_AREA_THRESHOLDS
+        return tuple(m for m in pool if m <= max_spark)
+
     def location_count(self):
-        return 1 + len(self.active_treasures()) + len(self.active_story_markers()) + len(self.active_exploration()) + len(self.active_world_checks()) + (
-            len(NIGHT_CHECKS) if self.options.include_night.value else 0)
+        return (1 + len(self.active_treasures()) + len(self.active_story_markers())
+                + len(self.active_exploration()) + len(self.active_world_checks())
+                + len(self.active_sparklium_milestones())
+                + (len(NIGHT_CHECKS) if self.options.include_night.value else 0))
 
     def create_item(self, name: str) -> Pikmin4Item:
         if name == FILLER:
@@ -325,6 +344,19 @@ class Pikmin4World(World):
                     state.has(name, self.player) and (not jump or state.has("Russ Rescued", self.player)))
             return regions[region_name]
 
+        for amount in self.active_sparklium_milestones():
+            loc = Pikmin4Location(self.player, sparklium_location_name(amount), sparklium_location_id(amount), menu)
+            # Gate higher Sparklium milestones behind area access so AP never puts unreachable totals in Sphere 1.
+            needed_slot = (0 if amount <= 1500 else 1 if amount <= 4000 else 2 if amount <= 7000
+                           else 3 if amount <= 11000 else 4)
+            needed_slot = min(needed_slot, max(0, len(active) - 1))
+            if needed_slot > 0:
+                if self.options.area_unlocks.value == 1:
+                    loc.access_rule = lambda state, count=needed_slot: state.has(PROGRESSIVE_AREA, self.player, count)
+                else:
+                    pass_name = PASS_NAMES[needed_slot - 1]
+                    loc.access_rule = lambda state, name=pass_name: state.has(name, self.player)
+            menu.locations.append(loc)
         for treasure in self.active_treasures():
             kind = treasure.get("kind", "overworld")
             if kind == "cave":
@@ -452,6 +484,19 @@ class Pikmin4World(World):
         # Add real named treasure items for the active areas (strictly respecting area_scope,
         # include_caves, and include_command_post) before filling remaining slots with Supply Cache.
         remaining = max(0, location_count - len(items))
+        for amount in self.active_sparklium_milestones():
+            loc = Pikmin4Location(self.player, sparklium_location_name(amount), sparklium_location_id(amount), menu)
+            # Gate higher Sparklium milestones behind area access so AP never puts unreachable totals in Sphere 1.
+            needed_slot = (0 if amount <= 1500 else 1 if amount <= 4000 else 2 if amount <= 7000
+                           else 3 if amount <= 11000 else 4)
+            needed_slot = min(needed_slot, max(0, len(active) - 1))
+            if needed_slot > 0:
+                if self.options.area_unlocks.value == 1:
+                    loc.access_rule = lambda state, count=needed_slot: state.has(PROGRESSIVE_AREA, self.player, count)
+                else:
+                    pass_name = PASS_NAMES[needed_slot - 1]
+                    loc.access_rule = lambda state, name=pass_name: state.has(name, self.player)
+            menu.locations.append(loc)
         for treasure in self.active_treasures():
             if remaining <= 0:
                 break
@@ -496,6 +541,7 @@ class Pikmin4World(World):
                 "story_markers": self.active_story_markers(),
                 "exploration": self.active_exploration(),
                 **({"world_check_ids": [m["id"] for m in self.active_world_checks()]} if self.active_world_checks() else {}),
+                **({"sparklium_milestones": list(self.active_sparklium_milestones())} if self.active_sparklium_milestones() else {}),
                 "story_logic": self.story_enabled(),
                 "story_components": {key: bool(getattr(self.options, key).value) for key in
                                      ("onion_logic", "randomize_red_onion", "flarlic_logic", "rescue_logic",
@@ -526,7 +572,7 @@ class Pikmin4World(World):
         payload = {
             "schema_version": 1,
             "game": self.game,
-            "world_version": manifest.get("world_version", "1.4.0"),
+            "world_version": manifest.get("world_version", "1.5.0"),
             "seed": str(self.multiworld.seed_name),
             "player": self.player,
             "slot_name": self.multiworld.get_player_name(self.player),

@@ -94,15 +94,17 @@ def build_from_appikmin4(
     maps_built = False
     maps_skipped_reason = None
     preset = data.get("dandori_preset")
-    if include_maps and isinstance(preset, dict):
+    if include_maps:
         try:
             try:
                 from tools.build_seed_maps import build_seed_maps
             except ImportError:
                 from build_seed_maps import build_seed_maps
-            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".json", delete=False) as tmp:
-                preset_path = Path(tmp.name)
-                json.dump(preset, tmp)
+            preset_path = None
+            if isinstance(preset, dict):
+                with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".json", delete=False) as tmp:
+                    preset_path = Path(tmp.name)
+                    json.dump(preset, tmp)
             try:
                 build_seed_maps(
                     romfs=Path(romfs),
@@ -112,7 +114,8 @@ def build_from_appikmin4(
                 )
                 maps_built = (output_dir / "maps.utoc").is_file() and (output_dir / "maps.ucas").is_file()
             finally:
-                preset_path.unlink(missing_ok=True)
+                if preset_path is not None:
+                    preset_path.unlink(missing_ok=True)
         except Exception as exc:
             maps_skipped_reason = f"No se pudieron generar maps.utoc/maps.ucas ({exc}). Se generó mission.pak igualmente."
             print(f"[.appikmin4] Aviso: {maps_skipped_reason}", flush=True)

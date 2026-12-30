@@ -1303,7 +1303,7 @@ static int p4ap_load_locations(const char *dir, const char *session) {
         long long id;
         if (count == sizeof p4_locations / sizeof p4_locations[0] ||
             sscanf(line, " %c %31s %63s %lld", &row.type, row.level, row.name, &id) != 4 ||
-            (row.type != 'T' && row.type != 'R' && row.type != 'C') || id <= 0) goto fail;
+            (row.type != 'T' && row.type != 'R' && row.type != 'C' && row.type != 'S') || id <= 0) goto fail;
         row.id = id;
         p4_locations[count++] = row;
     }
@@ -1378,6 +1378,11 @@ static void p4ap_observe_collect_history(uint64_t controller) {
     static uint64_t last_save;
     static int last_count = -1;
     static char last_level[32], last_session[4096];
+    static int log_collect = -1;
+    if (log_collect < 0) {
+        const char *e = getenv("P4AP_LOG_CREATURES");
+        log_collect = (e && !strcmp(e, "1")) ? 1 : 0;
+    }
     const char *dir = getenv("P4AP_BRIDGE_DIR"), *journal = getenv("P4AP_JOURNAL_DIR");
     char session[4096] = {0}, level[32] = {0};
     size_t item_count = 0;
@@ -1407,7 +1412,7 @@ static void p4ap_observe_collect_history(uint64_t controller) {
         uint64_t entry = entries + (uint64_t)i * 12;
         unsigned type = *(const uint8_t *)(uintptr_t)entry;
         char name[64] = {0};
-        char kind = type == 1 ? 'T' : type == 3 ? 'R' : 0;
+        char kind = type == 0 ? 'C' : type == 1 ? 'T' : type == 3 ? 'R' : 0;
         if (!p4_name(*(const uint32_t *)(uintptr_t)(entry + 4), name, sizeof name)) continue;
         int64_t matched_loc = 0;
         if (kind) {
@@ -1422,13 +1427,21 @@ static void p4ap_observe_collect_history(uint64_t controller) {
                                     (same_save && level[0] && !strcmp(row->level, level));
                     if (!lvl_match || (kind == 'T' && strcmp(row->name, name))) continue;
                 }
+                if (kind == 'C' && p4ap_has_check(journal, session, row->id)) continue;
                 if (!p4ap_record_check(dir, journal, session, row->id, 0)) return;
                 matched_loc = row->id;
                 rt_log("p4ap: observed %c %s in %s (prev %s) -> %lld", kind, name, level, last_level, (long long)row->id);
                 break;
             }
         }
-        if (journal && *journal && (type == 1 || type == 3)) {
+        if (same_save && !matched_loc && (type == 0 || type == 1 || type == 3)) {
+            static unsigned unmatched_log_n;
+            if (unmatched_log_n < 64) {
+                ++unmatched_log_n;
+                rt_log("p4ap: collect unmatched type=%u name=%s level=%s prev=%s", type, name, level, last_level);
+            }
+        }
+        if (log_collect && journal && *journal && (type == 0 || type == 1 || type == 3)) {
             char lpath[4096];
             int ln = snprintf(lpath, sizeof lpath, "%s/p4ap-collect.log", journal);
             if (ln > 0 && (size_t)ln < sizeof lpath) {
@@ -1930,7 +1943,53 @@ static void p4_apply_area_passes(Cpu *c) {
             static const int managed_colors[8] = {0, 1, 2, 3, 4, 5, 6, 7};
             for (unsigned j = 0; j < 8; ++j) {
                 int color = managed_colors[j];
-                if (color == 0 && !rand_red) continue;
+                if (color == 0 && !rand_red) {
+                    /* Even when Red Onion is vanilla, clamp the Day-1-skip starting count (13) down to 5 once per session. */
+                    static char red_clamp_session[256];
+                    if (op_valid && color < op_count && p4_session[0] && strcmp(red_clamp_session, p4_session) != 0) {
+                        uint64_t eptr = p4_read64(op_data);
+                        int32_t op_ecnt = *(const int32_t *)(uintptr_t)(op_data + 8u);
+                        if (eptr && op_ecnt > 0 && op_ecnt <= 8 && mem_guest_readable(eptr, (uint64_t)op_ecnt * 4u)) {
+                            int32_t *op_leaf = (int32_t *)(uintptr_t)eptr;
+                            int32_t total = 0;
+                            for (int32_t m = 0; m < op_ecnt; ++m) total += op_leaf[m];
+                            if (total > 0) {
+                                const char *jdir = getenv("P4AP_JOURNAL_DIR");
+                                char flag_path[4096] = {0};
+                                int already_done = 0;
+                                if (jdir && *jdir && snprintf(flag_path, sizeof flag_path, "%s/red-start-clamped.flag", jdir) < (int)sizeof flag_path) {
+                                    FILE *rf = fopen(flag_path, "rb");
+                                    if (rf) {
+                                        char saved_ses[256] = {0};
+                                        if (fgets(saved_ses, sizeof saved_ses, rf)) {
+                                            size_t len = strlen(saved_ses);
+                                            while (len > 0 && (saved_ses[len - 1] == '\n' || saved_ses[len - 1] == '\r'))
+                                                saved_ses[--len] = 0;
+                                            if (!strcmp(saved_ses, p4_session)) already_done = 1;
+                                        }
+                                        fclose(rf);
+                                    }
+                                }
+                                if (!already_done && total > 5 && total <= 13) {
+                                    int32_t before = total;
+                                    for (int32_t m = 0; m < op_ecnt; ++m) op_leaf[m] = 0;
+                                    op_leaf[0] = 5;
+                                    rt_log("p4ap: clamped vanilla starting Red Onion Pikmin %d -> 5", before);
+                                }
+                                if (!already_done && jdir && *jdir && flag_path[0]) {
+                                    FILE *wf = fopen(flag_path, "wb");
+                                    if (wf) {
+                                        fprintf(wf, "%s\n", p4_session);
+                                        fclose(wf);
+                                    }
+                                }
+                                strncpy(red_clamp_session, p4_session, sizeof red_clamp_session - 1);
+                                red_clamp_session[sizeof red_clamp_session - 1] = 0;
+                            }
+                        }
+                    }
+                    continue;
+                }
                 if (color >= up_count || color >= uo_count) continue;
                 uint8_t *up = (uint8_t *)(uintptr_t)(up_data + (uint64_t)color);
                 uint8_t *uo = (uint8_t *)(uintptr_t)(uo_data + (uint64_t)color);
@@ -1985,6 +2044,35 @@ static void p4_apply_area_passes(Cpu *c) {
         p4ap_apply_oatchi_rush(c, save, directory, p4_items, count);
         p4ap_observe_oatchi_skills(save);
         p4ap_apply_rescues(c, root, save, p4_items, count);
+        /* Live Sparklium milestone checks ('S * <amount> <location_id>' rows in locations.native). */
+        const char *journal = getenv("P4AP_JOURNAL_DIR");
+        if (cur_spark > 0 && journal && *journal && p4_location_session[0] && p4_location_count > 0) {
+            static int64_t sent_spark_ids[256];
+            static size_t sent_spark_count;
+            static char sent_spark_session[256];
+            if (strcmp(sent_spark_session, p4_location_session) != 0) {
+                sent_spark_count = 0;
+                strncpy(sent_spark_session, p4_location_session, sizeof sent_spark_session - 1);
+                sent_spark_session[sizeof sent_spark_session - 1] = 0;
+            }
+            for (size_t j = 0; j < p4_location_count; ++j) {
+                P4Location *row = &p4_locations[j];
+                if (row->type != 'S') continue;
+                int32_t threshold = atoi(row->name);
+                if (threshold <= 0 || cur_spark < threshold) continue;
+                int already = 0;
+                for (size_t s = 0; s < sent_spark_count; ++s) {
+                    if (sent_spark_ids[s] == row->id) { already = 1; break; }
+                }
+                if (already) continue;
+                if (p4ap_record_check(directory, journal, p4_location_session, row->id, 0)) {
+                    if (sent_spark_count < sizeof sent_spark_ids / sizeof sent_spark_ids[0])
+                        sent_spark_ids[sent_spark_count++] = row->id;
+                    rt_log("p4ap-sparklium: reached %d (threshold %d) -> loc=%lld",
+                           cur_spark, threshold, (long long)row->id);
+                }
+            }
+        }
     }
     /* Automatic story goal triggers: rescue_olimar (0x1268) and olimar_shipwreck (0x1269). */
     if (save_ready && !p4ap_goal_sent && mem_guest_readable(save, 0x126cu)) {
@@ -2562,8 +2650,137 @@ static void p4ap_grant_received_treasures(Cpu *c) {
     }
 }
 
-/* Forward declaration for Area Select dirty-row refresh in p4_controller_tick. */
+/* Forward declarations for helpers invoked from p4_controller_tick. */
 static void p4ap_area_flush_dirty(Cpu *c);
+static void p4ap_mark_creatures_for_pod(uint64_t controller);
+
+static int32_t p4ap_find_prop_offset(uint64_t obj, const char *prop_name) {
+    if (!obj || !prop_name || !mem_guest_readable(obj + 0x10u, 8u)) return -1;
+    uint64_t cls = p4_read64(obj + 0x10u);
+    for (unsigned depth = 0; cls && depth < 16; ++depth) {
+        if (!mem_guest_readable(cls, 0x58u)) break;
+        uint64_t fld = p4_read64(cls + 0x50u);
+        for (unsigned i = 0; fld && i < 512; ++i) {
+            if (!mem_guest_readable(fld, 0x58u)) break;
+            char fn[128] = {0};
+            if (p4_name(*(const uint32_t *)(uintptr_t)(fld + 0x28u), fn, sizeof fn) && !strcmp(fn, prop_name)) {
+                return *(const int32_t *)(uintptr_t)(fld + 0x4cu);
+            }
+            fld = p4_read64(fld + 0x20u);
+        }
+        cls = p4_read64(cls + 0x40u);
+    }
+    return -1;
+}
+
+static void p4ap_publish_player_pos(Cpu *c, uint64_t controller) {
+    static int32_t off_pawn = -2, off_pcm = -2, off_vt = -2, off_root = -2, off_loc = -2;
+    static int logged_ok, logged_fail;
+    static float last_x = 1e30f, last_y = 1e30f;
+    static char last_lvl[32];
+    const char *dir = getenv("P4AP_BRIDGE_DIR");
+    if (!dir || !*dir || !controller || !p4_current_level[0]) return;
+    if (off_pawn == -2) {
+        off_pawn = p4ap_find_prop_offset(controller, "AcknowledgedPawn");
+        if (off_pawn < 0) off_pawn = p4ap_find_prop_offset(controller, "Pawn");
+    }
+    uint64_t actor = 0;
+    const char *src = "pawn";
+    if (off_pawn >= 0 && mem_guest_readable(controller + (uint64_t)off_pawn, 8u)) {
+        actor = p4_read64(controller + (uint64_t)off_pawn);
+    }
+    if (!actor) {
+        if (off_pcm == -2) off_pcm = p4ap_find_prop_offset(controller, "PlayerCameraManager");
+        if (off_pcm >= 0 && mem_guest_readable(controller + (uint64_t)off_pcm, 8u)) {
+            uint64_t pcm = p4_read64(controller + (uint64_t)off_pcm);
+            if (pcm) {
+                if (off_vt == -2) off_vt = p4ap_find_prop_offset(pcm, "ViewTarget");
+                if (off_vt >= 0 && mem_guest_readable(pcm + (uint64_t)off_vt, 8u)) {
+                    actor = p4_read64(pcm + (uint64_t)off_vt); /* FTViewTarget::Target at +0x0 */
+                    src = "ViewTarget";
+                }
+            }
+        }
+    }
+    if (!actor && p4_main) {
+        uint64_t gmgr = mem_guest_readable(p4_main + 0x93d1bc8u, 8)
+            ? p4_read64(p4_main + 0x93d1bc8u) : 0;
+        if (gmgr && mem_guest_readable(gmgr, 0xfb0u)) {
+            uint64_t saved_x[9];
+            __uint128_t saved_v[8];
+            uint32_t saved_nzcv = c->nzcv;
+            memcpy(saved_x, c->x, sizeof saved_x);
+            memcpy(saved_v, c->v, sizeof saved_v);
+            uint64_t owner = rt_call(c, p4_main + P4_GET_HAPPY_OWNER, 0);
+            memcpy(c->x, saved_x, sizeof saved_x);
+            memcpy(c->v, saved_v, sizeof saved_v);
+            c->nzcv = saved_nzcv;
+            if (owner && mem_guest_readable(owner + 0x208u, 8u)) {
+                actor = p4_read64(owner + 0x208u);
+                src = "Happy";
+            }
+        }
+    }
+    if (!actor) {
+        if (!logged_fail) {
+            logged_fail = 1;
+            rt_log("p4ap-pos: no actor (off_pawn=0x%x off_pcm=0x%x off_vt=0x%x lvl=%s)",
+                   off_pawn, off_pcm, off_vt, p4_current_level);
+        }
+        return;
+    }
+    /* Prefer RootComponent->RelativeLocation on the active actor; cache offset once (same on all AActors). */
+    if (off_root == -2) {
+        off_root = p4ap_find_prop_offset(actor, "RootComponent");
+        if (off_root < 0) off_root = 0x130;
+    }
+    if (!mem_guest_readable(actor + (uint64_t)off_root, 8u)) return;
+    uint64_t root_comp = p4_read64(actor + (uint64_t)off_root);
+    if (!root_comp) return;
+    if (off_loc == -2) {
+        off_loc = p4ap_find_prop_offset(root_comp, "RelativeLocation");
+        if (off_loc < 0) off_loc = 0x11c;
+    }
+    if (!mem_guest_readable(root_comp + (uint64_t)off_loc, 12u)) return;
+    const float *loc = (const float *)(uintptr_t)(root_comp + (uint64_t)off_loc);
+    float px = loc[0], py = loc[1], pz = loc[2];
+    if (!(px > -100000.0f && px < 100000.0f && py > -100000.0f && py < 100000.0f &&
+          pz > -100000.0f && pz < 100000.0f)) return;
+    if (!logged_ok) {
+        logged_ok = 1;
+        char pcname[96] = "?", rcname[96] = "?";
+        p4ap_object_class_name(actor, pcname, sizeof pcname);
+        p4ap_object_class_name(root_comp, rcname, sizeof rcname);
+        rt_log("p4ap-pos: OK src=%s actor=0x%llx(%s) root=0x%llx(%s) off_loc=0x%x pos=(%.1f, %.1f, %.1f) lvl=%s",
+               src, (unsigned long long)actor, pcname, (unsigned long long)root_comp, rcname,
+               off_loc, px, py, pz, p4_current_level);
+    }
+    float dx = px - last_x, dy = py - last_y;
+    if (!strcmp(last_lvl, p4_current_level) && (dx * dx + dy * dy) < 4.0f) return;
+    char path[4096], tmp[4096];
+    if (snprintf(path, sizeof path, "%s/player-pos.native", dir) >= (int)sizeof path) return;
+    if (snprintf(tmp, sizeof tmp, "%s/player-pos.native.tmp", dir) >= (int)sizeof tmp) return;
+    FILE *f = fopen(tmp, "wb");
+    if (!f) return;
+    int ok = fprintf(f, "P4POS1\n%s\n%.2f %.2f %.2f\n", p4_current_level, px, py, pz) > 0;
+    if (fclose(f)) ok = 0;
+    if (ok) {
+#ifdef _WIN32
+        extern int p4ap_replace_file(const char *, const char *);
+        ok = p4ap_replace_file(tmp, path);
+#else
+        ok = rename(tmp, path) == 0;
+#endif
+    }
+    if (!ok) {
+        remove(tmp);
+        return;
+    }
+    last_x = px;
+    last_y = py;
+    strncpy(last_lvl, p4_current_level, sizeof last_lvl - 1);
+    last_lvl[sizeof last_lvl - 1] = 0;
+}
 
 static void p4_controller_tick(Cpu *c) {
     static unsigned frames;
@@ -2574,7 +2791,11 @@ static void p4_controller_tick(Cpu *c) {
     if (!pak_baked && (frames % 4) == 0) {
         p4ap_fast_scan_mission_text(c, 1);
     }
+    if ((frames % 15) == 0) {
+        p4ap_publish_player_pos(c, c->x[0]);
+    }
     if ((frames % 30) == 0) {
+        p4ap_mark_creatures_for_pod(c->x[0]);
         p4ap_observe_save_layout();
         p4ap_observe_collect_history(c->x[0]);
         p4_apply_area_passes(c);
@@ -2841,6 +3062,169 @@ static void p4ap_install_give_creature(const RtLoaded *module) {
         return;
     }
     rt_log("p4ap: GiveCreature hook installed (0x%x)", P4_GIVE_CREATURE);
+}
+
+static int p4ap_creatures_to_pod(void) {
+    static int env_override = -1;
+    if (env_override < 0) {
+        const char *e = getenv("P4AP_CREATURES_TO_POD");
+        env_override = (e && !strcmp(e, "1")) ? 1 : 0;
+    }
+    if (env_override) return 1;
+    for (size_t i = 0; i < p4_location_count; ++i) {
+        if (p4_locations[i].type == 'C') return 1;
+    }
+    return 0;
+}
+
+static void p4ap_mark_creatures_for_pod(uint64_t controller) {
+    /* Fast O(actors_in_level) walk over UWorld->Levels -> ULevel::Actors (+0x98).
+     * Never sweeps GUObjectArray (which caused VirtualQuery stalls at 1.5 FPS).
+     * Sets bit 20 (0x100000) of actor+0x240 on dead Gensei actors so Pikmin 4's
+     * native f_700177c3d0 routes their carcasses to the Ship/Beagle (GPod). */
+    static int32_t off_levels = -2;
+    static int32_t off_actors = -2;
+    static char logged_lvl[32];
+    static unsigned log_n;
+    if (!p4_main || !controller || !p4ap_creatures_to_pod() || !p4_current_level[0]) return;
+    if (!mem_guest_readable(p4_main + 0x93bd578u, 8u) ||
+        !mem_guest_readable(controller + 0x20u, 8u)) return;
+    uint64_t gensei_name = p4_read64(p4_main + 0x93bd578u);
+    uint64_t ctrl_level = p4_read64(controller + 0x20u);
+    if (!gensei_name || !ctrl_level || !mem_guest_readable(ctrl_level + 0x20u, 8u)) return;
+    uint64_t world = p4_read64(ctrl_level + 0x20u);
+    if (!world || !mem_guest_readable(world + 0x10u, 8u)) return;
+    if (off_levels == -2) {
+        off_levels = p4ap_find_prop_offset(world, "Levels");
+        if (off_levels < 0) off_levels = 0x138;
+    }
+    uint64_t level_list[64];
+    unsigned level_count = 0;
+    if (off_levels >= 0 && mem_guest_readable(world + (uint64_t)off_levels, 16u)) {
+        uint64_t ldata = p4_read64(world + (uint64_t)off_levels);
+        int32_t lnum = *(const int32_t *)(uintptr_t)(world + (uint64_t)off_levels + 8u);
+        int32_t lmax = *(const int32_t *)(uintptr_t)(world + (uint64_t)off_levels + 12u);
+        if (ldata && lnum > 0 && lnum <= lmax && lmax <= 512 &&
+            mem_guest_readable(ldata, (uint64_t)lnum * 8u)) {
+            for (int32_t i = 0; i < lnum && level_count < 64; ++i) {
+                uint64_t lv = p4_read64(ldata + (uint64_t)i * 8u);
+                if (lv) level_list[level_count++] = lv;
+            }
+        }
+    }
+    if (level_count == 0) level_list[level_count++] = ctrl_level;
+
+    /* Probe ULevel::Actors offset once (0x98 in UE4.27, check 0x90..0xb0 if needed). */
+    if (off_actors == -2) {
+        static const int32_t cands[] = {0x98, 0xa0, 0x90, 0xa8};
+        off_actors = -1;
+        for (unsigned ci = 0; ci < sizeof cands / sizeof cands[0]; ++ci) {
+            int32_t off = cands[ci];
+            if (!mem_guest_readable(ctrl_level + (uint64_t)off, 16u)) continue;
+            uint64_t ad = p4_read64(ctrl_level + (uint64_t)off);
+            int32_t an = *(const int32_t *)(uintptr_t)(ctrl_level + (uint64_t)off + 8u);
+            int32_t am = *(const int32_t *)(uintptr_t)(ctrl_level + (uint64_t)off + 12u);
+            if (ad > 0x100000000ull && an >= 1 && an <= am && am <= 16384 &&
+                mem_guest_readable(ad, 8u)) {
+                uint64_t first = p4_read64(ad);
+                char cn[64] = {0};
+                if (first && p4ap_object_class_name(first, cn, sizeof cn) && cn[0]) {
+                    off_actors = off;
+                    break;
+                }
+            }
+        }
+    }
+    if (off_actors < 0) return;
+
+    static char cached_lvl[32];
+    static uint64_t cached_lv[64];
+    static int32_t cached_an[64];
+    static unsigned cached_lv_count;
+    static uint64_t cached_gensei[256];
+    static unsigned cached_gensei_count;
+
+    /* Reset cache when changing area; otherwise only inspect newly appended
+     * actor slots per sub-level so there are no periodic 300-frame full scans. */
+    if (strcmp(cached_lvl, p4_current_level) != 0) {
+        cached_lv_count = 0;
+        cached_gensei_count = 0;
+        strncpy(cached_lvl, p4_current_level, sizeof cached_lvl - 1);
+        cached_lvl[sizeof cached_lvl - 1] = 0;
+    }
+    unsigned total_actors = 0, dead_count = 0;
+    uint64_t next_lv[64];
+    int32_t next_an[64];
+    unsigned next_lv_count = 0;
+    for (unsigned li = 0; li < level_count; ++li) {
+        uint64_t lv = level_list[li];
+        if (!mem_guest_readable(lv + (uint64_t)off_actors, 16u)) continue;
+        uint64_t ad = p4_read64(lv + (uint64_t)off_actors);
+        int32_t an = *(const int32_t *)(uintptr_t)(lv + (uint64_t)off_actors + 8u);
+        int32_t am = *(const int32_t *)(uintptr_t)(lv + (uint64_t)off_actors + 12u);
+        if (!ad || an <= 0 || an > am || am > 16384) continue;
+        total_actors += (unsigned)an;
+        int32_t start = 0;
+        for (unsigned ci = 0; ci < cached_lv_count; ++ci) {
+            if (cached_lv[ci] == lv) {
+                start = cached_an[ci];
+                break;
+            }
+        }
+        if (an > start && mem_guest_readable(ad, (uint64_t)an * 8u)) {
+            for (int32_t ai = start; ai < an; ++ai) {
+                uint64_t actor = p4_read64(ad + (uint64_t)ai * 8u);
+                if (!actor || !mem_guest_readable(actor + 0x234u, 0x10u)) continue;
+                if (p4_read64(actor + 0x234u) != gensei_name) continue;
+                int dup = 0;
+                for (unsigned gi = 0; gi < cached_gensei_count; ++gi) {
+                    if (cached_gensei[gi] == actor) { dup = 1; break; }
+                }
+                if (!dup && cached_gensei_count < 256) cached_gensei[cached_gensei_count++] = actor;
+            }
+        }
+        if (next_lv_count < 64) {
+            next_lv[next_lv_count] = lv;
+            next_an[next_lv_count] = an;
+            ++next_lv_count;
+        }
+    }
+    memcpy(cached_lv, next_lv, next_lv_count * sizeof cached_lv[0]);
+    memcpy(cached_an, next_an, next_lv_count * sizeof cached_an[0]);
+    cached_lv_count = next_lv_count;
+
+    unsigned gensei_count = cached_gensei_count;
+    for (unsigned gi = 0; gi < cached_gensei_count; ) {
+        uint64_t actor = cached_gensei[gi];
+        if (!actor || !mem_guest_readable(actor + 0x234u, 0x10u) ||
+            p4_read64(actor + 0x234u) != gensei_name) {
+            cached_gensei[gi] = cached_gensei[--cached_gensei_count];
+            continue;
+        }
+        ++gi;
+        if (!mem_guest_readable(actor + 0x8e7u, 1u)) continue;
+        if (*(const uint8_t *)(uintptr_t)(actor + 0x8e7u) == 0u) continue;
+        ++dead_count;
+        uint32_t *aflags = (uint32_t *)(uintptr_t)(actor + 0x240u);
+        if ((*aflags & 0x100000u) == 0u) {
+            *aflags |= 0x100000u;
+            if (log_n < 24) {
+                ++log_n;
+                char cname[96] = "?";
+                if (mem_guest_readable(actor + 0x22cu, 4u))
+                    p4_name(*(const uint32_t *)(uintptr_t)(actor + 0x22cu), cname, sizeof cname);
+                rt_log("p4ap-pod: flagged dead creature %s (obj=0x%llx) -> Ship/Pod (bit 20)",
+                       cname, (unsigned long long)actor);
+            }
+        }
+    }
+    if (strcmp(logged_lvl, p4_current_level) != 0) {
+        strncpy(logged_lvl, p4_current_level, sizeof logged_lvl - 1);
+        logged_lvl[sizeof logged_lvl - 1] = 0;
+        rt_log("p4ap-pod: lvl=%s levels=%u actors=%u gensei=%u dead=%u off_levels=0x%x off_actors=0x%x",
+               p4_current_level, level_count, total_actors, gensei_count, dead_count,
+               off_levels, off_actors);
+    }
 }
 
 #define P4_GIVE_RESCUE 0x1f03bb0u

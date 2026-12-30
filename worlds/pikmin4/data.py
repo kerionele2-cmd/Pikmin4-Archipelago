@@ -164,6 +164,21 @@ for treasure in STORY_EXTRA:
     LOCATION_IDS[treasure_location_name(treasure)] = treasure["id"]
 for index, name in enumerate(NIGHT_CHECKS):
     LOCATION_IDS[f"Night Expedition - {name}"] = 0x504BA200 + index
+SPARKLIUM_BASE = 0x504BA300
+SPARKLIUM_MILESTONES = tuple(range(100, 13001, 100))
+SPARKLIUM_AREA_THRESHOLDS = (1500, 4000, 7000, 11000, 13000)
+
+
+def sparklium_location_name(amount: int) -> str:
+    return f"Sparklium Milestone - {int(amount)}"
+
+
+def sparklium_location_id(amount: int) -> int:
+    return SPARKLIUM_BASE + (int(amount) // 100 - 1)
+
+
+for amount in SPARKLIUM_MILESTONES:
+    LOCATION_IDS[sparklium_location_name(amount)] = sparklium_location_id(amount)
 GOAL_LOCATION = "Complete Prototype Expedition"
 VICTORY = "Prototype Victory"
 
@@ -171,6 +186,8 @@ VICTORY = "Prototype Victory"
 # Shared categories for the tracker. Location names and IDs remain stable.
 CHECK_CATEGORY_NAMES = ("Tesoros", "Criaturas", "Objetos", "Rutas y entorno", "Historia", "General")
 LOCATION_CATEGORIES = {LOCATION_BASE: "General"}
+for amount in SPARKLIUM_MILESTONES:
+    LOCATION_CATEGORIES[sparklium_location_id(amount)] = "General"
 for treasure in TREASURES + CANDIDATES + STORY_EXTRA:
     LOCATION_CATEGORIES[treasure["id"]] = "Tesoros"
 for marker in STORY_MARKERS + SST_STORY:

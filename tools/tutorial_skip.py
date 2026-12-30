@@ -94,10 +94,18 @@ SKIP_DPP_PREFIXES = (
     "Demo/PlayParam/Common/DPP_PodTalk_NightStart2nd",
     "Demo/PlayParam/Common/DPP_PodTalk_NightStart3rd",
     "Demo/PlayParam/Common/DPP_PodTalk_StartSeparation",
+    "Demo/PlayParam/Common/DPP_Obore",
+    "Demo/PlayParam/Common/DPP_JoinPikmin",
+    "Demo/PlayParam/Common/DPP_CollectOnyonTwice",
+    "Demo/PlayParam/Common/DPP_CollectPellet_PikminLimitOver",
+    "Demo/PlayParam/Common/DPP_CollectTeki_PikminLimitOver",
+    "Demo/PlayParam/Common/DPP_Cave_OverPikmin",
+    "Demo/PlayParam/Cave/DPP_Cave_OverPikminInCave",
 )
 
 SKIP_DPP_UNSAFE = frozenset({
     "Demo/PlayParam/Common/DPP_StatePikminChaser.uasset",
+    "Demo/PlayParam/Common/DPP_JoinPikminRed.uasset",
 })
 
 _UNSAFE_QUEST_TOKENS = (
@@ -197,6 +205,44 @@ def _clear_quest_demos(store, codec, table_path: str, row_names: frozenset[str])
     return (table_path, codec.encode(table_path, dec))
 
 
+CAMERA_FIX_DPP_ASSETS = (
+    "Demo/PlayParam/Area/Area004/DPP_Area004_CourseIn.uasset",
+    "Demo/PlayParam/Area/Area004/DPP_Area004_PodTalk_Louie.uasset",
+    "Demo/PlayParam/Area/Area006/DPP_Area006_CourseIn.uasset",
+    "Demo/PlayParam/Area/Area006/DPP_Area006_PodTalk_Louie.uasset",
+)
+
+
+def _fix_coursein_camera_assets(store, codec) -> list[tuple[str, bytes]]:
+    """Release fixed camera angle / continue-fade flags on Area004/006 landing & PodTalk demos.
+
+    SequenceAsset, StartDemoGenerateActorId, EndDemoGenerateActorId, and
+    ForcedSuccessQuestNames are preserved so area progression stays intact.
+    """
+    changes: list[tuple[str, bytes]] = []
+    for path in CAMERA_FIX_DPP_ASSETS:
+        if path not in store.files:
+            continue
+        dec = codec.decode(path, store.read(store.files[path]))
+        content = dec.get("Content")
+        if not content or not isinstance(content[0], dict):
+            continue
+        props = content[0]
+        changed = False
+        if props.get("bIsDemoEndCameraFixedAngle") is not False:
+            props["bIsDemoEndCameraFixedAngle"] = False
+            changed = True
+        if "bIsContinueFadeOutWhenSkip" in props and props.get("bIsContinueFadeOutWhenSkip") is not False:
+            props["bIsContinueFadeOutWhenSkip"] = False
+            changed = True
+        if props.get("bIsDemoEndPlayerCameraReset") is not True:
+            props["bIsDemoEndPlayerCameraReset"] = True
+            changed = True
+        if changed:
+            changes.append((path, codec.encode(path, dec)))
+    return changes
+
+
 def build_tutorial_skip_changes(store, codec) -> list[tuple[str, bytes]]:
     """Return encoded (uasset_path, bytes) patches for tutorial/demo skipping."""
     specs = (
@@ -215,4 +261,5 @@ def build_tutorial_skip_changes(store, codec) -> list[tuple[str, bytes]]:
     if happy_patch is not None:
         changes.append(happy_patch)
     changes.extend(_disable_dpp_assets(store, codec))
+    changes.extend(_fix_coursein_camera_assets(store, codec))
     return changes

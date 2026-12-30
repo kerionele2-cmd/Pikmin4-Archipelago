@@ -142,6 +142,23 @@ def parse_current_level(raw: str) -> str | None:
     return None
 
 
+def parse_player_pos(raw: str) -> tuple[str, float, float, float] | None:
+    """Parse player-pos.native ('P4POS1\\n<LEVEL>\\n<X> <Y> <Z>\\n')."""
+    lines = [line.strip() for line in (raw or "").splitlines() if line.strip()]
+    if len(lines) < 3 or lines[0] != "P4POS1":
+        return None
+    parts = lines[2].split()
+    if len(parts) < 2:
+        return None
+    try:
+        x = float(parts[0])
+        y = float(parts[1])
+        z = float(parts[2]) if len(parts) >= 3 else 0.0
+    except ValueError:
+        return None
+    return (lines[1].upper(), x, y, z)
+
+
 AREA_NAMES_ES = {
     "AREA001": "Patio soleado",
     "AREA002": "Jardín de recreo",

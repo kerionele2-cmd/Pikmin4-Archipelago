@@ -17,7 +17,12 @@ int main(int argc, char **argv) {
     assert(p4ap_publish_checks(argv[1], session, checks, 1, 0));
     assert(p4ap_publish_checks(argv[1], session, checks, 1, 1));
     assert(p4ap_record_check(argv[1], argv[2], session, 1347109120, 0));
+    assert(p4ap_has_check(argv[2], session, 1347109120));
+    assert(!p4ap_has_check(argv[2], session, 1347109121));
     assert(p4ap_record_check(argv[1], argv[2], session, 1347109121, 1));
+    assert(p4ap_has_check(argv[2], session, 1347109121));
+    assert(!p4ap_has_check(argv[2], session, 1347109122));
+    assert(!p4ap_has_check(argv[2], "{\"seed\":\"other\",\"team\":0,\"slot\":1}", 1347109120));
     assert(p4ap_record_check(argv[1], argv[2], session, 1347109120, 0));
     assert(!p4ap_record_check(argv[1], argv[2], "{\"seed\":\"other\",\"team\":0,\"slot\":1}", 1347109122, 0));
     puts("Native bridge OK");

@@ -136,6 +136,35 @@ done:
     return ok;
 }
 
+int p4ap_has_check(const char *journal_directory, const char *session, int64_t location) {
+    char path[4096], prefix[8192];
+    FILE *file;
+    int ch, n, found = 0;
+    if (!journal_directory || !session || session[0] != '{' || location <= 0 ||
+        !make_path(path, sizeof path, journal_directory, "checks.json")) return 0;
+    n = snprintf(prefix, sizeof prefix, "{\"schema_version\":1,\"session\":%s,\"checked_locations\":[", session);
+    if (n < 0 || (size_t)n >= sizeof prefix) return 0;
+    file = fopen(path, "rb");
+    if (!file) return 0;
+    for (int i = 0; i < n; ++i)
+        if (fgetc(file) != (unsigned char)prefix[i]) goto done;
+    ch = fgetc(file);
+    if (ch != ']') {
+        if (ch == EOF || ungetc(ch, file) == EOF) goto done;
+        for (;;) {
+            int64_t value;
+            if (fscanf(file, "%" SCNd64, &value) != 1 || value <= 0) goto done;
+            if (value == location) { found = 1; goto done; }
+            ch = fgetc(file);
+            if (ch == ']') break;
+            if (ch != ',') goto done;
+        }
+    }
+done:
+    fclose(file);
+    return found;
+}
+
 #ifdef _WIN32
 #include <windows.h>
 int p4ap_replace_file(const char *source, const char *destination) {

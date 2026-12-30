@@ -28,6 +28,7 @@ AP_FIELDS = (
     ("breakable_checks", "Breakables & Piles", None),
     ("mechanism_checks", "Mechanisms & Routes", None),
     ("discovery_checks", "World Discoveries", None),
+    ("sparklium_checks", "Sparklium Milestone Checks", ("off", "every_100", "every_500", "every_1000", "area_thresholds")),
     ("pass_placement", "Area Pass Placement", ("anywhere", "local", "other")),
     ("key_placement", "Cave Key Placement", ("anywhere", "local", "other")),
     ("story_placement", "Story Item Placement", ("anywhere", "local", "other")),

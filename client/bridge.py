@@ -206,6 +206,11 @@ def write_native_catalog(path: Path, session: dict, slot: dict, all_treasures, a
             level = native_map_name(marker.get("map", ""))
             if level:
                 rows.append(f"C {level} * {wc_id}")
+    for amount in slot.get("sparklium_milestones", []):
+        amt = int(amount)
+        if amt >= 100 and amt <= 13000 and amt % 100 == 0:
+            loc_id = 0x504BA300 + (amt // 100 - 1)
+            rows.append(f"S * {amt} {loc_id}")
     write_text_atomic(path, "\n".join(rows) + "\n")
 
 

@@ -18,6 +18,7 @@ import zipfile
 from tools.dandori_preset import yaml_options
 from tools.i18n import CATEGORY_LABELS, resolve_lang, tr
 from tools.launch import seed_signature
+from tools.radar_maps import RadarMapProvider, extract_scene_code
 from tools.tracker_logic import (
     KEY_ITEM_BADGES,
     badge_label,
@@ -27,6 +28,7 @@ from tools.tracker_logic import (
     inventory_counts,
     match_map_for_level,
     parse_current_level,
+    parse_player_pos,
     tracker_stats,
 )
 from tools.unified_randomizer import RandomizerEditor
@@ -151,7 +153,7 @@ def defaults():
             "rescue_logic": True, "oatchi_logic": True, "include_night": True, "surface_treasures": True,
             "include_olimar": False, "include_command_post": False, "creaturesanity": False,
             "exploration_checks": False, "wild_pikmin_checks": False, "encounter_checks": False, "breakable_checks": False,
-            "mechanism_checks": False, "discovery_checks": False, "dandori_preset": True,
+            "mechanism_checks": False, "discovery_checks": False, "sparklium_checks": "off", "dandori_preset": True,
             "button_style": "nintendo", "language": "auto"}
 
 
@@ -184,6 +186,9 @@ class Launcher:
         self.events = queue.Queue()
         self.tracker_data = {}
         self.marker_coords = self._load_marker_coords(self.lang)
+        self.radar_maps = RadarMapProvider(ROOT / "build" / "tracker-maps")
+        self._radar_photo = None
+        self._radar_photo_key = None
         self.map_view = {"scale": 1.0, "offset_x": 0.0, "offset_y": 0.0, "drag": None, "auto": True}
         self._map_points = []
         self._map_selected_id = None
@@ -191,6 +196,8 @@ class Launcher:
         self._map_visible = []
         self._last_level_sig = None
         self._last_followed_level = ""
+        self._player_pos = None
+        self._last_pos_sig = None
         self.password = tk.StringVar()
         self.last_rows = None
         self.last_patch_info = tk.StringVar(
@@ -360,7 +367,10 @@ class Launcher:
                         bordercolor=BG_MAIN, lightcolor=BG_MAIN, darkcolor=BG_MAIN)
         style.configure("TNotebook.Tab", background=BG_CARD, foreground=FG_MUTED,
                         borderwidth=0, bordercolor=BG_MAIN, lightcolor=BG_CARD,
-                        darkcolor=BG_CARD, focuscolor=BG_CARD, padding=(14, 8))
+                        darkcolor=BG_CARD, focuscolor=BG_CARD, padding=(14, 7))
+        style.map("TNotebook.Tab",
+                  background=[("selected", BG_ACTIVE), ("active", BG_HOVER)],
+                  foreground=[("selected", ACCENT), ("active", FG)])
         root.option_add("*TCombobox*Listbox.background", BG_INPUT)
         root.option_add("*TCombobox*Listbox.foreground", FG)
         root.option_add("*TCombobox*Listbox.selectBackground", "#2d4c45")
@@ -686,24 +696,30 @@ class Launcher:
 
         map_bar = tk.Frame(map_tab, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1, padx=8, pady=6)
         map_bar.pack(fill="x", pady=(0, 6))
-        tk.Label(map_bar, text=tr("map_label", self.lang), bg=BG_CARD, fg=FG_MUTED, font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0, 6))
-        self.map_choice = tk.StringVar(value="")
-        self.map_box = ttk.Combobox(map_bar, textvariable=self.map_choice, state="readonly", width=30)
+        map_row1 = tk.Frame(map_bar, bg=BG_CARD)
+        map_row1.pack(fill="x")
+        tk.Label(map_row1, text=tr("map_label", self.lang), bg=BG_CARD, fg=FG_MUTED, font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0, 6))
+        default_maps = sorted({v[3] for v in self.marker_coords.values() if v[3]})
+        default_pick = next((m for m in default_maps if "Area001/day" in m), default_maps[0] if default_maps else "")
+        self.map_choice = tk.StringVar(value=default_pick)
+        self.map_box = ttk.Combobox(map_row1, textvariable=self.map_choice, values=default_maps, state="readonly", width=34)
         self.map_box.pack(side="left", padx=(0, 10))
         self.map_choice.trace_add("write", lambda *_: self._reset_map_view())
-        ttk.Button(map_bar, text=tr("map_fit", self.lang), command=self._reset_map_view).pack(side="left", padx=(0, 8))
+        ttk.Button(map_row1, text=tr("map_fit", self.lang), command=self._reset_map_view).pack(side="left", padx=(0, 8))
         self.map_autofollow = tk.BooleanVar(value=True)
-        ttk.Checkbutton(map_bar, text=tr("map_follow", self.lang), variable=self.map_autofollow).pack(side="left", padx=(0, 10))
+        ttk.Checkbutton(map_row1, text=tr("map_follow", self.lang), variable=self.map_autofollow).pack(side="left")
+        map_row2 = tk.Frame(map_bar, bg=BG_CARD)
+        map_row2.pack(fill="x", pady=(4, 0))
+        self.map_count = tk.StringVar(value="0")
+        tk.Label(map_row2, textvariable=self.map_count, bg=BG_CARD, fg=TEAL, font=("Segoe UI", 8, "bold")).pack(side="left")
         self.map_legend = tk.Label(
-            map_bar,
+            map_row2,
             text=tr("map_legend", self.lang),
             bg=BG_CARD,
             fg=FG_MUTED,
             font=("Segoe UI", 8),
         )
-        self.map_legend.pack(side="left")
-        self.map_count = tk.StringVar(value="0")
-        tk.Label(map_bar, textvariable=self.map_count, bg=BG_CARD, fg=TEAL, font=("Segoe UI", 8, "bold")).pack(side="right")
+        self.map_legend.pack(side="right")
 
         map_outer = tk.Frame(map_tab, bg=BG_INPUT, highlightbackground=BG_BORDER, highlightthickness=1)
         map_outer.pack(fill="both", expand=True)
@@ -1496,20 +1512,36 @@ class Launcher:
         pts = self._current_map_points()
         st = tracker_stats(pts)
         self.map_count.set(tr("map_stats", self.lang, acc=st["accessible"], blk=st["blocked"], done=st["done"]))
-        if not pts:
+        chosen_label = self.map_choice.get()
+        romfs_var = self.values.get("romfs")
+        romfs_path = romfs_var.get().strip() if romfs_var is not None else str(self.config.get("romfs") or "").strip()
+        radar = self.radar_maps.get(romfs_path, chosen_label) if chosen_label else None
+        if not pts and radar is None:
             msg = tr("map_no_coords", self.lang) if self.tracker_data.get("locations") else tr("map_empty", self.lang)
             canvas.create_text(w / 2, h / 2, text=msg, fill=FG_MUTED, font=("Segoe UI", 10))
             return
-        xs = [p[6] for p in pts]
-        ys = [p[7] for p in pts]
-        min_x, max_x = min(xs), max(xs)
-        min_y, max_y = min(ys), max(ys)
-        cx = (min_x + max_x) / 2
-        cy = (min_y + max_y) / 2
+        # Use Unreal radar orientation: screen +X = world +Y (East), screen -Y = world +X (North).
         if self.map_view["auto"]:
+            rxs = [p[7] for p in pts]
+            rys = [p[6] for p in pts]
+            if radar is not None:
+                r_img, cs, rox, roy, _scene = radar
+                bbox = r_img.getbbox()
+                if bbox:
+                    iw, ih = r_img.size
+                    u0, v0, u1, v1 = bbox[0] / iw, bbox[1] / ih, bbox[2] / iw, bbox[3] / ih
+                    rxs.extend((roy + (u0 - 0.5) * cs, roy + (u1 - 0.5) * cs))
+                    rys.extend((rox + (0.5 - v0) * cs, rox + (0.5 - v1) * cs))
+                else:
+                    rxs.extend((roy - cs / 2, roy + cs / 2))
+                    rys.extend((rox - cs / 2, rox + cs / 2))
+            min_x, max_x = min(rxs), max(rxs)
+            min_y, max_y = min(rys), max(rys)
+            cx = (min_x + max_x) / 2
+            cy = (min_y + max_y) / 2
             span_x = max(max_x - min_x, 100.0)
             span_y = max(max_y - min_y, 100.0)
-            scale = min((w - 56) / span_x, (h - 56) / span_y)
+            scale = min((w - 48) / span_x, (h - 56) / span_y)
             self.map_view["scale"] = scale
             self.map_view["offset_x"] = w / 2 - cx * scale
             self.map_view["offset_y"] = h / 2 + cy * scale
@@ -1517,6 +1549,39 @@ class Launcher:
         scale = self.map_view["scale"]
         ox = self.map_view["offset_x"]
         oy = self.map_view["offset_y"]
+        if radar is not None:
+            try:
+                from PIL import Image, ImageTk
+                r_img, cs, rox, roy, scene = radar
+                iw, ih = r_img.size
+                rx_left = roy - cs / 2
+                ry_top = rox + cs / 2
+                tx0 = rx_left * scale + ox
+                ty0 = -ry_top * scale + oy
+                tw = cs * scale
+                th = cs * scale
+                # Crop only the visible region so deep zoom stays crisp and instant.
+                vx0 = max(0, int(tx0))
+                vy0 = max(0, int(ty0))
+                vx1 = min(w, int(tx0 + tw + 1))
+                vy1 = min(h, int(ty0 + th + 1))
+                if vx1 > vx0 and vy1 > vy0 and tw > 1 and th > 1:
+                    sx0 = max(0.0, min(iw, (vx0 - tx0) / tw * iw))
+                    sy0 = max(0.0, min(ih, (vy0 - ty0) / th * ih))
+                    sx1 = max(sx0 + 1.0, min(iw, (vx1 - tx0) / tw * iw))
+                    sy1 = max(sy0 + 1.0, min(ih, (vy1 - ty0) / th * ih))
+                    dx0 = max(0, int(round(tx0 + (sx0 / iw) * tw)))
+                    dy0 = max(0, int(round(ty0 + (sy0 / ih) * th)))
+                    dw = max(1, int(round(((sx1 - sx0) / iw) * tw)))
+                    dh = max(1, int(round(((sy1 - sy0) / ih) * th)))
+                    key = (scene, int(round(sx0)), int(round(sy0)), int(round(sx1)), int(round(sy1)), dw, dh)
+                    if key != self._radar_photo_key:
+                        cropped = r_img.crop((sx0, sy0, sx1, sy1)).resize((dw, dh), Image.BILINEAR)
+                        self._radar_photo = ImageTk.PhotoImage(cropped)
+                        self._radar_photo_key = key
+                    canvas.create_image(dx0, dy0, anchor="nw", image=self._radar_photo)
+            except (ImportError, OSError, ValueError):
+                pass
         state_colors = {
             "accessible": "#51cf66",
             "blocked": "#ff6b6b",
@@ -1525,8 +1590,8 @@ class Launcher:
         # Draw done first, then blocked, then accessible/selected on top for clarity
         order = {"done": 0, "blocked": 1, "accessible": 2}
         for loc_id, name, checked, category, state, missing, x, y in sorted(pts, key=lambda p: order.get(p[4], 1)):
-            sx = x * scale + ox
-            sy = -y * scale + oy
+            sx = y * scale + ox
+            sy = -x * scale + oy
             self._map_points.append((sx, sy, loc_id, name, checked, category, state, missing))
             if sx < -20 or sx > w + 20 or sy < -20 or sy > h + 20:
                 continue
@@ -1535,6 +1600,22 @@ class Launcher:
             outline = "#ffffff" if loc_id in (self._map_selected_id, self._map_hover_id) else "#0d141c"
             width = 2 if loc_id == self._map_selected_id else 1
             canvas.create_oval(sx - r, sy - r, sx + r, sy + r, fill=fill, outline=outline, width=width)
+        # Draw live player marker on top when on the matching map/area.
+        if self._player_pos is not None:
+            p_lvl, px, py, _pz = self._player_pos
+            p_scene = extract_scene_code(p_lvl) or p_lvl.upper()
+            c_scene = extract_scene_code(chosen_label) or chosen_label.upper()
+            lvl_up = p_lvl.upper()
+            same_map = (
+                p_scene.upper() == c_scene.upper()
+                or (lvl_up.startswith("AREA") and c_scene.upper() == lvl_up)
+            )
+            if same_map:
+                psx = py * scale + ox
+                psy = -px * scale + oy
+                if -20 <= psx <= w + 20 and -20 <= psy <= h + 20:
+                    canvas.create_oval(psx - 10, psy - 10, psx + 10, psy + 10, outline="#ffd43b", width=2)
+                    canvas.create_oval(psx - 5, psy - 5, psx + 5, psy + 5, fill="#ffd43b", outline="#0d141c", width=2)
 
     def _hit_test_map(self, event):
         best = None
@@ -1696,7 +1777,7 @@ class Launcher:
                     "randomize_red_onion", "flarlic_logic", "rescue_logic", "oatchi_logic", "include_night",
                     "surface_treasures", "include_olimar", "include_command_post", "creaturesanity",
                     "encounter_checks", "exploration_checks", "wild_pikmin_checks", "breakable_checks",
-                    "mechanism_checks", "discovery_checks", "auto_checks", "pass_placement", "key_placement",
+                    "mechanism_checks", "discovery_checks", "sparklium_checks", "auto_checks", "pass_placement", "key_placement",
                     "story_placement", "token_placement")
             from tools.ap_patch import expected_world_version
             lines = [f'name: {json.dumps(config["name"], ensure_ascii=False)}', 'game: "Pikmin 4"', 'Pikmin 4:']
@@ -1983,6 +2064,9 @@ class Launcher:
             threading.Thread(target=self.read_logs, args=(self.process,), daemon=True).start()
         self.tracker_data = {}
         self.marker_coords = self._load_marker_coords(self.lang)
+        self.radar_maps = RadarMapProvider(ROOT / "build" / "tracker-maps")
+        self._radar_photo = None
+        self._radar_photo_key = None
         self.map_view = {"scale": 1.0, "offset_x": 0.0, "offset_y": 0.0, "drag": None, "auto": True}
         self._map_points = []
         self._map_selected_id = None
@@ -1990,6 +2074,8 @@ class Launcher:
         self._map_visible = []
         self._last_level_sig = None
         self._last_followed_level = ""
+        self._player_pos = None
+        self._last_pos_sig = None
         self.last_rows = None
         self.render_tracker()
         self._set_status(tr("status_preparing", self.lang), WARN)
@@ -2066,9 +2152,36 @@ class Launcher:
                                 self.area.set(self._all_areas_label)
                         self.render_tracker()
                         self._poll_current_level(bridge)
+                        self._poll_player_pos(bridge)
                     elif phase == "playing" and not (self.runtime / "stop").exists():
                         self._set_status(tr("status_disconnected", self.lang), ERR)
+        else:
+            sb_bridge = Path(os.environ.get("P4AP_SANDBOX_BRIDGE") or (ROOT / "build" / "profiles" / "sandbox-test" / "bridge"))
+            if (sb_bridge / "current-level.native").is_file():
+                self._poll_current_level(sb_bridge)
+            if (sb_bridge / "player-pos.native").is_file():
+                self._poll_player_pos(sb_bridge)
         self.root.after(500, self.poll)
+
+    def _poll_player_pos(self, bridge: Path):
+        path = bridge / "player-pos.native"
+        try:
+            st = path.stat()
+        except OSError:
+            return
+        sig = (st.st_mtime_ns, st.st_size)
+        if sig == self._last_pos_sig:
+            return
+        self._last_pos_sig = sig
+        try:
+            parsed = parse_player_pos(path.read_text(encoding="utf-8", errors="ignore"))
+        except OSError:
+            return
+        if parsed is None:
+            return
+        self._player_pos = parsed
+        if hasattr(self, "map_canvas"):
+            self.render_map()
 
     def _poll_current_level(self, bridge: Path):
         if not hasattr(self, "map_autofollow") or not self.map_autofollow.get():

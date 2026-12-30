@@ -24,4 +24,7 @@ int p4ap_publish_checks(const char *directory, const char *session,
 int p4ap_record_check(const char *directory, const char *journal_directory,
                       const char *session, int64_t location, int goal);
 
+/* Return 1 if location is already recorded in the session's checks.json journal. */
+int p4ap_has_check(const char *journal_directory, const char *session, int64_t location);
+
 #endif

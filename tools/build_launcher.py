@@ -44,6 +44,7 @@ def main():
                 "--hidden-import", "tools.button_prompts",
                 "--hidden-import", "tools.dandori_preset",
                 "--hidden-import", "tools.dandori_rules",
+                "--hidden-import", "tools.radar_maps",
                 "--collect-submodules", "websockets",
                 "--paths", str(ROOT), "--paths", str(ROOT / "client"),
                 "--distpath", str(STAGING),

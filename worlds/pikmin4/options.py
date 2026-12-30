@@ -119,6 +119,17 @@ class DiscoveryChecks(Toggle):
     """Add discovery checks for environmental features and bases."""
 
 
+class SparkliumChecks(Choice):
+    """Add live checks when reaching Sparklium milestones (off, every_100, every_500, every_1000, or area_thresholds)."""
+    display_name = "Sparklium Milestone Checks"
+    option_off = 0
+    option_every_100 = 1
+    option_every_500 = 2
+    option_every_1000 = 3
+    option_area_thresholds = 4
+    default = option_off
+
+
 class AreaUnlocks(Choice):
     """Choose individual area passes or sequential progressive access."""
 
@@ -258,6 +269,7 @@ class BasePikmin4Options(PerGameCommonOptions):
     breakable_checks: BreakableChecks
     mechanism_checks: MechanismChecks
     discovery_checks: DiscoveryChecks
+    sparklium_checks: SparkliumChecks
 
     # 5. Item Placement
     randomizer: Randomizer
@@ -279,10 +291,10 @@ PIKMIN4_OPTION_GROUPS = [
     OptionGroup("Areas & Access", [AreaScope, AreaUnlocks, AreaSparkliumRequirement, AreaOrder,
                                    IncludeCaves, IndividualCaveKeys,
                                    IncludeOlimar, IncludeCommandPost, NightChecks]),
-    OptionGroup("Pikmin & Story", [OnionLogic, RandomizeRedOnion, FlarlicLogic, RescueLogic,
+    OptionGroup("Pikmin & Story", [RandomizeOnions, OnionLogic, RandomizeRedOnion, FlarlicLogic, RescueLogic,
                                    OatchiLogic, SurfaceTreasures, StoryComponents, StoryLogic]),
     OptionGroup("Extra Checks", [Creaturesanity, EncounterChecks, ExplorationChecks, WildPikminChecks,
-                                 BreakableChecks, MechanismChecks, DiscoveryChecks]),
+                                 BreakableChecks, MechanismChecks, DiscoveryChecks, SparkliumChecks]),
     OptionGroup("Item Placement", [Randomizer, PassPlacement, KeyPlacement, StoryPlacement, TokenPlacement]),
     OptionGroup("Map Randomizer (Dandori)", [DandoriPreset, AutoChecks], start_collapsed=True),
 ]
