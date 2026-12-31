@@ -64,7 +64,7 @@ class TestBridge(unittest.TestCase):
     def test_native_catalog_exports_creaturesanity(self):
         world_checks = {
             9001: {"category": "encounters", "map": "Cave001/Cave001_F01.json"},
-            9002: {"category": "encounters", "map": "Area002/day.json"},
+            9002: {"category": "encounters", "map": "Area002/day.json", "position": {"x": -164.0, "y": 2382.5, "z": 86.5}},
             9003: {"category": "discovery", "map": "Area002/day.json"},
         }
         with tempfile.TemporaryDirectory() as folder:
@@ -78,7 +78,7 @@ class TestBridge(unittest.TestCase):
                 world_checks_by_id=world_checks,
             )
             rows = path.read_text(encoding="utf-8").splitlines()[2:]
-            self.assertEqual(set(rows), {"C CAVE001_F01 * 9001", "C AREA002 * 9002"})
+            self.assertEqual(set(rows), {"C CAVE001_F01 * 9001", "C AREA002 * 9002 -164.0 2382.5"})
 
     def test_native_treasure_items_three_columns(self):
         with tempfile.TemporaryDirectory() as folder:

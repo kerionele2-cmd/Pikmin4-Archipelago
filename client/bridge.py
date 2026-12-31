@@ -205,7 +205,11 @@ def write_native_catalog(path: Path, session: dict, slot: dict, all_treasures, a
                 continue
             level = native_map_name(marker.get("map", ""))
             if level:
-                rows.append(f"C {level} * {wc_id}")
+                pos = marker.get("position")
+                if isinstance(pos, dict) and isinstance(pos.get("x"), (int, float)) and isinstance(pos.get("y"), (int, float)):
+                    rows.append(f"C {level} * {wc_id} {float(pos['x']):.1f} {float(pos['y']):.1f}")
+                else:
+                    rows.append(f"C {level} * {wc_id}")
     for amount in slot.get("sparklium_milestones", []):
         amt = int(amount)
         if amt >= 100 and amt <= 13000 and amt % 100 == 0:

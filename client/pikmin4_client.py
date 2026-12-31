@@ -118,6 +118,11 @@ async def watch_game(ctx: Pikmin4Context) -> None:
                     if type(spark_mode) is not int or spark_mode not in (0, 1):
                         spark_mode = 0
                     write_text_atomic(ctx.bridge_dir / "area-sparklium.native", f"P4AS1\n{spark_mode}\n")
+                    cave_mode = ctx.catalog.get("cave_mode")
+                    if type(cave_mode) is not int or cave_mode not in (0, 1, 2):
+                        has_caves = any(t.get("kind") == "cave" for t in ctx.catalog.get("treasures", []))
+                        cave_mode = 1 if has_caves else 0
+                    write_text_atomic(ctx.bridge_dir / "cave-mode.native", f"P4CV1\n{cave_mode}\n")
                     catalog = {"session": session, **ctx.catalog}
                     write_text_atomic(ctx.bridge_dir / "mission-goal.native",
                                       goal_message(catalog.get("goal"), lang=os.environ.get("P4AP_LANG", "en")) + "\n")
@@ -170,6 +175,8 @@ async def watch_game(ctx: Pikmin4Context) -> None:
             "inventory": [{"id": item_id, "name": item_names.get(item_id, str(item_id)), "count": count}
                           for item_id, count in sorted(inventory.items())],
             "goal": goal_config, "goal_reached": bool(reached),
+            "areas": ctx.catalog.get("areas", []) if isinstance(ctx.catalog, dict) else [],
+            "dandori_preset": ctx.catalog.get("dandori_preset") if isinstance(ctx.catalog, dict) else None,
             "story_components": ctx.catalog.get("story_components", {}) if isinstance(ctx.catalog, dict) else {},
         }
         if tracker != last_tracker:

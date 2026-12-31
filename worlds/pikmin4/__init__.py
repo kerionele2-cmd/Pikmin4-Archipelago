@@ -600,6 +600,10 @@ class Pikmin4World(World):
                 "areas": [area.name for area in self.active_areas()],
                 "area_order": self.area_order_indices(),
                 "area_sparklium_requirement": int(self.options.area_sparklium_requirement.value),
+                "include_caves": bool(self.options.include_caves.value),
+                "individual_cave_keys": bool(self.options.individual_cave_keys.value),
+                "cave_mode": (0 if not self.options.include_caves.value else
+                              (2 if self.options.individual_cave_keys.value else 1)),
                 "randomize_onions": ("all_except_red", "all", "local")[self.options.randomize_onions.value],
                 "treasures": self.active_treasures(),
                 "story_markers": self.active_story_markers(),
