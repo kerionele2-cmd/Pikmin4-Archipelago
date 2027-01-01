@@ -1,5 +1,6 @@
-"""Self-contained builder for pluckomp-ap.exe using a user's Pluckomp 0.4.0 install.
+"""Self-contained builder for pluckomp-ap.exe using a user's Pluckomp 0.4.0–0.4.3 install.
 
+Supports both Pikmin 4 v2.0.0 (v327680) and v2.0.1 (v393216) automatically.
 Needs no git checkout, no external Python, and no external compiler: it patches
 the 6 runtime files in memory from ``<install>/work/src/runtime`` into an
 isolated staging directory, adds the bundled ``native/`` bridge files, and
@@ -9,6 +10,8 @@ compiles/links using Pluckomp's own installed toolchain.
 from __future__ import annotations
 
 import filecmp
+import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -21,11 +24,60 @@ NATIVE_FILES = (
     "p4ap_boot.c",
     "p4ap_boot.h",
     "p4ap_area.h",
+    "p4ap_offsets.h",
     "p4ap_title_sprite.h",
     "p4ap_logo_icon.h",
     "p4ap_title_menu.inc",
     "p4ap_maps.h",
 )
+
+SUPPORTED_PLUCKOMP = ("0.4.0", "0.4.1", "0.4.2", "0.4.3")
+SUPPORTED_GAME_VERSIONS = {
+    "327680": ("2.0.0", "0100B7C00933A800-v327680", []),
+    "393216": ("2.0.1", "0100B7C00933A800-v393216", ["-DP4AP_GAME_201"]),
+}
+
+STAMP_NAME = "p4ap-build.json"
+
+
+def native_build_signature(native_dir: Path | None = None) -> str:
+    """Deterministic SHA-256 over bundled native/ source files."""
+    nat = Path(native_dir) if native_dir is not None else default_native_dir()
+    h = hashlib.sha256()
+    for name in NATIVE_FILES:
+        path = nat / name
+        h.update(name.encode("utf-8") + b"\0")
+        if path.is_file():
+            h.update(path.read_bytes())
+        else:
+            h.update(b"<MISSING>")
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def read_build_stamp(game_exe: Path) -> dict | None:
+    stamp_path = Path(game_exe).resolve().parent / STAMP_NAME
+    if not stamp_path.is_file():
+        return None
+    try:
+        data = json.loads(stamp_path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def is_recomp_outdated(game_exe: Path, native_dir: Path | None = None) -> tuple[bool, str]:
+    """Return (outdated, reason) where reason is ok|missing_exe|missing_stamp|hash_mismatch."""
+    exe = Path(game_exe)
+    if not exe.is_file():
+        return True, "missing_exe"
+    stamp = read_build_stamp(exe)
+    if not stamp or not stamp.get("native_sha256"):
+        return True, "missing_stamp"
+    expected = native_build_signature(native_dir)
+    if str(stamp.get("native_sha256")) != expected:
+        return True, "hash_mismatch"
+    return False, "ok"
 
 REPLACEMENTS = (
     "game_state.o",
@@ -52,7 +104,7 @@ def _copy_if_changed(source: Path, destination: Path) -> None:
 def _replace_once(text: str, before: str, after: str, label: str) -> str:
     count = text.count(before)
     if count != 1:
-        raise RuntimeError(f"Unexpected Pluckomp 0.4.0 source in {label} (matched {count}x): {before[:60]!r}")
+        raise RuntimeError(f"Unexpected Pluckomp source in {label} (matched {count}x): {before[:60]!r}")
     return text.replace(before, after, 1)
 
 
@@ -67,7 +119,7 @@ def _patch_game_state(original: str) -> str:
     )
     dbg = "    debug_install();"
     if text.count(dbg) != 1:
-        raise RuntimeError("Unexpected Pluckomp 0.4.0 adapter hook point in game_state.c")
+        raise RuntimeError("Unexpected Pluckomp adapter hook point in game_state.c")
     pos = text.index("\n", text.index(dbg)) + 1
     return text[:pos] + "    p4ap_install_game_adapter();\n" + text[pos:]
 
@@ -126,6 +178,33 @@ def _patch_ov_system(original: str) -> str:
 
 def _patch_romfs(original: str) -> str:
     text = original
+    if "mods_file(" in text:
+        # Pluckomp 0.4.2 / 0.4.3 romfs.c (with mods.c overlay).
+        for before, after in (
+            ("static void init_root", '#include "p4ap_maps.h"\n\nstatic void init_root'),
+            ('rt_log("RomFS: %s", root);', 'rt_log("RomFS: %s", root);\n    ap_maps_init();'),
+            (
+                "static int file_path(const char *rel, char *out, size_t n) {",
+                "static int file_path(const char *rel, char *out, size_t n) {\n"
+                '    if (ap_tail && ap_same_path(rel, P4AP_CONTAINER ".utoc"))\n'
+                '        return snprintf(out, n, "%s", ap_index) < (int)n && plat_file_exists(out);',
+            ),
+            (
+                "            handles[i] = f;",
+                "            handles[i] = f;\n"
+                "            ap_split[i] = 0;\n"
+                '            if (ap_tail && ap_same_path(rel, P4AP_CONTAINER ".ucas")) {\n'
+                "                ap_split[i] = 1;\n"
+                "                size = ap_base_size + ap_tail_size;\n"
+                '            } else if (ap_pak_tail && ap_same_path(rel, P4AP_CONTAINER ".pak")) {\n'
+                "                ap_split[i] = 2;\n"
+                "                size = ap_pak_base_size + ap_pak_tail_size;\n"
+                "            }",
+            ),
+            ("plat_file_pread(handles[j],", "ap_maps_read(j,"),
+        ):
+            text = _replace_once(text, before, after, "romfs.c (0.4.3)")
+        return text
     for before, after in (
         ("static void init_root", '#include "p4ap_maps.h"\n\nstatic void init_root'),
         ('rt_log("RomFS: %s", root);', 'rt_log("RomFS: %s", root);\n    ap_maps_init();'),
@@ -178,7 +257,7 @@ def build_pluckomp_ap(
     native_dir: Path | None = None,
     log=None,
 ) -> Path:
-    """Build an isolated pluckomp-ap executable from an existing Pluckomp 0.4.0 install."""
+    """Build an isolated pluckomp-ap executable from an existing Pluckomp 0.4.0–0.4.3 install (Pikmin 4 v2.0.0 or v2.0.1)."""
     if log is None:
         log = lambda msg: print(msg, end="", flush=True)
     if Path(output_name).name != output_name or not output_name.endswith(".exe"):
@@ -188,19 +267,39 @@ def build_pluckomp_ap(
     version_file = install / "current.txt"
     if not version_file.is_file():
         raise RuntimeError(
-            f"No current.txt found in {install}. Select your Pluckomp 0.4.0 root folder after installing Pikmin 4."
+            f"No current.txt found in {install}. Select your Pluckomp root folder after installing Pikmin 4 v2.0.0 or v2.0.1."
         )
     version = version_file.read_text(encoding="utf-8").strip()
-    if version != "0.4.0":
-        raise RuntimeError(f"Expected Pluckomp 0.4.0, found version '{version}'.")
+    if version not in SUPPORTED_PLUCKOMP:
+        raise RuntimeError(
+            f"Supported Pluckomp versions: {', '.join(SUPPORTED_PLUCKOMP)} (found '{version}')."
+        )
+
+    game_ver = ""
+    for rel in ("game/game-version.txt", "work/game-version.txt"):
+        p = install / rel
+        if p.is_file():
+            game_ver = p.read_text(encoding="utf-8").strip()
+            break
+    if not game_ver:
+        for gv in ("393216", "327680"):
+            if (install / "work" / "build" / f"0100B7C00933A800-v{gv}").is_dir():
+                game_ver = gv
+                break
+    if game_ver not in SUPPORTED_GAME_VERSIONS:
+        raise RuntimeError(
+            f"Supported Pikmin 4 builds: v2.0.0 (327680) and v2.0.1 (393216); found '{game_ver or 'unknown'}'."
+        )
+    game_label, ver_tag, extra_defs = SUPPORTED_GAME_VERSIONS[game_ver]
+    log(f"[Pluckomp AP] Pluckomp {version} / Pikmin 4 v{game_ver} ({game_label})\n")
 
     installed_src = install / "work" / "src" / "runtime"
-    original_obj = install / "work" / "build" / "0100B7C00933A800-v327680" / "obj"
-    generated = install / "work" / "generated" / "0100B7C00933A800-v327680"
+    original_obj = install / "work" / "build" / ver_tag / "obj"
+    generated = install / "work" / "generated" / ver_tag
     if not installed_src.is_dir():
-        raise RuntimeError(f"Missing Pluckomp runtime sources at {installed_src}. Finish setting up Pikmin 4 in Pluckomp 0.4.0 first.")
+        raise RuntimeError(f"Missing Pluckomp runtime sources at {installed_src}. Finish setting up Pikmin 4 {game_label} in Pluckomp first.")
     if not original_obj.is_dir() or not (original_obj / "runtime" / "game_state.o").is_file():
-        raise RuntimeError(f"Missing Pluckomp build objects at {original_obj}. Finish building Pikmin 4 in Pluckomp 0.4.0 first.")
+        raise RuntimeError(f"Missing Pluckomp build objects at {original_obj}. Finish building Pikmin 4 {game_label} in Pluckomp first.")
     if not generated.is_dir():
         raise RuntimeError(f"Missing Pluckomp generated headers at {generated}.")
 
@@ -261,6 +360,7 @@ def build_pluckomp_ap(
                 str(compiler), "-O3", "-DNDEBUG", "-Wall", "-Wno-unused-function",
                 "-fno-strict-aliasing", "-march=x86-64-v3", "-std=gnu11",
                 "-D_WIN32_WINNT=0x0A00",
+                *extra_defs,
                 "-idirafter", str(toolchain / "include"),
                 "-idirafter", str(toolchain / "include" / "vma"),
                 "-I", str(staged_rt),
@@ -294,6 +394,19 @@ def build_pluckomp_ap(
         creationflags=creationflags,
     )
     temp_exe.replace(final_exe)
+
+    try:
+        from tools.ap_patch import expected_world_version
+        world_ver = expected_world_version()
+    except Exception:
+        world_ver = ""
+    stamp = {
+        "native_sha256": native_build_signature(nat),
+        "world_version": world_ver,
+        "game_version": game_ver,
+        "pluckomp_version": version,
+    }
+    (build_dir / STAMP_NAME).write_text(json.dumps(stamp, indent=2) + "\n", encoding="utf-8")
 
     for dll in ("SDL3.dll", "libiconv-2.dll"):
         _copy_if_changed(toolchain / "bin" / dll, build_dir / dll)

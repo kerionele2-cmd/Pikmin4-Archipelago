@@ -6,28 +6,28 @@
 
 **[English](README.md) · Español**
 
-**Integración experimental de [Archipelago](https://archipelago.gg/) para [Pluckomp 0.4.0](https://github.com/TheDemandingNinja/Pluckomp/releases/tag/v0.4.0) (*Pikmin 4* v2.0.0)**
+**Integración experimental de [Archipelago](https://archipelago.gg/) para [Pluckomp 0.4.0–0.4.3](https://github.com/TheDemandingNinja/Pluckomp/releases) (*Pikmin 4* v2.0.0 y v2.0.1)**
 
 ![Estado](https://img.shields.io/badge/estado-beta%20muy%20temprana-a7e05a?style=flat-square)
-![Release](https://img.shields.io/badge/release-v0.1.0--beta.8-5ec4b6?style=flat-square)
+![Release](https://img.shields.io/badge/release-v0.1.0--beta.15-5ec4b6?style=flat-square)
 ![Archipelago](https://img.shields.io/badge/Archipelago-0.6.8-4f8ef7?style=flat-square)
-![Pluckomp](https://img.shields.io/badge/Pluckomp-solo%200.4.0-f2c14e?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-45%2F45%20ok-6fe08b?style=flat-square)
+![Pluckomp](https://img.shields.io/badge/Pluckomp-0.4.0%E2%80%930.4.3-f2c14e?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-69%2F69%20ok-6fe08b?style=flat-square)
 
 </div>
 
 > **Aviso importante (Beta muy temprana):** Este proyecto está en una fase **muy temprana** — muchas cosas podrían ni funcionar bien todavía, hay errores y funciones sin terminar. ¡Cualquier feedback o reporte de bugs se agradece!
 >
-> **Sin archivos del juego:** Este repositorio y sus releases **no contienen archivos del juego** (`romfs/`, `exefs/`, claves, `pluckomp-ap.exe`, `mission.pak`, `maps.*` ni `config.local.json`). Necesitas tu propia copia legal de *Pikmin 4* **v2.0.0** y una instalación de **Pluckomp 0.4.0**.
+> **Sin archivos del juego:** Este repositorio y sus releases **no contienen archivos del juego** (`romfs/`, `exefs/`, claves, `pluckomp-ap.exe`, `mission.pak`, `maps.*` ni `config.local.json`). Necesitas tu propia copia legal de *Pikmin 4* (**v2.0.0** o **v2.0.1**) y una instalación de **Pluckomp 0.4.0–0.4.3**.
 >
-> **Aviso de versión:** Solo se soporta **Pluckomp 0.4.0** (*Pikmin 4* **v2.0.0**). **No** actualices a Pluckomp `0.4.2` (pasó exclusivamente a la `2.0.1`, lo que invalida los offsets).
+> **Versiones soportadas:** Soporta automáticamente tanto **Pluckomp 0.4.0–0.4.2** (*Pikmin 4* **v2.0.0**, `v327680`) como **Pluckomp 0.4.3** (*Pikmin 4* **v2.0.1**, `v393216`): el compilador detecta tu versión instalada.
 
 ---
 
 ## Guía de instalación
 
 ### Qué necesitas
-1. Tu propia copia legal de ***Pikmin 4* v2.0.0** extraída con **[Pluckomp 0.4.0](https://github.com/TheDemandingNinja/Pluckomp/releases/tag/v0.4.0)** (con las carpetas `work/extract/0100B7C00933A800/v327680/exefs` y `romfs`).
+1. Tu propia copia legal de ***Pikmin 4* v2.0.0 o v2.0.1** extraída con **[Pluckomp 0.4.0–0.4.3](https://github.com/TheDemandingNinja/Pluckomp/releases)** (con las carpetas `work/extract/0100B7C00933A800/v327680` o `v393216` con `exefs` y `romfs`).
 2. **Archipelago 0.6.8** *(solo para quien genera la seed — para jugar **no** hace falta carpeta de Archipelago ni Python externo)*.
 3. Los archivos de la última versión en **[Releases](https://github.com/kerionele2-cmd/Pikmin4-Archipelago/releases/latest)**:
    - `Pikmin 4 Launcher.exe` (Windows)
@@ -43,7 +43,7 @@
 2. **Abre `Pikmin 4 Launcher.exe`.**
    - Detecta el idioma automáticamente (`Español` en sistemas en español, **`English`** en cualquier otro). Puedes cambiarlo en **Ajustes → Idioma**, pulsar **Guardar ajustes** y reiniciar.
 3. **Configura las 3 únicas rutas en Ajustes:**
-   - Pulsa **Detectar desde carpeta de Pluckomp…** y elige la carpeta raíz de **Pluckomp 0.4.0** (rellena `exefs` y `romfs`).
+   - Pulsa **Detectar desde carpeta de Pluckomp…** y elige la carpeta raíz de **Pluckomp (0.4.0–0.4.3)** (rellena `exefs` y `romfs`).
    - Si todavía no tienes `build/pluckomp-ap-test/pluckomp-ap.exe`, pulsa **Preparar Pluckomp AP** en **Herramientas** (requiere `tools/` del repo y las herramientas de compilación C de Pluckomp).
    - Comprueba que las 3 rutas (`Pluckomp AP`, `exefs`, `romfs`) estén en verde (`✓`). *(Ya **no** hace falta configurar rutas de `Archipelago` ni `Python de AP`: el cliente WebSocket está integrado.)*
    - *(Opcional)* Elige tus **iconos de mando en el juego** (**Nintendo / PS5 / PS4 / Xbox**).
@@ -64,8 +64,8 @@
    ```
    *(Necesitas Python 3 con `tkinter` y `websockets`, por ejemplo `python3-tk` en Ubuntu/Debian o `tk` en Arch/CachyOS. `Start Pikmin AP.sh` también aplica `chmod +x` a `pluckomp_xlate` automáticamente.)*
 3. **En Ajustes:**
-   - Pulsa **Detectar desde carpeta de Pluckomp…** y elige la raíz de **Pluckomp 0.4.0** (`exefs` / `romfs`).
-   - Pulsa **Preparar Pluckomp AP** en **Herramientas**. `tools/install_native_bridge.py` clona automáticamente `external/Pluckomp` en `v0.4.0` si falta y enlaza `build/pluckomp-ap-test/pluckomp-ap`.
+   - Pulsa **Detectar desde carpeta de Pluckomp…** y elige la raíz de **Pluckomp** (`exefs` / `romfs`).
+   - Pulsa **Preparar Pluckomp AP** en **Herramientas**. `tools/install_native_bridge.py` clona automáticamente `external/Pluckomp` si falta y enlaza `build/pluckomp-ap-test/pluckomp-ap`.
    - Pulsa **Guardar ajustes**.
 
 > **Solución de problemas (Linux: mundo 3D en negro con HUD visible):** Verifica tus drivers Vulkan/Mesa, la caché de shaders y que `pluckomp_xlate` tenga permiso de ejecución (`chmod +x build/pluckomp-ap-test/pluckomp_xlate`).
@@ -139,3 +139,10 @@ py -3 -m unittest discover -s tests -v
 ## Declaración de uso de IA
 
 La mayor parte del código de este repositorio (el `.apworld` en Python, el lanzador GUI, el cliente WebSocket, los hooks en C para Pluckomp, las pruebas y la documentación) fue **escrita con IA (Gemini / Antigravity)** bajo dirección paso a paso del mantenedor — **no** es solo autocompletado ligero. El mantenedor define las funciones y el diseño, ejecuta las compilaciones y pruebas automatizadas, prueba los cambios directamente en el juego con partidas reales, recoge logs/capturas y dirige cada corrección (no es generación ciega sin supervisión). Todo el código es abierto para revisión.
+
+---
+
+## Licencia y avisos de terceros
+
+Este proyecto está licenciado bajo la [Licencia MIT](LICENSE).
+La integración con el runtime de Pluckomp sigue la licencia MIT de Pluckomp — consulta [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

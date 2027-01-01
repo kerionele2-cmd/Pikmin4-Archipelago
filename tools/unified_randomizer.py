@@ -11,7 +11,7 @@ from tkinter import filedialog, messagebox, ttk
 from tools.dandori_dialog import AP_FIELDS
 from tools.dandori_preset import DEFAULTS, GROUPS, validate
 from tools.dandori_rules import CREATURE_NAMES, availability, prepare_settings
-from tools.i18n_options import CATEGORIES, ap_meta, dandori_meta, disabled_reason, ot
+from tools.i18n_options import CATEGORIES, ap_meta, dandori_meta, disabled_reason, ot, qol_meta
 
 # Palette matching the main launcher
 BG_RAIL = "#0e141b"
@@ -104,6 +104,14 @@ CATEGORY_ITEMS: dict[str, tuple[tuple[str, str], ...]] = {
         ("ap", "token_placement"),
         ("ap", "randomizer"),
     ),
+    "qol": (
+        ("qol", "qol_fast_seeds"),
+        ("qol", "qol_no_creature_sparklium"),
+        ("qol", "qol_skip_tutorials"),
+        ("qol", "qol_skip_cutscenes"),
+        ("qol", "qol_skip_chatter"),
+        ("qol", "qol_skip_first_day"),
+    ),
     "dandori_creatures": tuple(("dandori", entry[0]) for entry in GROUPS["Creatures"]),
     "dandori_objects": (
         ("dandori", "randTreasures"),
@@ -149,7 +157,20 @@ PARTIAL_KEYS = {
     "include_command_post",
     "surface_treasures",
 }
-NEW_KEYS = {"randomize_onions", "area_goal_percentage", "area_sparklium_requirement", "area_order", "sparklium_checks", "dandori_cave_keys"}
+NEW_KEYS = {
+    "randomize_onions", "area_goal_percentage", "area_sparklium_requirement",
+    "area_order", "sparklium_checks", "dandori_cave_keys",
+    "qol_fast_seeds", "qol_no_creature_sparklium", "qol_skip_tutorials",
+    "qol_skip_cutscenes", "qol_skip_chatter", "qol_skip_first_day",
+}
+QOL_CHOICES: dict[str, tuple[str, ...] | None] = {
+    "qol_fast_seeds": ("vanilla", "4x", "10x"),
+    "qol_no_creature_sparklium": None,
+    "qol_skip_tutorials": None,
+    "qol_skip_cutscenes": None,
+    "qol_skip_chatter": None,
+    "qol_skip_first_day": None,
+}
 DANDORI_CATEGORIES = {"dandori_creatures", "dandori_objects", "dandori_stats"}
 
 
@@ -419,7 +440,7 @@ class RandomizerEditor(tk.Frame):
         rail_pad.pack(fill="both", expand=True)
 
         for idx, (cid, glyph, en_t, es_t, _en_s, _es_s) in enumerate(CATEGORIES):
-            if idx == 5:
+            if idx == 6:
                 tk.Frame(rail_pad, bg=BG_BORDER, height=1).pack(fill="x", padx=12, pady=6)
                 tk.Label(rail_pad, text=ot("badge_dandori", self.lang), bg=BG_RAIL, fg=FG_DIM,
                          font=("Segoe UI", 7, "bold"), anchor="w").pack(fill="x", padx=14, pady=(0, 4))
@@ -545,6 +566,8 @@ class RandomizerEditor(tk.Frame):
             if key == "dandori_preset":
                 continue
             self.launcher.variable(key, choices is None).trace_add("write", lambda *_: self._schedule_refresh())
+        for key, choices in QOL_CHOICES.items():
+            self.launcher.variable(key, choices is None).trace_add("write", lambda *_: self._schedule_refresh())
 
     def _schedule_refresh(self):
         if getattr(self, "_refreshing", False) or self._refresh_pending:
@@ -560,6 +583,8 @@ class RandomizerEditor(tk.Frame):
     def _item_text(self, kind: str, key: str) -> tuple[str, str, dict]:
         if kind == "ap":
             return ap_meta(key, self.lang)
+        if kind == "qol":
+            return qol_meta(key, self.lang)
         _, en_label, _, en_desc = self.dandori_meta_map[key]
         label, desc = dandori_meta(key, en_label, en_desc, self.lang)
         return label, desc, {}
@@ -611,6 +636,20 @@ class RandomizerEditor(tk.Frame):
             self.after_idle(self._reset_scroll)
             return
 
+        # Notice card for local Quality of Life category
+        if self.active_category == "qol" and not query:
+            notice = tk.Frame(self.cards_frame, bg="#17262d", highlightbackground="#294854", highlightthickness=1, padx=12, pady=7)
+            notice.pack(fill="x", pady=(0, 10))
+            notice_lbl = tk.Label(
+                notice, text=ot("qol_local_notice", self.lang), bg="#17262d", fg=TEAL,
+                font=("Segoe UI", 8, "bold"), anchor="w", justify="left", wraplength=520,
+            )
+            notice_lbl.pack(fill="x")
+            notice.bind(
+                "<Configure>",
+                lambda e, lbl=notice_lbl: lbl.configure(wraplength=max(200, e.width - 28)),
+            )
+
         # Legend for AP categories
         if any(kind == "ap" and (k in LOGIC_ONLY_KEYS or k in PARTIAL_KEYS or k in NEW_KEYS) for kind, k in items):
             legend = tk.Frame(self.cards_frame, bg=BG_INPUT, highlightbackground=BG_BORDER, highlightthickness=1, padx=12, pady=6)
@@ -655,7 +694,11 @@ class RandomizerEditor(tk.Frame):
         var = (
             self.launcher.variable(key, self.ap_choices[key] is None)
             if kind == "ap"
-            else self.settings[key]
+            else (
+                self.launcher.variable(key, QOL_CHOICES[key] is None)
+                if kind == "qol"
+                else self.settings[key]
+            )
         )
 
         text_col = tk.Frame(row, bg=bg)
@@ -664,6 +707,9 @@ class RandomizerEditor(tk.Frame):
         title_line.pack(anchor="w")
         title_lbl = tk.Label(title_line, text=label_text, bg=bg, fg=FG, font=("Segoe UI", 10, "bold"))
         title_lbl.pack(side="left")
+        if kind == "qol":
+            tk.Label(title_line, text=ot("badge_local", self.lang), bg="#193238", fg=TEAL,
+                     font=("Segoe UI", 7, "bold"), padx=5, pady=1).pack(side="left", padx=(6, 0))
         if key in NEW_KEYS:
             tk.Label(title_line, text=ot("badge_new", self.lang), bg=BG_ACTIVE, fg=ACCENT,
                      font=("Segoe UI", 7, "bold"), padx=5, pady=1).pack(side="left", padx=(6, 0))
@@ -710,7 +756,13 @@ class RandomizerEditor(tk.Frame):
 
         # Choice controls (segmented pills for 2-3, combobox for 4+)
         choices = (
-            self.ap_choices[key] if kind == "ap" else (("even", "lowWeighted") if key == "randIntFunction" else None)
+            self.ap_choices[key]
+            if kind == "ap"
+            else (
+                QOL_CHOICES[key]
+                if kind == "qol"
+                else (("even", "lowWeighted") if key == "randIntFunction" else None)
+            )
         )
         if isinstance(choices, tuple):
             if len(choices) <= 3:

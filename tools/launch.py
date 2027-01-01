@@ -317,6 +317,7 @@ def launch(config: dict, new_seed: bool = False) -> None:
                     "P4AP_APPLY_AREA_PASSES": "1", "P4AP_TREASURE_SHUFFLE": "1",
                     "P4AP_JOURNAL_DIR": str(journal),
                     "P4AP_SAVE_LAYOUT": "1",
+                    "P4AP_SKIP_FIRST_DAY": "1" if config.get("qol_skip_first_day", True) else "0",
                     **({"P4AP_SLOT_NAME": config["name"].strip()} if config.get("name", "").strip() else {})}
         map_dir = profile / "p4ap-maps"
         pak_ready = (map_dir / "mission.pak").is_file()
@@ -344,6 +345,13 @@ def launch(config: dict, new_seed: bool = False) -> None:
         button_style = str(config.get("button_style", "nintendo")).strip().lower()
         if button_style not in ("nintendo", "ps5", "ps4", "xbox"):
             button_style = "nintendo"
+        seed_speed = str(config.get("qol_fast_seeds", "10x")).strip().lower()
+        if seed_speed not in ("vanilla", "4x", "10x"):
+            seed_speed = "10x"
+        skip_tutorials = bool(config.get("qol_skip_tutorials", True))
+        skip_cutscenes = bool(config.get("qol_skip_cutscenes", True))
+        skip_chatter = bool(config.get("qol_skip_chatter", True))
+        no_creature_sparklium = bool(config.get("qol_no_creature_sparklium", True))
         use_maps = slot_preset.is_file()
         maps_ready = False
         try:
@@ -359,6 +367,11 @@ def launch(config: dict, new_seed: bool = False) -> None:
                 seed=seed_name,
                 output_dir=map_dir,
                 button_style=button_style,
+                seed_speed=seed_speed,
+                skip_tutorials=skip_tutorials,
+                skip_cutscenes=skip_cutscenes,
+                skip_chatter=skip_chatter,
+                no_creature_sparklium=no_creature_sparklium,
             )
             maps_ready = (map_dir / "maps.utoc").is_file() and (map_dir / "maps.ucas").is_file()
         except Exception as exc:

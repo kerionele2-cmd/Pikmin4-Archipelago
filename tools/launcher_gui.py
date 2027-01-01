@@ -13,6 +13,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 import urllib.error
 import urllib.request
+import webbrowser
 import zipfile
 
 from tools.dandori_preset import yaml_options
@@ -132,13 +133,17 @@ def defaults():
                        key=lambda p: p.stat().st_mtime, reverse=True)
         ap = next((p for p in roots if (p / "CommonClient.py").is_file()), Path(""))
         python = ap / ".venv313/Scripts/python.exe"
-        extract = install / "work/extract/0100B7C00933A800/v327680"
+        extract = install / "work/extract/0100B7C00933A800/v393216"
+        if not (extract / "exefs").is_dir():
+            extract = install / "work/extract/0100B7C00933A800/v327680"
         game_name = "pluckomp-ap.exe"
     else:
         install = Path.home() / "pluckomp"
         ap = Path("")
         python = ap / ".venv/bin/python"
-        extract = install / "work/extract/0100B7C00933A800/v327680"
+        extract = install / "work/extract/0100B7C00933A800/v393216"
+        if not (extract / "exefs").is_dir():
+            extract = install / "work/extract/0100B7C00933A800/v327680"
         game_name = "pluckomp-ap"
     return {"ap_root": str(ap) if ap != Path("") else "",
             "python": str(python) if python.is_file() else (shutil.which("python3") or shutil.which("python") or ""),
@@ -156,7 +161,10 @@ def defaults():
             "include_olimar": False, "include_command_post": False, "creaturesanity": False,
             "exploration_checks": False, "wild_pikmin_checks": False, "encounter_checks": False, "breakable_checks": False,
             "mechanism_checks": False, "discovery_checks": False, "sparklium_checks": "off", "dandori_preset": True,
-            "button_style": "nintendo", "language": "auto"}
+            "button_style": "nintendo", "language": "auto",
+            "qol_fast_seeds": "10x", "qol_skip_tutorials": True,
+            "qol_skip_cutscenes": True, "qol_skip_chatter": True,
+            "qol_skip_first_day": True, "qol_no_creature_sparklium": True}
 
 
 class Launcher:
@@ -270,6 +278,25 @@ class Launcher:
         # Subtle hairline divider
         tk.Frame(main, bg=BG_BORDER, height=1).pack(fill="x", padx=24)
 
+        # Compact update / outdated-recomp notice bar (hidden when everything is up to date)
+        self._notice_bar = tk.Frame(main, bg=BG_MAIN, padx=24)
+        self._recomp_banner = tk.Label(
+            self._notice_bar, text="", bg="#2b2517", fg=WARN,
+            font=("Segoe UI", 9, "bold"), anchor="w", padx=12, pady=6, cursor="hand2",
+            highlightbackground="#5e4c21", highlightthickness=1,
+        )
+        self._recomp_banner.bind("<Button-1>", lambda _e: self.tabs.select(4))
+        self._launcher_banner = tk.Label(
+            self._notice_bar, text="", bg=BG_ACTIVE, fg=ACCENT,
+            font=("Segoe UI", 9, "bold"), anchor="w", padx=12, pady=6, cursor="hand2",
+            highlightbackground=ACCENT, highlightthickness=1,
+        )
+        self._update_url = ""
+        self._recomp_shown = False
+        self._launcher_shown = False
+        self._notice_packed = False
+        self._launcher_banner.bind("<Button-1>", lambda _e: webbrowser.open(self._update_url) if self._update_url else None)
+
         # Content pages
         self.tabs = ttk.Notebook(main, style="Hidden.TNotebook")
         self.tabs.pack(fill="both", expand=True, padx=24, pady=(14, 16))
@@ -300,8 +327,83 @@ class Launcher:
         self.build_logs()
 
         self.update_path_health()
+        self._pending_launcher_update = None
+        self._refresh_recomp_notice()
+        self._start_launcher_update_check()
         self.change_page()
         root.after(300, self.poll)
+
+    def _refresh_recomp_notice(self):
+        game_raw = str(self.variable("game").get() if "game" in self.values else self.config.get("game", "")).strip()
+        show_recomp = False
+        if game_raw and Path(game_raw).is_file():
+            try:
+                from tools.build_pluckomp_ap import is_recomp_outdated
+                outdated, reason = is_recomp_outdated(Path(game_raw), RESOURCES / "native")
+            except Exception:
+                outdated, reason = False, "ok"
+            if outdated and reason in ("missing_stamp", "hash_mismatch"):
+                show_recomp = True
+                if self.lang == "es":
+                    msg = ("⚠ Tu pluckomp-ap.exe está desactualizado (o es anterior al detector). "
+                           "Haz clic aquí para ir a Ajustes y pulsar Prepare Pluckomp AP.")
+                else:
+                    msg = ("⚠ Your pluckomp-ap.exe is outdated (or predates update checks). "
+                           "Click here to open Settings and run Prepare Pluckomp AP.")
+                self._recomp_banner.configure(text=msg)
+        if show_recomp:
+            if not self._recomp_shown:
+                self._recomp_banner.pack(fill="x", pady=(8, 0))
+                self._recomp_shown = True
+        else:
+            if self._recomp_shown:
+                self._recomp_banner.pack_forget()
+                self._recomp_shown = False
+        self._sync_notice_bar()
+
+    def _sync_notice_bar(self):
+        any_shown = self._recomp_shown or self._launcher_shown
+        if any_shown:
+            if not self._notice_packed:
+                self._notice_bar.pack(fill="x", before=self.tabs)
+                self._notice_packed = True
+        else:
+            if self._notice_packed:
+                self._notice_bar.pack_forget()
+                self._notice_packed = False
+
+    def _apply_launcher_update_banner(self, info):
+        if not info:
+            return
+        try:
+            if not self._launcher_banner.winfo_exists():
+                return
+        except tk.TclError:
+            return
+        self._update_url = info["url"]
+        tag = info["tag"]
+        if self.lang == "es":
+            msg = f"⬆ Nueva versión del launcher disponible: {tag} (haz clic para abrir GitHub)"
+        else:
+            msg = f"⬆ New launcher update available: {tag} (click to open GitHub)"
+        self._launcher_banner.configure(text=msg)
+        if not self._launcher_shown:
+            self._launcher_banner.pack(fill="x", pady=(8, 0))
+            self._launcher_shown = True
+        self._sync_notice_bar()
+
+    def _start_launcher_update_check(self):
+        def worker():
+            try:
+                from tools.update_check import LAUNCHER_VERSION, check_launcher_update
+                info = check_launcher_update(LAUNCHER_VERSION, timeout=4.0)
+            except Exception:
+                info = None
+            if info:
+                # Hand off to the main thread via poll() (calling root.after from a thread is unsafe in Tk).
+                self._pending_launcher_update = info
+
+        threading.Thread(target=worker, daemon=True).start()
 
     def _configure_styles(self, root):
         style = ttk.Style(root)
@@ -931,8 +1033,11 @@ class Launcher:
         if not chosen:
             return
         base = Path(chosen)
-        exefs = base / "work/extract/0100B7C00933A800/v327680/exefs"
-        romfs = base / "work/extract/0100B7C00933A800/v327680/romfs"
+        exefs = base / "work/extract/0100B7C00933A800/v393216/exefs"
+        romfs = base / "work/extract/0100B7C00933A800/v393216/romfs"
+        if not exefs.is_dir() or not romfs.is_dir():
+            exefs = base / "work/extract/0100B7C00933A800/v327680/exefs"
+            romfs = base / "work/extract/0100B7C00933A800/v327680/romfs"
         if not exefs.is_dir() or not romfs.is_dir():
             extract_root = base / "work/extract"
             if extract_root.is_dir():
@@ -1000,6 +1105,7 @@ class Launcher:
                 self.root.after(0, lambda t=target: (
                     self.variable("game").set(t),
                     self.update_path_health(),
+                    self._refresh_recomp_notice(),
                     self.save(),
                     self._set_status(tr("status_pluckomp_ready", self.lang), OK),
                     messagebox.showinfo(tr("dlg_pluckomp_title", self.lang), tr("dlg_build_done", self.lang, path=t)),
@@ -2174,6 +2280,25 @@ class Launcher:
                 messagebox.showerror(tr("nav_settings", self.lang), tr("dlg_path_missing", self.lang, key=key))
                 self.tabs.select(4)
                 return
+        try:
+            from tools.build_pluckomp_ap import is_recomp_outdated
+            outdated, reason = is_recomp_outdated(Path(self.config["game"]), RESOURCES / "native")
+        except Exception:
+            outdated, reason = False, "ok"
+        if outdated and reason in ("missing_stamp", "hash_mismatch"):
+            if self.lang == "es":
+                title = "Recompilación desactualizada"
+                body = ("Tu pluckomp-ap.exe está desactualizado o se compiló antes del detector de versiones.\n\n"
+                        "Pulsa 'Prepare Pluckomp AP' en Ajustes para recompilarlo con los últimos fixes.\n\n"
+                        "¿Quieres iniciar igualmente con la versión actual?")
+            else:
+                title = "Outdated Recomp Build"
+                body = ("Your pluckomp-ap.exe is outdated or was built before update detection.\n\n"
+                        "Click 'Prepare Pluckomp AP' in Settings to rebuild with the latest fixes.\n\n"
+                        "Do you want to launch anyway with the current build?")
+            if not messagebox.askyesno(title, body):
+                self.tabs.select(4)
+                return
         ap_root = str(self.config.get("ap_root", "")).strip()
         if ap_root and (Path(ap_root) / "CommonClient.py").is_file():
             self.install(silent=True)
@@ -2274,6 +2399,10 @@ class Launcher:
             self._set_status(tr("status_closing", self.lang), WARN)
 
     def poll(self):
+        pending_update = getattr(self, "_pending_launcher_update", None)
+        if pending_update is not None:
+            self._pending_launcher_update = None
+            self._apply_launcher_update_banner(pending_update)
         self.active_bridge = None
         while True:
             try:

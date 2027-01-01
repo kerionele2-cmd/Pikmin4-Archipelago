@@ -6,28 +6,28 @@
 
 **English · [Español](README.es.md)**
 
-**Experimental [Archipelago](https://archipelago.gg/) integration for [Pluckomp 0.4.0](https://github.com/TheDemandingNinja/Pluckomp/releases/tag/v0.4.0) (*Pikmin 4* v2.0.0)**
+**Experimental [Archipelago](https://archipelago.gg/) integration for [Pluckomp 0.4.0–0.4.3](https://github.com/TheDemandingNinja/Pluckomp/releases) (*Pikmin 4* v2.0.0 & v2.0.1)**
 
 ![Status](https://img.shields.io/badge/status-very%20early%20beta-a7e05a?style=flat-square)
-![Release](https://img.shields.io/badge/release-v0.1.0--beta.8-5ec4b6?style=flat-square)
+![Release](https://img.shields.io/badge/release-v0.1.0--beta.15-5ec4b6?style=flat-square)
 ![Archipelago](https://img.shields.io/badge/Archipelago-0.6.8-4f8ef7?style=flat-square)
-![Pluckomp](https://img.shields.io/badge/Pluckomp-0.4.0%20only-f2c14e?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-45%2F45%20passing-6fe08b?style=flat-square)
+![Pluckomp](https://img.shields.io/badge/Pluckomp-0.4.0%E2%80%930.4.3-f2c14e?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-69%2F69%20passing-6fe08b?style=flat-square)
 
 </div>
 
 > **Important notice (Early Beta):** This project is in a **very early beta** — many features are unfinished and some things may not work properly yet. Feedback and bug reports are very welcome!
 >
-> **No game files included:** This repository and its releases **do not contain any game files** (`romfs/`, `exefs/`, keys, `pluckomp-ap.exe`, `mission.pak`, `maps.*`, or `config.local.json`). You must supply your own legal copy of *Pikmin 4* **v2.0.0** and an existing **Pluckomp 0.4.0** installation.
+> **No game files included:** This repository and its releases **do not contain any game files** (`romfs/`, `exefs/`, keys, `pluckomp-ap.exe`, `mission.pak`, `maps.*`, or `config.local.json`). You must supply your own legal copy of *Pikmin 4* (**v2.0.0** or **v2.0.1**) and an existing **Pluckomp 0.4.0–0.4.3** installation.
 >
-> **Version warning:** Only **Pluckomp 0.4.0** (*Pikmin 4* **v2.0.0**) is supported. Do **not** upgrade to Pluckomp `0.4.2` (it switched exclusively to update `2.0.1`, which breaks all offsets).
+> **Supported versions:** Both **Pluckomp 0.4.0–0.4.2** (*Pikmin 4* **v2.0.0**, `v327680`) and **Pluckomp 0.4.3** (*Pikmin 4* **v2.0.1**, `v393216`) are supported automatically — the builder detects your installed version!
 
 ---
 
 ## Installation Guide
 
 ### What You Need
-1. Your own legal dump of ***Pikmin 4* v2.0.0** extracted via **[Pluckomp 0.4.0](https://github.com/TheDemandingNinja/Pluckomp/releases/tag/v0.4.0)** (so you have `work/extract/0100B7C00933A800/v327680/exefs` and `romfs`).
+1. Your own legal dump of ***Pikmin 4* v2.0.0 or v2.0.1** extracted via **[Pluckomp 0.4.0–0.4.3](https://github.com/TheDemandingNinja/Pluckomp/releases)** (so you have `work/extract/0100B7C00933A800/v327680` or `v393216` with `exefs` and `romfs`).
 2. **Archipelago 0.6.8** *(only needed for the host generating the multiworld seed — players joining a room do **not** need an Archipelago install or external Python!)*.
 3. Latest release files from **[Releases](https://github.com/kerionele2-cmd/Pikmin4-Archipelago/releases/latest)**:
    - `Pikmin 4 Launcher.exe` (Windows)
@@ -42,8 +42,8 @@
 2. **Open `Pikmin 4 Launcher.exe`.**
    - It automatically selects **English** on non-Spanish OS locales and **Español** on Spanish locales. You can switch anytime in **Settings → Language**, click **Save settings**, and restart.
 3. **Configure the 3 required paths in Settings:**
-   - Click **Detect from Pluckomp folder…** and choose your **Pluckomp 0.4.0** root folder (this auto-fills `exefs` and `romfs`).
-   - Click **Prepare Pluckomp AP** under **Tools** — the launcher automatically builds `build/pluckomp-ap-test/pluckomp-ap.exe` using your installed Pluckomp 0.4.0 toolchain (no extra downloads needed).
+   - Click **Detect from Pluckomp folder…** and choose your **Pluckomp (0.4.0–0.4.3)** root folder (this auto-fills `exefs` and `romfs`).
+   - Click **Prepare Pluckomp AP** under **Tools** — the launcher automatically builds `build/pluckomp-ap-test/pluckomp-ap.exe` using your installed Pluckomp toolchain (no extra downloads needed).
    - Verify all 3 paths (`Pluckomp AP`, `exefs`, `romfs`) show green (`✓`). *(You do **not** need an `Archipelago` or `AP Python` path — the WebSocket client is built in.)*
    - *(Optional)* Select your **in-game controller icons** (**Nintendo / PS5 / PS4 / Xbox**).
    - Click **Save settings**.
@@ -63,8 +63,8 @@
    ```
    *(Make sure Python 3 with `tkinter` and `websockets` is installed — e.g. `python3-tk` on Ubuntu/Debian or `tk` on Arch/CachyOS. `Start Pikmin AP.sh` also runs `chmod +x` on `pluckomp_xlate` automatically.)*
 3. **In Settings:**
-   - Click **Detect from Pluckomp folder…** and pick your **Pluckomp 0.4.0** root folder (`exefs` / `romfs`).
-   - Click **Prepare Pluckomp AP** under **Tools**. `tools/install_native_bridge.py` automatically clones `external/Pluckomp` at `v0.4.0` if it is missing and links `build/pluckomp-ap-test/pluckomp-ap`.
+   - Click **Detect from Pluckomp folder…** and pick your **Pluckomp** root folder (`exefs` / `romfs`).
+   - Click **Prepare Pluckomp AP** under **Tools**. `tools/install_native_bridge.py` automatically clones `external/Pluckomp` if it is missing and links `build/pluckomp-ap-test/pluckomp-ap`.
    - Click **Save settings**.
 
 > **Troubleshooting (Linux black 3D world with intact 2D HUD):** Verify your Vulkan/Mesa drivers, shader cache, and that `pluckomp_xlate` is executable (`chmod +x build/pluckomp-ap-test/pluckomp_xlate`).
@@ -138,3 +138,10 @@ py -3 -m unittest discover -s tests -v
 ## AI Use Disclosure
 
 Most of the code in this repository (the Python `.apworld`, launcher GUI, WebSocket client, C hooks for Pluckomp, tests, and docs) was **written with AI (Gemini / Antigravity)** under step-by-step maintainer direction — this is **not** just light autocomplete. The maintainer defines the features and architecture, runs builds and automated tests, tests changes directly in-game on real saves, captures logs/screenshots, diagnoses bugs, and directs every fix (not unsupervised one-shot vibe coding). Everything is open-source in this repository for full audit.
+
+---
+
+## License & Third-Party Notices
+
+This project is licensed under the [MIT License](LICENSE).
+Pluckomp runtime integration is governed by Pluckomp's MIT License — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

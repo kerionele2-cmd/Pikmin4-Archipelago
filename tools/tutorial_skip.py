@@ -325,26 +325,39 @@ def _silence_announce_priority(store, codec) -> tuple[str, bytes] | None:
     return (ANNOUNCE_PRIORITY_TABLE, codec.encode(ANNOUNCE_PRIORITY_TABLE, dec))
 
 
-def build_tutorial_skip_changes(store, codec) -> list[tuple[str, bytes]]:
-    """Return encoded (uasset_path, bytes) patches for tutorial/demo skipping."""
-    specs = (
-        (ANNOUNCE_TABLE, lambda name: name not in SKIP_ANNOUNCE_KEEP, False),
-        (DEMO_TABLE, should_skip_demo, False),
-        (TUTORIAL_TABLE, should_skip_tutorial, True),
-        (ETC_TABLE, should_skip_etc, False),
-        (UD_ETC_TABLE, lambda name: name in SKIP_UD_ETC_EXACT, False),
-    )
+def build_tutorial_skip_changes(
+    store,
+    codec,
+    *,
+    skip_tutorials: bool = True,
+    skip_cutscenes: bool = True,
+    skip_chatter: bool = True,
+) -> list[tuple[str, bytes]]:
+    """Return encoded (uasset_path, bytes) patches for configurable QoL tutorial/demo skipping."""
+    specs = []
+    if skip_chatter:
+        specs.append((ANNOUNCE_TABLE, lambda name: name not in SKIP_ANNOUNCE_KEEP, False))
+    if skip_cutscenes:
+        specs.append((DEMO_TABLE, should_skip_demo, False))
+    if skip_tutorials:
+        specs.append((TUTORIAL_TABLE, should_skip_tutorial, True))
+        specs.append((ETC_TABLE, should_skip_etc, False))
+    if skip_cutscenes:
+        specs.append((UD_ETC_TABLE, lambda name: name in SKIP_UD_ETC_EXACT, False))
     changes: list[tuple[str, bytes]] = []
     for table_path, predicate, check_demos in specs:
         patch = _disable_matching(store, codec, table_path, predicate, check_demos=check_demos)
         if patch is not None:
             changes.append(patch)
-    happy_patch = _clear_quest_demos(store, codec, HAPPY_SKILL_TABLE, HAPPY_SKILL_CLEAR_DEMO)
-    if happy_patch is not None:
-        changes.append(happy_patch)
-    changes.extend(_disable_dpp_assets(store, codec))
+    if skip_cutscenes:
+        happy_patch = _clear_quest_demos(store, codec, HAPPY_SKILL_TABLE, HAPPY_SKILL_CLEAR_DEMO)
+        if happy_patch is not None:
+            changes.append(happy_patch)
+        changes.extend(_disable_dpp_assets(store, codec))
+    # Always keep the landing / ExitCave camera-angle bugfix active.
     changes.extend(_fix_coursein_camera_assets(store, codec))
-    priority_patch = _silence_announce_priority(store, codec)
-    if priority_patch is not None:
-        changes.append(priority_patch)
+    if skip_chatter:
+        priority_patch = _silence_announce_priority(store, codec)
+        if priority_patch is not None:
+            changes.append(priority_patch)
     return changes

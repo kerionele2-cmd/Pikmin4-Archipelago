@@ -58,8 +58,10 @@ UI_TEXT = {
         "badge_wip": "WIP",
         "badge_new": "NEW",
         "badge_dandori": "DANDORI",
+        "badge_local": "LOCAL",
         "badge_legend": "Badges:  NEW = recently added  ·  PARTIAL = limited in-game hook  ·  LOGIC ONLY = YAML/Tracker only (not enforced in-game yet)",
         "dandori_maps_notice": "Built-in pure-Python patcher (no Node.js or external tools needed). Applies creature swaps, spawn counts, stat multipliers, shop prices, onions, and tutorial skips. Drops/portals/hazards/object swaps are not yet ported.",
+        "qol_local_notice": "Local convenience settings saved on this PC (config.local.json). They take effect when you launch the game — no YAML regeneration required and no impact on multiworld logic.",
         "auto_note": "Note: map-based checks are synced automatically with your YAML on generation.",
     },
     "es": {
@@ -117,8 +119,10 @@ UI_TEXT = {
         "badge_wip": "WIP",
         "badge_new": "NUEVO",
         "badge_dandori": "DANDORI",
+        "badge_local": "LOCAL",
         "badge_legend": "Etiquetas:  NUEVO = reciente  ·  PARCIAL = efecto in-game limitado  ·  SOLO LÓGICA = solo YAML/Tracker (sin efecto in-game aún)",
         "dandori_maps_notice": "Parcheador puro en Python integrado (sin Node.js ni herramientas externas). Aplica intercambio de criaturas, cantidades, multiplicadores, tienda, cebollas y omisión de tutoriales. Drops/portales/objetos aún no están portados.",
+        "qol_local_notice": "Ajustes locales guardados en este PC (config.local.json). Se aplican al iniciar el juego sin regenerar tu YAML ni afectar la lógica multiworld.",
         "auto_note": "Nota: los checks de mapa se sincronizan automáticamente con tu YAML al generar.",
     },
 }
@@ -135,6 +139,8 @@ CATEGORIES = (
      "Expand your location pool with creatures and world checks.", "Amplía el pool con criaturas y checks del mapa."),
     ("placement", "⇄", "Item Placement", "Distribución",
      "Control whether key families stay local or go multiworld.", "Controla si cada familia sale local o en otros mundos."),
+    ("qol", "✦", "Quality of Life", "Calidad de vida",
+     "Configurable tutorial skips, cutscenes, and fast seed drops.", "Omisión de tutoriales, cinemáticas y caída rápida de semillas."),
     ("dandori_creatures", "●", "Dandori · Creatures", "Dandori · Criaturas",
      "Randomize enemy swaps, counts, drops, and spawners.", "Aleatoriza enemigos, cantidades, caídas y generadores."),
     ("dandori_objects", "⬡", "Dandori · Objects", "Dandori · Objetos",
@@ -555,6 +561,53 @@ def ot(key: str, lang: str = "en", **kwargs) -> str:
     table = UI_TEXT.get(lang, UI_TEXT["en"])
     text = table.get(key, UI_TEXT["en"].get(key, key))
     return text.format(**kwargs) if kwargs else text
+
+
+QOL_OPTIONS_META = {
+    "qol_fast_seeds": (
+        ("Seed Drop Speed", "Speeds up how fast Pikmin seeds fall from the Onion (GravityScale). Does not affect carrying speed."),
+        ("Caída de semillas", "Acelera qué tan rápido caen las semillas Pikmin desde la cebolla (GravityScale). No afecta la velocidad al cargar."),
+        {
+            "vanilla": ("1× Vanilla", "1× Vanilla", "Standard Pikmin 4 fall speed (0.25).", "Velocidad original de Pikmin 4 (0.25)."),
+            "4x": ("4× Fast", "4× Rápido", "Faster sprout fall speed (1.0).", "Caída acelerada de semillas (1.0)."),
+            "10x": ("10× Instant", "10× Rápida+", "Sandbox-verified rapid fall speed (2.5).", "Caída ultrarrápida verificada en sandbox (2.5)."),
+        },
+    ),
+    "qol_skip_tutorials": (
+        ("Skip Tutorial Prompts", "Disables repetitive in-field tutorial and area-guide triggers (DT_QuestTutorial, DT_QuestEtc). Essential prompts stay."),
+        ("Omitir tutoriales", "Desactiva avisos repetitivos de tutorial y guías de zona (DT_QuestTutorial, DT_QuestEtc). Mantiene los esenciales."),
+        {},
+    ),
+    "qol_skip_cutscenes": (
+        ("Skip Discovery Cutscenes", "Skips Onion, treasure, and Oatchi discovery cutscenes plus non-essential demos (DT_QuestDemoTrigger, DPP_*)."),
+        ("Omitir cinemáticas", "Omite cinemáticas de descubrimiento de cebollas, tesoros y Oatchi y demos no esenciales (DT_QuestDemoTrigger, DPP_*)."),
+        {},
+    ),
+    "qol_skip_chatter": (
+        ("Skip Hint Bubbles", "Silences repetitive announcement triggers and popup bubbles (DT_QuestAnnounceTrigger, DT_AnnouncePriority). Night/Dandori warnings stay."),
+        ("Omitir avisos/globos", "Silencia avisos y globos emergentes repetitivos (DT_QuestAnnounceTrigger, DT_AnnouncePriority). Alertas de Noche/Dandori siguen."),
+        {},
+    ),
+    "qol_skip_first_day": (
+        ("Auto-Skip First Day", "Automatically accepts the game's prompt to skip Olimar's intro/tutorial first day on new saves (recommended for AP)."),
+        ("Omitir primer día", "Acepta automáticamente la opción del juego para saltar el primer día/tutorial de Olimar en partidas nuevas (recomendado para AP)."),
+        {},
+    ),
+    "qol_no_creature_sparklium": (
+        ("No Creature Sparklium", "Creatures give 0 Sparklium when carried to the ship (checks only). Keeps Olimar's Poko intact."),
+        ("Sin Lustronio de enemigos", "Los monstruos dan 0 Lustronio al llevarlos a la nave (solo checks). Mantiene intactos los Pokos de Olimar."),
+        {},
+    ),
+}
+
+
+def qol_meta(key: str, lang: str = "en") -> tuple[str, str, dict]:
+    en_pair, es_pair, raw_choices = QOL_OPTIONS_META[key]
+    label, desc = es_pair if lang == "es" else en_pair
+    choices = {}
+    for ck, (cen, ces, den, des) in raw_choices.items():
+        choices[ck] = (ces, des) if lang == "es" else (cen, den)
+    return label, desc, choices
 
 
 def ap_meta(key: str, lang: str = "en") -> tuple[str, str, dict]:

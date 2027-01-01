@@ -26,7 +26,7 @@ def main():
     for name in ("bridge.py", "standalone_client.py"):
         cmd.extend(["--add-data", f"{ROOT / 'client' / name};client"])
     for name in ("p4ap_bridge.c", "p4ap_bridge.h", "p4ap_boot.c", "p4ap_boot.h",
-                 "p4ap_area.h", "p4ap_title_sprite.h", "p4ap_logo_icon.h",
+                 "p4ap_area.h", "p4ap_offsets.h", "p4ap_title_sprite.h", "p4ap_logo_icon.h",
                  "p4ap_title_menu.inc", "p4ap_maps.h"):
         cmd.extend(["--add-data", f"{ROOT / 'native' / name};native"])
     cmd.extend(["--hidden-import", "standalone_client",
@@ -45,6 +45,7 @@ def main():
                 "--hidden-import", "tools.dandori_preset",
                 "--hidden-import", "tools.dandori_rules",
                 "--hidden-import", "tools.radar_maps",
+                "--hidden-import", "tools.update_check",
                 "--collect-submodules", "websockets",
                 "--paths", str(ROOT), "--paths", str(ROOT / "client"),
                 "--distpath", str(STAGING),

@@ -9,7 +9,7 @@ static int ap_title_locked, ap_title_ready, ap_title_a_held;
 static uint64_t ap_title_label(Cpu *c, const char *label, uint64_t *cache) {
     if (*cache) return *cache;
     size_t n = strlen(label) + 1;
-    uint64_t allocator = p4_read64(p4_main + 0x98a0340u);
+    uint64_t allocator = p4_read64(p4_main + P4_GMALLOC);
     if (!allocator) return 0;
     uint64_t data = rt_call(c, p4_read64(p4_read64(allocator) + 0x18), 3,
                             allocator, (uint64_t)n * 2, (uint64_t)16);
@@ -19,21 +19,21 @@ static uint64_t ap_title_label(Cpu *c, const char *label, uint64_t *cache) {
     str[0] = data;
     str[1] = (uint64_t)n | (uint64_t)n << 32;
     c->x[8] = (uint64_t)(uintptr_t)text;
-    rt_call(c, p4_main + 0x367e700u, 1, (uint64_t)(uintptr_t)str);
+    rt_call(c, p4_main + P4_TEXT_FROM_STRING, 1, (uint64_t)(uintptr_t)str);
     return *cache = (uint64_t)(uintptr_t)text;
 }
 
 static int ap_title_find(void) {
-    uint64_t chunks = p4_read64(p4_main + 0x98d75f0u);
-    uint32_t count = *(const uint32_t *)(uintptr_t)(p4_main + 0x98d7604u);
+    uint64_t chunks = p4_read64(p4_main + P4_AREA_GUOBJ_CHUNKS);
+    uint32_t count = *(const uint32_t *)(uintptr_t)(p4_main + P4_AREA_GUOBJ_COUNT);
     if (!chunks || count > 2000000) return 0;
     for (uint32_t i = 0; i < count; ++i) {
         uint64_t chunk = p4_read64(chunks + (uint64_t)(i >> 16) * 8);
         if (!chunk) continue;
         uint64_t o = p4_read64(chunk + (uint64_t)(i & 0xffff) * 0x18);
-        if (!o || !mem_guest_readable(o, 0x90) || p4_read64(o) != p4_main + 0x8b19e00u) continue;
+        if (!o || !mem_guest_readable(o, 0x90) || p4_read64(o) != p4_main + P4_TITLE_PRESENTER_VT) continue;
         uint64_t w = p4_read64(o + 0x88);
-        if (!w || !mem_guest_readable(w, 0x5b0) || p4_read64(w) != p4_main + 0x8b75678u) continue;
+        if (!w || !mem_guest_readable(w, 0x5b0) || p4_read64(w) != p4_main + P4_TITLE_WIDGET_VT) continue;
         ap_title_presenter = o;
         ap_title_widget = w;
         return 1;
@@ -64,13 +64,13 @@ void p4ap_update_title_menu(void *cpu) {
     if (!dir || !*dir || frame < origin + 105 || (last != UINT64_MAX && frame < last + 30)) return;
     last = frame;
     const RtLoaded *m = ldr_module(0);
-    if (!m || strcmp(m->name, "main") || m->size <= 0x98d7610u) return;
+    if (!m || strcmp(m->name, "main") || m->size <= P4_AREA_GUOBJ_COUNT + 0x0cu) return;
     p4_main = m->base;
     if (ap_title_presenter && (!mem_guest_readable(ap_title_presenter, 0x90) ||
-        p4_read64(ap_title_presenter) != p4_main + 0x8b19e00u)) ap_title_presenter = ap_title_widget = 0;
+        p4_read64(ap_title_presenter) != p4_main + P4_TITLE_PRESENTER_VT)) ap_title_presenter = ap_title_widget = 0;
     if (!ap_title_presenter && !ap_title_find()) return;
     uint64_t w = ap_title_widget;
-    if (!w || !mem_guest_readable(w, 0x5b0) || p4_read64(w) != p4_main + 0x8b75678u) return;
+    if (!w || !mem_guest_readable(w, 0x5b0) || p4_read64(w) != p4_main + P4_TITLE_WIDGET_VT) return;
     __atomic_store_n(&ap_title_ready, 1, __ATOMIC_RELAXED);
     /* Guest calls can change the sequence update's argument registers. */
     uint64_t x[9];
@@ -79,10 +79,10 @@ void p4ap_update_title_menu(void *cpu) {
     memcpy(v, c->v, sizeof v);
     uint64_t text = ap_title_label(c, "Iniciar Archipelago", &label);
     uint64_t press = ap_title_label(c, "Iniciar Archipelago", &prompt);
-    if (press) rt_call(c, p4_main + 0x2d5f210u, 2, p4_read64(w + 0x568), press);
+    if (press) rt_call(c, p4_main + P4_TEXT_SET, 2, p4_read64(w + 0x568), press);
     ap_title_visible_widget(c, p4_read64(w + 0x570), 1);
     uint64_t first = p4_read64(w + 0x590);
-    if (first && text) rt_call(c, p4_main + 0x2d5f210u, 2, p4_read64(first + 0x528), text);
+    if (first && text) rt_call(c, p4_main + P4_TEXT_SET, 2, p4_read64(first + 0x528), text);
     for (int i = 1; i < 4; ++i) ap_title_visible_widget(c, p4_read64(w + 0x590 + i * 8), 2);
     uint64_t column = p4_read64(w + 0x540);
     if (column && column != ap_title_column && mem_guest_readable(column, 0x30)) {
@@ -97,7 +97,7 @@ void p4ap_update_title_menu(void *cpu) {
             if (layout) {
                 memcpy(layout, (void *)(uintptr_t)(slot + 0x38), 0x28);
                 layout[1] += 180.0f;
-                rt_call(c, p4_main + 0x4c79b10u, 2, slot, (uint64_t)(uintptr_t)layout);
+                rt_call(c, p4_main + P4_TITLE_LAYOUT, 2, slot, (uint64_t)(uintptr_t)layout);
                 ap_title_column = column;
             }
         }

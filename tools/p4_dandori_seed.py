@@ -521,7 +521,7 @@ def _apply_stat_tables(store, codec, rng: random.Random, settings: dict[str, Any
             if m != 1.0:
                 for f in ("Kira", "Poko"):
                     if f in row and row[f] > 0:
-                        row[f] = _scale_value(row[f], m, 1)
+                        row[f] = _scale_value(row[f], m, 0)
                         changed = True
             m = _pick_multiplier(rng, spr_b)
             if m != 1.0 and row.get("CarryIncPikmins", 0) > 0:

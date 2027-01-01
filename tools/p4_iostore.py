@@ -127,8 +127,10 @@ class Store:
                 idx = self.files[path]
                 pos = 144 + idx*12
                 entry = entries[bytes(toc[pos:pos+8])]
-                if (toc[pos+11] != 2 or little(header[entry:entry+8]) != self.bounds(idx)[1]
-                        or little(header[entry+8:entry+12]) != 1):
+                old_len = self.bounds(idx)[1]
+                export_count = little(header[entry+8:entry+12])
+                if (toc[pos+11] != 2 or little(header[entry:entry+8]) != old_len
+                        or (export_count != 1 and len(data) != old_len)):
                     raise ValueError(f"Paquete incompatible con el randomizador ({path}).")
                 struct.pack_into("<Q", header, entry, len(data))
                 put(idx, data)

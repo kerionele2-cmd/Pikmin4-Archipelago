@@ -1,6 +1,7 @@
 #include "p4ap_boot.h"
 #include "p4ap_bridge.h"
 #include "p4ap_area.h"
+#include "p4ap_offsets.h"
 
 #include <stdlib.h>
 #include <stdint.h>
@@ -688,11 +689,7 @@ void p4ap_observe_boot(unsigned state) {
 /* Pikmin 4 v2.0.0. Layout and controller update follow Pluckomp's
  * runtime/debug_warp.c. Only activate camps in the dedicated AP profile.
  * This does not disable vanilla story unlocks or apply cave/story items. */
-#define P4_PC_TICK 0x58ce2b0u
-#define P4_SAVE_ROOT 0x93cb038u
 #define P4_SAVE_AT 0x1f8u
-#define P4_GIVE_TREASURE 0x1f03570u
-#define P4_GIVE_CREATURE 0x1f04600u
 #define P4_MAX_TREASURE_ITEMS 512
 
 typedef struct {
@@ -713,7 +710,6 @@ static int64_t p4_last_granted_idx = -1;
 static char p4_last_granted_session[4096];
 #define P4_CAMPS_AT 0xb00u
 #define P4_CAMP_SIZE 0x28u
-#define P4_CHECK_TEXT 0x8218d6au
 #define P4_ITEM_LIMIT 8192
 
 static GuestFn p4_tick_original;
@@ -784,10 +780,7 @@ static uint64_t p4_read64(uint64_t address) {
     return *(const uint64_t *)(uintptr_t)address;
 }
 
-#define P4_TEXT_SET 0x2d5f210u       // UCarrotRichTextBlock::SetText(widget, const FText *)
-#define P4_TEXT_SET_ALT 0x2d62f50u   // Candidate standard UTextBlock setter used by dialogue widgets
-#define P4_TEXT_FROM_STRING 0x367e700u
-#define P4_GMALLOC 0x98a0340u
+/* Native mission text hooks (see p4ap_offsets.h for v2.0.0 / v2.0.1 addresses). */
 
 static int p4ap_ftext_display(Cpu *c, uint64_t text, char *out, size_t capacity) {
     uint64_t x[9];
@@ -1017,7 +1010,7 @@ static void p4ap_install_briefing_text(const RtLoaded *module) {
 /* Read-only layout diagnostics for the supported game build. Unreal may not
  * have created the player save yet. Never infer a check from these fields. */
 static int p4_name(uint32_t index, char *out, size_t capacity) {
-    uint64_t slot = p4_main + 0x98bd640u + 0x28u + (uint64_t)(index >> 16) * 8;
+    uint64_t slot = p4_main + P4_FNAME_POOL + 0x28u + (uint64_t)(index >> 16) * 8;
     uint64_t block, entry;
     const uint8_t *bytes;
     unsigned header, length;
@@ -1169,8 +1162,8 @@ static void p4ap_observe_save_layout(void) {
                 scls = p4_read64(scls + 0x40);
             }
         }
-        /* Also inspect main+0x93d1bc8 (gameplay manager root) and UIHudMgr. */
-        uint64_t mgr = mem_guest_readable(p4_main + 0x93d1bc8u, 8) ? p4_read64(p4_main + 0x93d1bc8u) : 0;
+        /* Also inspect gameplay manager root and UIHudMgr. */
+        uint64_t mgr = mem_guest_readable(p4_main + P4_GAMEPLAY_MGR, 8) ? p4_read64(p4_main + P4_GAMEPLAY_MGR) : 0;
         if (mgr && mem_guest_readable(mgr, 0x800)) {
             fprintf(file, "\n=== GameplayRoot 0x93d1bc8 ptr=0x%llx ===\n", (unsigned long long)mgr);
             for (uint32_t moff = 0x0u; moff < 0x800u; moff += 8u) {
@@ -1654,8 +1647,6 @@ static void p4ap_observe_collect_history(uint64_t controller) {
 #define P4_SAVE_UNITE_ONYON 0x668u
 #define P4_SAVE_POST_ENDING 0x1268u
 #define P4_SAVE_POST_ENDING_HERO 0x1269u
-#define P4_ADD_SPARKLIUM 0x1ca96e0u
-#define P4_SPARK_MGR_ROOT 0x93c1090u
 #define P4_ITEM_CAVE_ACCESS 0x504B4006
 #define P4_ITEM_CAVE_KEY_BASE 0x504B4100
 #define P4_ITEM_DANDORI_SP_BASE 0x504B4500
@@ -1671,8 +1662,6 @@ static void p4ap_observe_collect_history(uint64_t controller) {
 #define P4_ITEM_OATCHI_RIDE 0x504B420F
 #define P4_ITEM_PROGRESSIVE_OATCHI 0x504B4210
 #define P4_GOAL_LOCATION 0x504B4100
-#define P4_GET_HAPPY_OWNER 0xd9a2d0u
-#define P4_HAPPY_APPLY_GROW 0x142c330u
 #define P4_OWNER_GROWUP_OFF 0x14b8u
 #define P4_OWNER_GROW_GROUP_OFF 0x152cu
 #define P4_OWNER_GROW_MAX_OFF 0x1538u
@@ -1845,8 +1834,8 @@ static void p4ap_apply_oatchi_rush(Cpu *c, uint64_t save, const char *directory,
         last_prog_tier = cur_tier;
     }
     uint64_t owner = 0;
-    uint64_t gmgr = (p4_main && mem_guest_readable(p4_main + 0x93d1bc8u, 8))
-        ? p4_read64(p4_main + 0x93d1bc8u) : 0;
+    uint64_t gmgr = (p4_main && mem_guest_readable(p4_main + P4_GAMEPLAY_MGR, 8))
+        ? p4_read64(p4_main + P4_GAMEPLAY_MGR) : 0;
     if (gmgr && mem_guest_readable(gmgr, 0xfb0u) && c && p4_main) {
         uint64_t saved_x[9];
         __uint128_t saved_v[8];
@@ -2080,7 +2069,27 @@ static void p4_apply_area_passes(Cpu *c) {
             int32_t req_spark = p4ap_area_required_sparklium(slot, spark_mode);
             int can_enter = has_pass && (cur_spark >= req_spark);
             if (can_enter) {
-                if (*state < 3) {
+                /* AreaBaseCampSaveData.Areas[camp_id] holds 20 x { uint8_t CampState, uint8_t bVisited } (0x28 bytes).
+                 * EAreaBaseCampState: 0=None, 1=Inactive, 2=Active, 3=Current.
+                 * Preserve whichever sub-base the player moved the S.S. Beagle to (k >= 1 == Current),
+                 * and only force sub-base 0 to Current when no sub-base is Current yet.
+                 * Also repair saves corrupted by older builds where both camp 0 and camp k were 3. */
+                int moved_base = -1;
+                int any_current = 0;
+                for (int k = 0; k < 20; ++k) {
+                    uint8_t st = state[k * 2];
+                    if (st == 3) {
+                        any_current = 1;
+                        if (k >= 1) moved_base = k;
+                    }
+                }
+                if (moved_base >= 1) {
+                    if (state[0] == 3) {
+                        state[0] = 2; /* Active (keep sub-base 0 unlocked, leave Beagle at moved_base) */
+                        rt_log("p4ap: restored Beagle to moved camp=%u sub=%d (cleared duplicate Current on sub=0)",
+                               camp_id, moved_base);
+                    }
+                } else if (!any_current) {
                     *state = 3;
                     rt_log("p4ap: activated base camp for slot=%d camp=%u (spark=%d/%d)",
                            slot, camp_id, cur_spark, req_spark);
@@ -2302,7 +2311,7 @@ static void p4_apply_area_passes(Cpu *c) {
                         rt_log("p4ap-sandbox: calling AddSparklium(mgr=0x%llx, delta=%d, notify=1)+AddOtakaraSparklium [%d -> %d]",
                                (unsigned long long)spark_mgr, delta, *fame_ptr, val);
                         rt_call(c, p4_main + P4_ADD_SPARKLIUM, 3, spark_mgr, (uint64_t)(uint32_t)delta, 1ull);
-                        rt_call(c, p4_main + 0x1cabf10u, 2, spark_mgr, (uint64_t)(uint32_t)delta);
+                        rt_call(c, p4_main + P4_ADD_OTAKARA_SPARKLIUM, 2, spark_mgr, (uint64_t)(uint32_t)delta);
                         memcpy(c->x, saved_x, sizeof saved_x);
                         memcpy(c->v, saved_v, sizeof saved_v);
                     } else {
@@ -2317,7 +2326,7 @@ static void p4_apply_area_passes(Cpu *c) {
                     if (directory && snprintf(wpath, sizeof wpath, "%s/spark-widget-probe.txt", directory) < (int)sizeof wpath) {
                         FILE *wf = fopen(wpath, "wb");
                         if (wf) {
-                            uint64_t gmgr = mem_guest_readable(p4_main + 0x93d1bc8u, 8) ? p4_read64(p4_main + 0x93d1bc8u) : 0;
+                            uint64_t gmgr = mem_guest_readable(p4_main + P4_GAMEPLAY_MGR, 8) ? p4_read64(p4_main + P4_GAMEPLAY_MGR) : 0;
                             uint64_t uimgr = (gmgr && mem_guest_readable(gmgr, 0x520u)) ? p4_read64(gmgr + 0x510u) : 0;
                             fprintf(wf, "gmgr=0x%llx uimgr=0x%llx fame=%d prev_kira=%d cur_kira=%d\n",
                                     (unsigned long long)gmgr, (unsigned long long)uimgr, *fame_ptr,
@@ -2480,9 +2489,9 @@ static void p4ap_fast_scan_mission_text(Cpu *c, int check_candidates) {
         p4ap_mission_info_w[0] = p4ap_mission_info_w[1] = 0;
         title_done = client_done = 0;
     }
-    if (!mem_guest_readable(p4_main + 0x98d75f0u, 8) || !mem_guest_readable(p4_main + 0x98d7604u, 4)) return;
-    uint64_t chunks = p4_read64(p4_main + 0x98d75f0u);
-    uint32_t count = *(const uint32_t *)(uintptr_t)(p4_main + 0x98d7604u);
+    if (!mem_guest_readable(p4_main + P4_AREA_GUOBJ_CHUNKS, 8) || !mem_guest_readable(p4_main + P4_AREA_GUOBJ_COUNT, 4)) return;
+    uint64_t chunks = p4_read64(p4_main + P4_AREA_GUOBJ_CHUNKS);
+    uint32_t count = *(const uint32_t *)(uintptr_t)(p4_main + P4_AREA_GUOBJ_COUNT);
     if (!chunks || count > 2000000) return;
 
     if (!cls_rich_text) {
@@ -2724,7 +2733,7 @@ static int p4ap_find_fname(const char *target, uint32_t *out_index) {
     size_t tlen = strlen(target);
     if (!tlen || tlen > 47 || !out_index) return 0;
     /* Scan FNamePool blocks (UE4.27) strictly read-only. */
-    uint64_t pool_base = p4_main + 0x98bd640u + 0x28u;
+    uint64_t pool_base = p4_main + P4_FNAME_POOL + 0x28u;
     for (uint32_t blk = 0; blk < 256; ++blk) {
         uint64_t slot = pool_base + (uint64_t)blk * 8;
         if (!mem_guest_readable(slot, 8)) break;
@@ -2786,7 +2795,7 @@ static void p4ap_save_granted_cursor(const char *journal, const char *session, i
     fclose(file);
 }
 
-#define P4_ADD_OTAKARA_SPARKLIUM 0x1cabf10u
+/* P4_ADD_OTAKARA_SPARKLIUM is defined in p4ap_offsets.h. */
 
 static void p4ap_grant_received_treasures(Cpu *c) {
     const char *dir = getenv("P4AP_BRIDGE_DIR");
@@ -2844,10 +2853,7 @@ static void p4ap_grant_received_treasures(Cpu *c) {
 #define P4_SAVE_PHOTON_BALL_NUM 0xad4u
 #define P4_SAVE_PIECES_NUM      0xad8u
 #define P4_SAVE_TSUYU_NUM       0xae8u
-#define P4_ADD_PIECES           0x212af00u
-#define P4_ADD_PIECES_NOTIFY    0x1caa270u
-#define P4_GET_BAG_ITEM         0x212d790u
-#define P4_SET_BAG_ITEM         0x212d770u
+/* Filler delivery helpers are defined in p4ap_offsets.h. */
 #define P4_ITEM_FILLER_BASE     0x504B4400
 
 static int64_t p4_last_filler_idx = -1;
@@ -2988,10 +2994,10 @@ static void p4ap_grant_received_fillers(Cpu *c, uint64_t controller) {
                 int32_t prev = *(const int32_t *)(uintptr_t)(pdata + 4u);
                 uint64_t saved_x[9];
                 __uint128_t saved_v[8];
-                uint64_t spark_mgr = mem_guest_readable(p4_main + 0x93c1090u, 8u)
-                    ? p4_read64(p4_main + 0x93c1090u) : 0;
-                uint64_t gmgr = mem_guest_readable(p4_main + 0x93d1bc8u, 8u)
-                    ? p4_read64(p4_main + 0x93d1bc8u) : 0;
+                uint64_t spark_mgr = mem_guest_readable(p4_main + P4_SPARK_MGR_ROOT, 8u)
+                    ? p4_read64(p4_main + P4_SPARK_MGR_ROOT) : 0;
+                uint64_t gmgr = mem_guest_readable(p4_main + P4_GAMEPLAY_MGR, 8u)
+                    ? p4_read64(p4_main + P4_GAMEPLAY_MGR) : 0;
                 int can_notify = spark_mgr && gmgr &&
                                  mem_guest_readable(gmgr + 0x560u, 8u) && p4_read64(gmgr + 0x560u) &&
                                  mem_guest_readable(root + 0x430u, 8u) && p4_read64(root + 0x430u);
@@ -3104,8 +3110,8 @@ static void p4ap_publish_player_pos(Cpu *c, uint64_t controller) {
         }
     }
     if (!actor && p4_main) {
-        uint64_t gmgr = mem_guest_readable(p4_main + 0x93d1bc8u, 8)
-            ? p4_read64(p4_main + 0x93d1bc8u) : 0;
+        uint64_t gmgr = mem_guest_readable(p4_main + P4_GAMEPLAY_MGR, 8)
+            ? p4_read64(p4_main + P4_GAMEPLAY_MGR) : 0;
         if (gmgr && mem_guest_readable(gmgr, 0xfb0u)) {
             uint64_t saved_x[9];
             __uint128_t saved_v[8];
@@ -3233,7 +3239,7 @@ static void p4_controller_tick(Cpu *c) {
 /* Title flow update in the supported v2.0.0 executable. The title's state
  * machine is separate from the boot sequence, which remains in MenuTitle
  * while confirmation dialogs are open. */
-#define P4_TITLE_FLOW 0x1f5a5b0u
+/* P4_TITLE_FLOW is defined in p4ap_offsets.h. */
 static GuestFn p4_flow_original;
 
 
@@ -3292,24 +3298,27 @@ static void p4ap_flow_update(Cpu *c) {
             }
         }
         __atomic_store_n(&p4_flow_title, state <= 5, __ATOMIC_RELAXED);
-        if (state == 60 && mem_guest_readable(p4_main + 0x93d24d0u, 8)) {
+        if (state == 60 && mem_guest_readable(p4_main + P4_FLOW_TOK_A, 8)) {
             /* The choice at state 60 is the game's built-in first-day skip.
-             * For AP starts, always accept it: 0 starts the Olimar/tutorial day. */
-            p4ap_flow_answer(machine, 61, p4_read64(p4_main + 0x93d24d0u), 1);
-            rt_log("p4ap: forced the game's skip-tutorial-and-first-day option");
-        } else if (state == 35 && mem_guest_readable(p4_main + 0x93d24d0u, 8)) {
-            p4ap_flow_answer(machine, 36, p4_read64(p4_main + 0x93d24d0u), 0);
+             * Default ON for AP starts; set P4AP_SKIP_FIRST_DAY=0 to let the player choose. */
+            const char *skip_day_env = getenv("P4AP_SKIP_FIRST_DAY");
+            if (!skip_day_env || strcmp(skip_day_env, "0") != 0) {
+                p4ap_flow_answer(machine, 61, p4_read64(p4_main + P4_FLOW_TOK_A), 1);
+                rt_log("p4ap: forced the game's skip-tutorial-and-first-day option");
+            }
+        } else if (state == 35 && mem_guest_readable(p4_main + P4_FLOW_TOK_A, 8)) {
+            p4ap_flow_answer(machine, 36, p4_read64(p4_main + P4_FLOW_TOK_A), 0);
             rt_log("p4ap: selected one player");
-        } else if (state == 58 && mem_guest_readable(p4_main + 0x93d24f0u, 8)) {
+        } else if (state == 58 && mem_guest_readable(p4_main + P4_FLOW_TOK_B, 8)) {
             int activity = p4ap_activity();
             if (activity >= 0) {
-                p4ap_flow_answer(machine, 59, p4_read64(p4_main + 0x93d24f0u) ^ 1u, activity + 2);
+                p4ap_flow_answer(machine, 59, p4_read64(p4_main + P4_FLOW_TOK_B) ^ 1u, activity + 2);
                 rt_log("p4ap: selected creature activity %d", activity);
             }
         }
         static uint32_t probed_state = UINT32_MAX;
         if (getenv("P4AP_UI_PROBE") && state != probed_state && (state == 60 || state == 62)) {
-            uint64_t root = p4_read64(p4_main + 0x93cb038u);
+            uint64_t root = p4_read64(p4_main + P4_SAVE_ROOT);
             uint64_t manager = root && mem_guest_readable(root, 0x1f8) ? p4_read64(root + 0x1f0) : 0;
             int slot = *(const int32_t *)(uintptr_t)(machine + 0xfc);
             if (manager && mem_guest_readable(manager, 0x2e8) && slot >= 0) {
@@ -3338,8 +3347,8 @@ static void p4ap_flow_update(Cpu *c) {
 
 static void p4ap_install_title_flow(const RtLoaded *module) {
     static const char names[] = "OnStart, OnMenu, Menu, MenuJump";
-    if (!module || strcmp(module->name, "main") || module->size <= 0x7fc0cc0u + sizeof names ||
-        memcmp((const void *)(uintptr_t)(module->base + 0x7fc0cc0u), names, sizeof names - 1)) return;
+    if (!module || strcmp(module->name, "main") || module->size <= P4_MENU_NAMES + sizeof names ||
+        memcmp((const void *)(uintptr_t)(module->base + P4_MENU_NAMES), names, sizeof names - 1)) return;
     p4_main = module->base;
     uint64_t address = module->base + P4_TITLE_FLOW;
     p4_flow_original = rt_dispatch_lookup(address);
@@ -3521,9 +3530,9 @@ static void p4ap_mark_creatures_for_pod(uint64_t controller) {
     static char logged_lvl[32];
     static unsigned log_n;
     if (!p4_main || !controller || !p4ap_creatures_to_pod() || !p4_current_level[0]) return;
-    if (!mem_guest_readable(p4_main + 0x93bd578u, 8u) ||
+    if (!mem_guest_readable(p4_main + P4_GENSEI_NAME, 8u) ||
         !mem_guest_readable(controller + 0x20u, 8u)) return;
-    uint64_t gensei_name = p4_read64(p4_main + 0x93bd578u);
+    uint64_t gensei_name = p4_read64(p4_main + P4_GENSEI_NAME);
     uint64_t ctrl_level = p4_read64(controller + 0x20u);
     if (!gensei_name || !ctrl_level || !mem_guest_readable(ctrl_level + 0x20u, 8u)) return;
     uint64_t world = p4_read64(ctrl_level + 0x20u);
@@ -4509,7 +4518,7 @@ static void p4ap_observe_world_checks(uint64_t controller) {
     }
 }
 
-#define P4_GIVE_RESCUE 0x1f03bb0u
+/* P4_GIVE_RESCUE is defined in p4ap_offsets.h. */
 static GuestFn p4_give_rescue_original;
 
 static void p4ap_give_rescue_hook(Cpu *c) {
@@ -4547,7 +4556,7 @@ static void p4ap_give_rescue_hook(Cpu *c) {
 static uint32_t p4_find_fname(const char *target) {
     if (!p4_main || !target || !*target) return 0;
     size_t tlen = strlen(target);
-    uint64_t blocks = p4_main + 0x98bd640u + 0x28u;
+    uint64_t blocks = p4_main + P4_FNAME_POOL + 0x28u;
     for (uint32_t b = 0; b < 64u; ++b) {
         if (!mem_guest_readable(blocks + (uint64_t)b * 8u, 8u)) break;
         uint64_t block = p4_read64(blocks + (uint64_t)b * 8u);
@@ -4649,11 +4658,11 @@ static void p4ap_apply_rescues(Cpu *c, uint64_t root, uint64_t save, const P4API
     uint64_t ui_mgr = p4_read64(root + 0x470u);
     if (!ui_mgr || !mem_guest_readable(ui_mgr, 0xb18u)) return;
     if (!mem_guest_readable(save, 0xfa0u)) return;
-    uint64_t spark_mgr = (p4_main && mem_guest_readable(p4_main + 0x93c1090u, 8u))
-        ? p4_read64(p4_main + 0x93c1090u) : 0;
+    uint64_t spark_mgr = (p4_main && mem_guest_readable(p4_main + P4_SPARK_MGR_ROOT, 8u))
+        ? p4_read64(p4_main + P4_SPARK_MGR_ROOT) : 0;
     if (!spark_mgr) return;
-    uint64_t gmgr = (p4_main && mem_guest_readable(p4_main + 0x93d1bc8u, 8u))
-        ? p4_read64(p4_main + 0x93d1bc8u) : 0;
+    uint64_t gmgr = (p4_main && mem_guest_readable(p4_main + P4_GAMEPLAY_MGR, 8u))
+        ? p4_read64(p4_main + P4_GAMEPLAY_MGR) : 0;
     if (!gmgr || !mem_guest_readable(gmgr + 0x560u, 8u) || !p4_read64(gmgr + 0x560u)) return;
     if (!mem_guest_readable(root + 0x430u, 8u) || !p4_read64(root + 0x430u)) return;
 
@@ -4705,12 +4714,12 @@ static void p4ap_apply_rescues(Cpu *c, uint64_t root, uint64_t save, const P4API
                 uint32_t k = kRescues[r].npc_key;
                 *(uint32_t *)(uintptr_t)key_sp = k;
                 c->sp = key_sp;
-                uint64_t elem = rt_call(c, p4_main + 0x215caf0u, 3, save + 0x968u, (uint64_t)k, key_sp);
+                uint64_t elem = rt_call(c, p4_main + P4_RESCUE_ELEM, 3, save + 0x968u, (uint64_t)k, key_sp);
                 if (elem && mem_guest_readable(elem, 12u)) {
                     *(uint64_t *)(uintptr_t)(elem + 0u) = (uint64_t)fnames[r];
                     *(uint32_t *)(uintptr_t)(elem + 8u) = k;
                     *(uint8_t *)(uintptr_t)(ui_mgr + 0xb11u) = 1u;
-                    rt_call(c, p4_main + 0x1cab1f0u, 2, spark_mgr, 1ull);
+                    rt_call(c, p4_main + P4_SPARK_INC, 2, spark_mgr, 1ull);
                     rt_log("p4ap-rescue: added %s (%s) to RescuerNpcZukan (key=%u)",
                            kRescues[r].label, kRescues[r].code, k);
                 }
@@ -4775,21 +4784,7 @@ static void p4ap_install_give_treasure(const RtLoaded *module) {
  * - Cursor Up/Down can visit every row (including moving past locked Area 2 to unlocked Area 3).
  * - Pressing A/Decide on a locked area is blocked cleanly.
  */
-#define P4_AREA_SELECT_OPEN      0x240d480u
-#define P4_AREA_SELECT_FOCUS     0x24136a0u
-#define P4_AREA_SELECT_INPUT     0x28cf8c0u
-#define P4_AREA_SET_ROW_ICON     0x241c360u
-#define P4_AREA_ROW_APPLY_ICON   0x2203440u
-#define P4_AREA_STOP_ALL_ANIMS   0x4cf0380u
-#define P4_AREA_GET_ROW          0x22bf160u
-#define P4_AREA_ROW_SET_NEW      0x22038e0u
-#define P4_AREA_ROW_SET_NAME     0x2202a40u
-#define P4_AREA_ROW_SET_HINT_A   0x2202f10u
-#define P4_AREA_ROW_SET_HINT_B   0x2202d70u
-#define P4_AREA_GUOBJ_CHUNKS     0x98d75f0u
-#define P4_AREA_GUOBJ_COUNT      0x98d7604u
-#define P4_AREA_TABLE_PTR        0x93f6e58u
-#define P4_AREA_TABLE_COUNT      0x93f6e60u
+/* Area Select offsets are defined in p4ap_offsets.h. */
 #define P4_AREA_LOCK_ICON        7u
 #define P4_AREA_ROW_COUNT        6
 
@@ -5335,7 +5330,7 @@ static void p4ap_area_select_input_hook(Cpu *c) {
                 memcpy(saved_v, c->v, sizeof saved_v);
                 *(int32_t *)(uintptr_t)(ctrl + 0xb4u) = new_idx;
                 rt_call(c, on_focus, 2, widget, ctrl + 0xb4u);
-                rt_call(c, p4_main + 0x28c5670u, 1, ctrl);
+                rt_call(c, p4_main + P4_AREA_CTRL_CALL, 1, ctrl);
                 p4ap_area_flush_dirty(c);
                 memcpy(c->x, saved_x, sizeof saved_x);
                 memcpy(c->v, saved_v, sizeof saved_v);
