@@ -319,8 +319,15 @@ def launch(config: dict, new_seed: bool = False) -> None:
                     "P4AP_SAVE_LAYOUT": "1",
                     **({"P4AP_SLOT_NAME": config["name"].strip()} if config.get("name", "").strip() else {})}
         map_dir = profile / "p4ap-maps"
-        pak_ready = False
+        pak_ready = (map_dir / "mission.pak").is_file()
         goal_file = bridge / "mission-goal.native"
+        # Wait briefly for standalone_client/pikmin4_client to finish writing mission-goal.native
+        # right after items.native appears so brand-new seeds always get mission.pak on boot #1.
+        goal_deadline = time.monotonic() + 5.0
+        while not goal_file.is_file() and time.monotonic() < goal_deadline:
+            if stop_requested():
+                return
+            time.sleep(0.1)
         if goal_file.is_file():
             try:
                 try:
@@ -332,6 +339,7 @@ def launch(config: dict, new_seed: bool = False) -> None:
                 pak_ready = (map_dir / "mission.pak").is_file()
             except (OSError, ValueError) as exc:
                 print(f"Aviso: no se pudo generar mission.pak ({exc}).", flush=True)
+                pak_ready = (map_dir / "mission.pak").is_file()
         slot_preset = bridge / "dandori-slot-preset.json"
         button_style = str(config.get("button_style", "nintendo")).strip().lower()
         if button_style not in ("nintendo", "ps5", "ps4", "xbox"):

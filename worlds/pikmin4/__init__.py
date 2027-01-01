@@ -10,14 +10,16 @@ from BaseClasses import Item, ItemClassification, Location, Region
 from worlds.AutoWorld import WebWorld, World
 from worlds.Files import APPatch
 
-from .data import (AREAS, CANDIDATES, CAVES, CAVE_ACCESS, CAVE_PARENT, EXPLORATION, FILLER, FILLER_ITEMS,
+from .data import (AREAS, CANDIDATES, CAVES, CAVE_ACCESS, CAVE_PARENT,
+                   DANDORI_BATTLES_KEY, DANDORI_CHALLENGES_KEY, DANDORI_SP_BY_CAVE, DANDORI_SP_CAVES, DANDORI_VS_CAVES,
+                   EXPLORATION, FILLER, FILLER_ITEMS,
                    FILLER_ITEM_NAMES, FILLER_ITEM_WEIGHTS, GOAL_LOCATION,
                    ITEM_IDS, LOCATION_IDS, NIGHT_CHECKS, OLIMAR_RESCUED, PROGRESSIVE_AREA, REAL_CODE_BY_NAME,
                    SPARKLIUM_AREA_THRESHOLDS, SPARKLIUM_MILESTONES,
                    SST_STORY, STORY_EXTRA, STORY_ITEMS, STORY_MARKERS, TITLE_LOCATION, TREASURES,
                    TREASURE_ITEM_BY_CODE, TREASURE_ITEM_NAMES, TREASURE_TOKEN, VICTORY, WORLD_CHECKS, PASS_NAMES,
-                   cave_key, exploration_location_name, sparklium_location_id, sparklium_location_name,
-                   story_location_name, treasure_location_name, world_check_name)
+                   cave_key, dandori_cave_key, exploration_location_name, sparklium_location_id,
+                   sparklium_location_name, story_location_name, treasure_location_name, world_check_name)
 from .options import PIKMIN4_OPTION_GROUPS, Pikmin4Options, dandori_values
 from .check_policy import automatic_checks
 
@@ -58,7 +60,10 @@ class Pikmin4World(World):
     topology_present = True
     item_name_groups = {
         "Area Passes": set(PASS_NAMES) | {PROGRESSIVE_AREA},
-        "Cave Keys": {cave_key(group) for group in CAVES} | {CAVE_ACCESS},
+        "Cave Keys": ({cave_key(group) for group in CAVES}
+                      | {dandori_cave_key(group) for group in DANDORI_SP_CAVES}
+                      | {dandori_cave_key(group) for group in DANDORI_VS_CAVES}
+                      | {CAVE_ACCESS, DANDORI_CHALLENGES_KEY, DANDORI_BATTLES_KEY}),
         "Story Unlocks": set(STORY_ITEMS),
         "Treasure Tokens": {TREASURE_TOKEN},
     }
@@ -99,6 +104,17 @@ class Pikmin4World(World):
             self.options.flarlic_logic.value = 1
         if self.options.include_night.value:
             self.options.rescue_logic.value = 1
+        # Prevent Sphere 1 from shrinking to just Title Screen (guaranteed FillError).
+        has_sst_source = any((
+            self.options.surface_treasures.value,
+            self.options.creaturesanity.value,
+            self.options.encounter_checks.value,
+            self.options.breakable_checks.value,
+            self.options.discovery_checks.value,
+            bool(self.options.sparklium_checks.value),
+        ))
+        if not has_sst_source:
+            self.options.surface_treasures.value = 1
         families = (
             ("pass_placement", set(self.area_items())),
             ("key_placement", {name for name in self.active_passes()
@@ -176,13 +192,24 @@ class Pikmin4World(World):
             passes += ("Progressive Oatchi",) * 3
         if not self.options.include_caves.value:
             return passes
+        dandori_keys = ()
+        dmode = self.options.dandori_cave_keys.value
+        if dmode == 1:
+            dandori_keys = (DANDORI_CHALLENGES_KEY, DANDORI_BATTLES_KEY)
+        elif dmode == 2:
+            active_area_names = {area.name for area in self.active_areas()}
+            dandori_keys = tuple(
+                dandori_cave_key(group)
+                for group, area_name in sorted({**DANDORI_SP_CAVES, **DANDORI_VS_CAVES}.items())
+                if area_name in active_area_names
+            )
         if self.options.individual_cave_keys.value:
             groups = sorted({t["group"] for t in self.active_treasures() if t.get("kind") == "cave"})
             groups = sorted(set(groups) | {m["group"] for m in
                             self.active_exploration() + self.active_world_checks()
                             if m["group"].startswith("Cave")})
-            return passes + tuple(cave_key(group) for group in groups)
-        return passes + (CAVE_ACCESS,)
+            return passes + tuple(cave_key(group) for group in groups) + dandori_keys
+        return passes + (CAVE_ACCESS,) + dandori_keys
 
     def area_items(self):
         passes = tuple(area.pass_name for area in self.active_areas() if area.pass_name)
@@ -355,15 +382,34 @@ class Pikmin4World(World):
                         req_entry_items.append("Red Onion")
                     if self.options.rescue_logic.value:
                         req_entry_items.append("Russ Rescued")
+                if group in DANDORI_SP_BY_CAVE and self.options.include_caves.value:
+                    dmode = self.options.dandori_cave_keys.value
+                    if dmode == 1:
+                        req_entry_items.append(DANDORI_CHALLENGES_KEY)
+                    elif dmode == 2:
+                        req_entry_items.append(dandori_cave_key(DANDORI_SP_BY_CAVE[group]))
                 req_tuple = tuple(dict.fromkeys(req_entry_items))
-                entrance.access_rule = lambda state, reqs=req_tuple: state.has_all(reqs, self.player)
+                if group == "Cave032" and self.options.onion_logic.value:
+                    # Oasis of Order (CaveSP012) sits behind the 3 GHibaPoison spouts in Area006.
+                    white_opts = ("White Onion",) + tuple(
+                        cave_key(c) if self.options.individual_cave_keys.value else CAVE_ACCESS
+                        for c in ("Cave012", "Cave019", "Cave021")
+                        if CAVE_PARENT.get(c) in {a.name for a in active}
+                    )
+                    white_opts = tuple(dict.fromkeys(white_opts))
+                    entrance.access_rule = lambda state, reqs=req_tuple, wo=white_opts: (
+                        state.has_all(reqs, self.player) and any(state.has(it, self.player) for it in wo)
+                    )
+                else:
+                    entrance.access_rule = lambda state, reqs=req_tuple: state.has_all(reqs, self.player)
             return regions[region_name]
 
         for amount in self.active_sparklium_milestones():
             loc = Pikmin4Location(self.player, sparklium_location_name(amount), sparklium_location_id(amount), menu)
             # Gate higher Sparklium milestones behind area access so AP never puts unreachable totals in Sphere 1.
-            needed_slot = (0 if amount <= 1500 else 1 if amount <= 4000 else 2 if amount <= 7000
-                           else 3 if amount <= 11000 else 4)
+            # Sphere-1 SST surface treasures total ~450 Sparklium, so >500 requires Area 2+.
+            needed_slot = (0 if amount <= 500 else 1 if amount <= 1500 else 2 if amount <= 4000
+                           else 3 if amount <= 7000 else 4 if amount <= 11000 else 5)
             needed_slot = min(needed_slot, max(0, len(active) - 1))
             if needed_slot > 0:
                 if self.options.area_unlocks.value == 1:
@@ -380,6 +426,89 @@ class Pikmin4World(World):
             "Mysterious Carriage": 30,
             "Unfinished Statue": 30,
         }
+        # Verified surface subregion barriers across all 6 main areas (RomFS + radar maps + Pikipedia).
+        # Every rule respects active options (onion_logic, include_caves, rescue_logic, area_scope)
+        # and avoids self-cycles on Onion pickup locations.
+        def _compose_rule(prev, extra):
+            if prev is None:
+                return extra
+            return lambda state, a=prev, b=extra: a(state) and b(state)
+
+        active_area_names = {a.name for a in active}
+        has_onion_opt = bool(self.options.onion_logic.value)
+        has_caves_opt = bool(self.options.include_caves.value)
+
+        def _any_of_rule(onions: tuple[str, ...] = (), caves: tuple[str, ...] = ()):
+            if onions and not has_onion_opt:
+                return None
+            opts: list[str] = []
+            if has_onion_opt:
+                opts.extend(onions)
+            if has_caves_opt:
+                for cid in caves:
+                    if CAVE_PARENT.get(cid) in active_area_names:
+                        opts.append(cave_key(cid) if self.options.individual_cave_keys.value else CAVE_ACCESS)
+            uniq = tuple(dict.fromkeys(opts))
+            if not uniq:
+                return None
+            return lambda state, items=uniq: any(state.has(it, self.player) for it in items)
+
+        c004_key = cave_key("Cave004") if self.options.individual_cave_keys.value else CAVE_ACCESS
+        sst_yellow_ok = _any_of_rule(("Yellow Onion",), ("Cave002",))
+        sst_ice_blue_ok = _any_of_rule(("Ice Onion", "Blue Onion"), ("Cave001",))
+        sst_c004_reqs = tuple(dict.fromkeys(
+            ([c004_key] if has_caves_opt else [])
+            + (["Russ Rescued"] if self.options.rescue_logic.value else [])
+        ))
+
+        # Area002 (Blossoming Arcadia)
+        arc_yellow_ok = _any_of_rule(("Yellow Onion",), ("Cave007", "Cave002"))
+        arc_yellow_onion_spot_ok = _any_of_rule((), ("Cave007", "Cave002"))
+        arc_ice_ok = _any_of_rule(("Ice Onion",), ("Cave006", "Cave001"))
+
+        # Area003 (Serene Shores)
+        ss_blue_onion_spot_ok = _any_of_rule(("Ice Onion",), ("Cave001", "Cave006"))
+
+        # Area010 (Hero's Hideaway)
+        hh_ice_onion_spot_ok = _any_of_rule((), ("Cave001", "Cave004", "Cave006", "Cave022"))
+
+        # Area004 (Giant's Hearth)
+        gh_water_ok = _any_of_rule(("Blue Onion", "Ice Onion"), ("Cave001", "Cave006"))
+
+        # Area006 (Primordial Thicket)
+        pt_white_ok = _any_of_rule(("White Onion",), ("Cave012", "Cave019", "Cave021"))
+        pt_swamp_ok = _any_of_rule(("Wing Onion", "Ice Onion"), ("Cave001", "Cave006"))
+
+        def _surface_coord_rule(area_name: str, px: float, py: float, mtype: str = ""):
+            if area_name == "Sun-Speckled Terrace":
+                if px <= -3200.0 and py <= -1000.0 and sst_c004_reqs:
+                    return lambda state, reqs=sst_c004_reqs: state.has_all(reqs, self.player)
+                if px <= -2100.0:
+                    return sst_yellow_ok
+                # South pond (WaterBox00: center -295,2580, size 1800x1200) submerged encounters.
+                if -1195.0 <= px <= 605.0 and 1980.0 <= py <= 3180.0 and mtype != "water-water":
+                    return sst_ice_blue_ok
+                # Eyebrow pot loop (GCrackPot cluster at 796..901, -1394..-1499) requires Oatchi Rush.
+                if 400.0 <= px <= 1150.0 and -1550.0 <= py <= -950.0 and self.options.oatchi_logic.value:
+                    return lambda state: (
+                        state.has("Oatchi Rush", self.player)
+                        or state.has("Progressive Oatchi", self.player, 2)
+                    )
+            elif area_name == "Blossoming Arcadia":
+                if px >= 1200.0 and py <= -1300.0:
+                    return arc_yellow_ok
+                if px <= -2200.0 and py >= 800.0:
+                    return arc_yellow_ok
+                if -900.0 <= px <= 2100.0 and py >= 1700.0:
+                    return arc_ice_ok
+                # Submerged encounters in Blossoming Arcadia central pond (WaterBox00).
+                if mtype == "creature" and -1450.0 <= px <= -900.0 and -760.0 <= py <= 380.0:
+                    return _any_of_rule(("Blue Onion", "Ice Onion"), ("Cave001", "Cave006"))
+            elif area_name == "Primordial Thicket":
+                if px <= -2800.0 and 900.0 <= py <= 1800.0:
+                    return pt_white_ok
+            return None
+
         for treasure in self.active_treasures():
             kind = treasure.get("kind", "overworld")
             if kind == "cave":
@@ -398,6 +527,16 @@ class Pikmin4World(World):
                 t_oatchi = 2
             if self.options.onion_logic.value and treasure["name"] == "Unfloatable Boat" and kind == "overworld":
                 t_reqs.append("Blue Onion")
+            if kind != "cave" and treasure["area"] == "Sun-Speckled Terrace" and treasure["name"] in ("Fire-Breathing Feast", "Talisman of Life (Moon)"):
+                t_reqs.extend(sst_c004_reqs)
+            if kind != "cave" and treasure["area"] == "Sun-Speckled Terrace" and self.options.onion_logic.value and self.options.randomize_red_onion.value:
+                if treasure["name"] == "Double Dragon-Eyed Scope":
+                    # Weight 12 exceeds starting 5 Red Pikmin + Oatchi size 1 (max 8).
+                    t_reqs.append("Red Onion")
+                elif treasure["name"] == "Child of the Earth":
+                    # Weight 7 exceeds starting 5 Red Pikmin (needs Red Onion or Oatchi Adult).
+                    if not self.options.oatchi_logic.value:
+                        t_reqs.append("Red Onion")
             w = heavy_weights.get(treasure["name"], 0)
             if w >= 1000:
                 if self.options.onion_logic.value:
@@ -406,15 +545,15 @@ class Pikmin4World(World):
                     t_flarlic = max(t_flarlic, 8)
             elif w > 20 and self.options.flarlic_logic.value:
                 t_carry_weight = w
+            base_rule = None
             if t_reqs or t_oatchi or t_flarlic or t_carry_weight:
                 reqs_t = tuple(dict.fromkeys(t_reqs))
                 fl_min = t_flarlic
                 oa_min = t_oatchi
                 cw = t_carry_weight
                 need_fl = min(8, (cw - 20 + 9) // 10) if cw else 0
-                has_onion_opt = bool(self.options.onion_logic.value)
                 has_oatchi_opt = bool(self.options.oatchi_logic.value)
-                location.access_rule = (
+                base_rule = (
                     lambda state, reqs=reqs_t, fl=fl_min, oa=oa_min, nfl=need_fl, oo=has_onion_opt, oao=has_oatchi_opt: (
                         (not reqs or state.has_all(reqs, self.player))
                         and (not fl or state.has("Flarlic", self.player, fl))
@@ -424,12 +563,100 @@ class Pikmin4World(World):
                              or (oao and state.has("Progressive Oatchi", self.player, 1)))
                     )
                 )
+            if kind != "cave":
+                tname = treasure["name"]
+                tarea = treasure["area"]
+                if tarea == "Sun-Speckled Terrace":
+                    if tname in ("Satellite Shield", "Snack Bean", "Mysterious Carriage") and sst_yellow_ok is not None:
+                        base_rule = _compose_rule(base_rule, sst_yellow_ok)
+                    elif tname == "Orb of Destruction" and sst_ice_blue_ok is not None:
+                        base_rule = _compose_rule(base_rule, sst_ice_blue_ok)
+                elif tarea == "Blossoming Arcadia":
+                    if tname in ("Floral Instigator", "Wind Detector", "Octoplus", "Mooching Vase") and arc_yellow_ok is not None:
+                        base_rule = _compose_rule(base_rule, arc_yellow_ok)
+                    elif tname in ("Velvety Dreamdrop", "Wayward Moon", "Sphere of Fuzzy Feelings") and arc_ice_ok is not None:
+                        base_rule = _compose_rule(base_rule, arc_ice_ok)
+                if tarea == "Sun-Speckled Terrace" and tname == "Child of the Earth" and self.options.onion_logic.value and self.options.randomize_red_onion.value and self.options.oatchi_logic.value:
+                    base_rule = _compose_rule(base_rule, lambda state: state.has("Red Onion", self.player) or state.has("Progressive Oatchi", self.player, 1))
+                elif tarea == "Giant's Hearth":
+                    if tname == "Birdy Bed" and gh_water_ok is not None:
+                        base_rule = _compose_rule(base_rule, gh_water_ok)
+                elif tarea == "Primordial Thicket":
+                    if tname == "Mock Bottom" and pt_white_ok is not None:
+                        base_rule = _compose_rule(base_rule, pt_white_ok)
+                    elif tname in ("Beckoning Mannequin", "Bathing Pool") and pt_swamp_ok is not None:
+                        base_rule = _compose_rule(base_rule, pt_swamp_ok)
+            if base_rule is not None:
+                location.access_rule = base_rule
             region.locations.append(location)
 
+        # SST_STORY entries 0x504BA103..0x504BA10A live inside Sun-Speckled Terrace caves
+        # (Cave001/002/004/005/033, CaveSP001, CaveVS000) rather than on the open surface.
+        sst_cave_map = {
+            0x504BA103: "Cave001",
+            0x504BA104: "Cave001",
+            0x504BA105: "Cave002",
+            0x504BA106: "Cave004",
+            0x504BA107: "Cave005",
+            0x504BA108: "Cave033",
+        }
+        dandori_mode = self.options.dandori_cave_keys.value
         for marker in self.active_story_markers():
-            region = cave_region(marker["group"]) if marker["group"].startswith("Cave") else regions[marker["area"]]
+            mid = marker["id"]
+            if marker["group"].startswith("Cave"):
+                region = cave_region(marker["group"])
+            elif mid in sst_cave_map and self.options.include_caves.value:
+                region = cave_region(sst_cave_map[mid])
+            else:
+                region = regions[marker["area"]]
             name = story_location_name(marker)
-            region.locations.append(Pikmin4Location(self.player, name, marker["id"], region))
+            loc = Pikmin4Location(self.player, name, mid, region)
+            s_rule = None
+            if mid == 0x504BA100:
+                s_rule = _any_of_rule((), ("Cave002",))
+            elif mid == 0x504BA101:
+                s_rule = _any_of_rule(("Ice Onion",), ("Cave001",))
+            elif mid == 0x504B9004:
+                # Area002 Yellow Onion: anti-cycle (never require Yellow Onion itself).
+                s_rule = arc_yellow_onion_spot_ok
+            elif mid == 0x504B9008:
+                # Area003 Blue Onion: anti-cycle (never require Blue Onion itself).
+                s_rule = ss_blue_onion_spot_ok
+            elif mid == 0x504B9018:
+                # Area010 Ice Onion inside Hydro Jelly: anti-cycle (never require Ice Onion itself).
+                s_rule = hh_ice_onion_spot_ok
+            elif mid == 0x504B9014:
+                # Area006 Wing Onion behind 3 poison spouts: anti-cycle (never require Wing Onion itself).
+                s_rule = pt_white_ok
+            elif mid == 0x504B9011:
+                # Area006 Leafling behind 3 poison spouts.
+                s_rule = pt_white_ok
+            elif mid == 0x504BA108 and self.options.oatchi_logic.value:
+                s_rule = lambda state: (
+                    state.has("Oatchi Rush", self.player)
+                    or state.has("Progressive Oatchi", self.player, 2)
+                )
+            elif mid == 0x504BA109:
+                if self.options.include_caves.value:
+                    if dandori_mode == 1:
+                        s_rule = lambda state: state.has(DANDORI_CHALLENGES_KEY, self.player)
+                    elif dandori_mode == 2:
+                        sp_key = dandori_cave_key("CaveSP001")
+                        s_rule = lambda state, k=sp_key: state.has(k, self.player)
+                    elif not self.options.individual_cave_keys.value:
+                        s_rule = lambda state: state.has(CAVE_ACCESS, self.player)
+            elif mid == 0x504BA10A:
+                if self.options.include_caves.value:
+                    if dandori_mode == 1:
+                        s_rule = lambda state: state.has(DANDORI_BATTLES_KEY, self.player)
+                    elif dandori_mode == 2:
+                        vs_key = dandori_cave_key("CaveVS000")
+                        s_rule = lambda state, k=vs_key: state.has(k, self.player)
+                    elif not self.options.individual_cave_keys.value:
+                        s_rule = lambda state: state.has(CAVE_ACCESS, self.player)
+            if s_rule is not None:
+                loc.access_rule = s_rule
+            region.locations.append(loc)
         for marker in self.active_exploration():
             region = cave_region(marker["group"]) if marker["group"].startswith("Cave") else regions[marker["area"]]
             region.locations.append(Pikmin4Location(self.player, exploration_location_name(marker), marker["id"], region))
@@ -488,6 +715,8 @@ class Pikmin4World(World):
                 "Cave027": ("wing",), "Cave031": ("purple",), "Cave032": ("purple",),
                 "Cave034": ("ice",), "Cave035": ("purple",),
             }
+            if self.options.oatchi_logic.value and marker["type"] == "breakable-pot":
+                req_oatchi = max(req_oatchi, 2)
             req_any_of: tuple[str, ...] = ()
             if self.options.onion_logic.value and gates_preserved:
                 cp = cave_candypops.get(marker["group"], ()) if mode == "cave" else ()
@@ -504,7 +733,7 @@ class Pikmin4World(World):
                     req_any_of = ("Ice Onion", "Wing Onion")
             if req_items or req_flarlic or req_oatchi or req_any_of:
                 reqs_tuple = tuple(sorted(req_items))
-                location.access_rule = (
+                rule = (
                     lambda state, reqs=reqs_tuple, fl=req_flarlic, oa=req_oatchi, any_of=req_any_of: (
                         (not reqs or state.has_all(reqs, self.player))
                         and (not fl or state.has("Flarlic", self.player, fl))
@@ -512,6 +741,18 @@ class Pikmin4World(World):
                         and (not any_of or any(state.has(it, self.player) for it in any_of))
                     )
                 )
+            else:
+                rule = None
+            if mode == "day":
+                pos = marker.get("position") or {}
+                px, py = float(pos.get("x", 0.0)), float(pos.get("y", 0.0))
+                area_sub_rule = _surface_coord_rule(marker.get("area", ""), px, py, marker.get("type", ""))
+                if area_sub_rule is not None:
+                    rule = _compose_rule(rule, area_sub_rule)
+                if marker["id"] == 0x50500303 and gh_water_ok is not None:
+                    rule = _compose_rule(rule, gh_water_ok)
+            if rule is not None:
+                location.access_rule = rule
             region.locations.append(location)
         if self.options.include_night.value:
             night_reqs = ("Russ Rescued", "Dingo Rescued", "Yonny Rescued", "Leafling Rescued", "Glow Pikmin")
@@ -604,6 +845,7 @@ class Pikmin4World(World):
                 "individual_cave_keys": bool(self.options.individual_cave_keys.value),
                 "cave_mode": (0 if not self.options.include_caves.value else
                               (2 if self.options.individual_cave_keys.value else 1)),
+                "dandori_cave_mode": int(self.options.dandori_cave_keys.value),
                 "randomize_onions": ("all_except_red", "all", "local")[self.options.randomize_onions.value],
                 "treasures": self.active_treasures(),
                 "story_markers": self.active_story_markers(),

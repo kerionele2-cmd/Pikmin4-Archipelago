@@ -11,7 +11,7 @@ from bridge import (goal_message, goal_reached, native_map_name, read_checks, wr
 
 
 class TestBridge(unittest.TestCase):
-    def test_native_catalog_avoids_ambiguous_locations(self):
+    def test_native_catalog_exports_all_locations(self):
         treasures = [
             {"id": 1, "map": "Area002", "treasure_id": "UNIQUE"},
             {"id": 2, "map": "Area002", "treasure_id": "SHARED"},
@@ -29,8 +29,19 @@ class TestBridge(unittest.TestCase):
             write_native_catalog(path, {"seed": "test", "team": 0, "slot": 1},
                                  {"treasures": treasures, "story_markers": story}, treasures, story)
             rows = path.read_text(encoding="utf-8").splitlines()[2:]
-            self.assertEqual(set(rows), {"T * UNIQUE 1", "T AREA002 SHARED 2",
-                                         "T CAVE001_F00 SHARED 3", "R CAVE001_F00 * 6"})
+            self.assertEqual(
+                set(rows),
+                {
+                    "T * UNIQUE 1",
+                    "T AREA002 SHARED 2",
+                    "T CAVE001_F00 SHARED 3",
+                    "T AREA003 DUP 4",
+                    "T AREA003 DUP 5",
+                    "R CAVE001_F00 * 6",
+                    "R AREA002 * 7",
+                    "R AREA002 * 8",
+                },
+            )
 
     def test_goal_conditions(self):
         received = [SimpleNamespace(item=10), SimpleNamespace(item=10), SimpleNamespace(item=20)]
@@ -61,24 +72,69 @@ class TestBridge(unittest.TestCase):
         self.assertIn("Shipwreck Tale", goal_message({"type": "olimar_shipwreck"}, lang="en").replace("\r\n", " "))
         self.assertIn("Louie", goal_message({"type": "defeat_louie"}, lang="en"))
 
-    def test_native_catalog_exports_creaturesanity(self):
+    def test_native_catalog_exports_world_checks(self):
         world_checks = {
             9001: {"category": "encounters", "map": "Cave001/Cave001_F01.json"},
             9002: {"category": "encounters", "map": "Area002/day.json", "position": {"x": -164.0, "y": 2382.5, "z": 86.5}},
-            9003: {"category": "discovery", "map": "Area002/day.json"},
+            9003: {"category": "breakables", "map": "Area002/day.json", "type": "breakable-pot", "position": {"x": 100.0, "y": 200.0}},
+            9004: {"category": "mechanisms", "map": "Area002/day.json", "type": "gate-dirt", "position": {"x": 300.0, "y": 400.0}},
+            9005: {"category": "discoveries", "map": "Area002/day.json", "type": "water-water", "position": {"x": -295.0, "y": 2580.0}},
+            9006: {"category": "unknown", "map": "Area002/day.json"},
         }
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "locations.native"
             write_native_catalog(
                 path,
                 {"seed": "test", "team": 0, "slot": 1},
-                {"treasures": [], "story_markers": [], "world_check_ids": [9001, 9002, 9003]},
+                {"treasures": [], "story_markers": [], "world_check_ids": [9001, 9002, 9003, 9004, 9005, 9006]},
                 [],
                 [],
                 world_checks_by_id=world_checks,
             )
             rows = path.read_text(encoding="utf-8").splitlines()[2:]
-            self.assertEqual(set(rows), {"C CAVE001_F01 * 9001", "C AREA002 * 9002 -164.0 2382.5"})
+            self.assertEqual(
+                set(rows),
+                {
+                    "C CAVE001_F01 * 9001",
+                    "C AREA002 * 9002 -164.0 2382.5",
+                    "B AREA002 breakable-pot 9003 100.0 200.0",
+                    "M AREA002 gate-dirt 9004 300.0 400.0",
+                    "D AREA002 water-water 9005 -295.0 2580.0",
+                },
+            )
+
+    def test_native_catalog_exports_duplicate_treasures_and_multi_rescues(self):
+        all_treasures = [
+            {"id": 1001, "map": "Area002", "treasure_id": "OTACHERRY", "position": {"x": 1842.0, "y": 491.0}},
+            {"id": 1002, "map": "Area002", "treasure_id": "OTACHERRY", "position": {"x": 1783.0, "y": 617.0}},
+            {"id": 1003, "map": "Area002", "treasure_id": "OTABOAT", "position": {"x": -1706.8, "y": 272.9}},
+        ]
+        all_story = [
+            {"id": 2001, "map": "Area002/day.json", "kind": "leafling", "position": {"x": 743.2, "y": 641.2}},
+            {"id": 2002, "map": "Area002/day.json", "kind": "leafling", "position": {"x": 2950.9, "y": 131.4}},
+            {"id": 2003, "map": "Cave001/Cave001_F00.json", "kind": "castaway"},
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "locations.native"
+            write_native_catalog(
+                path,
+                {"seed": "test", "team": 0, "slot": 1},
+                {"treasures": all_treasures, "story_markers": all_story},
+                all_treasures,
+                all_story,
+            )
+            rows = path.read_text(encoding="utf-8").splitlines()[2:]
+            self.assertEqual(
+                set(rows),
+                {
+                    "T AREA002 OTACHERRY 1001 1842.0 491.0",
+                    "T AREA002 OTACHERRY 1002 1783.0 617.0",
+                    "T * OTABOAT 1003",
+                    "R AREA002 * 2001 743.2 641.2",
+                    "R AREA002 * 2002 2950.9 131.4",
+                    "R CAVE001_F00 * 2003",
+                },
+            )
 
     def test_native_treasure_items_three_columns(self):
         with tempfile.TemporaryDirectory() as folder:

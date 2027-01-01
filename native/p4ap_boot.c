@@ -204,7 +204,9 @@ int p4ap_icon_layout(int sw, int sh, int *x, int *y, int *w, int *h) {
 /* Native Pikmin 4-style ("¡Diario actualizado!") toast banner for received AP items.
  * Rendered purely via gfx_present.c's safe overlay panel — zero Unreal calls. */
 #define P4AP_TOAST_MAX 4
-#define P4AP_TOAST_LIFE 115u /* ~3.8s at 30fps */
+#define P4AP_TOAST_LIFE_MS 3500u /* exactly 3.5s regardless of framerate */
+#define P4AP_TOAST_FADE_IN_MS 220u
+#define P4AP_TOAST_FADE_OUT_MS 420u
 #define P4AP_TOAST_PW 118
 #define P4AP_TOAST_PH 24
 
@@ -212,7 +214,7 @@ typedef struct {
     int flags;
     char item[52];
     char sender[36];
-    uint64_t born;
+    uint64_t born_ms;
 } P4APToast;
 
 static P4APToast p4ap_toasts[P4AP_TOAST_MAX];
@@ -220,11 +222,19 @@ static int p4ap_toast_count;
 static int64_t p4ap_toast_cursor = -1;
 static uint64_t p4ap_toast_last_poll;
 static float p4ap_toast_scale = 1.0f;
-static uint64_t p4ap_toast_frame;
+static uint64_t p4ap_toast_now_ms;
 
 #ifdef _WIN32
 #include <windows.h>
 #include <mmsystem.h>
+static uint64_t p4ap_now_ms(void) { return (uint64_t)GetTickCount64(); }
+#else
+#include <time.h>
+static uint64_t p4ap_now_ms(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000u + (uint64_t)ts.tv_nsec / 1000000u;
+}
 #endif
 
 static double p4ap_note_tone(double t, double freq, double decay, double attack, double h2, double h3) {
@@ -496,7 +506,7 @@ static void p4ap_toast_poll(uint64_t present) {
         t->item[sizeof t->item - 1] = 0;
         strncpy(t->sender, p3, sizeof t->sender - 1);
         t->sender[sizeof t->sender - 1] = 0;
-        t->born = present;
+        t->born_ms = p4ap_now_ms();
         pushed = 1;
         last_flags = flags;
     }
@@ -508,12 +518,13 @@ static void p4ap_toast_poll(uint64_t present) {
 int p4ap_toast_layout(int sw, int sh, int *x, int *y, int *w, int *h) {
     if (sw <= 0 || sh <= 0) return 0;
     uint64_t present = rt_presents();
-    p4ap_toast_frame = present;
+    uint64_t now_ms = p4ap_now_ms();
+    p4ap_toast_now_ms = now_ms;
     p4ap_toast_poll(present);
     /* Drop expired banners. */
     int keep = 0;
     for (int i = 0; i < p4ap_toast_count; ++i) {
-        if (present - p4ap_toasts[i].born < P4AP_TOAST_LIFE) {
+        if (now_ms >= p4ap_toasts[i].born_ms && (now_ms - p4ap_toasts[i].born_ms) < P4AP_TOAST_LIFE_MS) {
             if (keep != i) p4ap_toasts[keep] = p4ap_toasts[i];
             ++keep;
         }
@@ -533,11 +544,11 @@ int p4ap_toast_layout(int sw, int sh, int *x, int *y, int *w, int *h) {
 
 void p4ap_toast_paint(uint8_t *pixels, int w, int h, int bgra) {
     if (w <= 0 || h <= 0 || !p4ap_toast_count) return;
-    uint64_t present = p4ap_toast_frame;
+    uint64_t now_ms = p4ap_toast_now_ms;
     Canvas cv = {pixels, w, h, p4ap_toast_scale, bgra, P4AP_TOAST_PW};
     if (!pixels) {
-        /* Signature includes active toast count, text, and coarse anim step. */
-        ui_text_ex(&cv, (float)(present / 2u), 0, p4ap_toasts[p4ap_toast_count - 1].item, UI_WHITE, UI_FONT_SMALL);
+        /* Signature includes active toast count, text, and ~30Hz anim step. */
+        ui_text_ex(&cv, (float)(now_ms / 33u), 0, p4ap_toasts[p4ap_toast_count - 1].item, UI_WHITE, UI_FONT_SMALL);
         ui_text_ex(&cv, (float)p4ap_toast_count, 0, p4ap_toasts[0].item, UI_WHITE, UI_FONT_SMALL);
         return;
     }
@@ -546,17 +557,17 @@ void p4ap_toast_paint(uint8_t *pixels, int w, int h, int bgra) {
     if (row_h <= 0) return;
     for (int i = 0; i < p4ap_toast_count; ++i) {
         const P4APToast *t = &p4ap_toasts[i];
-        uint64_t age = present >= t->born ? (present - t->born) : 0u;
+        uint64_t age = now_ms >= t->born_ms ? (now_ms - t->born_ms) : 0u;
         float alpha = 1.0f;
-        if (age < 9u) {
-            float u = (float)age / 9.0f;
+        if (age < P4AP_TOAST_FADE_IN_MS) {
+            float u = (float)age / (float)P4AP_TOAST_FADE_IN_MS;
             alpha = u * u * (3.0f - 2.0f * u);
-        } else if (age > P4AP_TOAST_LIFE - 16u) {
-            float u = (float)(P4AP_TOAST_LIFE - age) / 16.0f;
+        } else if (age > P4AP_TOAST_LIFE_MS - P4AP_TOAST_FADE_OUT_MS) {
+            float u = (float)(P4AP_TOAST_LIFE_MS - age) / (float)P4AP_TOAST_FADE_OUT_MS;
             alpha = u > 0.0f ? u * u * (3.0f - 2.0f * u) : 0.0f;
         }
         if (alpha <= 0.01f) continue;
-        int slide = (age < 9u) ? (int)((1.0f - alpha) * (float)(w / 5)) : 0;
+        int slide = (age < P4AP_TOAST_FADE_IN_MS) ? (int)((1.0f - alpha) * (float)(w / 5)) : 0;
         int y0 = i * row_h + 2;
         int y1 = (i + 1) * row_h - 3;
         if (y1 <= y0) continue;
@@ -1284,7 +1295,7 @@ typedef struct {
     char type;
 } P4Location;
 
-static P4Location p4_locations[4096];
+static P4Location p4_locations[8192];
 static size_t p4_location_count;
 static char p4_location_session[4096];
 
@@ -1386,6 +1397,45 @@ static int64_t p4ap_pick_creature_location(
     return chosen;
 }
 
+static int64_t p4ap_pick_location_by_pos(
+    const char *journal, const char *session, char kind, const char *level, const char *name,
+    int allow_global, int *used_pos, float *out_dist
+) {
+    if (used_pos) *used_pos = 0;
+    if (out_dist) *out_dist = -1.0f;
+    int have_pos = (p4_player_has_pos && level && level[0] && !strcmp(p4_player_lvl, level));
+    int64_t best_id = 0, fallback_id = 0;
+    float best_d2 = 1e30f;
+    for (size_t j = 0; j < p4_location_count; ++j) {
+        P4Location *row = &p4_locations[j];
+        if (row->type != kind) continue;
+        if (!strcmp(row->level, "*")) {
+            if (!allow_global) continue;
+            if (strcmp(row->name, "*") && (!name || strcmp(row->name, name))) continue;
+        } else {
+            if (!level || strcmp(row->level, level)) continue;
+            if (strcmp(row->name, "*") && (!name || strcmp(row->name, name))) continue;
+        }
+        if (p4ap_has_check(journal, session, row->id)) continue;
+        if (!fallback_id) fallback_id = row->id;
+        if (have_pos && row->has_pos) {
+            float dx = row->x - p4_player_x;
+            float dy = row->y - p4_player_y;
+            float d2 = dx * dx + dy * dy;
+            if (d2 < best_d2) {
+                best_d2 = d2;
+                best_id = row->id;
+            }
+        }
+    }
+    if (best_id) {
+        if (used_pos) *used_pos = 1;
+        if (out_dist) *out_dist = __builtin_sqrtf(best_d2);
+        return best_id;
+    }
+    return fallback_id;
+}
+
 static int p4ap_load_locations(const char *dir, const char *session) {
     char path[4096], line[8192], header[8192];
     FILE *file;
@@ -1405,7 +1455,8 @@ static int p4ap_load_locations(const char *dir, const char *session) {
         int parsed = sscanf(line, " %c %31s %63s %lld %f %f", &row.type, row.level, row.name, &id, &px, &py);
         if (count == sizeof p4_locations / sizeof p4_locations[0] ||
             (parsed != 4 && parsed != 6) ||
-            (row.type != 'T' && row.type != 'R' && row.type != 'C' && row.type != 'S') || id <= 0) goto fail;
+            (row.type != 'T' && row.type != 'R' && row.type != 'C' && row.type != 'S' &&
+             row.type != 'B' && row.type != 'M' && row.type != 'D') || id <= 0) goto fail;
         row.id = id;
         if (parsed == 6) {
             row.x = px;
@@ -1517,7 +1568,6 @@ static void p4ap_observe_collect_history(uint64_t controller) {
      * rather than count (otherwise observation permanently stalls at count=10). */
     int same_save = save == last_save && !strcmp(session, last_session) &&
                     last_total >= 0 && total >= last_total;
-    int same_level = same_save && level[0] && !strcmp(level, last_level);
     int prev_level_ok = same_save && last_level[0];
     delta = same_save ? (total - last_total) : count;
     if (delta < 0) delta = 0;
@@ -1550,22 +1600,21 @@ static void p4ap_observe_collect_history(uint64_t controller) {
                 }
             }
         } else if (kind) {
-            for (size_t j = 0; j < p4_location_count; ++j) {
-                P4Location *row = &p4_locations[j];
-                if (row->type != kind) continue;
-                if (!strcmp(row->level, "*")) {
-                    if (kind != 'T' || strcmp(row->name, name)) continue;
-                } else {
-                    int lvl_match = (same_level && !strcmp(row->level, level)) ||
-                                    (prev_level_ok && !strcmp(row->level, last_level)) ||
-                                    (same_save && level[0] && !strcmp(row->level, level));
-                    if (!lvl_match || (kind == 'T' && strcmp(row->name, name))) continue;
-                }
-                if (!p4ap_record_check(dir, journal, session, row->id, 0)) return;
-                matched_loc = row->id;
-                rt_log("p4ap: observed %c %s in %s (prev %s total=%d count=%d) -> %lld",
-                       kind, name, level, last_level, total, count, (long long)row->id);
-                break;
+            const char *match_lvl = (same_save && level[0]) ? level : (prev_level_ok ? last_level : "");
+            int allow_global = (kind == 'T');
+            int used_pos = 0;
+            float dist = -1.0f;
+            int64_t picked = p4ap_pick_location_by_pos(journal, session, kind, match_lvl, name,
+                                                       allow_global, &used_pos, &dist);
+            if (!picked && kind == 'T' && prev_level_ok && strcmp(match_lvl, last_level)) {
+                picked = p4ap_pick_location_by_pos(journal, session, kind, last_level, name,
+                                                   0, &used_pos, &dist);
+            }
+            if (picked) {
+                if (!p4ap_record_check(dir, journal, session, picked, 0)) return;
+                matched_loc = picked;
+                rt_log("p4ap: observed %c %s in %s (prev %s total=%d count=%d pos=%d dist=%.0f) -> %lld",
+                       kind, name, level, last_level, total, count, used_pos, dist, (long long)picked);
             }
         }
         if (same_save && !matched_loc && (type == 0 || type == 1 || type == 3)) {
@@ -1609,6 +1658,10 @@ static void p4ap_observe_collect_history(uint64_t controller) {
 #define P4_SPARK_MGR_ROOT 0x93c1090u
 #define P4_ITEM_CAVE_ACCESS 0x504B4006
 #define P4_ITEM_CAVE_KEY_BASE 0x504B4100
+#define P4_ITEM_DANDORI_SP_BASE 0x504B4500
+#define P4_ITEM_DANDORI_VS_BASE 0x504B4520
+#define P4_ITEM_DANDORI_SP_GROUP 0x504B4540
+#define P4_ITEM_DANDORI_VS_GROUP 0x504B4541
 #define P4_ITEM_FLARLIC 0x504B4207
 #define P4_ITEM_RUSS_RESCUED 0x504B4208
 #define P4_ITEM_DINGO_RESCUED 0x504B4209
@@ -2792,6 +2845,7 @@ static void p4ap_grant_received_treasures(Cpu *c) {
 #define P4_SAVE_PIECES_NUM      0xad8u
 #define P4_SAVE_TSUYU_NUM       0xae8u
 #define P4_ADD_PIECES           0x212af00u
+#define P4_ADD_PIECES_NOTIFY    0x1caa270u
 #define P4_GET_BAG_ITEM         0x212d790u
 #define P4_SET_BAG_ITEM         0x212d770u
 #define P4_ITEM_FILLER_BASE     0x504B4400
@@ -2934,15 +2988,32 @@ static void p4ap_grant_received_fillers(Cpu *c, uint64_t controller) {
                 int32_t prev = *(const int32_t *)(uintptr_t)(pdata + 4u);
                 uint64_t saved_x[9];
                 __uint128_t saved_v[8];
+                uint64_t spark_mgr = mem_guest_readable(p4_main + 0x93c1090u, 8u)
+                    ? p4_read64(p4_main + 0x93c1090u) : 0;
+                uint64_t gmgr = mem_guest_readable(p4_main + 0x93d1bc8u, 8u)
+                    ? p4_read64(p4_main + 0x93d1bc8u) : 0;
+                int can_notify = spark_mgr && gmgr &&
+                                 mem_guest_readable(gmgr + 0x560u, 8u) && p4_read64(gmgr + 0x560u) &&
+                                 mem_guest_readable(root + 0x430u, 8u) && p4_read64(root + 0x430u);
+                uint64_t show_hud = (can_notify && mem_guest_readable(spark_mgr + 0xa58u, 8u) &&
+                                     p4_read64(spark_mgr + 0xa58u)) ? 1ull : 0ull;
                 memcpy(saved_x, c->x, sizeof saved_x);
                 memcpy(saved_v, c->v, sizeof saved_v);
-                int32_t next = (int32_t)rt_call(c, p4_main + P4_ADD_PIECES, 4, save,
-                                                (uint64_t)(uint32_t)kFillers[fi].amount,
-                                                1ull, (uint64_t)(uint32_t)kFillers[fi].max_count);
+                int32_t next;
+                if (can_notify) {
+                    next = (int32_t)rt_call(c, p4_main + P4_ADD_PIECES_NOTIFY, 6, spark_mgr,
+                                            (uint64_t)(uint32_t)kFillers[fi].amount,
+                                            1ull /* Copper */, 0ull, show_hud, 0ull);
+                } else {
+                    next = (int32_t)rt_call(c, p4_main + P4_ADD_PIECES, 4, save,
+                                            (uint64_t)(uint32_t)kFillers[fi].amount,
+                                            1ull, (uint64_t)(uint32_t)kFillers[fi].max_count);
+                }
                 memcpy(c->x, saved_x, sizeof saved_x);
                 memcpy(c->v, saved_v, sizeof saved_v);
-                rt_log("p4ap: granted filler %s -> Raw Material=%d->%d (lvl=%s tick=%d copper idx=%lld)",
-                       kFillers[fi].label, prev, next, p4_current_level, live_ticks, (long long)p4_items[i].index);
+                rt_log("p4ap: granted filler %s -> Raw Material=%d->%d (lvl=%s tick=%d notify=%d hud=%llu idx=%lld)",
+                       kFillers[fi].label, prev, next, p4_current_level, live_ticks,
+                       can_notify, (unsigned long long)show_hud, (long long)p4_items[i].index);
             } else {
                 break;
             }
@@ -2982,6 +3053,7 @@ static void p4ap_grant_received_fillers(Cpu *c, uint64_t controller) {
 static void p4ap_area_flush_dirty(Cpu *c);
 static void p4ap_mark_creatures_for_pod(uint64_t controller);
 static void p4ap_gate_cave_portals(uint64_t controller);
+static void p4ap_observe_world_checks(uint64_t controller);
 
 static int32_t p4ap_find_prop_offset(uint64_t obj, const char *prop_name) {
     if (!obj || !prop_name || !mem_guest_readable(obj + 0x10u, 8u)) return -1;
@@ -3116,14 +3188,30 @@ static void p4ap_publish_player_pos(Cpu *c, uint64_t controller) {
     last_lvl[sizeof last_lvl - 1] = 0;
 }
 
+static int p4ap_mission_pak_present(void) {
+    if (getenv("P4AP_PAK_PATCH") != NULL) return 1;
+    const char *map_dir = getenv("P4AP_MAP_DIR");
+    if (map_dir && *map_dir) {
+        char p[4096];
+        int n = snprintf(p, sizeof p, "%s/mission.pak", map_dir);
+        if (n > 0 && (size_t)n < sizeof p) {
+            FILE *f = fopen(p, "rb");
+            if (f) { fclose(f); return 1; }
+        }
+    }
+    return 0;
+}
+
 static void p4_controller_tick(Cpu *c) {
     static unsigned frames;
     static int pak_baked = -1;
-    if (pak_baked < 0) pak_baked = getenv("P4AP_PAK_PATCH") != NULL;
+    static unsigned pak_recheck;
+    if (pak_baked < 0) pak_baked = p4ap_mission_pak_present();
     ++frames;
     p4ap_area_flush_dirty(c);
-    if (!pak_baked && (frames % 4) == 0) {
-        p4ap_fast_scan_mission_text(c, 1);
+    if (!pak_baked && (frames % 120) == 0) {
+        if (++pak_recheck <= 8)
+            p4ap_fast_scan_mission_text(c, 1);
     }
     if ((frames % 15) == 0) {
         p4ap_publish_player_pos(c, c->x[0]);
@@ -3131,6 +3219,7 @@ static void p4_controller_tick(Cpu *c) {
     if ((frames % 30) == 0) {
         p4ap_mark_creatures_for_pod(c->x[0]);
         p4ap_gate_cave_portals(c->x[0]);
+        p4ap_observe_world_checks(c->x[0]);
         p4ap_observe_save_layout();
         p4ap_observe_collect_history(c->x[0]);
         p4_apply_area_passes(c);
@@ -3303,18 +3392,21 @@ static void p4ap_give_treasure_hook(Cpu *c) {
         }
         if (p4ap_read_items(dir, session, sizeof session, NULL, 0, &item_count) || item_count) {
             if (session[0] && p4ap_load_locations(dir, session)) {
-                for (size_t j = 0; j < p4_location_count; ++j) {
-                    P4Location *row = &p4_locations[j];
-                    if (row->type != 'T' || strcmp(row->name, name) != 0) continue;
+                int used_pos = 0;
+                float dist = -1.0f;
+                int64_t picked = p4ap_pick_location_by_pos(journal ? journal : "", session, 'T',
+                                                           p4_current_level, name, 1, &used_pos, &dist);
+                if (picked) {
                     matched = 1;
-                    if (journal) p4ap_record_check(dir, journal, session, row->id, 0);
-                    rt_log("p4ap: GiveTreasure %s (arg1=%u arg2=%u) -> loc=%lld%s",
-                           name, (unsigned)c->x[1], (unsigned)c->x[2],
-                           (long long)row->id, shuffle ? " [BLOCKED]" : "");
-                    p4ap_treasure_log("pickup %s arg1=%u arg2=%u loc=%lld%s",
-                                      name, (unsigned)c->x[1], (unsigned)c->x[2],
-                                      (long long)row->id, shuffle ? " [BLOCKED]" : "");
-                    break;
+                    if (journal) p4ap_record_check(dir, journal, session, picked, 0);
+                    rt_log("p4ap: GiveTreasure %s in %s (arg1=%u arg2=%u pos=%d dist=%.0f) -> loc=%lld%s",
+                           name, p4_current_level[0] ? p4_current_level : "?",
+                           (unsigned)c->x[1], (unsigned)c->x[2], used_pos, dist,
+                           (long long)picked, shuffle ? " [BLOCKED]" : "");
+                    p4ap_treasure_log("pickup %s lvl=%s arg1=%u arg2=%u loc=%lld%s",
+                                      name, p4_current_level[0] ? p4_current_level : "?",
+                                      (unsigned)c->x[1], (unsigned)c->x[2],
+                                      (long long)picked, shuffle ? " [BLOCKED]" : "");
                 }
             }
         }
@@ -3606,22 +3698,43 @@ static void p4ap_mark_creatures_for_pod(uint64_t controller) {
     }
 }
 
-static int p4ap_read_cave_mode(const char *dir) {
+static int p4ap_read_cave_mode(const char *dir, int *out_dandori_mode) {
     static int cached_mode = 0;
+    static int cached_dandori = 0;
     static unsigned check_tick = 0;
-    if (!dir || !*dir) return 0;
-    if ((check_tick++ % 4) != 0 && cached_mode >= 0) return cached_mode;
+    if (!dir || !*dir) {
+        if (out_dandori_mode) *out_dandori_mode = 0;
+        return 0;
+    }
+    if ((check_tick++ % 4) != 0) {
+        if (out_dandori_mode) *out_dandori_mode = cached_dandori;
+        return cached_mode;
+    }
     char path[4096], line[64];
     int n = snprintf(path, sizeof path, "%s/cave-mode.native", dir);
-    if (n < 0 || (size_t)n >= sizeof path) return cached_mode;
+    if (n < 0 || (size_t)n >= sizeof path) {
+        if (out_dandori_mode) *out_dandori_mode = cached_dandori;
+        return cached_mode;
+    }
     FILE *f = fopen(path, "rb");
-    if (!f) { cached_mode = 0; return 0; }
+    if (!f) {
+        cached_mode = 0;
+        cached_dandori = 0;
+        if (out_dandori_mode) *out_dandori_mode = 0;
+        return 0;
+    }
     int ok = fgets(line, sizeof line, f) && !strncmp(line, "P4CV1", 5) &&
              fgets(line, sizeof line, f);
-    int mode = 0;
-    if (ok && sscanf(line, "%d", &mode) == 1 && mode >= 0 && mode <= 2)
+    int mode = 0, dmode = 0;
+    if (ok && sscanf(line, "%d", &mode) == 1 && mode >= 0 && mode <= 2) {
         cached_mode = mode;
+        if (fgets(line, sizeof line, f) && sscanf(line, "%d", &dmode) == 1 && dmode >= 0 && dmode <= 2)
+            cached_dandori = dmode;
+        else
+            cached_dandori = 0;
+    }
     fclose(f);
+    if (out_dandori_mode) *out_dandori_mode = cached_dandori;
     return cached_mode;
 }
 
@@ -3651,19 +3764,37 @@ static int p4ap_find_bool_prop(uint64_t obj, const char *prop_name, int32_t *out
     return 0;
 }
 
-static int p4ap_parse_cave_num(const char *s) {
+static int p4ap_parse_cave_ref(const char *s, int *out_kind, int *out_num) {
+    /* out_kind: 0 = blue exploration cave (CaveNNN),
+     *           1 = gray Dandori Challenge (CaveSPNNN),
+     *           2 = orange Dandori Battle (CaveVSNNN). */
     if (!s) return 0;
     for (const char *p = s; *p; ++p) {
         if ((p[0] == 'C' || p[0] == 'c') && (p[1] == 'a' || p[1] == 'A') &&
-            (p[2] == 'v' || p[2] == 'V') && (p[3] == 'e' || p[3] == 'E') &&
-            p[4] >= '0' && p[4] <= '9') {
-            int val = 0;
+            (p[2] == 'v' || p[2] == 'V') && (p[3] == 'e' || p[3] == 'E')) {
             const char *q = p + 4;
-            while (*q >= '0' && *q <= '9' && val < 1000) {
-                val = val * 10 + (*q - '0');
-                ++q;
+            int kind = 0;
+            if ((q[0] == 'S' || q[0] == 's') && (q[1] == 'P' || q[1] == 'p')) {
+                kind = 1;
+                q += 2;
+            } else if ((q[0] == 'V' || q[0] == 'v') && (q[1] == 'S' || q[1] == 's')) {
+                kind = 2;
+                q += 2;
             }
-            if (val >= 1 && val <= 99) return val;
+            if (q[0] >= '0' && q[0] <= '9') {
+                int val = 0;
+                while (*q >= '0' && *q <= '9' && val < 1000) {
+                    val = val * 10 + (*q - '0');
+                    ++q;
+                }
+                if ((kind == 0 && val >= 1 && val <= 99) ||
+                    (kind == 1 && val >= 1 && val <= 31) ||
+                    (kind == 2 && val >= 0 && val <= 31)) {
+                    if (out_kind) *out_kind = kind;
+                    if (out_num) *out_num = val;
+                    return 1;
+                }
+            }
         }
     }
     return 0;
@@ -3672,34 +3803,47 @@ static int p4ap_parse_cave_num(const char *s) {
 static void p4ap_gate_cave_portals(uint64_t controller) {
     /* Physical cave-key gating on surface areas (AREA001..AREA010).
      * Walks UWorld->Levels -> ULevel::Actors incrementally (zero frame spikes)
-     * to find GMadoriRuins_C cave entrances (skipping GMadoriRuinsForExit_C),
-     * resolves the destination CaveNNN from PortalTrigger+0x248 (FName), and
-     * enforces PortalTriggerComponent's native lock flags:
-     *   +0x2b2 bDisablePortalMoveUntilCleared (blocks f_7001b23c90 & f_7001b23e60)
-     *   +0x318 interaction-disabled flag (skips prompt in main_0171.c:5010)
-     *   +0x338 portal-enabled flag (f_7001b23c90 returns FALSE when 0) */
+     * to find GMadoriRuins_C (blue), GMadoriPoko_C (gray), and GMadoriArena_C
+     * (orange) cave entrances (skipping GMadoriRuinsForExit_C), resolves the
+     * destination CaveNNN / CaveSPNNN / CaveVSNNN from each class's own
+     * PortalTrigger+0x248 (FName), and enforces PortalTriggerComponent's
+     * native lock flags: +0x2b2, +0x318, and +0x338. */
     const char *dir = getenv("P4AP_BRIDGE_DIR");
     if (!dir || !controller || !p4_current_level[0]) return;
     if (strncmp(p4_current_level, "AREA", 4) != 0) return;
-    int cave_mode = p4ap_read_cave_mode(dir);
+    int dandori_mode = 0;
+    int cave_mode = p4ap_read_cave_mode(dir, &dandori_mode);
     static char dbg_lvl[32];
-    if (strcmp(dbg_lvl, p4_current_level) != 0) {
+    static int dbg_cm = -1, dbg_dm = -1;
+    if (strcmp(dbg_lvl, p4_current_level) != 0 || dbg_cm != cave_mode || dbg_dm != dandori_mode) {
         strncpy(dbg_lvl, p4_current_level, sizeof dbg_lvl - 1);
         dbg_lvl[sizeof dbg_lvl - 1] = 0;
-        rt_log("p4ap-cave: entering lvl=%s cave_mode=%d", p4_current_level, cave_mode);
+        dbg_cm = cave_mode;
+        dbg_dm = dandori_mode;
+        rt_log("p4ap-cave: entering lvl=%s cave_mode=%d dandori_mode=%d",
+               p4_current_level, cave_mode, dandori_mode);
     }
-    if (cave_mode == 0) return;
+    if (cave_mode == 0 && dandori_mode == 0) return;
     char session[4096] = {0};
     size_t item_count = 0;
     if (!p4ap_read_items_cached(dir, session, sizeof session, p4_items, P4_ITEM_LIMIT, &item_count) || !session[0])
         return;
 
-    int has_global_key = 0;
+    int has_global_key = 0, has_sp_group = 0, has_vs_group = 0;
     uint64_t key_mask = 0; /* bits 1..63 for Cave001..Cave063 */
+    uint32_t sp_mask = 0;  /* bits 1..31 for CaveSP001..CaveSP031 */
+    uint32_t vs_mask = 0;  /* bits 0..31 for CaveVS000..CaveVS031 */
     for (size_t i = 0; i < item_count; ++i) {
-        if (p4_items[i].item == P4_ITEM_CAVE_ACCESS) has_global_key = 1;
-        else if (p4_items[i].item > P4_ITEM_CAVE_KEY_BASE && p4_items[i].item <= P4_ITEM_CAVE_KEY_BASE + 63)
-            key_mask |= 1ull << (unsigned)(p4_items[i].item - P4_ITEM_CAVE_KEY_BASE);
+        int64_t iid = p4_items[i].item;
+        if (iid == P4_ITEM_CAVE_ACCESS) has_global_key = 1;
+        else if (iid == P4_ITEM_DANDORI_SP_GROUP) has_sp_group = 1;
+        else if (iid == P4_ITEM_DANDORI_VS_GROUP) has_vs_group = 1;
+        else if (iid > P4_ITEM_CAVE_KEY_BASE && iid <= P4_ITEM_CAVE_KEY_BASE + 63)
+            key_mask |= 1ull << (unsigned)(iid - P4_ITEM_CAVE_KEY_BASE);
+        else if (iid > P4_ITEM_DANDORI_SP_BASE && iid <= P4_ITEM_DANDORI_SP_BASE + 31)
+            sp_mask |= 1u << (unsigned)(iid - P4_ITEM_DANDORI_SP_BASE);
+        else if (iid >= P4_ITEM_DANDORI_VS_BASE && iid < P4_ITEM_DANDORI_VS_BASE + 32)
+            vs_mask |= 1u << (unsigned)(iid - P4_ITEM_DANDORI_VS_BASE);
     }
 
     static char cached_lvl[32];
@@ -3707,12 +3851,18 @@ static void p4ap_gate_cave_portals(uint64_t controller) {
     static int32_t cached_an[64];
     static unsigned cached_lv_count;
     static uint64_t cached_portals[32];
+    static int32_t cached_trig_off[32];
+    static int cached_cave_kind[32];
     static int cached_cave_num[32];
     static int8_t cached_locked_state[32];
     static uint8_t cached_saved_flags[32];
     static uint8_t cached_orig_2b2[32], cached_orig_318[32], cached_orig_338[32];
+    static uint64_t orig_world;
+    static uint64_t orig_actors[64];
+    static uint8_t orig_2b2_map[64], orig_318_map[64], orig_338_map[64];
+    static unsigned orig_actor_count;
     static unsigned cached_portal_count;
-    static int32_t off_levels = -2, off_actors = -2, off_trigger = -2, off_root = -2, off_loc = -2, off_sublevel = -2;
+    static int32_t off_levels = -2, off_actors = -2, off_root = -2, off_loc = -2;
     static int32_t off_disable_clr = -2;
 
     if (strcmp(cached_lvl, p4_current_level) != 0) {
@@ -3727,6 +3877,10 @@ static void p4ap_gate_cave_portals(uint64_t controller) {
     if (!ctrl_level || !mem_guest_readable(ctrl_level + 0x20u, 8u)) return;
     uint64_t world = p4_read64(ctrl_level + 0x20u);
     if (!world || !mem_guest_readable(world + 0x10u, 8u)) return;
+    if (world != orig_world) {
+        orig_world = world;
+        orig_actor_count = 0;
+    }
     if (off_levels == -2) {
         off_levels = p4ap_find_prop_offset(world, "Levels");
         if (off_levels < 0) off_levels = 0x138;
@@ -3771,8 +3925,12 @@ static void p4ap_gate_cave_portals(uint64_t controller) {
                 if (mem_guest_readable(actor + 0x22cu, 4u))
                     p4_name(*(const uint32_t *)(uintptr_t)(actor + 0x22cu), tag22c, sizeof tag22c);
                 int is_portal = ((strstr(cname, "GMadoriRuins") != NULL ||
+                                  strstr(cname, "GMadoriArena") != NULL ||
+                                  strstr(cname, "GMadoriPoko") != NULL ||
                                   strstr(cname, "GMadoriBase") != NULL ||
-                                  !strcmp(tag22c, "MADORIRUINS")) &&
+                                  !strcmp(tag22c, "MADORIRUINS") ||
+                                  !strcmp(tag22c, "MADORIARENA") ||
+                                  !strcmp(tag22c, "MADORIPOKO")) &&
                                  strstr(cname, "ForExit") == NULL);
                 if (!is_portal) continue;
                 int dup = 0;
@@ -3784,13 +3942,10 @@ static void p4ap_gate_cave_portals(uint64_t controller) {
                     p4_name(*(const uint32_t *)(uintptr_t)(actor + 0x18u), aname, sizeof aname);
                 if (mem_guest_readable(actor + 0x234u, 4u))
                     p4_name(*(const uint32_t *)(uintptr_t)(actor + 0x234u), tag234, sizeof tag234);
-                if (off_sublevel == -2) {
-                    off_sublevel = p4ap_find_prop_offset(actor, "SubLevelName");
-                    if (off_sublevel < 0) off_sublevel = 0x2924;
-                }
+                int32_t actor_sublevel_off = p4ap_find_prop_offset(actor, "SubLevelName");
                 char sublvl[96] = {0};
-                if (off_sublevel >= 0 && mem_guest_readable(actor + (uint64_t)off_sublevel, 4u))
-                    p4_name(*(const uint32_t *)(uintptr_t)(actor + (uint64_t)off_sublevel), sublvl, sizeof sublvl);
+                if (actor_sublevel_off >= 0 && mem_guest_readable(actor + (uint64_t)actor_sublevel_off, 4u))
+                    p4_name(*(const uint32_t *)(uintptr_t)(actor + (uint64_t)actor_sublevel_off), sublvl, sizeof sublvl);
                 float px = 0.0f, py = 0.0f;
                 if (off_root == -2) {
                     off_root = p4ap_find_prop_offset(actor, "RootComponent");
@@ -3809,17 +3964,14 @@ static void p4ap_gate_cave_portals(uint64_t controller) {
                         }
                     }
                 }
-                if (off_trigger == -2) off_trigger = p4ap_find_prop_offset(actor, "PortalTrigger");
-                uint64_t trig = (off_trigger >= 0 && mem_guest_readable(actor + (uint64_t)off_trigger, 8u))
-                    ? p4_read64(actor + (uint64_t)off_trigger) : 0;
+                int32_t actor_trig_off = p4ap_find_prop_offset(actor, "PortalTrigger");
+                uint64_t trig = (actor_trig_off >= 0 && mem_guest_readable(actor + (uint64_t)actor_trig_off, 8u))
+                    ? p4_read64(actor + (uint64_t)actor_trig_off) : 0;
                 char dest[96] = {0};
                 uint8_t ptype = 0, f2b2 = 0, f318 = 0, f338 = 0, f33e = 0;
-                int32_t pnum = 0, topnum = 0;
                 if (trig && mem_guest_readable(trig + 0x241u, 0x100u)) {
                     ptype = *(const uint8_t *)(uintptr_t)(trig + 0x241u);
-                    pnum = *(const int32_t *)(uintptr_t)(trig + 0x244u);
                     p4_name(*(const uint32_t *)(uintptr_t)(trig + 0x248u), dest, sizeof dest);
-                    topnum = *(const int32_t *)(uintptr_t)(trig + 0x258u);
                     if (off_disable_clr == -2) {
                         off_disable_clr = p4ap_find_prop_offset(trig, "bDisablePortalMoveUntilCleared");
                         if (off_disable_clr < 0) off_disable_clr = 0x2b2;
@@ -3829,23 +3981,27 @@ static void p4ap_gate_cave_portals(uint64_t controller) {
                     f338 = *(const uint8_t *)(uintptr_t)(trig + 0x338u);
                     f33e = *(const uint8_t *)(uintptr_t)(trig + 0x33eu);
                 }
-                int cnum = p4ap_parse_cave_num(dest);
-                if (!cnum) cnum = p4ap_parse_cave_num(sublvl);
-                if (!cnum) cnum = p4ap_parse_cave_num(aname);
-                if (!cnum) cnum = p4ap_parse_cave_num(tag22c);
-                if (!cnum) cnum = p4ap_parse_cave_num(tag234);
+                int ckind = 0, cnum = 0;
+                int parsed_ref = p4ap_parse_cave_ref(dest, &ckind, &cnum);
+                if (!parsed_ref) parsed_ref = p4ap_parse_cave_ref(sublvl, &ckind, &cnum);
+                if (!parsed_ref) parsed_ref = p4ap_parse_cave_ref(aname, &ckind, &cnum);
+                if (!parsed_ref) parsed_ref = p4ap_parse_cave_ref(tag22c, &ckind, &cnum);
+                if (!parsed_ref) parsed_ref = p4ap_parse_cave_ref(tag234, &ckind, &cnum);
+                if (!parsed_ref) { ckind = 0; cnum = -1; }
                 unsigned slot = cached_portal_count++;
                 cached_portals[slot] = actor;
+                cached_trig_off[slot] = actor_trig_off;
+                cached_cave_kind[slot] = ckind;
                 cached_cave_num[slot] = cnum;
                 cached_locked_state[slot] = -1;
                 cached_saved_flags[slot] = 0u;
                 cached_orig_2b2[slot] = f2b2;
                 cached_orig_318[slot] = f318;
                 cached_orig_338[slot] = f338;
-                rt_log("p4ap-cave: found %s dest=%s cave=%d pos=(%.0f,%.0f) ptype=%u pnum=%d topnum=%d b2=%u 318=%u 338=%u 33e=%u mode=%d",
-                       cname, dest[0] ? dest : "?", cnum, px, py,
-                       (unsigned)ptype, pnum, topnum,
-                       (unsigned)f2b2, (unsigned)f318, (unsigned)f338, (unsigned)f33e, cave_mode);
+                rt_log("p4ap-cave: found %s trig_off=0x%x dest=%s kind=%d num=%d pos=(%.0f,%.0f) ptype=%u b2=%u 318=%u 338=%u 33e=%u cm=%d dm=%d",
+                       cname, (unsigned)actor_trig_off, dest[0] ? dest : "?", ckind, cnum, px, py,
+                       (unsigned)ptype, (unsigned)f2b2, (unsigned)f318, (unsigned)f338, (unsigned)f33e,
+                       cave_mode, dandori_mode);
             }
         }
         if (next_lv_count < 64) {
@@ -3861,14 +4017,28 @@ static void p4ap_gate_cave_portals(uint64_t controller) {
     for (unsigned pi = 0; pi < cached_portal_count; ++pi) {
         uint64_t actor = cached_portals[pi];
         if (!actor || !mem_guest_readable(actor + 0x10u, 8u)) continue;
+        int ckind = cached_cave_kind[pi];
         int cnum = cached_cave_num[pi];
-        if (cave_mode == 2 && cnum <= 0) continue;
-        int unlocked = has_global_key;
-        if (!unlocked && cave_mode == 2 && cnum >= 1 && cnum <= 63)
-            unlocked = (key_mask & (1ull << (unsigned)cnum)) != 0;
+        int unlocked = 1;
+        if (ckind == 0) {
+            if (cave_mode == 1) unlocked = has_global_key;
+            else if (cave_mode == 2 && cnum >= 1 && cnum <= 63)
+                unlocked = has_global_key || ((key_mask & (1ull << (unsigned)cnum)) != 0);
+        } else if (ckind == 1) {
+            if (dandori_mode == 1) unlocked = has_sp_group;
+            else if (dandori_mode == 2 && cnum >= 1 && cnum <= 31)
+                unlocked = has_sp_group || ((sp_mask & (1u << (unsigned)cnum)) != 0);
+            else if (cave_mode == 1) unlocked = has_global_key;
+        } else if (ckind == 2) {
+            if (dandori_mode == 1) unlocked = has_vs_group;
+            else if (dandori_mode == 2 && cnum >= 0 && cnum <= 31)
+                unlocked = has_vs_group || ((vs_mask & (1u << (unsigned)cnum)) != 0);
+            else if (cave_mode == 1) unlocked = has_global_key;
+        }
         int want_locked = unlocked ? 0 : 1;
-        uint64_t trig = (off_trigger >= 0 && mem_guest_readable(actor + (uint64_t)off_trigger, 8u))
-            ? p4_read64(actor + (uint64_t)off_trigger) : 0;
+        int32_t toff = cached_trig_off[pi];
+        uint64_t trig = (toff >= 0 && mem_guest_readable(actor + (uint64_t)toff, 8u))
+            ? p4_read64(actor + (uint64_t)toff) : 0;
         if (!trig || !mem_guest_readable(trig + 0x2b2u, 0x90u)) continue;
         if (off_disable_clr == -2) {
             off_disable_clr = p4ap_find_prop_offset(trig, "bDisablePortalMoveUntilCleared");
@@ -3878,9 +4048,28 @@ static void p4ap_gate_cave_portals(uint64_t controller) {
         uint8_t *p318 = (uint8_t *)(uintptr_t)(trig + 0x318u);
         uint8_t *p338 = (uint8_t *)(uintptr_t)(trig + 0x338u);
         if (!cached_saved_flags[pi]) {
-            cached_orig_2b2[pi] = *p2b2;
-            cached_orig_318[pi] = *p318;
-            cached_orig_338[pi] = *p338;
+            int found_orig = 0;
+            for (unsigned oi = 0; oi < orig_actor_count; ++oi) {
+                if (orig_actors[oi] == actor) {
+                    cached_orig_2b2[pi] = orig_2b2_map[oi];
+                    cached_orig_318[pi] = orig_318_map[oi];
+                    cached_orig_338[pi] = orig_338_map[oi];
+                    found_orig = 1;
+                    break;
+                }
+            }
+            if (!found_orig) {
+                cached_orig_2b2[pi] = *p2b2;
+                cached_orig_318[pi] = *p318;
+                cached_orig_338[pi] = *p338;
+                if (orig_actor_count < 64) {
+                    unsigned oi = orig_actor_count++;
+                    orig_actors[oi] = actor;
+                    orig_2b2_map[oi] = *p2b2;
+                    orig_318_map[oi] = *p318;
+                    orig_338_map[oi] = *p338;
+                }
+            }
             cached_saved_flags[pi] = 1u;
         }
         if (want_locked) {
@@ -3901,11 +4090,421 @@ static void p4ap_gate_cave_portals(uint64_t controller) {
         }
         if (cached_locked_state[pi] != want_locked) {
             cached_locked_state[pi] = (int8_t)want_locked;
-            rt_log("p4ap-cave: %s portal idx=%u cave=%d (2b2=%u->%u 318=%u->%u 338=%u->%u)",
-                   want_locked ? "LOCKED" : "UNLOCKED", pi, cnum,
+            rt_log("p4ap-cave: %s portal idx=%u kind=%d cave=%d (2b2=%u->%u 318=%u->%u 338=%u->%u)",
+                   want_locked ? "LOCKED" : "UNLOCKED", pi, ckind, cnum,
                    (unsigned)cached_orig_2b2[pi], (unsigned)*p2b2,
                    (unsigned)cached_orig_318[pi], (unsigned)*p318,
                    (unsigned)cached_orig_338[pi], (unsigned)*p338);
+        }
+    }
+}
+
+static int p4ap_wc_class_matches(const char *mtype, const char *cname) {
+    if (!mtype || !mtype[0] || !cname || !cname[0]) return 0;
+    if (!strcmp(mtype, "breakable-pot")) return strstr(cname, "CrackPot") != NULL || strstr(cname, "CrackPlanter") != NULL;
+    if (!strcmp(mtype, "breakable-mound")) return strstr(cname, "Excavation") != NULL;
+    if (!strcmp(mtype, "breakable-egg")) return strstr(cname, "Egg") != NULL;
+    if (!strcmp(mtype, "breakable-crystal")) return strstr(cname, "Crystal") != NULL;
+    if (!strcmp(mtype, "breakable-straw")) return strstr(cname, "Straw") != NULL;
+    if (!strcmp(mtype, "breakable-hydrojelly")) return strstr(cname, "CrushJelly") != NULL;
+    if (!strcmp(mtype, "breakable-icebox")) return strstr(cname, "IceBox") != NULL;
+    if (!strcmp(mtype, "breakable-kingcapnormal")) return strstr(cname, "GMush") != NULL;
+    if (!strcmp(mtype, "breakable-kingcappoison")) return strstr(cname, "PoisonMush") != NULL;
+    if (!strcmp(mtype, "breakable-spotcapnormal")) return strstr(cname, "Komush") != NULL && strstr(cname, "Poison") == NULL;
+    if (!strcmp(mtype, "breakable-spotcappoison")) return strstr(cname, "PoisonKomush") != NULL;
+    if (!strcmp(mtype, "pile-glowpellets")) return strstr(cname, "HikariStation") != NULL;
+    if (!strcmp(mtype, "pile-materials")) return strstr(cname, "BridgeStation") != NULL || strstr(cname, "KinkaiStation") != NULL;
+    if (!strcmp(mtype, "gate-dirt")) return strstr(cname, "VarGateSoft") != NULL;
+    if (!strcmp(mtype, "gate-electric")) return strstr(cname, "VarGateDenki") != NULL;
+    if (!strcmp(mtype, "gate-bomb")) return strstr(cname, "VarGateBomb") != NULL;
+    if (!strcmp(mtype, "gate-ice")) return strstr(cname, "VarGateIce") != NULL;
+    if (!strcmp(mtype, "gate-crystal")) return strstr(cname, "VarGateCrystal") != NULL;
+    if (!strcmp(mtype, "gate-numbered")) return strstr(cname, "Gate") != NULL;
+    if (!strcmp(mtype, "structure-bridge")) return strstr(cname, "BridgeFlexible") != NULL;
+    if (!strcmp(mtype, "structure-wall")) return strstr(cname, "WallFlexible") != NULL;
+    if (!strcmp(mtype, "structure-slope")) return strstr(cname, "Slope") != NULL;
+    if (!strcmp(mtype, "structure-valve")) return strstr(cname, "Valve") != NULL;
+    if (!strncmp(mtype, "shortcut-pushbag", 16) || !strncmp(mtype, "shortcut-squashbag", 18))
+        return strstr(cname, "YBox") != NULL || strstr(cname, "PaperBag") != NULL || strstr(cname, "DownWall") != NULL;
+    if (!strncmp(mtype, "shortcut-pushbox", 16))
+        return strstr(cname, "YBox") != NULL || strstr(cname, "PushBox") != NULL || strstr(cname, "NarrowSpace") != NULL;
+    if (!strcmp(mtype, "shortcut-root")) return strstr(cname, "PullNekko") != NULL;
+    if (!strncmp(mtype, "shortcut-string", 15)) return strstr(cname, "String") != NULL || strstr(cname, "Rope") != NULL;
+    if (!strncmp(mtype, "shortcut-clipboard", 18)) return strstr(cname, "HandleBoard") != NULL;
+    if (!strncmp(mtype, "switchable-fence", 16)) return strstr(cname, "TriggerDoor") != NULL || strstr(cname, "Fence") != NULL;
+    if (!strcmp(mtype, "switchable-drain")) return strstr(cname, "Mizunuki") != NULL;
+    if (!strncmp(mtype, "switchable-", 11) && strstr(mtype, "switch") != NULL) return strstr(cname, "Switch") != NULL;
+    if (!strcmp(mtype, "switchable-fan")) return strstr(cname, "Circulator") != NULL;
+    if (!strcmp(mtype, "switchable-conveyor")) return strstr(cname, "Conveyor") != NULL;
+    if (!strncmp(mtype, "firepit-", 8))
+        return strstr(cname, "Konro") != NULL || strstr(cname, "Burning") != NULL ||
+               strstr(cname, "FireFloor") != NULL || strstr(cname, "Charcoal") != NULL;
+    if (!strncmp(mtype, "tunnel-", 7))
+        return strstr(cname, "Tunnel") != NULL || strstr(cname, "WarpCarry") != NULL || strstr(cname, "HappyDoor") != NULL;
+    if (!strcmp(mtype, "ridable-geyser")) return strstr(cname, "Geyser") != NULL;
+    if (!strcmp(mtype, "ridable-movefloor")) return strstr(cname, "MoveFloor") != NULL;
+    if (!strcmp(mtype, "ridable-zipline")) return strstr(cname, "Zipline") != NULL;
+    if (!strncmp(mtype, "candypop-", 9)) return strstr(cname, "Pongashi") != NULL;
+    return 0;
+}
+
+static int p4ap_wc_is_passive_mech(const char *mtype) {
+    if (!mtype) return 0;
+    return !strncmp(mtype, "ridable-", 8) ||
+           !strncmp(mtype, "tunnel-", 7) ||
+           !strncmp(mtype, "candypop-", 9);
+}
+
+typedef struct {
+    size_t loc_idx;
+    uint64_t actor;
+    uint64_t cls_ptr;
+    char cls[64];
+    float init_x, init_y;
+    int32_t hidden_off;
+    uint8_t hidden_byte;
+    uint8_t hidden_mask;
+    uint8_t init_hidden;
+    int32_t state_off;
+    uint8_t state_byte;
+    uint8_t state_mask;
+    uint8_t init_state;
+    int32_t count_off;
+    int32_t init_count;
+    int32_t life_off;
+    float init_life;
+    uint8_t snapshot_done;
+    uint8_t checked;
+} P4WCTrack;
+
+static void p4ap_observe_world_checks(uint64_t controller) {
+    static int32_t off_levels = -2, off_actors = -2, off_root = -2, off_loc = -2;
+    static char cached_lvl[32];
+    static char cached_wc_session[4096];
+    static int cached_has_bmd;
+    static uint8_t wc_checked[8192];
+    static uint64_t cached_world;
+    static unsigned lvl_ticks;
+    static uint64_t cached_lv[64];
+    static int32_t cached_an[64];
+    static unsigned cached_lv_count;
+    static P4WCTrack tracked[512];
+    static unsigned tracked_count;
+    static size_t level_bm_idx[512];
+    static unsigned level_bm_count;
+    static size_t level_d_idx[512];
+    static unsigned level_d_count;
+    static unsigned wc_log_n;
+    static int wc_log_all = -1;
+    static const char *const state_props[] = {
+        "bIsOpen", "bIsOpened", "bIsComplete", "bIsBuild",
+        "bIsWorked", "bIsBurn", "bIsLit", "bIsActive",
+        "bIsSwitchOn", "bIsDestroyed",
+    };
+
+    if (!p4_main || !controller || !p4_current_level[0] || !p4_location_count) return;
+    const char *dir = getenv("P4AP_BRIDGE_DIR");
+    const char *journal = getenv("P4AP_JOURNAL_DIR");
+    if (!dir || !journal) return;
+
+    if (strcmp(cached_wc_session, p4_location_session) != 0) {
+        strncpy(cached_wc_session, p4_location_session, sizeof cached_wc_session - 1);
+        cached_wc_session[sizeof cached_wc_session - 1] = 0;
+        memset(wc_checked, 0, sizeof wc_checked);
+        cached_has_bmd = 0;
+        for (size_t i = 0; i < p4_location_count; ++i) {
+            char t = p4_locations[i].type;
+            if (t == 'B' || t == 'M' || t == 'D') { cached_has_bmd = 1; break; }
+        }
+        tracked_count = 0;
+        cached_lv_count = 0;
+    }
+    if (!cached_has_bmd) return;
+
+    if (wc_log_all < 0) {
+        const char *e = getenv("P4AP_LOG_WORLD_CHECKS");
+        wc_log_all = (e && !strcmp(e, "1")) ? 1 : 0;
+    }
+
+    char session[4096] = {0};
+    size_t item_count = 0;
+    if (!p4ap_read_items_cached(dir, session, sizeof session, NULL, 0, &item_count) && !item_count) return;
+    if (!session[0] || !p4ap_load_locations(dir, session)) return;
+
+    if (!mem_guest_readable(controller + 0x20u, 8u)) return;
+    uint64_t ctrl_level = p4_read64(controller + 0x20u);
+    if (!ctrl_level || !mem_guest_readable(ctrl_level + 0x20u, 8u)) return;
+    uint64_t world = p4_read64(ctrl_level + 0x20u);
+    if (!world || !mem_guest_readable(world + 0x10u, 8u)) return;
+
+    if (strcmp(cached_lvl, p4_current_level) != 0 || world != cached_world) {
+        strncpy(cached_lvl, p4_current_level, sizeof cached_lvl - 1);
+        cached_lvl[sizeof cached_lvl - 1] = 0;
+        cached_world = world;
+        lvl_ticks = 0;
+        cached_lv_count = 0;
+        tracked_count = 0;
+        level_bm_count = 0;
+        level_d_count = 0;
+        for (size_t i = 0; i < p4_location_count; ++i) {
+            if (wc_checked[i]) continue;
+            const P4Location *row = &p4_locations[i];
+            if (!row->has_pos || strcmp(row->level, p4_current_level) != 0) continue;
+            if ((row->type == 'B' || row->type == 'M') && level_bm_count < 512)
+                level_bm_idx[level_bm_count++] = i;
+            else if (row->type == 'D' && level_d_count < 512)
+                level_d_idx[level_d_count++] = i;
+        }
+    }
+    ++lvl_ticks;
+
+    /* 1. Discoveries (proximity-based within active level; pre-filtered per level). */
+    if (lvl_ticks >= 3 && level_d_count && p4_player_has_pos && !strcmp(p4_player_lvl, p4_current_level)) {
+        for (unsigned di = 0; di < level_d_count; ++di) {
+            size_t i = level_d_idx[di];
+            if (wc_checked[i]) continue;
+            const P4Location *row = &p4_locations[i];
+            float dx = row->x - p4_player_x;
+            float dy = row->y - p4_player_y;
+            float rad = !strncmp(row->name, "cave-", 5) ? 260.0f : 420.0f;
+            if (dx * dx + dy * dy <= rad * rad) {
+                if (p4ap_has_check(journal, session, row->id)) {
+                    wc_checked[i] = 1u;
+                    continue;
+                }
+                if (p4ap_record_check(dir, journal, session, row->id, 0)) {
+                    wc_checked[i] = 1u;
+                    if (wc_log_all || wc_log_n < 48) {
+                        ++wc_log_n;
+                        rt_log("p4ap-wc: D %s in %s pos=(%.0f,%.0f) -> %lld",
+                               row->name, p4_current_level, p4_player_x, p4_player_y, (long long)row->id);
+                    }
+                }
+            }
+        }
+    }
+
+    if (!level_bm_count) return;
+
+    /* 2. Collect level list & incrementally bind B (breakables) / M (mechanisms) actors. */
+    if (off_levels == -2) {
+        off_levels = p4ap_find_prop_offset(world, "Levels");
+        if (off_levels < 0) off_levels = 0x138;
+    }
+    uint64_t level_list[64];
+    unsigned level_count = 0;
+    if (off_levels >= 0 && mem_guest_readable(world + (uint64_t)off_levels, 16u)) {
+        uint64_t ldata = p4_read64(world + (uint64_t)off_levels);
+        int32_t lnum = *(const int32_t *)(uintptr_t)(world + (uint64_t)off_levels + 8u);
+        int32_t lmax = *(const int32_t *)(uintptr_t)(world + (uint64_t)off_levels + 12u);
+        if (ldata && lnum > 0 && lnum <= lmax && lmax <= 512 &&
+            mem_guest_readable(ldata, (uint64_t)lnum * 8u)) {
+            for (int32_t i = 0; i < lnum && level_count < 64; ++i) {
+                uint64_t lv = p4_read64(ldata + (uint64_t)i * 8u);
+                if (lv) level_list[level_count++] = lv;
+            }
+        }
+    }
+    if (level_count == 0) level_list[level_count++] = ctrl_level;
+    if (off_actors == -2) off_actors = 0x98;
+
+    unsigned total_actors = 0;
+    uint64_t next_lv[64];
+    int32_t next_an[64];
+    unsigned next_lv_count = 0;
+    for (unsigned li = 0; li < level_count; ++li) {
+        uint64_t lv = level_list[li];
+        if (!mem_guest_readable(lv + (uint64_t)off_actors, 16u)) continue;
+        uint64_t ad = p4_read64(lv + (uint64_t)off_actors);
+        int32_t an = *(const int32_t *)(uintptr_t)(lv + (uint64_t)off_actors + 8u);
+        int32_t am = *(const int32_t *)(uintptr_t)(lv + (uint64_t)off_actors + 12u);
+        if (!ad || an <= 0 || an > am || am > 16384) continue;
+        total_actors += (unsigned)an;
+        int32_t start = 0;
+        for (unsigned ci = 0; ci < cached_lv_count; ++ci) {
+            if (cached_lv[ci] == lv) { start = cached_an[ci]; break; }
+        }
+        if (an > start && tracked_count < 512 && mem_guest_readable(ad, (uint64_t)an * 8u)) {
+            for (int32_t ai = start; ai < an && tracked_count < 512; ++ai) {
+                uint64_t actor = p4_read64(ad + (uint64_t)ai * 8u);
+                if (!actor || !mem_guest_readable(actor + 0x10u, 8u)) continue;
+                char cname[64] = {0};
+                if (!p4ap_object_class_name(actor, cname, sizeof cname) || !cname[0]) continue;
+                if (off_root == -2) {
+                    off_root = p4ap_find_prop_offset(actor, "RootComponent");
+                    if (off_root < 0) off_root = 0x130;
+                }
+                if (off_root < 0 || !mem_guest_readable(actor + (uint64_t)off_root, 8u)) continue;
+                uint64_t rc = p4_read64(actor + (uint64_t)off_root);
+                if (!rc) continue;
+                if (off_loc == -2) {
+                    off_loc = p4ap_find_prop_offset(rc, "RelativeLocation");
+                    if (off_loc < 0) off_loc = 0x11c;
+                }
+                if (off_loc < 0 || !mem_guest_readable(rc + (uint64_t)off_loc, 8u)) continue;
+                const float *loc = (const float *)(uintptr_t)(rc + (uint64_t)off_loc);
+                float ax = loc[0], ay = loc[1];
+                if (ax < -100000.0f || ax > 100000.0f || ay < -100000.0f || ay > 100000.0f) continue;
+
+                size_t best_li = (size_t)-1;
+                float best_d2 = 280.0f * 280.0f;
+                for (unsigned bi = 0; bi < level_bm_count; ++bi) {
+                    size_t j = level_bm_idx[bi];
+                    if (wc_checked[j]) continue;
+                    const P4Location *row = &p4_locations[j];
+                    if (!p4ap_wc_class_matches(row->name, cname)) continue;
+                    float dx = row->x - ax;
+                    float dy = row->y - ay;
+                    float d2 = dx * dx + dy * dy;
+                    if (d2 >= best_d2) continue;
+                    int already = 0;
+                    for (unsigned ti = 0; ti < tracked_count; ++ti) {
+                        if (tracked[ti].loc_idx == j || tracked[ti].actor == actor) { already = 1; break; }
+                    }
+                    if (already) continue;
+                    if (p4ap_has_check(journal, session, row->id)) { wc_checked[j] = 1u; continue; }
+                    best_d2 = d2;
+                    best_li = j;
+                }
+                if (best_li != (size_t)-1) {
+                    P4WCTrack *tr = &tracked[tracked_count++];
+                    memset(tr, 0, sizeof *tr);
+                    tr->loc_idx = best_li;
+                    tr->actor = actor;
+                    tr->cls_ptr = p4_read64(actor + 0x10u);
+                    strncpy(tr->cls, cname, sizeof tr->cls - 1);
+                    tr->init_x = ax;
+                    tr->init_y = ay;
+                    tr->hidden_off = -1;
+                    tr->state_off = -1;
+                    tr->count_off = -1;
+                    tr->life_off = -1;
+                }
+            }
+        }
+        if (next_lv_count < 64) {
+            next_lv[next_lv_count] = lv;
+            next_an[next_lv_count] = an;
+            ++next_lv_count;
+        }
+    }
+    memcpy(cached_lv, next_lv, next_lv_count * sizeof cached_lv[0]);
+    memcpy(cached_an, next_an, next_lv_count * sizeof cached_an[0]);
+    cached_lv_count = next_lv_count;
+
+    if (lvl_ticks < 3 || !tracked_count) return;
+
+    /* 3. Snapshot settled baseline & detect break / harvest / activation events. */
+    for (unsigned ti = 0; ti < tracked_count; ++ti) {
+        P4WCTrack *tr = &tracked[ti];
+        if (tr->checked) continue;
+        const P4Location *row = &p4_locations[tr->loc_idx];
+        if (wc_checked[tr->loc_idx]) {
+            tr->checked = 1u;
+            continue;
+        }
+        uint64_t actor = tr->actor;
+        int valid = actor && mem_guest_readable(actor + 0x10u, 8u) &&
+                    p4_read64(actor + 0x10u) == tr->cls_ptr;
+
+        if (!tr->snapshot_done) {
+            if (!valid) { tr->checked = 1u; continue; }
+            int32_t hoff = 0;
+            uint8_t hbyte = 0, hmask = 0;
+            if (p4ap_find_bool_prop(actor, "bHidden", &hoff, &hbyte, &hmask) &&
+                mem_guest_readable(actor + (uint64_t)hoff + (uint64_t)hbyte, 1u)) {
+                tr->hidden_off = hoff;
+                tr->hidden_byte = hbyte;
+                tr->hidden_mask = hmask;
+                tr->init_hidden = (*(const uint8_t *)(uintptr_t)(actor + (uint64_t)hoff + (uint64_t)hbyte) & hmask) ? 1u : 0u;
+            }
+            if (row->type == 'M') {
+                for (unsigned si = 0; si < sizeof state_props / sizeof state_props[0]; ++si) {
+                    int32_t soff = 0;
+                    uint8_t sbyte = 0, smask = 0;
+                    if (p4ap_find_bool_prop(actor, state_props[si], &soff, &sbyte, &smask) &&
+                        mem_guest_readable(actor + (uint64_t)soff + (uint64_t)sbyte, 1u)) {
+                        tr->state_off = soff;
+                        tr->state_byte = sbyte;
+                        tr->state_mask = smask;
+                        tr->init_state = (*(const uint8_t *)(uintptr_t)(actor + (uint64_t)soff + (uint64_t)sbyte) & smask) ? 1u : 0u;
+                        break;
+                    }
+                }
+            }
+            int32_t coff = p4ap_find_prop_offset(actor, "PieceNum");
+            if (coff < 0) coff = p4ap_find_prop_offset(actor, "RemainNum");
+            if (coff >= 0 && mem_guest_readable(actor + (uint64_t)coff, 4u)) {
+                tr->count_off = coff;
+                tr->init_count = *(const int32_t *)(uintptr_t)(actor + (uint64_t)coff);
+            }
+            int32_t loff = p4ap_find_prop_offset(actor, "Life");
+            if (loff >= 0 && mem_guest_readable(actor + (uint64_t)loff, 4u)) {
+                float lv = *(const float *)(uintptr_t)(actor + (uint64_t)loff);
+                if (lv > 0.0f && lv < 1e7f) {
+                    tr->life_off = loff;
+                    tr->init_life = lv;
+                }
+            }
+            tr->snapshot_done = 1u;
+            continue;
+        }
+
+        const char *reason = NULL;
+        if (!valid) {
+            if (total_actors > 20 && p4_player_has_pos && !strcmp(p4_player_lvl, p4_current_level)) {
+                float dx = tr->init_x - p4_player_x;
+                float dy = tr->init_y - p4_player_y;
+                if (dx * dx + dy * dy <= 2800.0f * 2800.0f) reason = "destroyed";
+            }
+        } else {
+            if (tr->hidden_off >= 0 && tr->init_hidden == 0u) {
+                uint64_t haddr = actor + (uint64_t)tr->hidden_off + (uint64_t)tr->hidden_byte;
+                if (mem_guest_readable(haddr, 1u) && (*(const uint8_t *)(uintptr_t)haddr & tr->hidden_mask) != 0u)
+                    reason = "hidden";
+            }
+            if (!reason && tr->life_off >= 0 && mem_guest_readable(actor + (uint64_t)tr->life_off, 4u)) {
+                float lv = *(const float *)(uintptr_t)(actor + (uint64_t)tr->life_off);
+                if (tr->init_life > 0.0f && lv <= 0.0f) reason = "life0";
+            }
+            if (!reason && tr->count_off >= 0 && mem_guest_readable(actor + (uint64_t)tr->count_off, 4u)) {
+                int32_t cv = *(const int32_t *)(uintptr_t)(actor + (uint64_t)tr->count_off);
+                if (cv < tr->init_count) reason = "count_drop";
+            }
+            if (!reason && row->type == 'M' && tr->state_off >= 0) {
+                uint64_t saddr = actor + (uint64_t)tr->state_off + (uint64_t)tr->state_byte;
+                if (mem_guest_readable(saddr, 1u)) {
+                    uint8_t sv = (*(const uint8_t *)(uintptr_t)saddr & tr->state_mask) ? 1u : 0u;
+                    if (sv != tr->init_state) reason = "state_flip";
+                }
+            }
+            if (!reason && row->type == 'M' && off_root >= 0 && off_loc >= 0 &&
+                mem_guest_readable(actor + (uint64_t)off_root, 8u)) {
+                uint64_t rc = p4_read64(actor + (uint64_t)off_root);
+                if (rc && mem_guest_readable(rc + (uint64_t)off_loc, 8u)) {
+                    const float *loc = (const float *)(uintptr_t)(rc + (uint64_t)off_loc);
+                    float dx = loc[0] - tr->init_x;
+                    float dy = loc[1] - tr->init_y;
+                    if (dx * dx + dy * dy > 60.0f * 60.0f) reason = "moved";
+                }
+            }
+            if (!reason && row->type == 'M' && p4ap_wc_is_passive_mech(row->name) &&
+                p4_player_has_pos && !strcmp(p4_player_lvl, p4_current_level)) {
+                float dx = tr->init_x - p4_player_x;
+                float dy = tr->init_y - p4_player_y;
+                if (dx * dx + dy * dy <= 180.0f * 180.0f) reason = "proximity";
+            }
+        }
+        if (reason) {
+            if (p4ap_record_check(dir, journal, session, row->id, 0)) {
+                tr->checked = 1u;
+                wc_checked[tr->loc_idx] = 1u;
+                if (wc_log_all || wc_log_n < 48) {
+                    ++wc_log_n;
+                    rt_log("p4ap-wc: %c %s (%s) in %s reason=%s -> %lld",
+                           row->type, row->name, tr->cls, p4_current_level, reason, (long long)row->id);
+                }
+            }
         }
     }
 }
@@ -3923,22 +4522,23 @@ static void p4ap_give_rescue_hook(Cpu *c) {
     int got_name = p4_name((uint32_t)c->x[0], name, sizeof name);
     rt_log("p4ap: GiveRescue %s in %s", got_name ? name : "?", p4_current_level[0] ? p4_current_level : "?");
     if (dir && journal && p4_location_session[0] && p4_current_level[0]) {
-        for (size_t j = 0; j < p4_location_count; ++j) {
-            P4Location *row = &p4_locations[j];
-            if (row->type != 'R') continue;
-            if (strcmp(row->level, "*") && strcmp(row->level, p4_current_level)) continue;
-            if (strcmp(row->name, "*") && (!got_name || strcmp(row->name, name))) continue;
+        int used_pos = 0;
+        float dist = -1.0f;
+        int64_t picked = p4ap_pick_location_by_pos(journal, p4_location_session, 'R',
+                                                   p4_current_level, got_name ? name : "",
+                                                   0, &used_pos, &dist);
+        if (picked) {
             int already = 0;
             for (size_t s = 0; s < sent_rescue_count; ++s) {
-                if (sent_rescue_ids[s] == row->id) { already = 1; break; }
+                if (sent_rescue_ids[s] == picked) { already = 1; break; }
             }
-            if (already) continue;
-            if (sent_rescue_count < sizeof sent_rescue_ids / sizeof sent_rescue_ids[0])
-                sent_rescue_ids[sent_rescue_count++] = row->id;
-            p4ap_record_check(dir, journal, p4_location_session, row->id, 0);
-            rt_log("p4ap: GiveRescue check %s in %s -> loc=%lld",
-                   got_name ? name : "?", p4_current_level, (long long)row->id);
-            break;
+            if (!already) {
+                if (sent_rescue_count < sizeof sent_rescue_ids / sizeof sent_rescue_ids[0])
+                    sent_rescue_ids[sent_rescue_count++] = picked;
+                p4ap_record_check(dir, journal, p4_location_session, picked, 0);
+                rt_log("p4ap: GiveRescue check %s in %s (pos=%d dist=%.0f) -> loc=%lld",
+                       got_name ? name : "?", p4_current_level, used_pos, dist, (long long)picked);
+            }
         }
     }
     p4_give_rescue_original(c);
@@ -4208,6 +4808,10 @@ static void p4ap_area_icon_set_state_hook(Cpu *c) {
     uint64_t icon_w = c->x[0];
     uint32_t state = (uint32_t)c->x[1];
     if (!p4ap_area_icon_set_state_original) return;
+    if (!p4ap_area_active_widget || (p4_current_level[0] && strcmp(p4_current_level, "AREA500") != 0)) {
+        p4ap_area_icon_set_state_original(c);
+        return;
+    }
     if (icon_w && state != P4_AREA_LOCK_ICON) {
         for (int i = 1; i < P4_AREA_ROW_COUNT; ++i) {
             if (p4ap_locked_icon_w[i] == icon_w) {
@@ -4620,13 +5224,27 @@ static void p4ap_area_select_open_hook(Cpu *c) {
                   order[0], order[1], order[2], order[3], order[4], order[5]);
 }
 
+static void p4ap_area_clear_cache(void) {
+    memset(p4ap_locked_icon_w, 0, sizeof p4ap_locked_icon_w);
+    memset(p4ap_area_locked_row, 0, sizeof p4ap_area_locked_row);
+    p4ap_area_active_widget = 0;
+    __atomic_store_n(&p4ap_area_dirty_mask, 0u, __ATOMIC_RELEASE);
+}
+
 static void p4ap_area_flush_dirty(Cpu *c) {
     static unsigned flush_logs;
     unsigned mask = __atomic_exchange_n(&p4ap_area_dirty_mask, 0u, __ATOMIC_ACQ_REL);
     if (!mask) return;
+    if (p4_current_level[0] && strcmp(p4_current_level, "AREA500") != 0) {
+        p4ap_area_clear_cache();
+        return;
+    }
     uint64_t widget = p4ap_area_active_widget;
     if (!widget || !mem_guest_readable(widget, 0x700u) ||
-        *(const uint8_t *)(uintptr_t)(widget + 0x509u) != 0) return;
+        *(const uint8_t *)(uintptr_t)(widget + 0x509u) != 0) {
+        p4ap_area_clear_cache();
+        return;
+    }
     unsigned unlocked = 0;
     int spark_mode = 0;
     int32_t cur_spark = 0;
@@ -4671,7 +5289,7 @@ static void p4ap_area_select_input_hook(Cpu *c) {
     if (!p4ap_area_input_original) return;
     if (!ctrl || !mem_guest_readable(ctrl, 0xd0u)) {
         p4ap_area_input_original(c);
-    p4ap_area_flush_dirty(c);
+        p4ap_area_flush_dirty(c);
         return;
     }
     uint64_t widget = p4ap_resolve_weak(ctrl + 0xa0u);
@@ -4683,7 +5301,7 @@ static void p4ap_area_select_input_hook(Cpu *c) {
         *(const uint8_t *)(uintptr_t)(widget + 0x509u) != 0 ||
         !p4ap_area_get_state(&unlocked, order, &spark_mode, &cur_spark)) {
         p4ap_area_input_original(c);
-    p4ap_area_flush_dirty(c);
+        p4ap_area_flush_dirty(c);
         return;
     }
     uint8_t state = *(const uint8_t *)(uintptr_t)(ctrl + 0x80u);
@@ -4694,6 +5312,13 @@ static void p4ap_area_select_input_hook(Cpu *c) {
         rt_log("p4ap-area: blocked entering locked row %d (state=%u unlocked_mask=0x%x spark=%d/%d)",
                cur_idx, state, unlocked, cur_spark, p4ap_area_required_sparklium(cur_idx, spark_mode));
         c->x[0] = 1u;
+        return;
+    }
+    if ((state == 1 || state == 2) && !on_back && action == 22u) {
+        /* Accepting an unlocked area begins unloading AREA500; clear cached widget/row
+         * pointers immediately so neither icon_w->SetState nor flush_dirty touch freed UI. */
+        p4ap_area_clear_cache();
+        p4ap_area_input_original(c);
         return;
     }
     if (state == 1 && !on_back && (action == 0u || action == 1u) &&
@@ -4722,6 +5347,11 @@ static void p4ap_area_select_input_hook(Cpu *c) {
             c->x[0] = 1u;
             return;
         }
+    }
+    if ((state == 1 || state == 2) && on_back && action == 22u) {
+        p4ap_area_clear_cache();
+        p4ap_area_input_original(c);
+        return;
     }
     p4ap_area_input_original(c);
     p4ap_area_flush_dirty(c);

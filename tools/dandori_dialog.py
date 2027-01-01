@@ -11,6 +11,7 @@ AP_FIELDS = (
     ("area_order", "Area Order", ("vanilla", "shuffle_later", "shuffle_all")),
     ("include_caves", "Include Caves", None),
     ("individual_cave_keys", "Individual Cave Keys", None),
+    ("dandori_cave_keys", "Dandori Challenge & Battle Keys", ("off", "grouped", "individual")),
     ("include_olimar", "Olimar's Tale Treasures", None),
     ("include_command_post", "Rescue Command Post", None),
     ("include_night", "Night Expeditions", None),

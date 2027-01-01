@@ -179,37 +179,54 @@ def write_native_catalog(path: Path, session: dict, slot: dict, all_treasures, a
                 name, levels = match
                 if not level and len(levels) == 1:
                     level = levels[0]
-        treasures.append((level, name, t["id"]))
-    counts = Counter((level, name) for level, name, _ in treasures if level and name)
-    global_counts = Counter(name for level, name, _ in treasures if level and name)
-    rescues = [(native_map_name(t.get("map", "")), t["id"]) for t in all_story
+        treasures.append((level, name, t["id"], t.get("position")))
+    counts = Counter((level, name) for level, name, _, _ in treasures if level and name)
+    global_counts = Counter(name for level, name, _, _ in treasures if level and name)
+    rescues = [(native_map_name(t.get("map", "")), t["id"], t.get("position")) for t in all_story
                if t.get("kind") in ("castaway", "leafling")]
-    rescue_counts = Counter(level for level, _ in rescues if level)
     active_treasures = {t["id"] for t in slot.get("treasures", [])}
     active_story = {t["id"] for t in slot.get("story_markers", [])}
     rows = ["P4LOC1", json.dumps(session, ensure_ascii=True, separators=(",", ":"))]
-    for level, name, location in treasures:
+    for level, name, location, pos in treasures:
         if location not in active_treasures or not level or not re.fullmatch(r"[A-Z0-9_]+", name):
             continue
         if global_counts[name] == 1:
             rows.append(f"T * {name} {location}")
         elif counts[level, name] == 1:
             rows.append(f"T {level} {name} {location}")
-    for level, location in rescues:
-        if level and location in active_story and rescue_counts[level] == 1:
-            rows.append(f"R {level} * {location}")
+        elif isinstance(pos, dict) and isinstance(pos.get("x"), (int, float)) and isinstance(pos.get("y"), (int, float)):
+            rows.append(f"T {level} {name} {location} {float(pos['x']):.1f} {float(pos['y']):.1f}")
+        else:
+            rows.append(f"T {level} {name} {location}")
+    for level, location, pos in rescues:
+        if level and location in active_story:
+            if isinstance(pos, dict) and isinstance(pos.get("x"), (int, float)) and isinstance(pos.get("y"), (int, float)):
+                rows.append(f"R {level} * {location} {float(pos['x']):.1f} {float(pos['y']):.1f}")
+            else:
+                rows.append(f"R {level} * {location}")
     if world_checks_by_id:
+        cat_codes = {
+            "encounters": "C",
+            "breakables": "B",
+            "mechanisms": "M",
+            "discoveries": "D",
+        }
         for wc_id in slot.get("world_check_ids", []):
             marker = world_checks_by_id.get(wc_id)
-            if not marker or marker.get("category") != "encounters":
+            if not marker:
+                continue
+            kind = cat_codes.get(marker.get("category"))
+            if not kind:
                 continue
             level = native_map_name(marker.get("map", ""))
-            if level:
-                pos = marker.get("position")
-                if isinstance(pos, dict) and isinstance(pos.get("x"), (int, float)) and isinstance(pos.get("y"), (int, float)):
-                    rows.append(f"C {level} * {wc_id} {float(pos['x']):.1f} {float(pos['y']):.1f}")
-                else:
-                    rows.append(f"C {level} * {wc_id}")
+            if not level:
+                continue
+            mtype = "*" if kind == "C" else (re.sub(r"[^A-Za-z0-9_-]", "", str(marker.get("type", ""))) or "*")
+            pos = marker.get("position")
+            if isinstance(pos, dict) and isinstance(pos.get("x"), (int, float)) and isinstance(pos.get("y"), (int, float)):
+                rows.append(f"{kind} {level} {mtype} {wc_id} {float(pos['x']):.1f} {float(pos['y']):.1f}")
+            else:
+                rows.append(f"{kind} {level} {mtype} {wc_id}")
     for amount in slot.get("sparklium_milestones", []):
         amt = int(amount)
         if amt >= 100 and amt <= 13000 and amt % 100 == 0:

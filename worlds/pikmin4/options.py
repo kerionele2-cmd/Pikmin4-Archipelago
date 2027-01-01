@@ -44,6 +44,18 @@ class IndividualCaveKeys(Toggle):
     """Use individual cave keys when cave locations are enabled."""
 
 
+class DandoriCaveKeys(Choice):
+    """Lock gray-lid Dandori Challenges (CaveSP*) and orange-lid Dandori Battles (CaveVS*) with AP keys.
+    off: unlocked in individual-key mode (locked in global Experimental Cave Access mode).
+    grouped: 1 Dandori Challenges Key (all gray lids) + 1 Dandori Battles Key (all orange lids).
+    individual: 1 key per CaveSP001..CaveSP012 and CaveVS000..CaveVS005 in active areas."""
+    display_name = "Dandori Challenge & Battle Keys"
+    option_off = 0
+    option_grouped = 1
+    option_individual = 2
+    default = option_off
+
+
 class StoryLogic(Toggle):
     """Add story collectibles and experimental requirements for selected locations."""
 
@@ -246,6 +258,7 @@ class BasePikmin4Options(PerGameCommonOptions):
     area_order: AreaOrder
     include_caves: IncludeCaves
     individual_cave_keys: IndividualCaveKeys
+    dandori_cave_keys: DandoriCaveKeys
     include_olimar: IncludeOlimar
     include_command_post: IncludeCommandPost
     include_night: NightChecks
@@ -289,7 +302,7 @@ class BasePikmin4Options(PerGameCommonOptions):
 PIKMIN4_OPTION_GROUPS = [
     OptionGroup("Goal & Difficulty", [Goal, TreasureGoalPercentage, AreaGoalPercentage, CreatureActivity]),
     OptionGroup("Areas & Access", [AreaScope, AreaUnlocks, AreaSparkliumRequirement, AreaOrder,
-                                   IncludeCaves, IndividualCaveKeys,
+                                   IncludeCaves, IndividualCaveKeys, DandoriCaveKeys,
                                    IncludeOlimar, IncludeCommandPost, NightChecks]),
     OptionGroup("Pikmin & Story", [RandomizeOnions, OnionLogic, RandomizeRedOnion, FlarlicLogic, RescueLogic,
                                    OatchiLogic, SurfaceTreasures, StoryComponents, StoryLogic]),

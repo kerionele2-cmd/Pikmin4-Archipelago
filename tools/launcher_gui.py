@@ -150,7 +150,7 @@ def defaults():
             "story_placement": "anywhere", "token_placement": "anywhere",
             "randomizer": "multiworld", "area_unlocks": "individual",
             "area_sparklium_requirement": "vanilla", "area_order": "vanilla",
-            "include_caves": True, "individual_cave_keys": True, "story_logic": True,
+            "include_caves": True, "individual_cave_keys": True, "dandori_cave_keys": "off", "story_logic": True,
             "story_components": True, "randomize_onions": "all_except_red", "onion_logic": True, "randomize_red_onion": False, "flarlic_logic": True,
             "rescue_logic": True, "oatchi_logic": True, "include_night": True, "surface_treasures": True,
             "include_olimar": False, "include_command_post": False, "creaturesanity": False,
@@ -193,6 +193,7 @@ class Launcher:
         self._radar_photo_key = None
         self.map_view = {"scale": 1.0, "offset_x": 0.0, "offset_y": 0.0, "drag": None, "auto": True}
         self._map_points = []
+        self._map_landmarks = []
         self._map_selected_id = None
         self._map_hover_id = None
         self._map_visible = []
@@ -709,7 +710,10 @@ class Launcher:
         self.map_choice.trace_add("write", lambda *_: self._reset_map_view())
         ttk.Button(map_row1, text=tr("map_fit", self.lang), command=self._reset_map_view).pack(side="left", padx=(0, 8))
         self.map_autofollow = tk.BooleanVar(value=True)
-        ttk.Checkbutton(map_row1, text=tr("map_follow", self.lang), variable=self.map_autofollow).pack(side="left")
+        ttk.Checkbutton(map_row1, text=tr("map_follow", self.lang), variable=self.map_autofollow).pack(side="left", padx=(0, 8))
+        self.map_show_landmarks = tk.BooleanVar(value=True)
+        lm_lbl = "Agua/Cuevas/Objetos" if self.lang == "es" else "Water/Caves/Props"
+        ttk.Checkbutton(map_row1, text=lm_lbl, variable=self.map_show_landmarks, command=self.render_map).pack(side="left")
         map_row2 = tk.Frame(map_bar, bg=BG_CARD)
         map_row2.pack(fill="x", pady=(4, 0))
         self.map_count = tk.StringVar(value="0")
@@ -1359,6 +1363,7 @@ class Launcher:
                 name, cat_raw, checked, inv_counts,
                 goal=goal_cfg, story_components=story_comps,
                 coord_map=coord_info[3] if coord_info else "",
+                coord_pos=(coord_info[0], coord_info[1]) if coord_info else None,
                 active_areas=active_areas,
                 dandori_preset=dandori_preset,
             )
@@ -1512,6 +1517,7 @@ class Launcher:
         canvas = self.map_canvas
         canvas.delete("all")
         self._map_points = []
+        self._map_landmarks = []
         w = max(canvas.winfo_width(), 100)
         h = max(canvas.winfo_height(), 100)
         # Subtle grid background
@@ -1531,21 +1537,24 @@ class Launcher:
             msg = tr("map_no_coords", self.lang) if self.tracker_data.get("locations") else tr("map_empty", self.lang)
             canvas.create_text(w / 2, h / 2, text=msg, fill=FG_MUTED, font=("Segoe UI", 10))
             return
-        # Use Unreal radar orientation: screen +X = world +Y (East), screen -Y = world +X (North).
+        # Match Pikmin 4's DT_UIRadarTextureParameter DefaultAngle = -90.0 (all 132 maps):
+        # rotate raw radar texture 90 deg clockwise so screen +X = world +X (North), screen +Y = world +Y (East).
         if self.map_view["auto"]:
-            rxs = [p[7] for p in pts]
-            rys = [p[6] for p in pts]
+            rxs = [p[6] for p in pts]
+            rys = [p[7] for p in pts]
             if radar is not None:
+                from PIL import Image
                 r_img, cs, rox, roy, _scene = radar
-                bbox = r_img.getbbox()
+                r_rot = r_img.transpose(Image.ROTATE_270)
+                bbox = r_rot.getbbox()
                 if bbox:
-                    iw, ih = r_img.size
+                    iw, ih = r_rot.size
                     u0, v0, u1, v1 = bbox[0] / iw, bbox[1] / ih, bbox[2] / iw, bbox[3] / ih
-                    rxs.extend((roy + (u0 - 0.5) * cs, roy + (u1 - 0.5) * cs))
-                    rys.extend((rox + (0.5 - v0) * cs, rox + (0.5 - v1) * cs))
+                    rxs.extend((rox + (u0 - 0.5) * cs, rox + (u1 - 0.5) * cs))
+                    rys.extend((roy + (v0 - 0.5) * cs, roy + (v1 - 0.5) * cs))
                 else:
-                    rxs.extend((roy - cs / 2, roy + cs / 2))
-                    rys.extend((rox - cs / 2, rox + cs / 2))
+                    rxs.extend((rox - cs / 2, rox + cs / 2))
+                    rys.extend((roy - cs / 2, roy + cs / 2))
             min_x, max_x = min(rxs), max(rxs)
             min_y, max_y = min(rys), max(rys)
             cx = (min_x + max_x) / 2
@@ -1555,7 +1564,7 @@ class Launcher:
             scale = min((w - 48) / span_x, (h - 56) / span_y)
             self.map_view["scale"] = scale
             self.map_view["offset_x"] = w / 2 - cx * scale
-            self.map_view["offset_y"] = h / 2 + cy * scale
+            self.map_view["offset_y"] = h / 2 - cy * scale
             self.map_view["auto"] = False
         scale = self.map_view["scale"]
         ox = self.map_view["offset_x"]
@@ -1564,11 +1573,12 @@ class Launcher:
             try:
                 from PIL import Image, ImageTk
                 r_img, cs, rox, roy, scene = radar
-                iw, ih = r_img.size
-                rx_left = roy - cs / 2
-                ry_top = rox + cs / 2
+                r_rot = r_img.transpose(Image.ROTATE_270)
+                iw, ih = r_rot.size
+                rx_left = rox - cs / 2
+                ry_top = roy - cs / 2
                 tx0 = rx_left * scale + ox
-                ty0 = -ry_top * scale + oy
+                ty0 = ry_top * scale + oy
                 tw = cs * scale
                 th = cs * scale
                 # Crop only the visible region so deep zoom stays crisp and instant.
@@ -1585,24 +1595,109 @@ class Launcher:
                     dy0 = max(0, int(round(ty0 + (sy0 / ih) * th)))
                     dw = max(1, int(round(((sx1 - sx0) / iw) * tw)))
                     dh = max(1, int(round(((sy1 - sy0) / ih) * th)))
-                    key = (scene, int(round(sx0)), int(round(sy0)), int(round(sx1)), int(round(sy1)), dw, dh)
+                    key = (scene, int(round(sx0)), int(round(sy0)), int(round(sx1)), int(round(sy1)), dw, dh,
+                           bool(getattr(self, "map_show_landmarks", None) is None or self.map_show_landmarks.get()))
                     if key != self._radar_photo_key:
-                        cropped = r_img.crop((sx0, sy0, sx1, sy1)).resize((dw, dh), Image.BILINEAR)
+                        base_img = r_rot
+                        if scene.startswith("Area") and key[-1]:
+                            base_img = self.radar_maps.get_water_composited(romfs_path, chosen_label, r_rot, cs, rox, roy)
+                        cropped = base_img.crop((sx0, sy0, sx1, sy1)).resize((dw, dh), Image.BILINEAR)
                         self._radar_photo = ImageTk.PhotoImage(cropped)
                         self._radar_photo_key = key
                     canvas.create_image(dx0, dy0, anchor="nw", image=self._radar_photo)
             except (ImportError, OSError, ValueError):
                 pass
+        # Draw RomFS surface landmarks (caves, gates, bridges, walls, drains, poison) under check dots.
+        if getattr(self, "map_show_landmarks", None) is None or self.map_show_landmarks.get():
+            lms = self.radar_maps.get_landmarks(romfs_path, chosen_label) if chosen_label else []
+            inv_counts = inventory_counts(self.tracker_data.get("inventory", []))
+            for lm in lms:
+                lsx = lm["x"] * scale + ox
+                lsy = lm["y"] * scale + oy
+                if lsx < -20 or lsx > w + 20 or lsy < -20 or lsy > h + 20:
+                    continue
+                kind = lm["kind"]
+                sub = lm["subtype"]
+                dest = lm.get("dest", "")
+                self._map_landmarks.append((lsx, lsy, lm))
+                if kind == "cave":
+                    base_col = {"blue": "#339af0", "gray": "#868e96", "orange": "#ff922b"}.get(sub, "#339af0")
+                    glyph = {"blue": "C", "gray": "D", "orange": "B"}.get(sub, "C")
+                    outline = "#0d141c"
+                    if dest:
+                        from tools.tracker_logic import CAVE_NAMES
+                        k_name = f"{CAVE_NAMES.get(dest, dest)} Key"
+                        has_k = (inv_counts.get(k_name, 0) > 0
+                                 or inv_counts.get(f"{dest} Key", 0) > 0
+                                 or inv_counts.get("Experimental Cave Access", 0) > 0
+                                 or (sub == "gray" and inv_counts.get("Dandori Challenges Key", 0) > 0)
+                                 or (sub == "orange" and inv_counts.get("Dandori Battles Key", 0) > 0))
+                        outline = "#51cf66" if has_k else "#ff6b6b"
+                    canvas.create_oval(lsx - 8, lsy - 8, lsx + 8, lsy + 8, fill=base_col, outline=outline, width=2)
+                    canvas.create_text(lsx, lsy, text=glyph, fill="#ffffff", font=("Segoe UI", 7, "bold"))
+                elif kind == "gate":
+                    g_col, g_lbl = {
+                        "electric": ("#ffd43b", "E"),
+                        "ice": ("#74c0fc", "I"),
+                        "bomb": ("#ff6b6b", "B"),
+                        "crystal": ("#dee2e6", "X"),
+                        "dirt": ("#c69c6d", "T"),
+                    }.get(sub, ("#adb5bd", "G"))
+                    r = 6
+                    canvas.create_polygon(lsx, lsy - r, lsx + r, lsy, lsx, lsy + r, lsx - r, lsy,
+                                          fill=g_col, outline="#0d141c", width=1)
+                    canvas.create_text(lsx, lsy, text=g_lbl, fill="#111111", font=("Segoe UI", 6, "bold"))
+                elif kind in ("bridge", "wall"):
+                    b_col = "#fcc419" if kind == "bridge" else "#e8a87c"
+                    b_lbl = "P" if kind == "bridge" else "M"
+                    canvas.create_rectangle(lsx - 6, lsy - 5, lsx + 6, lsy + 5,
+                                            fill=b_col, outline="#0d141c", width=1)
+                    canvas.create_text(lsx, lsy, text=b_lbl, fill="#111111", font=("Segoe UI", 6, "bold"))
+                elif kind == "drain":
+                    canvas.create_rectangle(lsx - 5, lsy - 5, lsx + 5, lsy + 5,
+                                            fill="#228be6", outline="#ffffff", width=1)
+                elif kind == "poison":
+                    canvas.create_oval(lsx - 5, lsy - 5, lsx + 5, lsy + 5,
+                                       fill="#be4bdb", outline="#0d141c", width=1)
+                elif kind == "pot":
+                    canvas.create_oval(lsx - 4, lsy - 4, lsx + 4, lsy + 4,
+                                       fill="#e8a87c", outline="#4a2612", width=1)
+                elif kind == "bag":
+                    canvas.create_rectangle(lsx - 5, lsy - 5, lsx + 5, lsy + 5,
+                                            fill="#f8f9fa", outline="#0d141c", width=1)
+                elif kind == "material":
+                    canvas.create_polygon(lsx, lsy - 5, lsx + 5, lsy + 4, lsx - 5, lsy + 4,
+                                          fill="#a5d8ff", outline="#0b3d5c", width=1)
+                elif kind == "jelly":
+                    canvas.create_oval(lsx - 5, lsy - 5, lsx + 5, lsy + 5,
+                                       fill="#3bc9db", outline="#0b5563", width=1)
+                elif kind == "geyser":
+                    canvas.create_oval(lsx - 4, lsy - 4, lsx + 4, lsy + 4,
+                                       fill="#66d9e8", outline="#ffffff", width=1)
+                elif kind == "onion":
+                    o_col, o_lbl = {
+                        "yellow": ("#ffd43b", "Y"),
+                        "blue": ("#339af0", "B"),
+                        "ice": ("#74c0fc", "I"),
+                        "rock": ("#868e96", "R"),
+                        "wing": ("#f783ac", "W"),
+                        "white": ("#f8f9fa", "Wh"),
+                        "purple": ("#b197fc", "Pu"),
+                        "flarlic": ("#fab005", "F"),
+                    }.get(sub, ("#ffe066", "O"))
+                    canvas.create_oval(lsx - 6, lsy - 6, lsx + 6, lsy + 6,
+                                       fill=o_col, outline="#0d141c", width=1)
+                    canvas.create_text(lsx, lsy, text=o_lbl, fill="#111111", font=("Segoe UI", 6, "bold"))
         state_colors = {
             "accessible": "#51cf66",
             "blocked": "#ff6b6b",
             "done": "#495057",
         }
-        # Draw done first, then blocked, then accessible/selected on top for clarity
-        order = {"done": 0, "blocked": 1, "accessible": 2}
+        # Draw done first, then accessible, then blocked on top so locked checks stay visible.
+        order = {"done": 0, "accessible": 1, "blocked": 2}
         for loc_id, name, checked, category, state, missing, x, y in sorted(pts, key=lambda p: order.get(p[4], 1)):
-            sx = y * scale + ox
-            sy = -x * scale + oy
+            sx = x * scale + ox
+            sy = y * scale + oy
             self._map_points.append((sx, sy, loc_id, name, checked, category, state, missing))
             if sx < -20 or sx > w + 20 or sy < -20 or sy > h + 20:
                 continue
@@ -1622,8 +1717,8 @@ class Launcher:
                 or (lvl_up.startswith("AREA") and c_scene.upper() == lvl_up)
             )
             if same_map:
-                psx = py * scale + ox
-                psy = -px * scale + oy
+                psx = px * scale + ox
+                psy = py * scale + oy
                 if -20 <= psx <= w + 20 and -20 <= psy <= h + 20:
                     canvas.create_oval(psx - 10, psy - 10, psx + 10, psy + 10, outline="#ffd43b", width=2)
                     canvas.create_oval(psx - 5, psy - 5, psx + 5, psy + 5, fill="#ffd43b", outline="#0d141c", width=2)
@@ -1650,11 +1745,79 @@ class Launcher:
         note_str = f" · {notes}" if notes else ""
         return f"{prefix}[{hit[3]} · {state_label}] {hit[1]}{note_str}{extra}"
 
+    def _hit_test_landmark(self, event):
+        best = None
+        best_d2 = 11 * 11
+        for sx, sy, lm in getattr(self, "_map_landmarks", ()):
+            d2 = (sx - event.x) ** 2 + (sy - event.y) ** 2
+            if d2 <= best_d2:
+                best_d2 = d2
+                best = lm
+        return best
+
+    def _format_landmark(self, lm):
+        es = self.lang == "es"
+        kind = lm["kind"]
+        sub = lm["subtype"]
+        dest = lm.get("dest", "")
+        if kind == "cave":
+            from tools.tracker_logic import CAVE_NAMES
+            label = {"blue": "Cueva" if es else "Cave",
+                     "gray": "Desafío Dandori" if es else "Dandori Challenge",
+                     "orange": "Batalla Dandori" if es else "Dandori Battle"}.get(sub, "Cueva")
+            cname = CAVE_NAMES.get(dest, dest) if dest else ""
+            title = f"{label}: {cname} ({dest})" if cname else (f"{label} ({dest})" if dest else label)
+            return title
+        if kind == "gate":
+            names = {
+                "electric": ("Puerta eléctrica (Yellow Onion)", "Electric gate (Yellow Onion)"),
+                "ice": ("Puerta de hielo (Ice Onion)", "Ice gate (Ice Onion)"),
+                "bomb": ("Muro reforzado (Bombas)", "Reinforced wall (Bombs)"),
+                "crystal": ("Puerta de cristal (Rock Onion)", "Crystal gate (Rock Onion)"),
+                "dirt": ("Muro de tierra", "Dirt wall"),
+            }.get(sub, ("Puerta", "Gate"))
+            return names[0] if es else names[1]
+        if kind == "bridge":
+            return "Puente flexible (Raw Material)" if es else "Clay bridge (Raw Material)"
+        if kind == "wall":
+            return "Muro escalable (Raw Material)" if es else "Climbing wall (Raw Material)"
+        if kind == "drain":
+            return "Desagüe" if es else "Water drain"
+        if kind == "poison":
+            return "Geyser venenoso (White Onion)" if es else "Poison spout (White Onion)"
+        if kind == "pot":
+            return "Jarrón rompible" if es else "Breakable pot"
+        if kind == "bag":
+            return "Bolsa / caja empujable" if es else "Pushable bag / box"
+        if kind == "material":
+            return "Materiales (Raw Material)" if es else "Raw Material pile"
+        if kind == "jelly":
+            return "Hidrogelatina (Ice Onion)" if es else "Hydro Jelly (Ice Onion)"
+        if kind == "geyser":
+            return "Géiser" if es else "Geyser"
+        if kind == "onion":
+            o_name = {
+                "yellow": ("Cebolla Amarilla", "Yellow Onion"),
+                "blue": ("Cebolla Azul", "Blue Onion"),
+                "ice": ("Cebolla Hielo", "Ice Onion"),
+                "rock": ("Cebolla Roca", "Rock Onion"),
+                "wing": ("Cebolla Alada", "Winged Onion"),
+                "white": ("Cebolla Blanca", "White Onion"),
+                "purple": ("Cebolla Morada", "Purple Onion"),
+                "flarlic": ("Flarlic (+10 Pikmin)", "Flarlic (+10 Pikmin)"),
+            }.get(sub, ("Cebolla", "Onion"))
+            return o_name[0] if es else o_name[1]
+        return kind
+
     def _on_map_motion(self, event):
         hit = self._hit_test_map(event)
         new_hover = hit[0] if hit else None
         if hit:
             self.map_status.set(self._format_map_point(hit))
+        else:
+            lm = self._hit_test_landmark(event)
+            if lm:
+                self.map_status.set(self._format_landmark(lm))
         if new_hover != self._map_hover_id:
             self._map_hover_id = new_hover
             self.render_map()
@@ -1787,7 +1950,7 @@ class Launcher:
                 return
             keys = ("area_scope", "goal", "treasure_goal_percentage", "area_goal_percentage", "creature_activity",
                     "area_sparklium_requirement", "area_order", "randomizer", "area_unlocks", "include_caves",
-                    "individual_cave_keys", "story_logic", "story_components", "randomize_onions", "onion_logic",
+                    "individual_cave_keys", "dandori_cave_keys", "story_logic", "story_components", "randomize_onions", "onion_logic",
                     "randomize_red_onion", "flarlic_logic", "rescue_logic", "oatchi_logic", "include_night",
                     "surface_treasures", "include_olimar", "include_command_post", "creaturesanity",
                     "encounter_checks", "exploration_checks", "wild_pikmin_checks", "breakable_checks",
@@ -2083,6 +2246,7 @@ class Launcher:
         self._radar_photo_key = None
         self.map_view = {"scale": 1.0, "offset_x": 0.0, "offset_y": 0.0, "drag": None, "auto": True}
         self._map_points = []
+        self._map_landmarks = []
         self._map_selected_id = None
         self._map_hover_id = None
         self._map_visible = []

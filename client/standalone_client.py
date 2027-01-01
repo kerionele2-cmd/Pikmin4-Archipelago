@@ -237,6 +237,15 @@ class StandaloneAPClient:
                 if type(spark_mode) is not int or spark_mode not in (0, 1):
                     spark_mode = 0
                 write_text_atomic(self.bridge_dir / "area-sparklium.native", f"P4AS1\n{spark_mode}\n")
+                cave_mode = self.catalog.get("cave_mode")
+                if type(cave_mode) is not int or cave_mode not in (0, 1, 2):
+                    has_caves = any(t.get("kind") == "cave" for t in self.catalog.get("treasures", []))
+                    cave_mode = 1 if has_caves else 0
+                dandori_cave_mode = self.catalog.get("dandori_cave_mode", 0)
+                if type(dandori_cave_mode) is not int or dandori_cave_mode not in (0, 1, 2):
+                    dandori_cave_mode = 0
+                write_text_atomic(self.bridge_dir / "cave-mode.native",
+                                  f"P4CV1\n{cave_mode}\n{dandori_cave_mode}\n")
                 write_text_atomic(
                     self.bridge_dir / "mission-goal.native",
                     goal_message(self.catalog.get("goal"), lang=os.environ.get("P4AP_LANG", "en")) + "\n",

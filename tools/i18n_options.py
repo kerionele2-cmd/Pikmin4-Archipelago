@@ -231,6 +231,23 @@ AP_OPTIONS_META = {
         ("Llaves individuales", "Coloca una llave distinta por cueva en vez de un acceso común."),
         {},
     ),
+    "dandori_cave_keys": (
+        ("Dandori Challenge & Battle Keys",
+         "Lock gray-lid Dandori Challenges (CaveSP*) and orange-lid Dandori Battles (CaveVS*) with AP keys."),
+        ("Llaves de Retos y Batallas Dandori",
+         "Bloquea Retos Dandori (tapa gris, CaveSP*) y Batallas Dandori (tapa naranja, CaveVS*) con llaves AP."),
+        {
+            "off": ("Off", "Desactivado",
+                    "Unlocked in individual-key mode (uses global Cave Access otherwise).",
+                    "Abiertas en modo de llaves individuales (usa Acceso a cuevas global en caso contrario)."),
+            "grouped": ("Grouped (2)", "Agrupado (2)",
+                        "1 Dandori Challenges Key (all gray lids) + 1 Dandori Battles Key (all orange lids).",
+                        "1 llave para todos los Retos Dandori (gris) + 1 llave para todas las Batallas (naranja)."),
+            "individual": ("Individual", "Individual",
+                           "1 unique key per CaveSP001..CaveSP012 and CaveVS000..CaveVS005 in active areas.",
+                           "1 llave única por cada CaveSP001..CaveSP012 y CaveVS000..CaveVS005 de las áreas activas."),
+        },
+    ),
     "include_olimar": (
         ("Olimar's Tale Treasures", "Add experimental treasure checks from Olimar's Shipwreck Tale."),
         ("Tesoros de Olimar", "Añade marcadores experimentales del relato de Olimar."),

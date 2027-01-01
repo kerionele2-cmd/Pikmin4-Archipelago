@@ -68,14 +68,14 @@ CAVE_NAMES = {
 }
 CAVE_ID_BY_NAME = {name: cid for cid, name in CAVE_NAMES.items()}
 
-# Mirrors worlds/pikmin4/data.py CAVE_PARENT so cave locations check parent area access.
+# Mirrors worlds/pikmin4/data.py CAVE_PARENT (verified against RomFS DT_CaveSPLevels.uasset).
 CAVE_PARENT = {
     **{f"Cave{i:03}": "Sun-Speckled Terrace" for i in (1, 2, 3, 4, 5, 33)},
-    **{f"Cave{i:03}": "Blossoming Arcadia" for i in (6, 7, 8, 9, 10)},
-    **{f"Cave{i:03}": "Serene Shores" for i in (11, 12, 13, 14)},
-    **{f"Cave{i:03}": "Hero's Hideaway" for i in (21, 22, 23)},
-    **{f"Cave{i:03}": "Giant's Hearth" for i in (24, 25, 26)},
-    **{f"Cave{i:03}": "Primordial Thicket" for i in (16, 18, 19)},
+    **{f"Cave{i:03}": "Blossoming Arcadia" for i in (6, 7, 8, 9, 10, 29)},
+    **{f"Cave{i:03}": "Serene Shores" for i in (11, 12, 13, 14, 15, 34)},
+    **{f"Cave{i:03}": "Hero's Hideaway" for i in (21, 22, 23, 31)},
+    **{f"Cave{i:03}": "Giant's Hearth" for i in (24, 25, 26, 27, 28, 30)},
+    **{f"Cave{i:03}": "Primordial Thicket" for i in (16, 17, 18, 19, 20, 32, 35)},
 }
 
 # Verified directly from worlds/pikmin4/world_checks.json (candypop-* markers per cave).
@@ -225,6 +225,7 @@ def evaluate_location(
     goal: dict | None = None,
     story_components: dict | None = None,
     coord_map: str = "",
+    coord_pos: tuple[float, float] | None = None,
     active_areas: list[str] | tuple[str, ...] | None = None,
     dandori_preset: dict | None = None,
 ) -> tuple[str, list[str]]:
@@ -241,8 +242,8 @@ def evaluate_location(
     sp_match = SPARKLIUM_RE.match(name.strip())
     if sp_match:
         amount = int(sp_match.group(1))
-        needed_slot = (0 if amount <= 1500 else 1 if amount <= 4000 else 2 if amount <= 7000
-                       else 3 if amount <= 11000 else 4)
+        needed_slot = (0 if amount <= 500 else 1 if amount <= 1500 else 2 if amount <= 4000
+                       else 3 if amount <= 7000 else 4 if amount <= 11000 else 5)
         max_slot = (len(active_areas) - 1) if active_areas else (len(AREA_ORDER) - 1)
         needed_slot = min(needed_slot, max(0, max_slot))
         _check_area_slot(needed_slot, counts, progressive, missing)
@@ -278,6 +279,48 @@ def evaluate_location(
                 missing.append("Red Onion")
             if comps.get("rescue_logic") and counts.get("Russ Rescued", 0) < 1:
                 missing.append("Russ Rescued")
+        if cave_id == "Cave032" and comps.get("onion_logic"):
+            # Oasis of Order (CaveSP012) sits behind the 3 GHibaPoison spouts in Area006.
+            has_white = counts.get("White Onion", 0) > 0 or any(
+                counts.get(f"{CAVE_NAMES.get(c, c)} Key", 0) > 0
+                or counts.get(f"{c} Key", 0) > 0
+                or counts.get(CAVE_ACCESS, 0) > 0
+                for c in ("Cave012", "Cave019", "Cave021")
+            )
+            if not has_white:
+                missing.append("White Onion or Subzero Sauna/Subterranean Swarm/Doppelgänger's Den Key")
+
+    # 2b. SST_STORY cave-interior markers (0x504BA103..0x504BA10A live inside SST caves/Dandori).
+    sst_cave_reqs = {
+        "[504BA103]": "Cave001",
+        "[504BA104]": "Cave001",
+        "[504BA105]": "Cave002",
+        "[504BA106]": "Cave004",
+        "[504BA107]": "Cave005",
+        "[504BA108]": "Cave033",
+    }
+    for tok, scid in sst_cave_reqs.items():
+        if tok in name:
+            cname = CAVE_NAMES.get(scid, scid)
+            if not (counts.get(f"{cname} Key", 0) > 0
+                    or counts.get(f"{scid} Key", 0) > 0
+                    or counts.get(CAVE_ACCESS, 0) > 0):
+                missing.append(f"{cname} Key")
+            if comps.get("rescue_logic") and scid in JUMP_CAVES and counts.get("Russ Rescued", 0) < 1:
+                missing.append("Russ Rescued")
+            if scid == "Cave033" and comps.get("oatchi_logic") and not has_oatchi_rush(counts):
+                missing.append(PROGRESSIVE_OATCHI + " ×2")
+            break
+    if "[504BA109]" in name:
+        if not (counts.get("Dandori Challenges Key", 0) > 0
+                or counts.get("Dandori Challenge Key (SP001)", 0) > 0
+                or counts.get(CAVE_ACCESS, 0) > 0):
+            missing.append("Dandori Challenges Key")
+    elif "[504BA10A]" in name:
+        if not (counts.get("Dandori Battles Key", 0) > 0
+                or counts.get("Dandori Battle Key (VS000)", 0) > 0
+                or counts.get(CAVE_ACCESS, 0) > 0):
+            missing.append("Dandori Battles Key")
 
     # 3. Night expeditions
     is_night = name.startswith("Night Expedition -") or "/night" in coord_map.lower()
@@ -286,10 +329,131 @@ def evaluate_location(
             if counts.get(req, 0) < 1:
                 missing.append(req)
 
-    # 4. Story-gated & heavy treasures (real_treasures.json + Pikipedia)
-    if comps.get("oatchi_logic") and eff_area == "Sun-Speckled Terrace" and "Temporal Mechanism" in name:
-        if not has_oatchi_rush(counts):
-            missing.append(PROGRESSIVE_OATCHI + " ×2")
+    # 4. Story-gated, surface subregion barriers (all 6 areas) & heavy treasures (RomFS + Pikipedia)
+    def _any_of_available(onions: tuple[str, ...] = (), caves: tuple[str, ...] = ()) -> bool:
+        if onions and not comps.get("onion_logic"):
+            return True
+        if comps.get("onion_logic") and any(counts.get(on, 0) > 0 for on in onions):
+            return True
+        if caves:
+            active_set = set(active_areas) if active_areas else None
+            for cid in caves:
+                if active_set is not None and CAVE_PARENT.get(cid) not in active_set:
+                    continue
+                cname = CAVE_NAMES.get(cid, cid)
+                if (
+                    counts.get(f"{cname} Key", 0) > 0
+                    or counts.get(f"{cid} Key", 0) > 0
+                    or counts.get(CAVE_ACCESS, 0) > 0
+                ):
+                    return True
+        return (not comps.get("onion_logic")) and not caves
+
+    def _has_cave_or_onion(cave_code: str, *onion_names: str) -> bool:
+        return _any_of_available(onion_names, (cave_code,))
+
+    if eff_area == "Sun-Speckled Terrace" and not is_cave:
+        if "[504BA101]" in name:
+            if not _has_cave_or_onion("Cave001", "Ice Onion"):
+                missing.append("Ice Onion or Last-Frost Cavern Key")
+        elif "Orb of Destruction" in name:
+            if not _has_cave_or_onion("Cave001", "Ice Onion", "Blue Onion"):
+                missing.append("Ice/Blue Onion or Last-Frost Cavern Key")
+        if "[504BA100]" in name:
+            if not _has_cave_or_onion("Cave002"):
+                missing.append("Crackling Cauldron Key")
+        elif any(t in name for t in ("Satellite Shield", "Snack Bean", "Mysterious Carriage")):
+            if not _has_cave_or_onion("Cave002", "Yellow Onion"):
+                missing.append("Yellow Onion or Crackling Cauldron Key")
+        if "Fire-Breathing Feast" in name or "Talisman of Life (Moon)" in name:
+            if not _has_cave_or_onion("Cave004"):
+                missing.append("Aquiferous Summit Key")
+            if comps.get("rescue_logic") and counts.get("Russ Rescued", 0) < 1:
+                missing.append("Russ Rescued")
+        if comps.get("onion_logic") and comps.get("randomize_red_onion"):
+            if "Double Dragon-Eyed Scope" in name and counts.get("Red Onion", 0) < 1:
+                missing.append("Red Onion")
+            elif "Child of the Earth" in name:
+                can_carry_7 = counts.get("Red Onion", 0) >= 1 or (
+                    comps.get("oatchi_logic") and has_oatchi_adult(counts)
+                )
+                if not can_carry_7:
+                    missing.append("Red Onion")
+        if comps.get("oatchi_logic") and "Temporal Mechanism" in name:
+            if not has_oatchi_rush(counts):
+                missing.append(PROGRESSIVE_OATCHI + " ×2")
+        # Coordinate-based AREA001 subregions (verified against AP_Area001_P_Objects.uasset)
+        if coord_pos is not None:
+            cx, cy = coord_pos
+            if cx <= -3200.0 and cy <= -1000.0:
+                if not _has_cave_or_onion("Cave004"):
+                    missing.append("Aquiferous Summit Key")
+                if comps.get("rescue_logic") and counts.get("Russ Rescued", 0) < 1:
+                    missing.append("Russ Rescued")
+            elif cx <= -2100.0:
+                if not _has_cave_or_onion("Cave002", "Yellow Onion"):
+                    missing.append("Yellow Onion or Crackling Cauldron Key")
+            elif -1195.0 <= cx <= 605.0 and 1980.0 <= cy <= 3180.0 and "water water" not in name.lower():
+                if not _has_cave_or_onion("Cave001", "Ice Onion", "Blue Onion"):
+                    missing.append("Ice/Blue Onion or Last-Frost Cavern Key")
+            elif 400.0 <= cx <= 1150.0 and -1550.0 <= cy <= -950.0 and comps.get("oatchi_logic"):
+                if not has_oatchi_rush(counts):
+                    missing.append(PROGRESSIVE_OATCHI + " ×2")
+    elif eff_area == "Blossoming Arcadia" and not is_cave:
+        if "[504B9004]" in name:
+            # Anti-cycle: Yellow Onion spot never requires Yellow Onion itself.
+            if not _any_of_available((), ("Cave007", "Cave002")):
+                missing.append("Secluded Courtyard Key or Crackling Cauldron Key")
+        elif any(t in name for t in ("Floral Instigator", "Wind Detector", "Octoplus", "Mooching Vase")):
+            if not _any_of_available(("Yellow Onion",), ("Cave007", "Cave002")):
+                missing.append("Yellow Onion or Secluded Courtyard/Crackling Cauldron Key")
+        elif any(t in name for t in ("Velvety Dreamdrop", "Wayward Moon", "Sphere of Fuzzy Feelings")):
+            if not _any_of_available(("Ice Onion",), ("Cave006", "Cave001")):
+                missing.append("Ice Onion or Drafty Gallery/Last-Frost Cavern Key")
+        if coord_pos is not None:
+            cx, cy = coord_pos
+            if "[504B9004]" not in name and ((cx >= 1200.0 and cy <= -1300.0) or (cx <= -2200.0 and cy >= 800.0)):
+                if not _any_of_available(("Yellow Onion",), ("Cave007", "Cave002")):
+                    missing.append("Yellow Onion or Secluded Courtyard/Crackling Cauldron Key")
+            elif -900.0 <= cx <= 2100.0 and cy >= 1700.0:
+                if not _any_of_available(("Ice Onion",), ("Cave006", "Cave001")):
+                    missing.append("Ice Onion or Drafty Gallery/Last-Frost Cavern Key")
+            elif "Defeat encounter" in name and -1450.0 <= cx <= -900.0 and -760.0 <= cy <= 380.0:
+                if not _any_of_available(("Blue Onion", "Ice Onion"), ("Cave001", "Cave006")):
+                    missing.append("Blue/Ice Onion or Last-Frost/Drafty Key")
+    elif eff_area == "Serene Shores" and not is_cave:
+        if "[504B9008]" in name:
+            # Anti-cycle: Blue Onion spot never requires Blue Onion itself.
+            if not _any_of_available(("Ice Onion",), ("Cave001", "Cave006")):
+                missing.append("Ice Onion or Last-Frost Cavern/Drafty Gallery Key")
+        elif "switchable drain" in name.lower() and (
+            "[50500303]" in name
+            or (coord_pos is not None and coord_pos[0] <= -3000.0 and coord_pos[1] <= -3000.0)
+        ):
+            if not _any_of_available(("Blue Onion", "Ice Onion"), ("Cave001", "Cave006")):
+                missing.append("Blue/Ice Onion")
+    elif eff_area == "Hero's Hideaway" and not is_cave:
+        if "[504B9018]" in name:
+            # Anti-cycle: Ice Onion trapped in Hydro Jelly never requires Ice Onion itself.
+            if not _any_of_available((), ("Cave001", "Cave004", "Cave006", "Cave022")):
+                missing.append("Ice Candypop Cave Key (Last-Frost/Aquiferous/Drafty/Frozen)")
+    elif eff_area == "Giant's Hearth" and not is_cave:
+        if "Birdy Bed" in name:
+            if not _any_of_available(("Blue Onion", "Ice Onion"), ("Cave001", "Cave006")):
+                missing.append("Blue/Ice Onion")
+    elif eff_area == "Primordial Thicket" and not is_cave:
+        if "[504B9014]" in name or "[504B9011]" in name or "Mock Bottom" in name:
+            # Poison spouts / mushrooms guard Wing Onion (anti-cycle: never requires Wing Onion).
+            if not _any_of_available(("White Onion",), ("Cave012", "Cave019", "Cave021")):
+                missing.append("White Onion or Subzero Sauna/Subterranean Swarm/Doppelgänger's Den Key")
+        elif any(t in name for t in ("Beckoning Mannequin", "Bathing Pool")):
+            if not _any_of_available(("Wing Onion", "Ice Onion"), ("Cave001", "Cave006")):
+                missing.append("Wing Onion / Ice Onion")
+        if coord_pos is not None:
+            cx, cy = coord_pos
+            if cx <= -2800.0 and 900.0 <= cy <= 1800.0:
+                if not _any_of_available(("White Onion",), ("Cave012", "Cave019", "Cave021")):
+                    missing.append("White Onion or Subzero Sauna/Subterranean Swarm/Doppelgänger's Den Key")
     if comps.get("onion_logic") and "Unfloatable Boat" in name and not is_cave:
         if counts.get("Blue Onion", 0) < 1:
             missing.append("Blue Onion")
@@ -342,6 +506,9 @@ def evaluate_location(
         or not dandori_preset.get("randObjects")
         or bool(dandori_preset.get("excludeGates"))
     )
+    if comps.get("oatchi_logic") and "breakable pot" in name.lower():
+        if not has_oatchi_rush(counts):
+            missing.append(PROGRESSIVE_OATCHI + " ×2")
     if comps.get("onion_logic") and gates_preserved:
         candypops = CAVE_CANDYPOPS.get(cave_id, frozenset()) if cave_id else frozenset()
         low = name.lower()

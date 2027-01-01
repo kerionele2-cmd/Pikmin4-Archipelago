@@ -75,6 +75,7 @@ CATEGORY_ITEMS: dict[str, tuple[tuple[str, str], ...]] = {
         ("ap", "area_order"),
         ("ap", "include_caves"),
         ("ap", "individual_cave_keys"),
+        ("ap", "dandori_cave_keys"),
         ("ap", "include_olimar"),
         ("ap", "include_command_post"),
         ("ap", "include_night"),
@@ -148,7 +149,7 @@ PARTIAL_KEYS = {
     "include_command_post",
     "surface_treasures",
 }
-NEW_KEYS = {"randomize_onions", "area_goal_percentage", "area_sparklium_requirement", "area_order", "sparklium_checks"}
+NEW_KEYS = {"randomize_onions", "area_goal_percentage", "area_sparklium_requirement", "area_order", "sparklium_checks", "dandori_cave_keys"}
 DANDORI_CATEGORIES = {"dandori_creatures", "dandori_objects", "dandori_stats"}
 
 
@@ -889,6 +890,7 @@ class RandomizerEditor(tk.Frame):
             "treasure_goal_percentage": (goal != "treasure_hunt", "Available for Treasure Hunt goal." if self.lang == "en" else "Disponible solo con Caza de tesoros."),
             "area_goal_percentage": (goal != "unlock_areas", "Available for Unlock Areas goal." if self.lang == "en" else "Disponible solo con Desbloquear áreas."),
             "individual_cave_keys": (not self.launcher.variable("include_caves", True).get(), "Enable Include Caves first." if self.lang == "en" else "Activa Incluir cuevas primero."),
+            "dandori_cave_keys": (not self.launcher.variable("include_caves", True).get(), "Enable Include Caves first." if self.lang == "en" else "Activa Incluir cuevas primero."),
             "randomize_red_onion": (not self.launcher.variable("onion_logic", True).get(), "Enable Onion Logic first." if self.lang == "en" else "Activa Lógica de cebollas primero."),
             "flarlic_logic": (goal == "expand_field", "Required by Expand Field goal." if self.lang == "en" else "Obligatorio en Ampliar escuadrón."),
             "rescue_logic": (self.launcher.variable("include_night", True).get(), "Required by Night Expeditions." if self.lang == "en" else "Obligatorio en Expediciones nocturnas."),

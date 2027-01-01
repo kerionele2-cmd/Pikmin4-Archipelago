@@ -65,13 +65,31 @@ ITEM_IDS[OLIMAR_RESCUED] = ITEM_BASE + 9
 
 # Cave identifiers are stable across the pinned Dandori catalog.
 CAVES = {t["group"]: t["area"] for t in CANDIDATES if t["kind"] == "cave"}
+# Verified against RomFS GameScene/DT_CaveSPLevels.uasset (sequential gray-lid Dandori Challenges)
+# and Pikipedia. Every cave in CAVES must have a parent area so none leak into Sphere 1 Menu.
 CAVE_PARENT = {
     **{f"Cave{i:03}": "Sun-Speckled Terrace" for i in (1, 2, 3, 4, 5, 33)},
-    **{f"Cave{i:03}": "Blossoming Arcadia" for i in (6, 7, 8, 9, 10)},
-    **{f"Cave{i:03}": "Serene Shores" for i in (11, 12, 13, 14)},
-    **{f"Cave{i:03}": "Hero's Hideaway" for i in (21, 22, 23)},
-    **{f"Cave{i:03}": "Giant's Hearth" for i in (24, 25, 26)},
-    **{f"Cave{i:03}": "Primordial Thicket" for i in (16, 18, 19)},
+    **{f"Cave{i:03}": "Blossoming Arcadia" for i in (6, 7, 8, 9, 10, 29)},
+    **{f"Cave{i:03}": "Serene Shores" for i in (11, 12, 13, 14, 15, 34)},
+    **{f"Cave{i:03}": "Hero's Hideaway" for i in (21, 22, 23, 31)},
+    **{f"Cave{i:03}": "Giant's Hearth" for i in (24, 25, 26, 27, 28, 30)},
+    **{f"Cave{i:03}": "Primordial Thicket" for i in (16, 17, 18, 19, 20, 32, 35)},
+}
+
+# Verified against RomFS GameScene/DT_CaveSPLevels.uasset (sequential story-mode order).
+DANDORI_SP_BY_CAVE = {
+    "Cave003": "CaveSP001",
+    "Cave008": "CaveSP002",
+    "Cave029": "CaveSP003",
+    "Cave015": "CaveSP004",
+    "Cave034": "CaveSP005",
+    "Cave031": "CaveSP006",
+    "Cave027": "CaveSP007",
+    "Cave028": "CaveSP008",
+    "Cave030": "CaveSP009",
+    "Cave017": "CaveSP010",
+    "Cave020": "CaveSP011",
+    "Cave032": "CaveSP012",
 }
 
 
@@ -81,6 +99,50 @@ def cave_key(group: str) -> str:
 
 for group in sorted(CAVES):
     ITEM_IDS[cave_key(group)] = ITEM_BASE + 0x100 + int(group[4:])
+
+DANDORI_CHALLENGES_KEY = "Dandori Challenges Key"
+DANDORI_BATTLES_KEY = "Dandori Battles Key"
+ITEM_IDS[DANDORI_CHALLENGES_KEY] = ITEM_BASE + 0x540
+ITEM_IDS[DANDORI_BATTLES_KEY] = ITEM_BASE + 0x541
+
+# Real RomFS parent areas for gray-lid Dandori Challenges (GMadoriPoko_C / CaveSP*)
+# and orange-lid Dandori Battles (GMadoriArena_C / CaveVS*).
+DANDORI_SP_CAVES = {
+    "CaveSP001": "Sun-Speckled Terrace",
+    "CaveSP002": "Blossoming Arcadia",
+    "CaveSP003": "Blossoming Arcadia",
+    "CaveSP004": "Serene Shores",
+    "CaveSP005": "Serene Shores",
+    "CaveSP006": "Hero's Hideaway",
+    "CaveSP007": "Giant's Hearth",
+    "CaveSP008": "Giant's Hearth",
+    "CaveSP009": "Giant's Hearth",
+    "CaveSP010": "Primordial Thicket",
+    "CaveSP011": "Primordial Thicket",
+    "CaveSP012": "Primordial Thicket",
+}
+DANDORI_VS_CAVES = {
+    "CaveVS000": "Sun-Speckled Terrace",
+    "CaveVS001": "Blossoming Arcadia",
+    "CaveVS002": "Serene Shores",
+    "CaveVS003": "Hero's Hideaway",
+    "CaveVS004": "Giant's Hearth",
+    "CaveVS005": "Primordial Thicket",
+}
+
+
+def dandori_cave_key(group: str) -> str:
+    if group.startswith("CaveSP"):
+        return f"Dandori Challenge Key ({group[4:]})"
+    if group.startswith("CaveVS"):
+        return f"Dandori Battle Key ({group[4:]})"
+    raise ValueError(f"Unknown Dandori cave group: {group}")
+
+
+for _group in sorted(DANDORI_SP_CAVES):
+    ITEM_IDS[dandori_cave_key(_group)] = ITEM_BASE + 0x500 + int(_group[6:])
+for _group in sorted(DANDORI_VS_CAVES):
+    ITEM_IDS[dandori_cave_key(_group)] = ITEM_BASE + 0x520 + int(_group[6:])
 
 STORY_MARKERS = tuple(json.loads(get_data(__package__, "story_catalog.json").decode("utf-8"))["markers"])
 ONION_TYPES = ("Yellow", "Blue", "Ice", "Rock", "Wing", "White", "Purple")
@@ -120,10 +182,16 @@ for _index, (_code, _info) in enumerate(sorted(REAL_TREASURES.items())):
 TREASURE_ITEM_NAMES = frozenset(TREASURE_ITEM_BY_CODE.values())
 
 # Enrich Sun-Speckled Terrace surface treasures with real OTA codes when matched.
+# Talisman of Life (Moon) is dropped by GHari_C (Porquillion) in AP_Area001_P_Teki_Day.uasset
+# with code OTAHANAFUDAC (absent from real_treasures.json; patching here preserves ITEM_IDS).
 STORY_EXTRA = tuple(
-    {**t, "treasure_id": REAL_CODE_BY_NAME[t["name"].strip().casefold()], "map": "Area001/day.json"}
-    if t["name"].strip().casefold() in REAL_CODE_BY_NAME
-    else t
+    {**t, "treasure_id": "OTAHANAFUDAC", "map": "Area001/day.json"}
+    if t["name"] == "Talisman of Life (Moon)"
+    else (
+        {**t, "treasure_id": REAL_CODE_BY_NAME[t["name"].strip().casefold()], "map": "Area001/day.json"}
+        if t["name"].strip().casefold() in REAL_CODE_BY_NAME
+        else t
+    )
     for t in STORY_EXTRA
 )
 SST_STORY = tuple({"id": 0x504BA100 + i, "area": "Sun-Speckled Terrace", "group": "Area001",

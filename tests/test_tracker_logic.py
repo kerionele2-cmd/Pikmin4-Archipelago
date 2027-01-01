@@ -201,14 +201,17 @@ class TestTrackerLogic(unittest.TestCase):
 
     def test_sparklium_milestone_gating(self):
         self.assertEqual(
-            evaluate_location("Sparklium Milestone - 1500", "General", False, {}),
+            evaluate_location("Sparklium Milestone - 500", "General", False, {}),
             ("accessible", []),
         )
-        state, missing = evaluate_location("Sparklium Milestone - 4000", "General", False, {})
+        state, missing = evaluate_location("Sparklium Milestone - 1500", "General", False, {})
         self.assertEqual(state, "blocked")
         self.assertIn("Blossoming Arcadia Pass", missing)
+        state, missing = evaluate_location("Sparklium Milestone - 4000", "General", False, {"Blossoming Arcadia Pass": 1})
+        self.assertEqual(state, "blocked")
+        self.assertIn("Serene Shores Pass", missing)
         self.assertEqual(
-            evaluate_location("Sparklium Milestone - 13000", "General", False, {"Giant's Hearth Pass": 1}),
+            evaluate_location("Sparklium Milestone - 13000", "General", False, {"Primordial Thicket Pass": 1}),
             ("accessible", []),
         )
 
@@ -225,13 +228,13 @@ class TestTrackerLogic(unittest.TestCase):
         self.assertEqual(state, "blocked")
         self.assertIn("Purple Onion", missing)
         self.assertIn("Flarlic ×8", missing)
-        # Wayward Moon (w=50) allows Oatchi Adult (Progressive Oatchi >= 1) OR Flarlic x3 OR Purple Onion
+        # Wayward Moon (w=50) is behind Area002's Ice Gate and allows Oatchi Adult OR Flarlic x3 OR Purple Onion
         self.assertEqual(
             evaluate_location(
                 "Blossoming Arcadia - Wayward Moon [1]",
                 "Tesoros",
                 False,
-                {"Blossoming Arcadia Pass": 1, "Progressive Oatchi": 1},
+                {"Blossoming Arcadia Pass": 1, "Progressive Oatchi": 1, "Ice Onion": 1},
                 story_components=comps,
             ),
             ("accessible", []),
@@ -332,6 +335,227 @@ class TestTrackerLogic(unittest.TestCase):
             evaluate_location("Primordial Thicket - Foo", "Tesoros", True, {}),
             ("done", []),
         )
+
+    def test_all_surface_area_subregions_and_anti_cycles(self):
+        comps = {"onion_logic": True, "rescue_logic": True, "oatchi_logic": False, "flarlic_logic": False}
+        # Area001 (SST): Yellow Onion spot never requires Yellow Onion; west side accepts Yellow or Cave002
+        st, miss = evaluate_location("Sun-Speckled Terrace - Yellow [504BA100]", "Historia", False, {"Yellow Onion": 1}, story_components=comps)
+        self.assertEqual(st, "blocked")
+        self.assertEqual(
+            evaluate_location("Sun-Speckled Terrace - Yellow [504BA100]", "Historia", False, {"Crackling Cauldron Key": 1}, story_components=comps),
+            ("accessible", []),
+        )
+        self.assertEqual(
+            evaluate_location("Sun-Speckled Terrace - Satellite Shield [Area001/day.json #1]", "Tesoros", False, {"Yellow Onion": 1}, story_components=comps),
+            ("accessible", []),
+        )
+        # Area002 (Blossoming Arcadia): Yellow Onion spot never self-cycles; Floral Instigator accepts Yellow/Cave007/Cave002; Wayward Moon accepts Ice/Cave006/Cave001
+        st, _ = evaluate_location(
+            "Blossoming Arcadia - Yellow [504B9004]", "Historia", False,
+            {"Blossoming Arcadia Pass": 1, "Yellow Onion": 1}, story_components=comps,
+        )
+        self.assertEqual(st, "blocked")
+        self.assertEqual(
+            evaluate_location(
+                "Blossoming Arcadia - Yellow [504B9004]", "Historia", False,
+                {"Blossoming Arcadia Pass": 1, "Secluded Courtyard Key": 1}, story_components=comps,
+            ),
+            ("accessible", []),
+        )
+        self.assertEqual(
+            evaluate_location(
+                "Blossoming Arcadia - Floral Instigator [1]", "Tesoros", False,
+                {"Blossoming Arcadia Pass": 1, "Yellow Onion": 1}, story_components=comps,
+            ),
+            ("accessible", []),
+        )
+        st, _ = evaluate_location(
+            "Blossoming Arcadia - Wayward Moon [1]", "Tesoros", False,
+            {"Blossoming Arcadia Pass": 1}, story_components=comps,
+        )
+        self.assertEqual(st, "blocked")
+        self.assertEqual(
+            evaluate_location(
+                "Blossoming Arcadia - Wayward Moon [1]", "Tesoros", False,
+                {"Blossoming Arcadia Pass": 1, "Drafty Gallery Key": 1}, story_components=comps,
+            ),
+            ("accessible", []),
+        )
+        # Area003 (Serene Shores): Blue Onion spot never self-cycles; accepts Ice Onion or Cave001/006
+        st, _ = evaluate_location(
+            "Serene Shores - Blue [504B9008]", "Historia", False,
+            {"Serene Shores Pass": 1, "Blue Onion": 1}, story_components=comps,
+        )
+        self.assertEqual(st, "blocked")
+        self.assertEqual(
+            evaluate_location(
+                "Serene Shores - Blue [504B9008]", "Historia", False,
+                {"Serene Shores Pass": 1, "Last-Frost Cavern Key": 1}, story_components=comps,
+            ),
+            ("accessible", []),
+        )
+        # Area003 sandcastle drain matched by coord_pos
+        st, _ = evaluate_location(
+            "Serene Shores - Resolve mechanism slot · Switchable Drain [Area003/day.json #1]",
+            "Rutas y entorno", False, {"Serene Shores Pass": 1},
+            story_components=comps, coord_pos=(-3308.0, -3338.0),
+        )
+        self.assertEqual(st, "blocked")
+        self.assertEqual(
+            evaluate_location(
+                "Serene Shores - Resolve mechanism slot · Switchable Drain [Area003/day.json #1]",
+                "Rutas y entorno", False, {"Serene Shores Pass": 1, "Blue Onion": 1},
+                story_components=comps, coord_pos=(-3308.0, -3338.0),
+            ),
+            ("accessible", []),
+        )
+        # Area010 (Hero's Hideaway): Ice Onion spot never self-cycles; accepts Ice Candypop caves
+        st, _ = evaluate_location(
+            "Hero's Hideaway - Ice [504B9018]", "Historia", False,
+            {"Hero's Hideaway Pass": 1, "Ice Onion": 1}, story_components=comps,
+        )
+        self.assertEqual(st, "blocked")
+        self.assertEqual(
+            evaluate_location(
+                "Hero's Hideaway - Ice [504B9018]", "Historia", False,
+                {"Hero's Hideaway Pass": 1, "Last-Frost Cavern Key": 1}, story_components=comps,
+            ),
+            ("accessible", []),
+        )
+        # Area004 (Giant's Hearth): Birdy Bed requires Blue/Ice or Ice cave; Rock Onion is NOT locked behind filler Bomb Rock
+        st, _ = evaluate_location(
+            "Giant's Hearth - Birdy Bed [1]", "Tesoros", False,
+            {"Giant's Hearth Pass": 1}, story_components=comps,
+        )
+        self.assertEqual(st, "blocked")
+        self.assertEqual(
+            evaluate_location(
+                "Giant's Hearth - Birdy Bed [1]", "Tesoros", False,
+                {"Giant's Hearth Pass": 1, "Blue Onion": 1}, story_components=comps,
+            ),
+            ("accessible", []),
+        )
+        self.assertEqual(
+            evaluate_location(
+                "Giant's Hearth - Rock [504B900E]", "Historia", False,
+                {"Giant's Hearth Pass": 1}, story_components=comps,
+            ),
+            ("accessible", []),
+        )
+        # Area006 (Primordial Thicket): Wing Onion never self-cycles; needs White Onion or White Candypop cave
+        st, _ = evaluate_location(
+            "Primordial Thicket - Wing [504B9014]", "Historia", False,
+            {"Primordial Thicket Pass": 1, "Wing Onion": 1}, story_components=comps,
+        )
+        self.assertEqual(st, "blocked")
+        self.assertEqual(
+            evaluate_location(
+                "Primordial Thicket - Wing [504B9014]", "Historia", False,
+                {"Primordial Thicket Pass": 1, "Subzero Sauna Key": 1}, story_components=comps,
+            ),
+            ("accessible", []),
+        )
+        st, _ = evaluate_location(
+            "Primordial Thicket - Beckoning Mannequin [1]", "Tesoros", False,
+            {"Primordial Thicket Pass": 1}, story_components=comps,
+        )
+        self.assertEqual(st, "blocked")
+        self.assertEqual(
+            evaluate_location(
+                "Primordial Thicket - Beckoning Mannequin [1]", "Tesoros", False,
+                {"Primordial Thicket Pass": 1, "Wing Onion": 1}, story_components=comps,
+            ),
+            ("accessible", []),
+        )
+        # When onion_logic is OFF, no invented onion locks block surface onions
+        off_comps = {"onion_logic": False, "rescue_logic": False, "oatchi_logic": False, "flarlic_logic": False}
+        self.assertEqual(
+            evaluate_location(
+                "Primordial Thicket - Beckoning Mannequin [1]", "Tesoros", False,
+                {"Primordial Thicket Pass": 1}, story_components=off_comps,
+            ),
+            ("accessible", []),
+        )
+
+    def test_every_cave_has_parent_area_no_menu_leak(self):
+        import json
+        from tools.tracker_logic import CAVE_PARENT
+        cands = json.loads((ROOT / "worlds" / "pikmin4" / "treasure_candidates.json").read_text(encoding="utf-8"))["treasures"]
+        all_caves = {t["group"] for t in cands if t.get("kind") == "cave"}
+        missing = sorted(all_caves - set(CAVE_PARENT))
+        self.assertEqual(missing, [], f"Caves missing from CAVE_PARENT (would leak into Sphere 1 Menu!): {missing}")
+        # Toggle Training (Cave017) must require Primordial Thicket Pass, never Sphere 1!
+        st, miss = evaluate_location("Toggle Training - Gold Nugget [Cave017/Cave017_F00.json #1]", "Tesoros", False, {"Toggle Training Key": 1})
+        self.assertEqual(st, "blocked")
+        self.assertIn("Primordial Thicket Pass", miss)
+
+    def test_area001_pond_and_pot_loop_and_breakable_pots(self):
+        comps = {"onion_logic": True, "oatchi_logic": True, "rescue_logic": False, "flarlic_logic": False}
+        # South pond creature (-164, 2382) requires Blue/Ice Onion or Last-Frost Cavern Key
+        st, miss = evaluate_location(
+            "Sun-Speckled Terrace - Defeat encounter · Creature [Area001/day.json #1]",
+            "Criaturas", False, {}, story_components=comps, coord_pos=(-164.0, 2382.0),
+        )
+        self.assertEqual(st, "blocked")
+        self.assertTrue(any("Blue" in m or "Ice" in m for m in miss))
+        self.assertEqual(
+            evaluate_location(
+                "Sun-Speckled Terrace - Defeat encounter · Creature [Area001/day.json #1]",
+                "Criaturas", False, {"Blue Onion": 1}, story_components=comps, coord_pos=(-164.0, 2382.0),
+            ),
+            ("accessible", []),
+        )
+        # Water discovery itself stays accessible from the pond shore
+        self.assertEqual(
+            evaluate_location(
+                "Sun-Speckled Terrace - Discover feature · Water Water [Area001/day.json #1]",
+                "Rutas y entorno", False, {}, story_components=comps, coord_pos=(-295.0, 2580.0),
+            ),
+            ("accessible", []),
+        )
+        # Eyebrow pot loop (901, -1137) requires Oatchi Rush (Progressive Oatchi x2)
+        st, miss = evaluate_location(
+            "Sun-Speckled Terrace - Defeat encounter · Creature [Area001/day.json #29]",
+            "Criaturas", False, {"Progressive Oatchi": 1}, story_components=comps, coord_pos=(901.0, -1137.0),
+        )
+        self.assertEqual(st, "blocked")
+        self.assertIn("Progressive Oatchi ×2", miss)
+        self.assertEqual(
+            evaluate_location(
+                "Sun-Speckled Terrace - Defeat encounter · Creature [Area001/day.json #29]",
+                "Criaturas", False, {"Progressive Oatchi": 2}, story_components=comps, coord_pos=(901.0, -1137.0),
+            ),
+            ("accessible", []),
+        )
+        # Breakable pot checks require Oatchi Rush when oatchi_logic is on
+        st, miss = evaluate_location(
+            "Blossoming Arcadia - Resolve object slot · Breakable Pot [Area002/day.json #1]",
+            "Objetos", False, {"Blossoming Arcadia Pass": 1}, story_components=comps,
+        )
+        self.assertEqual(st, "blocked")
+        self.assertIn("Progressive Oatchi ×2", miss)
+        # Talisman of Life (Moon) (GHari_C on NW hill) requires Cave004 + Russ Rescued
+        st, miss = evaluate_location(
+            "Sun-Speckled Terrace - Talisman of Life (Moon) [Area001/day.json #13]",
+            "Tesoros", False, {}, story_components={**comps, "rescue_logic": True},
+        )
+        self.assertEqual(st, "blocked")
+        self.assertIn("Russ Rescued", miss)
+        # Cave032 (Oasis of Order) sits behind Area006 poison spouts
+        st, _ = evaluate_location(
+            "Oasis of Order - Foo [Cave032/Cave032_F00.json #1]",
+            "Tesoros", False, {"Primordial Thicket Pass": 1, "Oasis of Order Key": 1},
+            story_components=comps,
+        )
+        self.assertEqual(st, "blocked")
+        # Red Onion randomized gates Double Dragon-Eyed Scope (weight 12)
+        st, miss = evaluate_location(
+            "Sun-Speckled Terrace - Double Dragon-Eyed Scope [Area001/day.json #3]",
+            "Tesoros", False, {},
+            story_components={**comps, "randomize_red_onion": True},
+        )
+        self.assertEqual(st, "blocked")
+        self.assertIn("Red Onion", miss)
 
 
 if __name__ == "__main__":
