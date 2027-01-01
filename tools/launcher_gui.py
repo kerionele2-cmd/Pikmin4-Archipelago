@@ -162,7 +162,8 @@ def defaults():
             "exploration_checks": False, "wild_pikmin_checks": False, "encounter_checks": False, "breakable_checks": False,
             "mechanism_checks": False, "discovery_checks": False, "sparklium_checks": "off", "dandori_preset": True,
             "button_style": "nintendo", "language": "auto",
-            "qol_fast_seeds": "10x", "qol_skip_tutorials": True,
+            "qol_fast_seeds": "10x", "qol_oatchi_carry_speed": "2x",
+            "qol_skip_tutorials": True,
             "qol_skip_cutscenes": True, "qol_skip_chatter": True,
             "qol_skip_first_day": True, "qol_no_creature_sparklium": True}
 

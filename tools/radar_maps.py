@@ -260,12 +260,14 @@ class RadarMapProvider:
         store = self._ensure_store(romfs)
         raw = bytes(store.read(store.files[rel_asset]))
         w, h = struct.unpack_from("<ii", raw, len(raw) - 24)
-        is_dxt1 = b"PF_DXT1" in raw[:400]
+        is_dxt1 = b"PF_DXT1" in raw[:512]
         bsize = (w * h) // (2 if is_dxt1 else 1)
-        pos = raw.find(struct.pack("<ii", bsize, bsize))
-        if pos < 0 or w <= 0 or h <= 0 or pos + 16 + bsize > len(raw):
+        # Cooked UE4 inline textures terminate right before the 24-byte tail (width, height, ...).
+        # Searching forward for (bsize, bsize) can hit a false match inside export headers
+        # (e.g. T_ui_Map_Area001_WaterBox01_D.uasset), scrambling the BCn blocks.
+        px_off = len(raw) - 24 - bsize
+        if w <= 0 or h <= 0 or px_off < 0:
             raise ValueError(f"Unsupported radar texture layout: {rel_asset}")
-        px_off = pos + 16
         fmt_arg = 1 if is_dxt1 else 3  # Pillow bcn: 1 = DXT1/BC1, 3 = DXT5/BC3
         img = Image.frombytes("RGBA", (w, h), raw[px_off:px_off + bsize], "bcn", fmt_arg)
         if max(w, h) > max_size:
@@ -346,42 +348,46 @@ class RadarMapProvider:
         from PIL import ImageDraw
         w, h = img_rgba.size
         overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        # Exact RomFS WaterBox shapes where radius matches Dandori's verified table (Area001).
-        exact_wb = {
-            "Area001": (
-                ("UI/InGame/RadarMap/UMG/Map/Area001/T_ui_Map_Area001_WaterBox00_D.uasset", 900.0, -295.0, 2580.0, 0.0),
-                ("UI/InGame/RadarMap/UMG/Map/Area001/T_ui_Map_Area001_WaterBox01_D.uasset", 625.0, -3414.0, 608.0, 50.0),
-            ),
-        }
-        if scene in exact_wb:
-            store = self._ensure_store(romfs)
-            for rel, radius, wx, wy, yaw in exact_wb[scene]:
-                if rel not in store.files:
-                    continue
+        # Match real RomFS WaterBox textures to GWaterBox actors by index when counts match.
+        store = self._ensure_store(romfs)
+        wb_texs = sorted(
+            p for p in store.files
+            if p.startswith(f"UI/InGame/RadarMap/UMG/Map/{scene}/T_ui_Map_{scene}_WaterBox")
+            and p.endswith("_D.uasset")
+            and "ChangeDist" not in p
+        )
+        all_boxes = self._get_water_boxes(romfs, scene)
+        water_actors = [wb for wb in all_boxes if wb["kind"] == "water"]
+        swamp_actors = [wb for wb in all_boxes if wb["kind"] == "swamp"]
+        if wb_texs and len(wb_texs) == len(water_actors):
+            for rel, wb in zip(wb_texs, water_actors):
                 try:
                     w_img = self._decode_texture(romfs, rel, max_size=1024).convert("RGBA")
-                    w_rot = w_img.transpose(Image.ROTATE_270)
-                    px_size = max(1, int(round((radius * 2.0 / cs) * w)))
-                    w_rot = w_rot.resize((px_size, px_size), Image.BILINEAR)
-                    if abs(yaw) > 0.5:
-                        w_rot = w_rot.rotate(-yaw, resample=Image.BILINEAR, expand=True)
+                    pw = max(1, int(round((wb["sx"] * 100.0 / cs) * w)))
+                    ph = max(1, int(round((wb["sy"] * 100.0 / cs) * h)))
+                    w_rot = w_img.transpose(Image.ROTATE_270).resize((ph, pw), Image.BILINEAR)
+                    if abs(wb["yaw"]) > 0.5:
+                        w_rot = w_rot.rotate(-wb["yaw"], resample=Image.BILINEAR, expand=True)
                     a = w_rot.split()[3]
                     tinted = Image.merge("RGBA", (
                         a.point(lambda _: 52),
-                        a.point(lambda _: 92),
-                        a.point(lambda _: 210),
-                        a.point(lambda p: int(p * 0.65)),
+                        a.point(lambda _: 110),
+                        a.point(lambda _: 225),
+                        a.point(lambda p: int(p * 0.68)),
                     ))
-                    cx = int(round(((wx - rox) / cs + 0.5) * w))
-                    cy = int(round(((wy - roy) / cs + 0.5) * h))
+                    cx = int(round(((wb["x"] - rox) / cs + 0.5) * w))
+                    cy = int(round(((wb["y"] - roy) / cs + 0.5) * h))
                     overlay.alpha_composite(tinted, (cx - tinted.width // 2, cy - tinted.height // 2))
                 except (OSError, ValueError, KeyError, struct.error):
                     pass
+            fallback_boxes = swamp_actors
         else:
+            fallback_boxes = all_boxes
+        if fallback_boxes:
             # Generic oriented water/swamp rectangles directly from RomFS ActorPlacementInfo.
             import math
             draw = ImageDraw.Draw(overlay)
-            for wb in self._get_water_boxes(romfs, scene):
+            for wb in fallback_boxes:
                 # Default UE water box half-extent is 50 units * scale (verified vs Area001 18x12 -> 1800x1200).
                 hw = max(4.0, wb["sx"] * 50.0)
                 hh = max(4.0, wb["sy"] * 50.0)
@@ -416,7 +422,7 @@ class RadarMapProvider:
         if not romfs.is_dir():
             return img_rot
         self._reset_for_romfs(romfs)
-        png_path = self.cache_dir / f"{scene}_water_v1.png"
+        png_path = self.cache_dir / f"{scene}_water_v2.png"
         if png_path.is_file():
             try:
                 out = Image.open(png_path).convert("RGBA")

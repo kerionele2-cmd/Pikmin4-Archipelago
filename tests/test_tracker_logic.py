@@ -301,6 +301,48 @@ class TestTrackerLogic(unittest.TestCase):
             ("accessible", []),
         )
 
+    def test_randomized_enemies_require_full_combat_kit(self):
+        comps = {
+            "onion_logic": True,
+            "randomize_red_onion": True,
+            "oatchi_logic": True,
+            "flarlic_logic": True,
+        }
+        loc = "Sun-Speckled Terrace - Defeat encounter · Creature [Area001/day.json #1]"
+        # With randCreatures=True (non-boss pool): even Tier 1 surface needs Adult Oatchi, Flarlic x1, Red/Yellow/Ice/Rock Onions.
+        st, miss = evaluate_location(
+            loc, "Criaturas", False, {"Red Onion": 1},
+            story_components=comps,
+            dandori_preset={"randCreatures": True, "retainNonBosses": True, "allBosses": False},
+        )
+        self.assertEqual(st, "blocked")
+        for req in ("Progressive Oatchi ×1", "Flarlic ×1", "Yellow Onion", "Ice Onion", "Rock Onion"):
+            self.assertIn(req, miss)
+        st2, miss2 = evaluate_location(
+            loc, "Criaturas", False,
+            {"Red Onion": 1, "Yellow Onion": 1, "Ice Onion": 1, "Rock Onion": 1, "Progressive Oatchi": 1, "Flarlic": 1},
+            story_components=comps,
+            dandori_preset={"randCreatures": True, "retainNonBosses": True, "allBosses": False},
+        )
+        self.assertEqual((st2, miss2), ("accessible", []))
+        # With allBosses=True (or retainNonBosses=False): requires Rush (x2), Flarlic x3, and Blue Onion too.
+        st3, miss3 = evaluate_location(
+            loc, "Criaturas", False,
+            {"Red Onion": 1, "Yellow Onion": 1, "Ice Onion": 1, "Rock Onion": 1, "Progressive Oatchi": 1, "Flarlic": 1},
+            story_components=comps,
+            dandori_preset={"randCreatures": True, "retainNonBosses": False, "allBosses": False},
+        )
+        self.assertEqual(st3, "blocked")
+        for req in ("Progressive Oatchi ×2", "Flarlic ×3", "Blue Onion"):
+            self.assertIn(req, miss3)
+        st4, miss4 = evaluate_location(
+            loc, "Criaturas", False,
+            {"Red Onion": 1, "Yellow Onion": 1, "Blue Onion": 1, "Ice Onion": 1, "Rock Onion": 1, "Progressive Oatchi": 2, "Flarlic": 3},
+            story_components=comps,
+            dandori_preset={"randCreatures": True, "retainNonBosses": False, "allBosses": False},
+        )
+        self.assertEqual((st4, miss4), ("accessible", []))
+
     def test_current_level_parsing_and_matching(self):
         self.assertEqual(parse_current_level("P4LV1\nCAVE003_F01\n"), "CAVE003_F01")
         self.assertIsNone(parse_current_level("BAD\nAREA001\n"))

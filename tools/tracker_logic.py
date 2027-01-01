@@ -481,24 +481,49 @@ def evaluate_location(
     # 5. Creaturesanity / encounter combat logic (mirrors worlds/pikmin4/__init__.py)
     if category in ("Criaturas", "Creatures") and "Defeat encounter" in name:
         tier = AREA_TIERS.get(eff_area, 2)
-        if comps.get("oatchi_logic") and (tier >= 3 or (tier >= 2 and is_cave)):
-            if not has_oatchi_rush(counts):
+        rand_creatures = isinstance(dandori_preset, dict) and bool(dandori_preset.get("randCreatures"))
+        boss_pool = rand_creatures and (
+            bool(dandori_preset.get("allBosses"))
+            or not bool(dandori_preset.get("retainNonBosses", True))
+        )
+        if comps.get("oatchi_logic"):
+            req_oa = 0
+            if boss_pool or tier >= 3 or (tier >= 2 and is_cave):
+                req_oa = 2
+            elif rand_creatures:
+                req_oa = 2 if (is_cave or is_night or tier >= 2) else 1
+            if req_oa == 2 and not has_oatchi_rush(counts):
                 missing.append(PROGRESSIVE_OATCHI + " ×2")
-        if comps.get("flarlic_logic") and (tier >= 2 or is_cave or is_night):
-            req_fl = min(6, max(1, tier - 1) + (1 if (is_cave or is_night) else 0))
-            if counts.get("Flarlic", 0) < req_fl:
+            elif req_oa == 1 and not has_oatchi_adult(counts):
+                missing.append(PROGRESSIVE_OATCHI + " ×1")
+        if comps.get("flarlic_logic"):
+            req_fl = 0
+            if boss_pool:
+                req_fl = min(6, max(3, tier))
+            elif rand_creatures:
+                req_fl = 1 if (tier == 1 and not is_cave and not is_night) else min(6, max(2, tier - 1 + (1 if (is_cave or is_night) else 0)))
+            elif tier >= 2 or is_cave or is_night:
+                req_fl = min(6, max(1, tier - 1) + (1 if (is_cave or is_night) else 0))
+            if req_fl and counts.get("Flarlic", 0) < req_fl:
                 missing.append(f"Flarlic ×{req_fl}")
         if comps.get("onion_logic"):
-            if comps.get("randomize_red_onion") and counts.get("Red Onion", 0) < 1:
-                missing.append("Red Onion")
-            if tier >= 3:
-                for onion in ("Yellow Onion", "Blue Onion"):
-                    if counts.get(onion, 0) < 1:
-                        missing.append(onion)
-            if tier >= 5:
-                for onion in ("Ice Onion", "Rock Onion"):
-                    if counts.get(onion, 0) < 1:
-                        missing.append(onion)
+            req_onions: list[str] = []
+            if comps.get("randomize_red_onion"):
+                req_onions.append("Red Onion")
+            if boss_pool:
+                req_onions.extend(("Yellow Onion", "Blue Onion", "Ice Onion", "Rock Onion"))
+            elif rand_creatures:
+                req_onions.extend(("Yellow Onion", "Ice Onion", "Rock Onion"))
+                if tier >= 2 or is_cave:
+                    req_onions.append("Blue Onion")
+            else:
+                if tier >= 3:
+                    req_onions.extend(("Yellow Onion", "Blue Onion"))
+                if tier >= 5:
+                    req_onions.extend(("Ice Onion", "Rock Onion"))
+            for onion in dict.fromkeys(req_onions):
+                if counts.get(onion, 0) < 1:
+                    missing.append(onion)
 
     # 6. Gates, breakables & elemental hazards (Candypop-aware inside caves)
     gates_preserved = (

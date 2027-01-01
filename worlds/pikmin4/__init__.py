@@ -684,22 +684,43 @@ class Pikmin4World(World):
             if mode == "night":
                 req_items.update(night_reqs)
             if marker["category"] == "encounters":
-                # Conservative combat logic for randomized enemy slots (never requires items absent from pool).
+                # Conservative combat logic (stronger when Dandori randomizes enemies into elemental/armored/boss slots).
                 eff_area = marker["area"] or CAVE_PARENT.get(marker["group"])
                 tier = area_tiers.get(eff_area, 2)
+                rand_creatures = bool(
+                    self.options.dandori_preset.value
+                    and self.options.dandori_rand_creatures.value
+                )
+                boss_pool = rand_creatures and (
+                    bool(self.options.dandori_all_bosses.value)
+                    or not bool(self.options.dandori_retain_non_bosses.value)
+                )
                 if self.options.oatchi_logic.value:
-                    if tier >= 3 or (tier >= 2 and mode == "cave"):
+                    if boss_pool or tier >= 3 or (tier >= 2 and mode == "cave"):
                         req_oatchi = 2
+                    elif rand_creatures:
+                        req_oatchi = 2 if mode in ("cave", "night") or tier >= 2 else 1
                 if self.options.flarlic_logic.value:
-                    if tier >= 2 or mode in ("cave", "night"):
+                    if boss_pool:
+                        req_flarlic = min(6, max(3, tier))
+                    elif rand_creatures:
+                        req_flarlic = 1 if (tier == 1 and mode == "day") else min(6, max(2, tier - 1 + (1 if mode in ("cave", "night") else 0)))
+                    elif tier >= 2 or mode in ("cave", "night"):
                         req_flarlic = min(6, max(1, tier - 1) + (1 if mode in ("cave", "night") else 0))
                 if self.options.onion_logic.value:
                     if self.options.randomize_red_onion.value:
                         req_items.add("Red Onion")
-                    if tier >= 3:
-                        req_items.update(("Yellow Onion", "Blue Onion"))
-                    if tier >= 5:
-                        req_items.update(("Ice Onion", "Rock Onion"))
+                    if boss_pool:
+                        req_items.update(("Yellow Onion", "Blue Onion", "Ice Onion", "Rock Onion"))
+                    elif rand_creatures:
+                        req_items.update(("Yellow Onion", "Ice Onion", "Rock Onion"))
+                        if tier >= 2 or mode == "cave":
+                            req_items.add("Blue Onion")
+                    else:
+                        if tier >= 3:
+                            req_items.update(("Yellow Onion", "Blue Onion"))
+                        if tier >= 5:
+                            req_items.update(("Ice Onion", "Rock Onion"))
             gates_preserved = (not self.options.dandori_preset.value
                                or not self.options.dandori_rand_objects.value
                                or self.options.dandori_exclude_gates.value)

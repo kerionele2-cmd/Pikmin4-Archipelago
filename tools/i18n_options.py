@@ -598,6 +598,15 @@ QOL_OPTIONS_META = {
         ("Sin Lustronio de enemigos", "Los monstruos dan 0 Lustronio al llevarlos a la nave (solo checks). Mantiene intactos los Pokos de Olimar."),
         {},
     ),
+    "qol_oatchi_carry_speed": (
+        ("Oatchi Carry Speed", "Speeds up Oatchi while carrying treasures (DT_MoveSpeedRate.HappyOtakara)."),
+        ("Velocidad de Oatchi al cargar", "Acelera a Oatchi (el perrito amarillo) cuando lleva tesoros (DT_MoveSpeedRate.HappyOtakara)."),
+        {
+            "vanilla": ("1× Vanilla", "1× Vanilla", "Standard carrying speed multiplier (0.5).", "Velocidad original al cargar tesoros (0.5)."),
+            "2x": ("2× Fast", "2× Rápido", "Full running speed while carrying (1.0).", "Corre a velocidad normal llevando tesoros (1.0)."),
+            "4x": ("4× Turbo", "4× Turbo", "Double speed while carrying treasures (2.0).", "Doble velocidad llevando tesoros (2.0)."),
+        },
+    ),
 }
 
 

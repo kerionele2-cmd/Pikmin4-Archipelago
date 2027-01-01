@@ -106,6 +106,7 @@ CATEGORY_ITEMS: dict[str, tuple[tuple[str, str], ...]] = {
     ),
     "qol": (
         ("qol", "qol_fast_seeds"),
+        ("qol", "qol_oatchi_carry_speed"),
         ("qol", "qol_no_creature_sparklium"),
         ("qol", "qol_skip_tutorials"),
         ("qol", "qol_skip_cutscenes"),
@@ -160,11 +161,13 @@ PARTIAL_KEYS = {
 NEW_KEYS = {
     "randomize_onions", "area_goal_percentage", "area_sparklium_requirement",
     "area_order", "sparklium_checks", "dandori_cave_keys",
-    "qol_fast_seeds", "qol_no_creature_sparklium", "qol_skip_tutorials",
-    "qol_skip_cutscenes", "qol_skip_chatter", "qol_skip_first_day",
+    "qol_fast_seeds", "qol_oatchi_carry_speed", "qol_no_creature_sparklium",
+    "qol_skip_tutorials", "qol_skip_cutscenes", "qol_skip_chatter",
+    "qol_skip_first_day",
 }
 QOL_CHOICES: dict[str, tuple[str, ...] | None] = {
     "qol_fast_seeds": ("vanilla", "4x", "10x"),
+    "qol_oatchi_carry_speed": ("vanilla", "2x", "4x"),
     "qol_no_creature_sparklium": None,
     "qol_skip_tutorials": None,
     "qol_skip_cutscenes": None,

@@ -348,6 +348,9 @@ def launch(config: dict, new_seed: bool = False) -> None:
         seed_speed = str(config.get("qol_fast_seeds", "10x")).strip().lower()
         if seed_speed not in ("vanilla", "4x", "10x"):
             seed_speed = "10x"
+        oatchi_carry_speed = str(config.get("qol_oatchi_carry_speed", "2x")).strip().lower()
+        if oatchi_carry_speed not in ("vanilla", "2x", "4x"):
+            oatchi_carry_speed = "2x"
         skip_tutorials = bool(config.get("qol_skip_tutorials", True))
         skip_cutscenes = bool(config.get("qol_skip_cutscenes", True))
         skip_chatter = bool(config.get("qol_skip_chatter", True))
@@ -372,6 +375,7 @@ def launch(config: dict, new_seed: bool = False) -> None:
                 skip_cutscenes=skip_cutscenes,
                 skip_chatter=skip_chatter,
                 no_creature_sparklium=no_creature_sparklium,
+                oatchi_carry_speed=oatchi_carry_speed,
             )
             maps_ready = (map_dir / "maps.utoc").is_file() and (map_dir / "maps.ucas").is_file()
         except Exception as exc:

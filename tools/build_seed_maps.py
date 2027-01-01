@@ -43,9 +43,29 @@ except ImportError:
 BUTTON_STYLES = ("nintendo", "ps5", "ps4", "xbox")
 SEED_SPEED_OPTIONS = ("vanilla", "4x", "10x")
 SEED_SPEED_MULTIPLIERS = {"vanilla": 1.0, "4x": 4.0, "10x": 10.0}
+OATCHI_SPEED_OPTIONS = ("vanilla", "2x", "4x")
+OATCHI_SPEED_MULTIPLIERS = {"vanilla": 1.0, "2x": 2.0, "4x": 4.0}
 PIKMIN_HEAD_ASSET = "Placeables/Pikmin/GPikminHead.uasset"
 PIKMIN_HEAD_VANILLA_GRAVITY = 0.25
 TEKI_PARAM_TABLE = "Core/GActor/DT_TekiParameter.uasset"
+MOVE_SPEED_TABLE = "Core/GActor/DT_MoveSpeedRate.uasset"
+
+
+def patch_oatchi_carry_speed_datatable(codec, raw: bytes, speed: str) -> bytes | None:
+    """Scale HappyOtakara.MoveSpeedRate in DT_MoveSpeedRate.uasset for faster Oatchi carrying."""
+    mult = OATCHI_SPEED_MULTIPLIERS.get(speed, 1.0)
+    if mult == 1.0:
+        return None
+    dec = codec.decode(MOVE_SPEED_TABLE, raw)
+    rows = dec["Content"][1]["Rows"]
+    row = rows.get("HappyOtakara")
+    if not isinstance(row, dict) or not isinstance(row.get("MoveSpeedRate"), (int, float)):
+        return None
+    base = float(row["MoveSpeedRate"])
+    if base <= 0.0:
+        return None
+    row["MoveSpeedRate"] = min(4.0, base * mult)
+    return codec.encode(MOVE_SPEED_TABLE, dec)
 
 
 def zero_creature_sparklium_datatable(codec, raw: bytes) -> tuple[bytes, int] | None:
@@ -124,9 +144,10 @@ def _preset_signature(
     skip_cutscenes: bool = True,
     skip_chatter: bool = True,
     no_creature_sparklium: bool = True,
+    oatchi_carry_speed: str = "2x",
 ) -> str:
     payload = {
-        "v": 22,
+        "v": 23,
         "engine": "pure-python",
         "romfs": str(romfs.resolve()),
         "seed": seed,
@@ -136,6 +157,7 @@ def _preset_signature(
         "skip_chatter": bool(skip_chatter),
         "no_creature_sparklium": bool(no_creature_sparklium),
         "seed_speed": seed_speed,
+        "oatchi_carry_speed": oatchi_carry_speed,
         "button_style": button_style,
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
@@ -157,6 +179,7 @@ def build_seed_maps(
     skip_cutscenes: bool = True,
     skip_chatter: bool = True,
     no_creature_sparklium: bool = True,
+    oatchi_carry_speed: str = "2x",
 ) -> Path | None:
     """Generate (or reuse cached) maps.utoc + maps.ucas for a seed, preset, buttons, and QoL options."""
     button_style = (button_style or "nintendo").strip().lower()
@@ -165,6 +188,9 @@ def build_seed_maps(
     seed_speed = (seed_speed or "10x").strip().lower()
     if seed_speed not in SEED_SPEED_OPTIONS:
         seed_speed = "10x"
+    oatchi_carry_speed = (oatchi_carry_speed or "2x").strip().lower()
+    if oatchi_carry_speed not in OATCHI_SPEED_OPTIONS:
+        oatchi_carry_speed = "2x"
 
     settings: dict | None = None
     if preset_path is not None:
@@ -181,6 +207,7 @@ def build_seed_maps(
         skip_cutscenes=skip_cutscenes,
         skip_chatter=skip_chatter,
         no_creature_sparklium=no_creature_sparklium,
+        oatchi_carry_speed=oatchi_carry_speed,
     )
     manifest_path = output_dir / "manifest.json"
     if (
@@ -229,6 +256,13 @@ def build_seed_maps(
             else:
                 changes.append((TEKI_PARAM_TABLE, new_bytes))
 
+    if oatchi_carry_speed != "vanilla" and MOVE_SPEED_TABLE in store.files:
+        raw_speed = store.read(store.files[MOVE_SPEED_TABLE])
+        patched_speed = patch_oatchi_carry_speed_datatable(codec, raw_speed, oatchi_carry_speed)
+        if patched_speed is not None:
+            print(f"Applying Oatchi carry speed patch ({oatchi_carry_speed})…", flush=True)
+            changes.append((MOVE_SPEED_TABLE, patched_speed))
+
     if seed_speed != "vanilla" and PIKMIN_HEAD_ASSET in store.files:
         raw_head = bytes(store.read(store.files[PIKMIN_HEAD_ASSET]))
         patched_head = patch_seed_gravity_uasset(raw_head, seed_speed)
@@ -269,6 +303,7 @@ def build_seed_maps(
             "engine": "pure-python",
             "button_style": button_style,
             "seed_speed": seed_speed,
+            "oatchi_carry_speed": oatchi_carry_speed,
             "skip_tutorials": bool(skip_tutorials),
             "skip_cutscenes": bool(skip_cutscenes),
             "skip_chatter": bool(skip_chatter),
@@ -289,6 +324,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--button-style", default="nintendo", choices=BUTTON_STYLES)
     parser.add_argument("--seed-speed", default="10x", choices=SEED_SPEED_OPTIONS)
+    parser.add_argument("--oatchi-carry-speed", default="2x", choices=OATCHI_SPEED_OPTIONS)
     parser.add_argument("--no-skip-tutorials", action="store_true")
     parser.add_argument("--no-skip-cutscenes", action="store_true")
     parser.add_argument("--no-skip-chatter", action="store_true")
@@ -307,6 +343,7 @@ def main() -> None:
         skip_cutscenes=not args.no_skip_cutscenes,
         skip_chatter=not args.no_skip_chatter,
         no_creature_sparklium=not args.allow_creature_sparklium,
+        oatchi_carry_speed=args.oatchi_carry_speed,
     )
 
 

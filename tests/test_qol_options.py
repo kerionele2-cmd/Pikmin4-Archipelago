@@ -11,9 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from tools.build_seed_maps import (  # noqa: E402
+    OATCHI_SPEED_OPTIONS,
     PIKMIN_HEAD_VANILLA_GRAVITY,
     SEED_SPEED_OPTIONS,
     _preset_signature,
+    patch_oatchi_carry_speed_datatable,
     patch_seed_gravity_uasset,
     zero_creature_sparklium_datatable,
 )
@@ -134,14 +136,32 @@ class TestQolOptions(unittest.TestCase):
         self.assertEqual(codec.last_doc["rows"]["CHAPPY"], {"Kira": 0, "Poko": 10})
         self.assertEqual(codec.last_doc["rows"]["KOCHAPPY"], {"Kira": 0, "Poko": 3})
 
+    def test_oatchi_carry_speed_patch(self):
+        class _SpeedCodec:
+            def decode(self, _path: str, _raw: bytes) -> dict:
+                return {"Content": [{}, {"Rows": {"HappyOtakara": {"MoveSpeedRate": 0.5}, "HappyWater": {"MoveSpeedRate": 0.5}}}]}
+
+            def encode(self, _path: str, dec: dict) -> bytes:
+                self.last = dec
+                return b"speed_patched"
+
+        codec = _SpeedCodec()
+        self.assertIsNone(patch_oatchi_carry_speed_datatable(codec, b"raw", "vanilla"))
+        self.assertEqual(patch_oatchi_carry_speed_datatable(codec, b"raw", "2x"), b"speed_patched")
+        self.assertAlmostEqual(codec.last["Content"][1]["Rows"]["HappyOtakara"]["MoveSpeedRate"], 1.0)
+        self.assertAlmostEqual(codec.last["Content"][1]["Rows"]["HappyWater"]["MoveSpeedRate"], 0.5)
+        self.assertEqual(patch_oatchi_carry_speed_datatable(codec, b"raw", "4x"), b"speed_patched")
+        self.assertAlmostEqual(codec.last["Content"][1]["Rows"]["HappyOtakara"]["MoveSpeedRate"], 2.0)
+
     def test_signature_tracks_all_qol_flags(self):
         romfs = Path(".")
-        base = _preset_signature(romfs, "s", None, "nintendo", "10x", True, True, True, True)
-        self.assertNotEqual(base, _preset_signature(romfs, "s", None, "nintendo", "vanilla", True, True, True, True))
-        self.assertNotEqual(base, _preset_signature(romfs, "s", None, "nintendo", "10x", False, True, True, True))
-        self.assertNotEqual(base, _preset_signature(romfs, "s", None, "nintendo", "10x", True, False, True, True))
-        self.assertNotEqual(base, _preset_signature(romfs, "s", None, "nintendo", "10x", True, True, False, True))
-        self.assertNotEqual(base, _preset_signature(romfs, "s", None, "nintendo", "10x", True, True, True, False))
+        base = _preset_signature(romfs, "s", None, "nintendo", "10x", True, True, True, True, "2x")
+        self.assertNotEqual(base, _preset_signature(romfs, "s", None, "nintendo", "vanilla", True, True, True, True, "2x"))
+        self.assertNotEqual(base, _preset_signature(romfs, "s", None, "nintendo", "10x", False, True, True, True, "2x"))
+        self.assertNotEqual(base, _preset_signature(romfs, "s", None, "nintendo", "10x", True, False, True, True, "2x"))
+        self.assertNotEqual(base, _preset_signature(romfs, "s", None, "nintendo", "10x", True, True, False, True, "2x"))
+        self.assertNotEqual(base, _preset_signature(romfs, "s", None, "nintendo", "10x", True, True, True, False, "2x"))
+        self.assertNotEqual(base, _preset_signature(romfs, "s", None, "nintendo", "10x", True, True, True, True, "4x"))
 
     def test_tutorial_skip_flags_isolate_categories(self):
         paths = [
@@ -188,6 +208,7 @@ class TestQolOptions(unittest.TestCase):
         self.assertEqual(set(qol_keys), set(QOL_CHOICES.keys()))
         self.assertEqual(set(qol_keys), set(QOL_OPTIONS_META.keys()))
         self.assertEqual(QOL_CHOICES["qol_fast_seeds"], SEED_SPEED_OPTIONS)
+        self.assertEqual(QOL_CHOICES["qol_oatchi_carry_speed"], OATCHI_SPEED_OPTIONS)
         ap_keys = {k for k, _, _ in AP_FIELDS}
         for key in qol_keys:
             self.assertNotIn(key, DEFAULTS)
