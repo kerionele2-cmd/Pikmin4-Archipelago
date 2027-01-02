@@ -119,11 +119,15 @@ RED_SCORCH_CAVES = frozenset({"Cave022"})
 # Golden Vaulting Table (w=1000) cannot use Oatchi per Pikipedia and needs 100 Purple Pikmin.
 HEAVY_TREASURE_WEIGHTS = {
     "Golden Vaulting Table": 1000,
+    "King of Meats": 300,
     "Crimson Banquet": 100,
     "Wayward Moon": 50,
     "Contemplation Station": 50,
+    "Secret Safe": 50,
     "Mysterious Carriage": 30,
     "Unfinished Statue": 30,
+    "Chronos Reactor": 30,
+    "Bowsprit": 30,
 }
 
 # Advisory cave boss / mechanic hints shown on map hover tooltips (EN / ES).

@@ -19,6 +19,7 @@ import zipfile
 from tools.dandori_preset import yaml_options
 from tools.i18n import CATEGORY_LABELS, resolve_lang, tr
 from tools.launch import seed_signature
+from tools.map_icons import MapIconLibrary
 from tools.radar_maps import RadarMapProvider, extract_scene_code
 from tools.tracker_logic import (
     KEY_ITEM_BADGES,
@@ -198,6 +199,11 @@ class Launcher:
         self.tracker_data = {}
         self.marker_coords = self._load_marker_coords(self.lang)
         self.radar_maps = RadarMapProvider(ROOT / "build" / "tracker-maps")
+        self.map_icons = MapIconLibrary(
+            self.radar_maps,
+            ROOT / "build" / "tracker-maps",
+            RESOURCES / "worlds" / "pikmin4" / "real_treasures.json",
+        )
         self._radar_photo = None
         self._radar_photo_key = None
         self.map_view = {"scale": 1.0, "offset_x": 0.0, "offset_y": 0.0, "drag": None, "auto": True}
@@ -205,6 +211,9 @@ class Launcher:
         self._map_landmarks = []
         self._map_selected_id = None
         self._map_hover_id = None
+        self._map_hover_lm = None
+        self._map_hover_xy = (0, 0)
+        self._hover_thumb = None
         self._map_visible = []
         self._last_level_sig = None
         self._last_followed_level = ""
@@ -703,36 +712,55 @@ class Launcher:
                  font=("Segoe UI", 10, "bold")).pack(side="left")
         ttk.Button(prog_row, text=tr("mark_done", self.lang),
                    command=self.send_selected_location).pack(side="right")
+        self.flarlic_badge_var = tk.StringVar(value=tr("flarlic_badge", self.lang, cur=0, cap=20))
+        self.flarlic_badge = tk.Label(
+            prog_row,
+            textvariable=self.flarlic_badge_var,
+            bg="#1b2633",
+            fg=TEAL,
+            font=("Segoe UI", 8, "bold"),
+            padx=9,
+            pady=3,
+            highlightbackground="#263547",
+            highlightthickness=1,
+        )
+        self.flarlic_badge.pack(side="right", padx=(0, 8))
 
-        self.progress = ttk.Progressbar(self.tracker, maximum=100)
+        self._progress_pct = 0.0
+        self.progress = tk.Canvas(self.tracker, height=10, bg="#192431", highlightthickness=1, highlightbackground=BG_BORDER)
         self.progress.pack(fill="x", pady=(0, 8))
+        self.progress.bind("<Configure>", lambda _e: self._paint_progress_bar())
 
         badges_row = tk.Frame(self.tracker, bg=BG_CARD, highlightbackground=BG_BORDER, highlightthickness=1, padx=8, pady=5)
         badges_row.pack(fill="x", pady=(0, 10))
         self.item_badges = {}
+        self._badge_icons = {}
+        romfs_init = str(self.config.get("romfs") or "").strip()
+        onion_by_item = {
+            "Red Onion": "red", "Yellow Onion": "yellow", "Blue Onion": "blue",
+            "Ice Onion": "ice", "Rock Onion": "rock", "Wing Onion": "wing",
+            "White Onion": "white", "Purple Onion": "purple",
+        }
         for item_name, short_label, active_color in KEY_ITEM_BADGES:
+            osub = onion_by_item.get(item_name)
+            tk_ico = self.map_icons.onion_tk(romfs_init, osub, size=14, framed=False) if osub else None
+            if tk_ico is not None:
+                self._badge_icons[item_name] = tk_ico
             lbl = tk.Label(
                 badges_row,
                 text=badge_label(item_name, short_label, self.lang),
-                bg="#1e2a38",
-                fg="#506275",
-                font=("Segoe UI", 8, "bold"),
-                padx=6,
+                image=tk_ico if tk_ico is not None else "",
+                compound="left" if tk_ico is not None else "none",
+                bg="#1b2633",
+                fg="#5b7085",
+                font=("Segoe UI", 7, "bold"),
+                padx=5,
                 pady=2,
+                highlightbackground="#263547",
+                highlightthickness=1,
             )
-            lbl.pack(side="left", padx=(0, 4))
+            lbl.pack(side="left", padx=(0, 3))
             self.item_badges[item_name] = (lbl, active_color)
-        self.flarlic_badge_var = tk.StringVar(value=tr("flarlic_badge", self.lang, cur=0, cap=20))
-        self.flarlic_badge = tk.Label(
-            badges_row,
-            textvariable=self.flarlic_badge_var,
-            bg="#1e2a38",
-            fg=TEAL,
-            font=("Segoe UI", 8, "bold"),
-            padx=8,
-            pady=2,
-        )
-        self.flarlic_badge.pack(side="right")
 
         bar = tk.Frame(self.tracker, bg=BG_MAIN)
         bar.pack(fill="x", pady=(0, 10))
@@ -818,17 +846,36 @@ class Launcher:
         lm_lbl = "Agua/Cuevas/Objetos" if self.lang == "es" else "Water/Caves/Props"
         ttk.Checkbutton(map_row1, text=lm_lbl, variable=self.map_show_landmarks, command=self.render_map).pack(side="left")
         map_row2 = tk.Frame(map_bar, bg=BG_CARD)
-        map_row2.pack(fill="x", pady=(4, 0))
+        map_row2.pack(fill="x", pady=(5, 0))
         self.map_count = tk.StringVar(value="0")
-        tk.Label(map_row2, textvariable=self.map_count, bg=BG_CARD, fg=TEAL, font=("Segoe UI", 8, "bold")).pack(side="left")
-        self.map_legend = tk.Label(
-            map_row2,
-            text=tr("map_legend", self.lang),
-            bg=BG_CARD,
-            fg=FG_MUTED,
-            font=("Segoe UI", 8),
-        )
-        self.map_legend.pack(side="right")
+        tk.Label(map_row2, textvariable=self.map_count, bg=BG_CARD, fg=TEAL, font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0, 10))
+        legend_wrap = tk.Frame(map_row2, bg=BG_CARD)
+        legend_wrap.pack(side="right")
+        self._legend_icons = []
+        es = self.lang == "es"
+        for ico_tk, txt in (
+            (self.map_icons.pin_tk("accessible", False, 12), "OK" if es else "Open"),
+            (self.map_icons.pin_tk("blocked", False, 12), "Bloq." if es else "Locked"),
+            (self.map_icons.pin_tk("done", False, 12), "Hecho" if es else "Done"),
+            (self.map_icons.cave_tk("blue", "#0d141c", 14), "Cueva" if es else "Cave"),
+            (self.map_icons.cave_tk("gray", "#0d141c", 14), "Reto" if es else "Challenge"),
+            (self.map_icons.cave_tk("orange", "#0d141c", 14), "Batalla" if es else "Battle"),
+            (self.map_icons.gate_tk("electric", 14), "Puerta" if es else "Gate"),
+            (self.map_icons.prop_tk("bridge", 14), "Puente" if es else "Bridge"),
+            (self.map_icons.prop_tk("pot", 14), "Jarrón" if es else "Pot"),
+        ):
+            if ico_tk is not None:
+                self._legend_icons.append(ico_tk)
+            tk.Label(
+                legend_wrap,
+                text=txt,
+                image=ico_tk if ico_tk is not None else "",
+                compound="left" if ico_tk is not None else "none",
+                bg=BG_CARD,
+                fg=FG_MUTED,
+                font=("Segoe UI", 7),
+                padx=3,
+            ).pack(side="left")
 
         map_outer = tk.Frame(map_tab, bg=BG_INPUT, highlightbackground=BG_BORDER, highlightthickness=1)
         map_outer.pack(fill="both", expand=True)
@@ -839,6 +886,7 @@ class Launcher:
                  font=("Segoe UI", 8), anchor="w").pack(fill="x", pady=(4, 0))
         self.map_canvas.bind("<Configure>", lambda _: self.render_map())
         self.map_canvas.bind("<Motion>", self._on_map_motion)
+        self.map_canvas.bind("<Leave>", self._on_map_leave)
         self.map_canvas.bind("<ButtonPress-1>", self._on_map_press)
         self.map_canvas.bind("<B1-Motion>", self._on_map_drag)
         self.map_canvas.bind("<ButtonRelease-1>", self._on_map_release)
@@ -1417,7 +1465,8 @@ class Launcher:
         rows = self.tracker_data.get("locations", [])
         done = sum(bool(row.get("checked")) for row in rows)
         percent = 100 * done / len(rows) if rows else 0
-        self.progress["value"] = percent
+        self._progress_pct = percent
+        self._paint_progress_bar()
         self.metric_values[0].set(f"{done} / {len(rows)}" if rows else "—")
         self.metric_values[1].set(f"{percent:.0f}%" if rows else "—")
         self.metric_values[2].set(tr("goal_complete", self.lang) if self.tracker_data.get("goal_reached") else
@@ -1539,6 +1588,24 @@ class Launcher:
                 coords[loc_id] = (float(x), float(y), float(pos.get("z", 0.0)), map_label, area_label)
         return coords
 
+    def _paint_progress_bar(self):
+        cv = getattr(self, "progress", None)
+        if cv is None or not cv.winfo_exists():
+            return
+        w = cv.winfo_width()
+        h = cv.winfo_height()
+        if w <= 2 or h <= 2:
+            return
+        cv.delete("all")
+        pct = max(0.0, min(100.0, float(getattr(self, "_progress_pct", 0.0))))
+        fill_w = int(round((pct / 100.0) * w))
+        if fill_w > 0:
+            col = ACCENT if pct < 100.0 else TEAL
+            cv.create_rectangle(0, 0, fill_w, h, fill=col, outline="")
+            if fill_w > 12:
+                cv.create_rectangle(fill_w - min(fill_w, fill_w // 3), 0, fill_w, h, fill=TEAL, outline="")
+            cv.create_line(0, 1, fill_w, 1, fill="#d8f5a2" if pct < 100.0 else "#96f2d7")
+
     def _update_item_badges(self, counts: dict[str, int]):
         if not hasattr(self, "item_badges"):
             return
@@ -1550,13 +1617,13 @@ class Launcher:
             else:
                 owned = counts.get(item_name, 0) > 0
             if owned:
-                lbl.configure(bg=active_color, fg="#0e141b")
+                lbl.configure(bg=active_color, fg="#0d141b", highlightbackground=active_color)
             else:
-                lbl.configure(bg="#1e2a38", fg="#506275")
+                lbl.configure(bg="#1b2633", fg="#5b7085", highlightbackground="#263547")
         fl = min(8, counts.get("Flarlic", 0))
         cap = field_cap_from_counts(counts)
         self.flarlic_badge_var.set(tr("flarlic_badge", self.lang, cur=fl, cap=cap))
-        self.flarlic_badge.configure(bg="#27443d" if fl > 0 else "#1e2a38", fg=ACCENT if fl >= 8 else TEAL)
+        self.flarlic_badge.configure(bg="#27443d" if fl > 0 else "#1b2633", fg=ACCENT if fl >= 8 else TEAL)
 
     def jump_to_selected_on_map(self):
         selected = self.locations.selection()
@@ -1706,7 +1773,7 @@ class Launcher:
                            bool(getattr(self, "map_show_landmarks", None) is None or self.map_show_landmarks.get()))
                     if key != self._radar_photo_key:
                         base_img = r_rot
-                        if scene.startswith("Area") and key[-1]:
+                        if (scene.startswith("Area") or scene.startswith("Cave")) and key[-1]:
                             base_img = self.radar_maps.get_water_composited(romfs_path, chosen_label, r_rot, cs, rox, roy)
                         cropped = base_img.crop((sx0, sy0, sx1, sy1)).resize((dw, dh), Image.BILINEAR)
                         self._radar_photo = ImageTk.PhotoImage(cropped)
@@ -1728,8 +1795,6 @@ class Launcher:
                 dest = lm.get("dest", "")
                 self._map_landmarks.append((lsx, lsy, lm))
                 if kind == "cave":
-                    base_col = {"blue": "#339af0", "gray": "#868e96", "orange": "#ff922b"}.get(sub, "#339af0")
-                    glyph = {"blue": "C", "gray": "D", "orange": "B"}.get(sub, "C")
                     outline = "#0d141c"
                     if dest:
                         from tools.tracker_logic import CAVE_NAMES
@@ -1740,64 +1805,34 @@ class Launcher:
                                  or (sub == "gray" and inv_counts.get("Dandori Challenges Key", 0) > 0)
                                  or (sub == "orange" and inv_counts.get("Dandori Battles Key", 0) > 0))
                         outline = "#51cf66" if has_k else "#ff6b6b"
-                    canvas.create_oval(lsx - 8, lsy - 8, lsx + 8, lsy + 8, fill=base_col, outline=outline, width=2)
-                    canvas.create_text(lsx, lsy, text=glyph, fill="#ffffff", font=("Segoe UI", 7, "bold"))
+                    ico = self.map_icons.cave_tk(sub, outline, size=22)
+                    if ico is not None:
+                        canvas.create_image(lsx, lsy, image=ico)
+                    else:
+                        base_col = {"blue": "#339af0", "gray": "#868e96", "orange": "#ff922b"}.get(sub, "#339af0")
+                        canvas.create_oval(lsx - 8, lsy - 8, lsx + 8, lsy + 8, fill=base_col, outline=outline, width=2)
                 elif kind == "gate":
-                    g_col, g_lbl = {
-                        "electric": ("#ffd43b", "E"),
-                        "ice": ("#74c0fc", "I"),
-                        "bomb": ("#ff6b6b", "B"),
-                        "crystal": ("#dee2e6", "X"),
-                        "dirt": ("#c69c6d", "T"),
-                    }.get(sub, ("#adb5bd", "G"))
-                    r = 6
-                    canvas.create_polygon(lsx, lsy - r, lsx + r, lsy, lsx, lsy + r, lsx - r, lsy,
-                                          fill=g_col, outline="#0d141c", width=1)
-                    canvas.create_text(lsx, lsy, text=g_lbl, fill="#111111", font=("Segoe UI", 6, "bold"))
-                elif kind in ("bridge", "wall"):
-                    b_col = "#fcc419" if kind == "bridge" else "#e8a87c"
-                    b_lbl = "P" if kind == "bridge" else "M"
-                    canvas.create_rectangle(lsx - 6, lsy - 5, lsx + 6, lsy + 5,
-                                            fill=b_col, outline="#0d141c", width=1)
-                    canvas.create_text(lsx, lsy, text=b_lbl, fill="#111111", font=("Segoe UI", 6, "bold"))
-                elif kind == "drain":
-                    canvas.create_rectangle(lsx - 5, lsy - 5, lsx + 5, lsy + 5,
-                                            fill="#228be6", outline="#ffffff", width=1)
-                elif kind == "poison":
-                    canvas.create_oval(lsx - 5, lsy - 5, lsx + 5, lsy + 5,
-                                       fill="#be4bdb", outline="#0d141c", width=1)
-                elif kind == "pot":
-                    canvas.create_oval(lsx - 4, lsy - 4, lsx + 4, lsy + 4,
-                                       fill="#e8a87c", outline="#4a2612", width=1)
-                elif kind == "bag":
-                    canvas.create_rectangle(lsx - 5, lsy - 5, lsx + 5, lsy + 5,
-                                            fill="#f8f9fa", outline="#0d141c", width=1)
-                elif kind == "material":
-                    canvas.create_polygon(lsx, lsy - 5, lsx + 5, lsy + 4, lsx - 5, lsy + 4,
-                                          fill="#a5d8ff", outline="#0b3d5c", width=1)
-                elif kind == "jelly":
-                    canvas.create_oval(lsx - 5, lsy - 5, lsx + 5, lsy + 5,
-                                       fill="#3bc9db", outline="#0b5563", width=1)
-                elif kind == "geyser":
-                    canvas.create_oval(lsx - 4, lsy - 4, lsx + 4, lsy + 4,
-                                       fill="#66d9e8", outline="#ffffff", width=1)
+                    ico = self.map_icons.gate_tk(sub, size=19)
+                    if ico is not None:
+                        canvas.create_image(lsx, lsy, image=ico)
+                    else:
+                        canvas.create_polygon(lsx, lsy - 6, lsx + 6, lsy, lsx, lsy + 6, lsx - 6, lsy,
+                                              fill="#ffd43b", outline="#0d141c", width=1)
+                elif kind in ("bridge", "wall", "drain", "poison", "pot", "bag", "material", "jelly", "geyser"):
+                    ico = self.map_icons.prop_tk(kind, size=18 if kind in ("bridge", "wall", "pot") else 16)
+                    if ico is not None:
+                        canvas.create_image(lsx, lsy, image=ico)
+                    else:
+                        canvas.create_oval(lsx - 4, lsy - 4, lsx + 4, lsy + 4, fill="#e8a87c", outline="#0d141c", width=1)
                 elif kind == "onion":
-                    o_col, o_lbl = {
-                        "yellow": ("#ffd43b", "Y"),
-                        "blue": ("#339af0", "B"),
-                        "ice": ("#74c0fc", "I"),
-                        "rock": ("#868e96", "R"),
-                        "wing": ("#f783ac", "W"),
-                        "white": ("#f8f9fa", "Wh"),
-                        "purple": ("#b197fc", "Pu"),
-                        "flarlic": ("#fab005", "F"),
-                    }.get(sub, ("#ffe066", "O"))
-                    canvas.create_oval(lsx - 6, lsy - 6, lsx + 6, lsy + 6,
-                                       fill=o_col, outline="#0d141c", width=1)
-                    canvas.create_text(lsx, lsy, text=o_lbl, fill="#111111", font=("Segoe UI", 6, "bold"))
+                    ico = self.map_icons.onion_tk(romfs_path, sub, size=24, framed=True)
+                    if ico is not None:
+                        canvas.create_image(lsx, lsy, image=ico)
+                    else:
+                        canvas.create_oval(lsx - 6, lsy - 6, lsx + 6, lsy + 6, fill="#ffe066", outline="#0d141c", width=1)
         state_colors = {
-            "accessible": "#51cf66",
-            "blocked": "#ff6b6b",
+            "accessible": "#40c057",
+            "blocked": "#fa5252",
             "done": "#495057",
         }
         # Draw done first, then accessible, then blocked on top so locked checks stay visible.
@@ -1808,11 +1843,16 @@ class Launcher:
             self._map_points.append((sx, sy, loc_id, name, checked, category, state, missing))
             if sx < -20 or sx > w + 20 or sy < -20 or sy > h + 20:
                 continue
-            r = 6 if loc_id == self._map_selected_id else (5 if loc_id == self._map_hover_id else 4)
-            fill = state_colors.get(state, "#ced4da")
-            outline = "#ffffff" if loc_id in (self._map_selected_id, self._map_hover_id) else "#0d141c"
-            width = 2 if loc_id == self._map_selected_id else 1
-            canvas.create_oval(sx - r, sy - r, sx + r, sy + r, fill=fill, outline=outline, width=width)
+            hi = loc_id in (self._map_selected_id, self._map_hover_id)
+            pin_size = 18 if loc_id == self._map_selected_id else (16 if loc_id == self._map_hover_id else 13)
+            pin = self.map_icons.pin_tk(state, highlighted=hi, size=pin_size)
+            if pin is not None:
+                canvas.create_image(sx, sy, image=pin)
+            else:
+                r = 6 if loc_id == self._map_selected_id else (5 if loc_id == self._map_hover_id else 4)
+                fill = state_colors.get(state, "#ced4da")
+                outline = "#ffffff" if hi else "#0d141c"
+                canvas.create_oval(sx - r, sy - r, sx + r, sy + r, fill=fill, outline=outline, width=2 if hi else 1)
         # Draw live player marker on top when on the matching map/area.
         if self._player_pos is not None:
             p_lvl, px, py, _pz = self._player_pos
@@ -1827,8 +1867,10 @@ class Launcher:
                 psx = px * scale + ox
                 psy = py * scale + oy
                 if -20 <= psx <= w + 20 and -20 <= psy <= h + 20:
-                    canvas.create_oval(psx - 10, psy - 10, psx + 10, psy + 10, outline="#ffd43b", width=2)
+                    canvas.create_oval(psx - 13, psy - 13, psx + 13, psy + 13, outline="#ffd43b", width=1)
+                    canvas.create_oval(psx - 9, psy - 9, psx + 9, psy + 9, outline="#fff3bf", width=2)
                     canvas.create_oval(psx - 5, psy - 5, psx + 5, psy + 5, fill="#ffd43b", outline="#0d141c", width=2)
+        self._draw_map_tooltip(canvas, w, h, romfs_path)
 
     def _hit_test_map(self, event):
         best = None
@@ -1916,17 +1958,119 @@ class Launcher:
             return o_name[0] if es else o_name[1]
         return kind
 
+    def _draw_map_tooltip(self, canvas, cw: int, ch: int, romfs_path: str):
+        hover_pt = None
+        if self._map_hover_id is not None:
+            for item in self._map_points:
+                if item[2] == self._map_hover_id:
+                    hover_pt = item
+                    break
+        lm = self._map_hover_lm if hover_pt is None else None
+        if hover_pt is None and lm is None:
+            return
+        es = self.lang == "es"
+        thumb = None
+        lines: list[tuple[str, str, tuple]] = []
+        accent = TEAL
+        if hover_pt is not None:
+            _sx, _sy, loc_id, name, _checked, category, state, missing = hover_pt
+            accent = {"accessible": "#51cf66", "blocked": "#ff6b6b", "done": "#6c757d"}.get(state, TEAL)
+            st_txt = {
+                "done": tr("state_done", self.lang),
+                "accessible": tr("state_accessible", self.lang),
+                "blocked": tr("state_blocked", self.lang),
+            }.get(state, "")
+            t_hit = self.map_icons.lookup_treasure(name)
+            if t_hit is not None:
+                code, info = t_hit
+                thumb = self.map_icons.get_tk(("ota_thumb", bool(romfs_path), code), lambda: self.map_icons.get_treasure_pil(romfs_path, code, 42))
+                display = (info.get("name_es") if es else info.get("name_en")) or name
+                wt = info.get("weight")
+                sp = info.get("sparklium")
+                lines.append((display, "#edf3f8", ("Segoe UI", 9, "bold")))
+                meta = f"{category} · {st_txt}"
+                if wt is not None or sp is not None:
+                    meta += f" · ⚖ {wt if wt is not None else '?'} · ✦ {sp if sp is not None else '?'}"
+                lines.append((meta, accent, ("Segoe UI", 8, "bold")))
+            else:
+                if "Defeat encounter" in name:
+                    thumb = self.map_icons.get_tk(("gensei_thumb", bool(romfs_path), "CHAPPY"), lambda: self.map_icons.get_enemy_pil(romfs_path, "CHAPPY", 42))
+                lines.append((name, "#edf3f8", ("Segoe UI", 9, "bold")))
+                lines.append((f"{category} · {st_txt}", accent, ("Segoe UI", 8, "bold")))
+            coord_info = self.marker_coords.get(loc_id)
+            notes = describe_location_notes(name, coord_info[3] if coord_info else "", lang=self.lang)
+            if notes:
+                lines.append((notes, "#8ea2b8", ("Segoe UI", 8)))
+            if missing:
+                prefix = tr("missing_prefix", self.lang)
+                lines.append((f"{prefix}: {', '.join(missing[:4])}", "#ffa8a8", ("Segoe UI", 8, "bold")))
+        else:
+            title = self._format_landmark(lm)
+            lines.append((title, "#edf3f8", ("Segoe UI", 9, "bold")))
+            kind = lm["kind"]
+            sub = lm["subtype"]
+            if kind == "onion":
+                thumb = self.map_icons.onion_tk(romfs_path, sub, size=38, framed=True)
+            elif kind == "cave":
+                thumb = self.map_icons.cave_tk(sub, TEAL, size=34)
+                accent = {"blue": "#339af0", "gray": "#adb5bd", "orange": "#ff922b"}.get(sub, TEAL)
+            elif kind == "gate":
+                thumb = self.map_icons.gate_tk(sub, size=32)
+                accent = "#ffd43b"
+            elif kind in ("bridge", "wall", "drain", "poison", "pot", "bag", "material", "jelly", "geyser"):
+                thumb = self.map_icons.prop_tk(kind, size=32)
+            lines.append(("Elemento del mapa (RomFS)" if es else "Map landmark (RomFS)", "#8ea2b8", ("Segoe UI", 8)))
+
+        self._hover_thumb = thumb
+        pad_x, pad_y = 10, 8
+        ico_w = 50 if thumb is not None else 0
+        max_len = max((len(t) for t, _, _ in lines), default=12)
+        card_w = min(max(190, ico_w + max_len * 6 + pad_x * 2 + 8), max(190, cw - 20))
+        card_h = max(pad_y * 2 + len(lines) * 16 + 4, 58 if thumb is not None else 42)
+        hx, hy = self._map_hover_xy
+        x0 = hx + 16
+        y0 = hy + 16
+        if x0 + card_w > cw - 8:
+            x0 = hx - card_w - 14
+        if y0 + card_h > ch - 8:
+            y0 = hy - card_h - 14
+        x0 = max(6, min(cw - card_w - 6, x0))
+        y0 = max(6, min(ch - card_h - 6, y0))
+        canvas.create_rectangle(x0 + 2, y0 + 3, x0 + card_w + 2, y0 + card_h + 3, fill="#070b10", outline="")
+        canvas.create_rectangle(x0, y0, x0 + card_w, y0 + card_h, fill="#111a24", outline=accent, width=1)
+        canvas.create_rectangle(x0, y0, x0 + 3, y0 + card_h, fill=accent, outline="")
+        tx = x0 + pad_x + 2
+        if thumb is not None:
+            canvas.create_image(x0 + 28, y0 + card_h / 2, image=thumb)
+            tx = x0 + 54
+        ty = y0 + pad_y
+        wrap_chars = max(18, (card_w - (tx - x0) - 10) // 6)
+        for text, col, font in lines:
+            shown = text if len(text) <= wrap_chars else (text[:wrap_chars - 1] + "…")
+            canvas.create_text(tx, ty, text=shown, fill=col, font=font, anchor="nw")
+            ty += 16
+
+    def _on_map_leave(self, _event):
+        if self._map_hover_id is not None or self._map_hover_lm is not None:
+            self._map_hover_id = None
+            self._map_hover_lm = None
+            self.render_map()
+
     def _on_map_motion(self, event):
         hit = self._hit_test_map(event)
         new_hover = hit[0] if hit else None
+        new_lm = None
         if hit:
             self.map_status.set(self._format_map_point(hit))
         else:
-            lm = self._hit_test_landmark(event)
-            if lm:
-                self.map_status.set(self._format_landmark(lm))
-        if new_hover != self._map_hover_id:
-            self._map_hover_id = new_hover
+            new_lm = self._hit_test_landmark(event)
+            if new_lm:
+                self.map_status.set(self._format_landmark(new_lm))
+        self._map_hover_xy = (event.x, event.y)
+        changed = (new_hover != self._map_hover_id) or (new_lm is not self._map_hover_lm)
+        self._map_hover_id = new_hover
+        self._map_hover_lm = new_lm
+        if changed or new_hover is not None or new_lm is not None:
             self.render_map()
 
     def _on_map_press(self, event):
@@ -2368,6 +2512,11 @@ class Launcher:
         self.tracker_data = {}
         self.marker_coords = self._load_marker_coords(self.lang)
         self.radar_maps = RadarMapProvider(ROOT / "build" / "tracker-maps")
+        self.map_icons = MapIconLibrary(
+            self.radar_maps,
+            ROOT / "build" / "tracker-maps",
+            RESOURCES / "worlds" / "pikmin4" / "real_treasures.json",
+        )
         self._radar_photo = None
         self._radar_photo_key = None
         self.map_view = {"scale": 1.0, "offset_x": 0.0, "offset_y": 0.0, "drag": None, "auto": True}
@@ -2375,6 +2524,9 @@ class Launcher:
         self._map_landmarks = []
         self._map_selected_id = None
         self._map_hover_id = None
+        self._map_hover_lm = None
+        self._map_hover_xy = (0, 0)
+        self._hover_thumb = None
         self._map_visible = []
         self._last_level_sig = None
         self._last_followed_level = ""

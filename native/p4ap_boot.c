@@ -586,15 +586,25 @@ void p4ap_toast_paint(uint8_t *pixels, int w, int h, int bgra) {
         if (bar_w < 3) bar_w = 3;
         for (int yy = y0; yy < y1; ++yy) {
             uint8_t *row = pixels + (size_t)yy * (size_t)w * 4u;
+            /* Soft top/bottom feathered edges + subtle rarity hairline trim. */
+            float edge_a = 1.0f;
+            if (yy == y0 || yy == y1 - 1) edge_a = 0.55f;
+            int is_trim = (yy == y0 + 1 || yy == y1 - 2);
             for (int xx = slide; xx < w; ++xx) {
                 float grad = (float)(xx - slide) / (float)(w - slide > 0 ? w - slide : 1);
-                /* Smooth Pikmin 4 translucent blue gradient fading out to the left. */
+                /* Smooth Pikmin 4 translucent deep-teal gradient fading out to the left. */
                 float a = grad < 0.08f ? 0.0f : ((grad - 0.08f) / 0.92f);
                 if (a > 1.0f) a = 1.0f;
-                float px_a = a * 0.86f * alpha;
-                uint8_t r = 14, g = 74, b = 104;
+                float px_a = a * 0.88f * alpha * edge_a;
+                uint8_t r = 12, g = 58, b = 86;
+                if (is_trim && grad > 0.25f) {
+                    r = (uint8_t)((int)r + ((int)br - (int)r) / 2);
+                    g = (uint8_t)((int)g + ((int)bg - (int)g) / 2);
+                    b = (uint8_t)((int)b + ((int)bb - (int)b) / 2);
+                    px_a = a * 0.72f * alpha;
+                }
                 if (xx >= w - bar_w) {
-                    px_a = 0.95f * alpha;
+                    px_a = 0.98f * alpha * edge_a;
                     r = br; g = bg; b = bb;
                 }
                 uint8_t *out = row + (size_t)xx * 4u;
@@ -618,7 +628,11 @@ void p4ap_toast_paint(uint8_t *pixels, int w, int h, int bgra) {
         float w2 = ui_text_wf(line2, UI_FONT_SMALL);
         float right = (float)P4AP_TOAST_PW - 5.0f + x_shift;
         if (alpha > 0.25f) {
+            /* Subtle drop shadow so item titles remain crisp over grass or snow. */
+            Rgb shadow = {4, 14, 22};
+            ui_text_ex(&cv, right - w1 + 0.6f, base_y + 0.6f, line1, shadow, UI_FONT_SMALL_BOLD);
             ui_text_ex(&cv, right - w1, base_y, line1, title_col, UI_FONT_SMALL_BOLD);
+            ui_text_ex(&cv, right - w2 + 0.5f, base_y + 9.0f, line2, shadow, UI_FONT_SMALL);
             ui_text_ex(&cv, right - w2, base_y + 8.5f, line2, (Rgb){226, 245, 255}, UI_FONT_SMALL);
         }
     }

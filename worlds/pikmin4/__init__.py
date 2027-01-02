@@ -420,11 +420,15 @@ class Pikmin4World(World):
             menu.locations.append(loc)
         heavy_weights = {
             "Golden Vaulting Table": 1000,
+            "King of Meats": 300,
             "Crimson Banquet": 100,
             "Wayward Moon": 50,
             "Contemplation Station": 50,
+            "Secret Safe": 50,
             "Mysterious Carriage": 30,
             "Unfinished Statue": 30,
+            "Chronos Reactor": 30,
+            "Bowsprit": 30,
         }
         # Verified surface subregion barriers across all 6 main areas (RomFS + radar maps + Pikipedia).
         # Every rule respects active options (onion_logic, include_caves, rescue_logic, area_scope)

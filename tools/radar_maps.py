@@ -140,11 +140,11 @@ class RadarMapProvider:
         return None
 
     def get_landmarks(self, romfs_path: str | Path, map_label: str) -> list[dict]:
-        """Return cached RomFS surface landmarks (caves, gates, bridges, walls, drains, poison)."""
+        """Return cached RomFS landmarks (caves, gates, bridges, walls, drains, poison, pots, onions) for areas and caves."""
         if not romfs_path or not map_label:
             return []
         scene = extract_scene_code(map_label)
-        if not scene or not scene.startswith("Area"):
+        if not scene or not (scene.startswith("Area") or scene.startswith("Cave")):
             return []
         romfs = Path(romfs_path)
         if not romfs.is_dir():
@@ -156,7 +156,7 @@ class RadarMapProvider:
                 try:
                     cached = json.loads(lm_path.read_text(encoding="utf-8"))
                     if (
-                        cached.get("v") == 2
+                        cached.get("v") == 3
                         and cached.get("romfs") == str(romfs.resolve())
                         and isinstance(cached.get("areas"), dict)
                     ):
@@ -171,8 +171,15 @@ class RadarMapProvider:
         try:
             store = self._ensure_store(romfs)
             codec = Codec(store)
-            for suffix in ("P_Objects.uasset", "P_Objects_Day.uasset"):
-                ap = f"Maps/Main/Area/{scene}/ActorPlacementInfo/AP_{scene}_{suffix}"
+            if scene.startswith("Cave"):
+                cave_id = scene.split("_", 1)[0]
+                ap_paths = (f"Maps/Madori/Cave/{cave_id}/{scene}/ActorPlacementInfo/AP_{scene}_P_Objects.uasset",)
+            else:
+                ap_paths = (
+                    f"Maps/Main/Area/{scene}/ActorPlacementInfo/AP_{scene}_P_Objects.uasset",
+                    f"Maps/Main/Area/{scene}/ActorPlacementInfo/AP_{scene}_P_Objects_Day.uasset",
+                )
+            for ap in ap_paths:
                 if ap not in store.files:
                     continue
                 doc = codec.decode_asset(store.read(store.files[ap]))
@@ -199,7 +206,7 @@ class RadarMapProvider:
             try:
                 self.cache_dir.mkdir(parents=True, exist_ok=True)
                 lm_path.write_text(
-                    json.dumps({"v": 2, "romfs": str(romfs.resolve()), "areas": self._landmarks}, indent=1),
+                    json.dumps({"v": 3, "romfs": str(romfs.resolve()), "areas": self._landmarks}, indent=1),
                     encoding="utf-8",
                 )
             except OSError:
@@ -284,7 +291,7 @@ class RadarMapProvider:
             if wb_path.is_file():
                 try:
                     saved = json.loads(wb_path.read_text(encoding="utf-8"))
-                    if saved.get("v") == 1 and saved.get("romfs") == str(romfs.resolve()):
+                    if saved.get("v") == 2 and saved.get("romfs") == str(romfs.resolve()):
                         cache = saved.get("areas") or {}
                 except (OSError, ValueError):
                     cache = None
@@ -297,8 +304,15 @@ class RadarMapProvider:
         try:
             store = self._ensure_store(romfs)
             codec = Codec(store)
-            for suffix in ("P_Objects.uasset", "P_Objects_Day.uasset"):
-                ap = f"Maps/Main/Area/{scene}/ActorPlacementInfo/AP_{scene}_{suffix}"
+            if scene.startswith("Cave"):
+                cave_id = scene.split("_", 1)[0]
+                ap_paths = (f"Maps/Madori/Cave/{cave_id}/{scene}/ActorPlacementInfo/AP_{scene}_P_Objects.uasset",)
+            else:
+                ap_paths = (
+                    f"Maps/Main/Area/{scene}/ActorPlacementInfo/AP_{scene}_P_Objects.uasset",
+                    f"Maps/Main/Area/{scene}/ActorPlacementInfo/AP_{scene}_P_Objects_Day.uasset",
+                )
+            for ap in ap_paths:
                 if ap not in store.files:
                     continue
                 doc = codec.decode_asset(store.read(store.files[ap]))
@@ -332,7 +346,7 @@ class RadarMapProvider:
             try:
                 self.cache_dir.mkdir(parents=True, exist_ok=True)
                 wb_path.write_text(
-                    json.dumps({"v": 1, "romfs": str(romfs.resolve()), "areas": cache}, indent=1),
+                    json.dumps({"v": 2, "romfs": str(romfs.resolve()), "areas": cache}, indent=1),
                     encoding="utf-8",
                 )
             except OSError:
@@ -342,8 +356,8 @@ class RadarMapProvider:
         return boxes
 
     def _composite_area_water(self, romfs: Path, scene: str, img_rgba, cs: float, rox: float, roy: float):
-        """Composite RomFS water/swamp overlays onto a ROTATE_270-oriented surface radar image."""
-        if Image is None or not scene.startswith("Area"):
+        """Composite RomFS water/swamp overlays (areas & caves) preserving authentic 2-tone depth RGB."""
+        if Image is None or not (scene.startswith("Area") or scene.startswith("Cave")):
             return img_rgba
         from PIL import ImageDraw
         w, h = img_rgba.size
@@ -365,15 +379,20 @@ class RadarMapProvider:
                     w_img = self._decode_texture(romfs, rel, max_size=1024).convert("RGBA")
                     pw = max(1, int(round((wb["sx"] * 100.0 / cs) * w)))
                     ph = max(1, int(round((wb["sy"] * 100.0 / cs) * h)))
-                    w_rot = w_img.transpose(Image.ROTATE_270).resize((ph, pw), Image.BILINEAR)
+                    # Pikmin 4 renders each WaterBox radar texture onto a square world canvas
+                    # sized to max(sx, sy) * 100 (padding the shorter axis with transparency).
+                    # Using resize((pw, ph)) stretches/squishes non-square water boxes.
+                    ps = max(pw, ph)
+                    w_rot = w_img.transpose(Image.ROTATE_270).resize((ps, ps), Image.BILINEAR)
                     if abs(wb["yaw"]) > 0.5:
                         w_rot = w_rot.rotate(-wb["yaw"], resample=Image.BILINEAR, expand=True)
-                    a = w_rot.split()[3]
+                    # Preserve Pikmin 4's original 2-tone shoreline/depth RGB; only soften alpha gently.
+                    r_ch, g_ch, b_ch, a_ch = w_rot.split()
                     tinted = Image.merge("RGBA", (
-                        a.point(lambda _: 52),
-                        a.point(lambda _: 110),
-                        a.point(lambda _: 225),
-                        a.point(lambda p: int(p * 0.68)),
+                        r_ch,
+                        g_ch,
+                        b_ch,
+                        a_ch.point(lambda p: int(p * 0.72)),
                     ))
                     cx = int(round(((wb["x"] - rox) / cs + 0.5) * w))
                     cy = int(round(((wb["y"] - roy) / cs + 0.5) * h))
@@ -408,9 +427,9 @@ class RadarMapProvider:
         return out
 
     def get_water_composited(self, romfs_path: str | Path, map_label: str, img_rot, cs: float, rox: float, roy: float):
-        """Return cached ROTATE_270 radar image with RomFS water/swamp overlays composited."""
+        """Return cached ROTATE_270 radar image with RomFS water/swamp overlays composited (areas & caves)."""
         scene = extract_scene_code(map_label)
-        if not scene or not scene.startswith("Area") or Image is None:
+        if not scene or not (scene.startswith("Area") or scene.startswith("Cave")) or Image is None:
             return img_rot
         wcache = getattr(self, "_water_images", None)
         if wcache is None:
@@ -422,7 +441,7 @@ class RadarMapProvider:
         if not romfs.is_dir():
             return img_rot
         self._reset_for_romfs(romfs)
-        png_path = self.cache_dir / f"{scene}_water_v2.png"
+        png_path = self.cache_dir / f"{scene}_water_v4.png"
         if png_path.is_file():
             try:
                 out = Image.open(png_path).convert("RGBA")
